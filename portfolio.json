@@ -70,8 +70,15 @@
       {
         "id": "bilibili",
         "label": "Bilibili",
-        "handle": "墨羽AI实验室",
+        "handle": "墨羽AI工作室",
         "url": "https://space.bilibili.com/38190304"
+      },
+      {
+        "id": "xiaohongshu",
+        "label": "Xiaohongshu",
+        "name": "墨羽AI工作室",
+        "handle": "495286617",
+        "copy_only": true
       },
       {
         "id": "tiktok",
