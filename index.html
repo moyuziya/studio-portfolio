@@ -2,100 +2,507 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>YU MO AI LAB · Studio Portfolio</title>
-  <meta name="description" content="Official indie game & Apple-native app portfolio of YU MO AI LAB / Moyuziya Studio." />
-  <meta property="og:title" content="YU MO AI LAB · Studio Portfolio" />
-  <meta property="og:description" content="Handcrafted indie games and Apple-native apps—live portfolio hub." />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>墨羽AI工作室 · YU MO AI LAB — Independent Game &amp; App Craft Studio</title>
+  <meta name="description" content="墨羽AI工作室（YU MO AI LAB）— 独立游戏与苹果原生应用创作工坊。以手工美术、原创声景与 AI 协同管线，打造值得长久陪伴的数字作品。" />
+  <meta name="theme-color" content="#051117" />
+  <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/brand/favicon.png" />
+  <link rel="canonical" href="https://moyuziya.github.io/studio-portfolio/" />
+  <meta property="og:title" content="墨羽AI工作室 · YU MO AI LAB" />
+  <meta property="og:description" content="Small Experiments. Real Builds. Handcrafted indie games and quiet Apple-native tools built with obsessive craft." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://moyuziya.github.io/studio-portfolio/" />
-  <link rel="canonical" href="https://moyuziya.github.io/studio-portfolio/" />
-  <style>
-    :root { --bg:#0f0b08; --surface:#1a130e; --ink:#f8eed8; --muted:#c4b191; --accent:#e0b25c; --border:rgba(224,178,92,.28); }
-    * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(circle at 50% -10%, #261911 0%, var(--bg) 58%, #070504 100%); color:var(--ink); font-family:"Georgia","PingFang SC","PingFang TC","Apple SD Gothic Neo","Hiragino Sans",system-ui,-apple-system,sans-serif; overflow-x:clip; }
-    .hub-bar { position:sticky; top:0; z-index:30; backdrop-filter:blur(12px); background:rgba(15,11,8,.88); border-bottom:1px solid var(--border); }
-    .hub-bar-inner { max-width:1240px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .hub-brand { font-weight:800; letter-spacing:.04em; color:var(--accent); font-size:15px; }
-    .hub-langs { display:inline-flex; gap:6px; flex-wrap:wrap; }
-    .hub-lang-btn { min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer; }
-    .hub-lang-btn.active { background:var(--accent); color:#140e09; border-color:transparent; }
-    main { padding:36px 0 48px; }
-    .hub-footer { max-width:1240px; margin:24px auto 0; padding:24px 20px 44px; border-top:1px solid var(--border); }
-    .hub-socials { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
-    .hub-social { display:inline-flex; align-items:center; min-height:38px; padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink); text-decoration:none; font-size:13px; font-weight:600; cursor:pointer; }
-    .hub-copy { margin:0; color:var(--muted); font-size:12.5px; }
-  </style>
+  <meta property="og:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="墨羽AI工作室 · YU MO AI LAB" />
+  <meta name="twitter:description" content="Small Experiments. Real Builds. Handcrafted indie games and quiet Apple-native tools." />
+  <meta name="twitter:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "YU MO AI LAB",
+    "alternateName": ["墨羽AI工作室", "墨羽AI实验室", "Moyuziya Studio"],
+    "url": "https://moyuziya.github.io/studio-portfolio/",
+    "logo": "https://moyuziya.github.io/studio-portfolio/assets/brand/favicon.png",
+    "email": "mailto:moyuziya@163.com",
+    "sameAs": [
+      "https://www.youtube.com/channel/UC5tWTm619l36cYNG2BTCDPg",
+      "https://space.bilibili.com/38190304",
+      "https://www.tiktok.com/@yumo_ai_lab",
+      "https://github.com/moyuziya"
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" />
+  <link rel="stylesheet" href="./hub.css" />
 </head>
 <body>
-  <header class="hub-bar">
-    <div class="hub-bar-inner">
-      <span class="hub-brand">YU MO AI LAB · STUDIO PORTFOLIO</span>
-      <div class="hub-langs" role="group" aria-label="Language Switcher">
-        <button class="hub-lang-btn" type="button" data-hub-lang="zh-Hans">简中</button>
-        <button class="hub-lang-btn" type="button" data-hub-lang="en">EN</button>
-        <button class="hub-lang-btn" type="button" data-hub-lang="ko">한국어</button>
-        <button class="hub-lang-btn" type="button" data-hub-lang="ja">日本語</button>
-        <button class="hub-lang-btn" type="button" data-hub-lang="zh-Hant">繁中</button>
+  <canvas id="atelier-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Luxury Header -->
+  <header class="hub-header" id="top">
+    <div class="hub-header-inner">
+      <a class="hub-brand" href="#top" aria-label="墨羽AI工作室 · YU MO AI LAB">
+        <span class="hub-brand-crest">
+          <img src="./assets/brand/studio-ym-emblem.webp" alt="YM Emblem" width="38" height="38" />
+        </span>
+        <span class="hub-brand-words">
+          <span class="hub-brand-cn">墨羽AI工作室</span>
+          <span class="hub-brand-en">YU MO AI LAB</span>
+        </span>
+      </a>
+
+      <nav class="hub-nav" aria-label="Primary Navigation">
+        <a href="#studio-story" data-i18n="nav_studio">Studio</a>
+        <a href="#craft" data-i18n="nav_craft">Craft</a>
+        <a href="#works" data-i18n="nav_works">Works</a>
+        <a href="#soundscape" data-i18n="nav_audio">OST</a>
+        <a href="#channels" data-i18n="nav_channels">Channels</a>
+      </nav>
+
+      <div class="hub-controls">
+        <div class="hub-audio-cluster">
+          <button type="button" class="hub-audio-btn" id="audio-toggle" aria-pressed="false">
+            <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="audio-btn-label" data-i18n="audio_off">Sound Off</span>
+          </button>
+          <select id="track-select" class="hub-track-select" aria-label="Select Studio Track">
+            <option value="0" data-i18n="track_0">Atelier Harp</option>
+            <option value="1" data-i18n="track_1">Midnight Rain</option>
+            <option value="2" data-i18n="track_2">Frontier Twilight</option>
+            <option value="3" data-i18n="track_3">Old Oak Waltz</option>
+          </select>
+        </div>
+
+        <div class="hub-langs" role="group" aria-label="Language Switcher">
+          <button class="hub-lang-btn" type="button" data-hub-lang="zh-Hans">简中</button>
+          <button class="hub-lang-btn" type="button" data-hub-lang="en">EN</button>
+          <button class="hub-lang-btn" type="button" data-hub-lang="ko">한국어</button>
+          <button class="hub-lang-btn" type="button" data-hub-lang="ja">日本語</button>
+          <button class="hub-lang-btn" type="button" data-hub-lang="zh-Hant">繁中</button>
+        </div>
       </div>
     </div>
   </header>
+
   <main>
-    <section id="studio-portfolio" data-studio-portfolio data-current-slug="" data-theme="dark-brass" data-fallback="./portfolio.json"></section>
+    <!-- ACT 1: CINEMATIC ATELIER HERO -->
+    <section class="hero-stage">
+      <div class="hero-bg-layer" aria-hidden="true">
+        <img class="hero-bg-img" src="./assets/brand/studio-hero-atelier-bg.webp" alt="" loading="eager" decoding="sync" fetchpriority="high" />
+        <div class="hero-aurora"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div class="hero-eyebrow-pill" data-i18n="hero_eyebrow">INDEPENDENT CRAFT ATELIER · SMALL EXPERIMENTS, REAL BUILDS</div>
+
+        <!-- 3D Interactive Brand Medallion + Bilingual Chinese & English Studio Logos -->
+        <div class="brand-monument" id="brand-monument">
+          <button type="button" class="emblem-stage" id="emblem-trigger" aria-label="Trigger Atelier Chime & Spark">
+            <span class="emblem-ring emblem-ring-outer" aria-hidden="true"></span>
+            <span class="emblem-ring emblem-ring-inner" aria-hidden="true"></span>
+            <span class="emblem-glow" aria-hidden="true"></span>
+            <span class="emblem-shell">
+              <img src="./assets/brand/studio-ym-emblem.webp" alt="墨羽AI工作室 · YU MO AI LAB 鎏金青釉立体徽章" width="168" height="168" />
+              <span class="emblem-sheen" aria-hidden="true"></span>
+            </span>
+          </button>
+
+          <div class="bilingual-lockup">
+            <div class="logo-cn-row">
+              <span class="logo-cn-text">墨羽AI工作室</span>
+              <span class="logo-seal" aria-hidden="true" title="墨羽印">
+                <svg viewBox="0 0 44 44" width="32" height="32" fill="none">
+                  <rect x="2" y="2" width="40" height="40" rx="6" fill="rgba(168,42,38,.9)" stroke="#e8c47a" stroke-width="1.6"/>
+                  <rect x="5.5" y="5.5" width="33" height="33" rx="3.5" stroke="rgba(247,226,178,.45)" stroke-width="0.9"/>
+                  <text x="22" y="20" text-anchor="middle" fill="#fbf2df" font-size="12.5" font-weight="800" font-family="'Noto Serif SC','Songti SC',serif">墨</text>
+                  <text x="22" y="34" text-anchor="middle" fill="#fbf2df" font-size="12.5" font-weight="800" font-family="'Noto Serif SC','Songti SC',serif">羽</text>
+                </svg>
+              </span>
+            </div>
+
+            <div class="logo-rule" aria-hidden="true">
+              <span class="rule-line"></span>
+              <span class="rule-diamond">◆</span>
+              <span class="rule-line"></span>
+            </div>
+
+            <div class="logo-en-row">
+              <span class="logo-en-text">YU MO AI LAB</span>
+              <span class="logo-en-motto">SMALL EXPERIMENTS · REAL BUILDS</span>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="hero-headline" data-i18n="hero_headline">Handcrafted Indie Worlds &amp; Quiet Apple-Native Tools.</h1>
+        <p class="hero-lead" data-i18n="hero_lead">
+          Where human art direction, original tactile soundscapes, and AI-accelerated craft converge—building enduring games and calm everyday software from scratch.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#works" class="btn-gold" data-sfx="click">
+            <span data-i18n="cta_explore_works">Explore Studio Works</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
+          </a>
+          <a href="#studio-story" class="btn-obsidian" data-sfx="click" data-i18n="cta_about_studio">Inside the Atelier</a>
+          <button type="button" class="btn-obsidian btn-audio-hero" id="hero-audio-cta">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6,4 16,10 6,16"/></svg>
+            <span data-i18n="cta_listen_ost">Play Studio Soundscape</span>
+          </button>
+        </div>
+
+        <div class="hero-telemetry">
+          <div class="tele-card">
+            <span class="tele-val" id="stat-works-count">4</span>
+            <span class="tele-lbl" data-i18n="stat_works_lbl">Flagship Works</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-val">5</span>
+            <span class="tele-lbl" data-i18n="stat_langs_lbl">Authored Locales</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-val">iOS · Steam</span>
+            <span class="tele-lbl" data-i18n="stat_platforms_lbl">Dual-End Native</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-val">0%</span>
+            <span class="tele-lbl" data-i18n="stat_noads_lbl">Ads &amp; Gacha</span>
+          </div>
+        </div>
+      </div>
+
+      <a href="#studio-story" class="scroll-cue" aria-label="Scroll to Studio Story">
+        <span class="scroll-cue-line"></span>
+      </a>
+    </section>
+
+    <!-- ACT 2: STUDIO PROFILE & BILINGUAL BRAND IDENTITY -->
+    <section class="studio-section" id="studio-story">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow" data-i18n="story_eyebrow">ABOUT THE STUDIO · 墨羽AI工作室</p>
+          <h2 class="section-title" data-i18n="story_title">Small Experiments. Built to Endure.</h2>
+          <p class="section-sub" data-i18n="story_sub">
+            An independent studio proving that a solo creator equipped with taste, discipline, and modern AI workflows can ship software with museum-grade polish.
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <!-- Left: Authentic Bilingual Brand Showcase Plates -->
+          <div class="brand-plates reveal">
+            <!-- Plate 1: Official Chinese Studio Identity Card -->
+            <div class="brand-plate brand-plate-cn tilt-card">
+              <div class="plate-badge" data-i18n="plate_cn_badge">OFFICIAL CHINESE IDENTITY · 中文标识</div>
+              <div class="plate-cn-body">
+                <div class="plate-cn-emblem">
+                  <img src="./assets/brand/studio-ym-emblem.webp" alt="墨羽AI工作室 YM 徽章" width="84" height="84" loading="lazy" />
+                </div>
+                <div class="plate-cn-copy">
+                  <div class="plate-cn-title-wrap">
+                    <span class="plate-cn-name">墨羽AI工作室</span>
+                    <span class="plate-cn-stamp" aria-hidden="true">墨羽</span>
+                  </div>
+                  <p class="plate-cn-sub" data-i18n="plate_cn_motto">以墨落羽，以巧琢器 · 独立游戏 × 苹果原生应用</p>
+                </div>
+              </div>
+              <div class="plate-specs">
+                <span><strong>CN</strong> 墨羽AI工作室</span>
+                <span><strong>EN</strong> YU MO AI LAB</span>
+                <span><strong>DNA</strong> Obsidian Teal × Brushed Gold</span>
+              </div>
+            </div>
+
+            <!-- Plate 2: User's Authentic 2560x1440 English Cinema Brand Plate -->
+            <figure class="brand-plate brand-plate-en tilt-card">
+              <div class="plate-badge" data-i18n="plate_en_badge">OFFICIAL GLOBAL IDENTITY · 英文主视觉</div>
+              <div class="plate-cinema-wrap">
+                <img src="./assets/brand/studio-banner-platform.webp" alt="YU MO AI LAB — Small Experiments. Real Builds." loading="eager" />
+              </div>
+              <figcaption class="plate-caption" data-i18n="plate_en_caption">
+                The signature brushed-gold &amp; deep-teal sculptural YM ribbon—our studio emblem across every game, app, and devlog channel.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Right: Studio Origin & Three Creative Tracks -->
+          <div class="story-narrative reveal">
+            <div class="manifesto-box">
+              <p class="manifesto-p" data-i18n="story_p1">
+                YU MO AI LAB (墨羽AI工作室) is an independent craft studio founded on a simple conviction: software should feel authored by hand, never stamped from a template.
+              </p>
+              <p class="manifesto-p" data-i18n="story_p2">
+                We combine human art direction, tactile audio design, and deeply structured AI engineering pipelines to take bold ideas all the way from midnight prototypes to polished releases on real devices.
+              </p>
+            </div>
+
+            <div class="tracks-list">
+              <article class="track-item tilt-card">
+                <div class="track-num">01</div>
+                <div class="track-copy">
+                  <h3 data-i18n="track_games_h">Handcrafted Indie Games</h3>
+                  <p data-i18n="track_games_p">System-rich card builders, gothic comedy stealth, and living cozy worlds—shipping with bespoke illustration, full soundtracks, generous free chapters, and honest one-time unlocks across iOS &amp; Steam.</p>
+                </div>
+              </article>
+
+              <article class="track-item tilt-card">
+                <div class="track-num">02</div>
+                <div class="track-copy">
+                  <h3 data-i18n="track_apps_h">Quiet Apple-Native Apps</h3>
+                  <p data-i18n="track_apps_p">Built natively in Swift &amp; SwiftUI for iPhone, iPad, and the Apple ecosystem—turning everyday rituals like mindful spending into tactile, ceramic-calm tools with free core value and zero tracking.</p>
+                </div>
+              </article>
+
+              <article class="track-item tilt-card">
+                <div class="track-num">03</div>
+                <div class="track-copy">
+                  <h3 data-i18n="track_lab_h">Open Craft Lab &amp; Devlogs</h3>
+                  <p data-i18n="track_lab_p">Every visual experiment—seamless 3D Blender loops, shader studies, and real AI production pipelines—is documented openly on YouTube, Bilibili, TikTok, and Douyin under YU MO AI LAB / 墨羽AI实验室.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3: SIX ATELIER CRAFT PILLARS -->
+    <section class="craft-section" id="craft">
+      <div class="craft-bg-layer" aria-hidden="true">
+        <img src="./assets/brand/studio-craft-gallery-bg.webp" alt="" loading="eager" />
+        <div class="craft-bg-veil"></div>
+      </div>
+
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow" data-i18n="craft_eyebrow">ATELIER DISCIPLINE · 工坊创作铁律</p>
+          <h2 class="section-title" data-i18n="craft_title">Six Standards Behind Every Release</h2>
+          <p class="section-sub" data-i18n="craft_sub">
+            Whether a 326-card frontier world or a 3-second hourglass utility, every title ships under the same uncompromising craft floor.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            </span>
+            <h3 data-i18n="p1_h">Bespoke Worlds, Zero Slop</h3>
+            <p data-i18n="p1_p">No stock icons, no Emoji UI, no recycled templates. Every project invents its own painterly, hand-inked, or Kyoto-ceramic aesthetic from scratch.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+            </span>
+            <h3 data-i18n="p2_h">Living Soundscapes &amp; Tactile Feel</h3>
+            <p data-i18n="p2_p">Original multi-track scores, circadian Lo-Fi radio, vinyl crackle, and micro-haptic audio cues give every tap genuine physical weight.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </span>
+            <h3 data-i18n="p3_h">Five Authored Languages</h3>
+            <p data-i18n="p3_p">Simplified Chinese, English, Korean, Japanese, and Traditional Chinese are each written natively—natural, lively, and zero machine translation.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.6"/><path d="M6 18h5"/></svg>
+            </span>
+            <h3 data-i18n="p4_h">True Dual-Platform Ergonomics</h3>
+            <p data-i18n="p4_p">Phone touch arcs, Dynamic Island safe areas, and desktop mouse/controller HUDs are crafted separately—never lazily stretched across screens.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.8-3 7.8-7 9-4-1.2-7-4.2-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <h3 data-i18n="p5_h">Honest, Ad-Free Ownership</h3>
+            <p data-i18n="p5_p">Zero ads, zero gacha, zero dark patterns. Try deeply for free, unlock cleanly once on games or upgrade transparently on apps, with full Restore support.</p>
+          </article>
+
+          <article class="pillar-card tilt-card reveal">
+            <span class="pillar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </span>
+            <h3 data-i18n="p6_h">Living Portfolio Sync</h3>
+            <p data-i18n="p6_p">Every launch joins our central portfolio registry once and propagates live across every studio website—always accurate, always up to date.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 4: DYNAMIC LIVE STUDIO PORTFOLIO MATRIX -->
+    <section class="works-section" id="works">
+      <div class="works-intro container reveal">
+        <div class="works-intro-bar">
+          <div>
+            <p class="section-eyebrow" data-i18n="works_kicker">LIVE STUDIO CATALOG · 墨羽作品陈列馆</p>
+            <h2 class="section-title" data-i18n="works_heading">Worlds Crafted Inside Our Atelier</h2>
+          </div>
+          <div class="works-counts" id="works-summary-pills">
+            <span class="summary-pill"><i class="pill-dot"></i><span data-i18n="works_pill_games">3 Indie Games</span></span>
+            <span class="summary-pill"><i class="pill-dot pill-dot-emerald"></i><span data-i18n="works_pill_apps">1 Apple-Native App</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Central Dynamic Dual-Row Counter-Scrolling Marquee Widget -->
+      <div id="studio-portfolio" data-studio-portfolio data-current-slug="" data-theme="yumo-atelier" data-compact-header="true" data-fallback="./portfolio.json"></div>
+    </section>
+
+    <!-- ACT 5: INTERACTIVE STUDIO SOUNDSCAPE LOUNGE -->
+    <section class="soundscape-section" id="soundscape">
+      <div class="container">
+        <div class="sound-shell reveal">
+          <div class="sound-visual">
+            <div class="vinyl-disc" id="vinyl-disc" aria-hidden="true">
+              <span class="vinyl-grooves"></span>
+              <span class="vinyl-label">
+                <img src="./assets/brand/studio-ym-emblem.webp" alt="" width="68" height="68" loading="lazy" />
+              </span>
+            </div>
+            <div class="sound-meta">
+              <p class="section-eyebrow" data-i18n="sound_eyebrow">ATELIER SOUNDSCAPE · 工坊原声试听</p>
+              <h2 class="sound-title" data-i18n="sound_title">Hear the Signature Mood of Every World</h2>
+              <p class="sound-sub" data-i18n="sound_sub">Muted by default for calm browsing—tap any track below to fade in real studio music from our shipping titles.</p>
+            </div>
+          </div>
+
+          <div class="sound-tracks" role="list">
+            <button type="button" class="sound-track-btn" data-track-idx="0" role="listitem">
+              <span class="st-index">01</span>
+              <span class="st-info">
+                <strong data-i18n="track_0">Atelier Harp</strong>
+                <small data-i18n="track_0_sub">Worthii · Kyoto Ceramic Calm</small>
+              </span>
+              <span class="st-play-badge" data-i18n="st_play">Play</span>
+            </button>
+
+            <button type="button" class="sound-track-btn" data-track-idx="1" role="listitem">
+              <span class="st-index">02</span>
+              <span class="st-info">
+                <strong data-i18n="track_1">Midnight Rain</strong>
+                <small data-i18n="track_1_sub">Takeout Odyssey · Nocturnal Lo-Fi Radio</small>
+              </span>
+              <span class="st-play-badge" data-i18n="st_play">Play</span>
+            </button>
+
+            <button type="button" class="sound-track-btn" data-track-idx="2" role="listitem">
+              <span class="st-index">03</span>
+              <span class="st-info">
+                <strong data-i18n="track_2">Frontier Twilight</strong>
+                <small data-i18n="track_2_sub">Stacking Legends · 1897 Campfire Strings</small>
+              </span>
+              <span class="st-play-badge" data-i18n="st_play">Play</span>
+            </button>
+
+            <button type="button" class="sound-track-btn" data-track-idx="3" role="listitem">
+              <span class="st-index">04</span>
+              <span class="st-info">
+                <strong data-i18n="track_3">Old Oak Waltz</strong>
+                <small data-i18n="track_3_sub">Pickpocket Papa · Gothic Storybook Chamber</small>
+              </span>
+              <span class="st-play-badge" data-i18n="st_play">Play</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 6: OFFICIAL CHANNELS & COLLABORATION -->
+    <section class="channels-section" id="channels">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow" data-i18n="ch_eyebrow">OFFICIAL CHANNELS · 官方频道与合作</p>
+          <h2 class="section-title" data-i18n="ch_title">Follow the Experiments. Reach the Studio.</h2>
+          <p class="section-sub" data-i18n="ch_sub">
+            Watch real devlogs, 3D craft loops, and new title reveals—or write directly for press kits, creator keys, and collaborations.
+          </p>
+        </div>
+
+        <div class="channels-grid">
+          <a class="channel-card tilt-card reveal" href="https://www.youtube.com/channel/UC5tWTm619l36cYNG2BTCDPg" target="_blank" rel="noopener noreferrer" data-sfx="click">
+            <span class="ch-tag">YouTube</span>
+            <strong>@YuMoAILab</strong>
+            <span class="ch-desc" data-i18n="ch_yt">Global devlogs, seamless 3D loops &amp; gameplay reels</span>
+          </a>
+
+          <a class="channel-card tilt-card reveal" href="https://space.bilibili.com/38190304" target="_blank" rel="noopener noreferrer" data-sfx="click">
+            <span class="ch-tag">Bilibili</span>
+            <strong>墨羽AI实验室</strong>
+            <span class="ch-desc" data-i18n="ch_bili">中文开发日志、AI 实验短片与新作幕后</span>
+          </a>
+
+          <a class="channel-card tilt-card reveal" href="https://www.tiktok.com/@yumo_ai_lab" target="_blank" rel="noopener noreferrer" data-sfx="click">
+            <span class="ch-tag">TikTok</span>
+            <strong>@yumo_ai_lab</strong>
+            <span class="ch-desc" data-i18n="ch_tt">Bite-sized art showcases &amp; real-device clips</span>
+          </a>
+
+          <button type="button" class="channel-card channel-card-copy tilt-card reveal" data-copy="990588775" id="copy-douyin-btn">
+            <span class="ch-tag" data-i18n="ch_dy_tag">Douyin · Tap to Copy ID</span>
+            <strong>990588775</strong>
+            <span class="ch-desc" data-i18n="ch_dy">抖音搜索「墨羽AI实验室」或一键复制抖音号</span>
+          </button>
+
+          <a class="channel-card tilt-card reveal" href="https://github.com/moyuziya" target="_blank" rel="noopener noreferrer" data-sfx="click">
+            <span class="ch-tag">GitHub</span>
+            <strong>@moyuziya</strong>
+            <span class="ch-desc" data-i18n="ch_gh">Official product websites &amp; live studio portfolio feed</span>
+          </a>
+
+          <a class="channel-card tilt-card reveal" href="mailto:moyuziya@163.com?subject=YU%20MO%20AI%20LAB%20%2F%20Studio%20Inquiry" data-sfx="click">
+            <span class="ch-tag" data-i18n="ch_mail_tag">Press &amp; Direct Email</span>
+            <strong>moyuziya@163.com</strong>
+            <span class="ch-desc" data-i18n="ch_mail">Press kits, review Offer Codes, Steam keys &amp; inquiries</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Signature Footer -->
   <footer class="hub-footer">
-    <div class="hub-socials">
-        <a class="hub-social" href="https://www.youtube.com/channel/UC5tWTm619l36cYNG2BTCDPg" target="_blank" rel="noopener noreferrer">YouTube · @YuMoAILab</a>
-        <a class="hub-social" href="https://space.bilibili.com/38190304" target="_blank" rel="noopener noreferrer">Bilibili · 墨羽AI实验室</a>
-        <a class="hub-social" href="https://www.tiktok.com/@yumo_ai_lab" target="_blank" rel="noopener noreferrer">TikTok · @yumo_ai_lab</a>
-        <a class="hub-social" href="https://github.com/moyuziya" target="_blank" rel="noopener noreferrer">GitHub · @moyuziya</a>
-        <button type="button" class="hub-social" data-copy="990588775">Douyin · 990588775</button>
-        <a class="hub-social" href="mailto:moyuziya@163.com" target="_blank" rel="noopener noreferrer">Email · moyuziya@163.com</a>
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="./assets/brand/studio-ym-emblem.webp" alt="YM Emblem" width="44" height="44" loading="lazy" />
+          <div>
+            <div class="footer-brand-names">墨羽AI工作室 · YU MO AI LAB</div>
+            <p class="footer-brand-motto" data-i18n="footer_motto">Small Experiments. Real Builds. Handcrafted Indie Games &amp; Apple-Native Apps.</p>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://moyuziya.github.io/stacking-legends/" target="_blank" rel="noopener noreferrer">Stacking Legends</a>
+          <a href="https://moyuziya.github.io/takeout-odyssey/" target="_blank" rel="noopener noreferrer">Takeout Odyssey</a>
+          <a href="https://moyuziya.github.io/worthii-legal/" target="_blank" rel="noopener noreferrer">Worthii</a>
+          <a href="https://moyuziya.github.io/pickpocket-papa/" target="_blank" rel="noopener noreferrer">Pickpocket Papa</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 墨羽AI工作室 · YU MO AI LAB (Moyuziya Studio). <span data-i18n="footer_rights">All works independently crafted.</span></p>
+        <div class="footer-feeds">
+          <a href="./portfolio.json" target="_blank" rel="noopener noreferrer">Live Feed · <code>portfolio.json</code></a>
+          <a href="./widget.js" target="_blank" rel="noopener noreferrer">Dynamic Marquee · <code>widget.js</code></a>
+        </div>
+      </div>
     </div>
-    <p class="hub-copy">© 2026 YU MO AI LAB / Moyuziya Studio · Live Portfolio Feed: <code>portfolio.json</code></p>
   </footer>
-  <script>
-    (function(){
-      var KEY = "yumo_hub_lang";
-      function norm(raw){
-        if(!raw) return null;
-        var s = String(raw).trim().toLowerCase().replace(/_/g,"-");
-        if(s==="zh"||s.indexOf("zh-")===0){
-          var p=s.split("-");
-          return (p.indexOf("hant")!==-1||p.indexOf("tw")!==-1||p.indexOf("hk")!==-1||p.indexOf("mo")!==-1)?"zh-Hant":"zh-Hans";
-        }
-        if(s==="ko"||s.indexOf("ko-")===0) return "ko";
-        if(s==="ja"||s.indexOf("ja-")===0) return "ja";
-        if(s==="en"||s.indexOf("en-")===0) return "en";
-        return null;
-      }
-      function detect(){
-        try { var q = norm(new URLSearchParams(location.search).get("lang")); if(q) return q; } catch(_){}
-        try { var s = norm(localStorage.getItem(KEY)); if(s) return s; } catch(_){}
-        var list = Array.isArray(navigator.languages)&&navigator.languages.length ? navigator.languages : [navigator.language];
-        for(var i=0;i<list.length;i++){ var h=norm(list[i]); if(h) return h; }
-        return "en";
-      }
-      function apply(lang, persist){
-        document.documentElement.lang = lang;
-        document.querySelectorAll("[data-hub-lang]").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-hub-lang")===lang); });
-        if(persist) { try { localStorage.setItem(KEY, lang); } catch(_){} }
-        window.dispatchEvent(new CustomEvent("studio-portfolio:lang", { detail: lang }));
-      }
-      document.querySelectorAll("[data-hub-lang]").forEach(function(b){
-        b.addEventListener("click", function(){ apply(b.getAttribute("data-hub-lang"), true); });
-      });
-      document.querySelectorAll("[data-copy]").forEach(function(b){
-        b.addEventListener("click", function(){
-          var val = b.getAttribute("data-copy");
-          if(navigator.clipboard) navigator.clipboard.writeText(val).catch(function(){});
-          var old = b.textContent; b.textContent = "Copied: " + val;
-          setTimeout(function(){ b.textContent = old; }, 1600);
-        });
-      });
-      apply(detect(), false);
-    })();
-  </script>
+
+  <div class="toast" id="hub-toast" role="status" aria-live="polite"></div>
+
+  <script src="./hub.js" defer></script>
   <script src="./widget.js" defer></script>
 </body>
 </html>
