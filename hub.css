@@ -121,7 +121,14 @@ main, .hub-footer {
 .hub-brand-words {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   line-height: 1.15;
+}
+
+.hub-brand-cn-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .hub-brand-cn {
@@ -133,6 +140,28 @@ main, .hub-footer {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.hub-brand-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+.hub-brand-seal img {
+  display: block;
+  height: 22px;
+  width: auto;
+  margin: -4px 0 -3px;
+  transform: rotate(-2.5deg);
+}
+
+.hub-brand:hover .hub-brand-seal {
+  transform: translateY(-0.5px) scale(1.06);
+  filter: drop-shadow(0 3px 9px rgba(196, 52, 40, 0.42));
 }
 
 .hub-brand-en {
@@ -1348,17 +1377,40 @@ html:not([lang="zh-Hans"]):not([lang="zh-Hant"]) .bilingual-lockup {
   gap: 14px;
 }
 
-.footer-brand img {
+.footer-brand > img {
   border-radius: 12px;
   border: 1px solid rgba(230, 193, 120, 0.45);
 }
 
 .footer-brand-names {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
   font-family: var(--font-cn);
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.08em;
   color: var(--gold-bright);
+}
+
+.footer-brand-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.48));
+}
+
+.footer-brand-seal img {
+  display: block;
+  height: 22px;
+  width: auto;
+  transform: rotate(-2.5deg);
+}
+
+.footer-brand-sep {
+  opacity: 0.65;
 }
 
 .footer-brand-motto {
