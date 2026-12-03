@@ -514,8 +514,24 @@ html:not([lang="zh-Hans"]):not([lang="zh-Hant"]) .bilingual-lockup {
 
 .logo-seal {
   display: inline-flex;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  margin-left: 2px;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.52));
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), filter 0.26s ease;
+}
+
+.logo-seal img {
+  display: block;
+  height: clamp(42px, 4.8vw, 56px);
+  width: auto;
+  transform: rotate(-2.5deg);
+}
+
+.brand-monument:hover .logo-seal {
+  transform: translateY(-1px) scale(1.05);
+  filter: drop-shadow(0 8px 18px rgba(196, 52, 40, 0.38));
 }
 
 .logo-rule {
@@ -840,15 +856,25 @@ html:not([lang="zh-Hans"]):not([lang="zh-Hant"]) .bilingual-lockup {
 }
 
 .plate-cn-stamp {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: rgba(168, 42, 38, 0.92);
-  border: 1px solid var(--gold);
-  color: #fff3dd;
-  font-family: var(--font-cn);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 2px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.48));
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), filter 0.24s ease;
+}
+
+.plate-cn-stamp img {
+  display: block;
+  height: clamp(34px, 3vw, 42px);
+  width: auto;
+  transform: rotate(-2.5deg);
+}
+
+.brand-plate-cn:hover .plate-cn-stamp {
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 6px 14px rgba(196, 52, 40, 0.36));
 }
 
 .plate-cn-sub {
