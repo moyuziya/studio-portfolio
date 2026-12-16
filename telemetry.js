@@ -178,7 +178,7 @@
       }
       return null;
     }
-    if (/(youtube\.com|youtu\.be|bilibili\.com|xiaohongshu\.com|tiktok\.com|x\.com|twitter\.com|github\.com)/.test(host)) {
+    if (/(^|\.)(youtube\.com|youtu\.be|bilibili\.com|xiaohongshu\.com|tiktok\.com|x\.com|twitter\.com|github\.com)$/.test(host)) {
       return { cta_type: "social", cta_label: host.replace(/^www\./, ""), cta_target: host + path.slice(0, 100) };
     }
     return null;
