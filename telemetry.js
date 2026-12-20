@@ -14,7 +14,7 @@
   window.__YUMO_TELEMETRY_INIT__ = true;
 
   // Populated automatically by opc-marketing-hub/telemetry_worker/deploy_worker.sh
-  const DEFAULT_ENDPOINT = "";
+  const DEFAULT_ENDPOINT = "https://yumo-site-telemetry.yumo-site-telemetry.workers.dev/collect";
 
   const NOTICE_COPY = {
     en: {
