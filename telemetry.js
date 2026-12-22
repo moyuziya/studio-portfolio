@@ -99,7 +99,7 @@
     p = p.replace(/\/{2,}/g, "/");
     if (p.endsWith("/index.html")) {
       p = p.slice(0, -10) || "/";
-    } else if (/\/(press|support|privacy|invite)\.html$/i.test(p)) {
+    } else if (/\/(press|support|privacy|invite|solutions)\.html$/i.test(p)) {
       p = p.replace(/\.html$/i, "/");
     }
     if (!p.endsWith("/") && !/\.[a-z0-9]{1,6}$/i.test(p)) {
