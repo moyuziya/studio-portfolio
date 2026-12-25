@@ -426,6 +426,68 @@
           "platform_pill": "iOS / Steam 上架籌備中"
         }
       }
+    },
+    {
+      "slug": "yumo-playables",
+      "order": 5,
+      "kind": "game",
+      "status": "live",
+      "official_site_url": "https://moyuziya.github.io/play/",
+      "press_kit_url": "https://moyuziya.github.io/play/press/",
+      "accent": "#e88838",
+      "media": {
+        "icon": "assets/yumo-playables-icon.webp",
+        "banner_primary": "assets/yumo-playables-banner.webp",
+        "scene_preview": "assets/yumo-playables-banner.webp"
+      },
+      "platforms": {
+        "web": {
+          "status": "live",
+          "url": "https://moyuziya.github.io/play/"
+        }
+      },
+      "locales": {
+        "zh-Hans": {
+          "name": "《墨羽每日互动小游戏》Playables",
+          "short_name": "每日互动小游戏",
+          "genre": "零下载浏览器轻互动游乐场 × 每日上新",
+          "tagline": "点开即玩、无需下载！每日上新 60 秒指尖解压与精准挑战（含《一刀分一半》30 种圣诞跨年随机切割与可晒图鉴定小票）。",
+          "scene_caption": "纯离线 HTML5 Canvas + 真实解压音效，同步登陆抖音、小红书、B站与网页游乐场。",
+          "platform_pill": "网页免费即玩"
+        },
+        "en": {
+          "name": "YU MO Daily Playables Arcade",
+          "short_name": "YU MO Playables",
+          "genre": "Zero-Download Instant Browser Micro-Games",
+          "tagline": "Tap and play in 1 second! Fresh 60-second tactile micro-games daily — starting with 50/50 Split (30 festive & ASMR cuts + shareable receipts).",
+          "scene_caption": "Pure offline HTML5 Canvas + procedural Web Audio with seasonal drops and instant dares.",
+          "platform_pill": "Play Free on Web"
+        },
+        "ko": {
+          "name": "YU MO 일일 미니게임 아케이드",
+          "short_name": "YU MO Playables",
+          "genre": "설치 없는 60초 브라우저 미니게임 아케이드",
+          "tagline": "설치 없이 1초 만에 바로 플레이! 매일 새롭게 공개되는 60초 손맛 챌린지(50/50 Split 등)와 공유용 점수 영수증.",
+          "scene_caption": "순수 HTML5 Canvas와 프로시저럴 사운드로 완성한 무료 웹 아케이드.",
+          "platform_pill": "웹 무료 플레이"
+        },
+        "ja": {
+          "name": "YU MO 毎日ミニゲーム広場",
+          "short_name": "YU MO Playables",
+          "genre": "ダウンロード不要の60秒ブラウザゲーム集",
+          "tagline": "ワンタップで即スタート！『50/50 Split』など毎日新作の60秒ミニゲームとシェアしたくなるスコアシートを無料公開。",
+          "scene_caption": "HTML5 Canvas＋触覚サウンドの完全無料ブラウザアーケード。",
+          "platform_pill": "Webで無料プレイ"
+        },
+        "zh-Hant": {
+          "name": "《墨羽每日互動小遊戲》Playables",
+          "short_name": "每日互動小遊戲",
+          "genre": "免下載瀏覽器輕互動遊樂場 × 每日上新",
+          "tagline": "點開即玩、免下載！每日上新 60 秒指尖解壓與精準挑戰（含《一刀分一半》30 種聖誕跨年隨機切割與可曬圖鑑定小票）。",
+          "scene_caption": "純離線 HTML5 Canvas + 真實解壓音效，全平台同步更新。",
+          "platform_pill": "網頁免費即玩"
+        }
+      }
     }
   ]
 }

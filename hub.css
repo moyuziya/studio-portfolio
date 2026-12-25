@@ -1210,6 +1210,73 @@ html:not([lang="zh-Hans"]):not([lang="zh-Hant"]) .bilingual-lockup {
   color: var(--ink-muted);
 }
 
+/* ==================== ACT 4.2: DAILY PLAYABLES ARCADE ==================== */
+.playables-section {
+  position: relative;
+  padding: 28px 0 68px;
+  scroll-margin-top: 72px;
+}
+
+.playables-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px 32px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(230, 193, 120, 0.1), rgba(255, 130, 62, 0.05) 55%, rgba(255, 255, 255, 0.025));
+  border: 1px solid rgba(230, 193, 120, 0.3);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.38);
+}
+
+.playables-desc {
+  margin-top: 12px;
+  color: var(--ink-muted);
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+.playables-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.playables-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.playables-visual {
+  display: block;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(230, 193, 120, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.playables-visual:hover {
+  transform: translateY(-3px);
+  border-color: rgba(230, 193, 120, 0.65);
+}
+
+.playables-visual img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 860px) {
+  .playables-card {
+    grid-template-columns: 1fr;
+    padding: 22px 18px;
+  }
+}
+
 /* ==================== ACT 4.5: DESENSITIZED SOLUTIONS SHOWCASE ==================== */
 .solutions-section {
   padding-top: 28px;
