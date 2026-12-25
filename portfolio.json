@@ -451,15 +451,15 @@
           "name": "《墨羽每日互动小游戏》Playables",
           "short_name": "每日互动小游戏",
           "genre": "零下载浏览器轻互动游乐场 × 每日上新",
-          "tagline": "点开即玩、无需下载！每日上新 60 秒指尖解压与精准挑战（含《一刀分一半》30 种圣诞跨年随机切割与可晒图鉴定小票）。",
-          "scene_caption": "纯离线 HTML5 Canvas + 真实解压音效，同步登陆抖音、小红书、B站与网页游乐场。",
+          "tagline": "点开即玩、无需下载！收录《热歌秒弹琴》《一刀分一半》《童年水机套圈》与每日持续上新的水墨肉鸽、技能五子棋等免费轻互动游戏。",
+          "scene_caption": "纯离线 HTML5 Canvas + 真实合成音效与排行榜，同步登陆抖音、小红书、B站与网页游乐场。",
           "platform_pill": "网页免费即玩"
         },
         "en": {
           "name": "YU MO Daily Playables Arcade",
           "short_name": "YU MO Playables",
           "genre": "Zero-Download Instant Browser Micro-Games",
-          "tagline": "Tap and play in 1 second! Fresh 60-second tactile micro-games daily — starting with 50/50 Split (30 festive & ASMR cuts + shareable receipts).",
+          "tagline": "Tap and play in 1 second! Play Viral Piano Rush, 50/50 Split, Aqua Ring Toss '99, and fresh daily browser micro-games with instant score receipts.",
           "scene_caption": "Pure offline HTML5 Canvas + procedural Web Audio with seasonal drops and instant dares.",
           "platform_pill": "Play Free on Web"
         },
@@ -467,7 +467,7 @@
           "name": "YU MO 일일 미니게임 아케이드",
           "short_name": "YU MO Playables",
           "genre": "설치 없는 60초 브라우저 미니게임 아케이드",
-          "tagline": "설치 없이 1초 만에 바로 플레이! 매일 새롭게 공개되는 60초 손맛 챌린지(50/50 Split 등)와 공유용 점수 영수증.",
+          "tagline": "설치 없이 1초 만에 바로 플레이! Viral Piano Rush, 50/50 Split, Aqua Ring Toss '99 등 매일 신작 브라우저 미니게임 무료 공개.",
           "scene_caption": "순수 HTML5 Canvas와 프로시저럴 사운드로 완성한 무료 웹 아케이드.",
           "platform_pill": "웹 무료 플레이"
         },
@@ -475,7 +475,7 @@
           "name": "YU MO 毎日ミニゲーム広場",
           "short_name": "YU MO Playables",
           "genre": "ダウンロード不要の60秒ブラウザゲーム集",
-          "tagline": "ワンタップで即スタート！『50/50 Split』など毎日新作の60秒ミニゲームとシェアしたくなるスコアシートを無料公開。",
+          "tagline": "ワンタップで即スタート！『Viral Piano Rush』『50/50 Split』『Aqua Ring Toss '99』など毎日新作ミニゲームを無料公開。",
           "scene_caption": "HTML5 Canvas＋触覚サウンドの完全無料ブラウザアーケード。",
           "platform_pill": "Webで無料プレイ"
         },
@@ -483,8 +483,8 @@
           "name": "《墨羽每日互動小遊戲》Playables",
           "short_name": "每日互動小遊戲",
           "genre": "免下載瀏覽器輕互動遊樂場 × 每日上新",
-          "tagline": "點開即玩、免下載！每日上新 60 秒指尖解壓與精準挑戰（含《一刀分一半》30 種聖誕跨年隨機切割與可曬圖鑑定小票）。",
-          "scene_caption": "純離線 HTML5 Canvas + 真實解壓音效，全平台同步更新。",
+          "tagline": "點開即玩、免下載！收錄《熱歌秒彈琴》《一刀分一半》《童年水機套圈》與每日上新的免費互動小遊戲及可曬圖成績單。",
+          "scene_caption": "純離線 HTML5 Canvas + 真實合成音效，全平台同步更新。",
           "platform_pill": "網頁免費即玩"
         }
       }

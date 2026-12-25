@@ -130,7 +130,10 @@
       play_tag1: "免下载点开即玩",
       play_tag2: "每日更新 · 节庆自动轮换",
       play_cta_primary: "进入免费互动试玩大厅",
-      play_cta_featured: "立即试玩 #001《一刀分一半》",
+      play_cta_featured: "立即试玩最新《热歌秒弹琴》",
+      play_live_heading: "在线互动小游戏列表 · 与游乐场实时同步",
+      play_live_count: "{n} 款在线即玩",
+      play_card_cta: "点开即玩 →",
       sol_eyebrow: "ENTERPRISE AI-NATIVE TRANSFORMATION · 企业级 AI 原生转型与系统重构",
       sol_title: "承接完整企业级 AI 原生转型——六大核心改造实景与量化成果",
       sol_sub: "我们能主导完成整个企业级的 AI 原生转型与业务系统重构：覆盖人才招聘、供应链调度结算、法务合同与财务审批风控、渠道门店运营、数字员工治理与出海增长。下方为真实落地架构的脱敏实景界面（客户与敏感字段已按 NDA 局部模糊），并附各维度可量化改造成效。",
@@ -351,7 +354,10 @@
       play_tag1: "Zero Downloads · Instant Play",
       play_tag2: "Daily Drops · Seasonal Editions",
       play_cta_primary: "Enter Playables Arcade",
-      play_cta_featured: "Play #001: 50/50 Split",
+      play_cta_featured: "Play Latest: Viral Piano Rush",
+      play_live_heading: "LIVE INSTANT PLAYABLES · AUTO-SYNCED",
+      play_live_count: "{n} Playables Live",
+      play_card_cta: "Play Now →",
       sol_eyebrow: "ENTERPRISE AI-NATIVE TRANSFORMATION · PROVEN REFACTORING CASES",
       sol_title: "Full Enterprise AI-Native Transformation — Real Interfaces, Quantified Impact.",
       sol_sub: "We architect and ship end-to-end corporate AI-native transformations across talent, supply chain, legal & finance compliance, retail channels, and executive governance. Every UI capture below is an NDA-redacted architectural interface protecting client identity while showcasing real system depth and multi-dimensional ROI.",
@@ -572,7 +578,10 @@
       play_tag1: "설치 제로 · 즉시 플레이",
       play_tag2: "매일 신작 · 시즌 자동 교체",
       play_cta_primary: "무료 미니게임 아케이드 입장",
-      play_cta_featured: "#001 50/50 Split 바로 플레이",
+      play_cta_featured: "최신작 Viral Piano Rush 플레이",
+      play_live_heading: "실시간 브라우저 미니게임 · 자동 동기화",
+      play_live_count: "{n}종 바로 플레이",
+      play_card_cta: "바로 플레이 →",
       sol_eyebrow: "ENTERPRISE AI-NATIVE TRANSFORMATION · 기업급 AI 네이티브 전환 사례",
       sol_title: "기업급 AI 네이티브 전면 전환 — 실화면 증거와 다차원 성과",
       sol_sub: "채용·물류 정산·법무 계약 및 재무 결재 감사·가맹 운영·디지털 직원 거버넌스까지 기업 핵심 영역을 통째로 AI 네이티브로 재구축합니다. 아래 화면은 고객사 민감 항목만 NDA 기준에 맞춰 부분 블러 처리한 실전 UI와 정량 성과입니다.",
@@ -793,7 +802,10 @@
       play_tag1: "ダウンロード不要・即プレイ",
       play_tag2: "毎日更新・季節限定パック",
       play_cta_primary: "無料ミニゲーム広場へ",
-      play_cta_featured: "#001『50/50 Split』を遊ぶ",
+      play_cta_featured: "最新作『Viral Piano Rush』を遊ぶ",
+      play_live_heading: "公開中ミニゲーム一覧・自動同期",
+      play_live_count: "{n}作 公開中",
+      play_card_cta: "今すぐ遊ぶ →",
       sol_eyebrow: "ENTERPRISE AI-NATIVE TRANSFORMATION · 企業AIネイティブ変革事例",
       sol_title: "企業規模のAIネイティブ変革——実画面と4次元の導入成果",
       sol_sub: "採用・物流精算・法務契約＆財務審査・店舗運営・デジタル社員統制まで、企業の中核業務を丸ごとAIネイティブへ刷新します。下記は機密項目のみNDA基準でぼかし処理した実画面と定量成果です。",
@@ -1014,7 +1026,10 @@
       play_tag1: "免下載點開即玩",
       play_tag2: "每日更新 · 節慶自動輪換",
       play_cta_primary: "進入免費互動試玩大廳",
-      play_cta_featured: "立即試玩 #001《一刀分一半》",
+      play_cta_featured: "立即試玩最新《熱歌秒彈琴》",
+      play_live_heading: "線上互動小遊戲列表 · 與遊樂場即時同步",
+      play_live_count: "{n} 款線上即玩",
+      play_card_cta: "點開即玩 →",
       sol_eyebrow: "ENTERPRISE AI-NATIVE TRANSFORMATION · 企業級 AI 原生轉型與系統重構",
       sol_title: "承接完整企業級 AI 原生轉型——六大核心改造實景與量化成果",
       sol_sub: "我們能主導完成整個企業級的 AI 原生轉型與系統重構：涵蓋人才招募、供應鏈調度結算、法務合約與財務簽核風控、通路門市營運、數位員工治理與出海成長。下方皆為去識別實景架構介面（客戶與敏感欄位已依 NDA 局部模糊），並附各維度可量化改造成效。",
@@ -1350,6 +1365,7 @@
 
     updateDynamicCounts();
     updateAudioUi();
+    renderLivePlayables();
 
     if (persist) {
       try { localStorage.setItem(STORAGE_KEY, currentLang); } catch (_) {}
@@ -1627,8 +1643,152 @@
     }
   }
 
+  var PLAY_ORIGIN = "https://moyuziya.github.io/play/";
+  var FALLBACK_PLAYABLES = [
+    {
+      slug: "20261225-viral-piano",
+      title_cn: "热歌秒弹琴",
+      title_en: "Viral Piano Rush",
+      hook_cn: "16首爆款流行热歌副歌（晴天/孤勇者/起风了/青花瓷/赤伶/大鱼等）搬进黑白键！3秒带入接棒、点歌台与跟弹练琴。",
+      hook_en: "Play 16 iconic hit piano drops on glowing keys! Daily global song, 3s chord lead-in, songbook, loop drill & wait-mode.",
+      tag_cn: "热歌钢琴挑战",
+      tag_en: "Piano Rhythm",
+      cover: "./assets/viral-piano-cover.webp",
+      gradient: "linear-gradient(135deg,#2d1e4a,#10142a)",
+      url_cn: "./play/20261225-viral-piano-cn/index.html",
+      url_en: "./play/20261225-viral-piano-en/index.html"
+    },
+    {
+      slug: "20261225-split-5050",
+      title_cn: "一刀分一半",
+      title_en: "50/50 Split",
+      hook_cn: "30种圣诞跨年与解压美味，今日全网同题5关+全黑盲切，0.01%真实面积实测出鉴定小票。",
+      hook_en: "30 festive & ASMR shapes, 5 cuts every run! 0.01% area scan + blackout finale expose if you're surgical or a pie thief.",
+      tag_cn: "几何手感挑战",
+      tag_en: "Precision Toy",
+      cover: "./assets/split-5050-cover.webp",
+      gradient: "linear-gradient(135deg,#6b3a22,#241510)",
+      url_cn: "./play/20261225-split-5050-cn/index.html",
+      url_en: "./play/20261225-split-5050-en/index.html"
+    },
+    {
+      slug: "20261225-aqua-rings",
+      title_cn: "童年水机套圈",
+      title_en: "Aqua Ring Toss '99",
+      hook_cn: "双拇指狂按水柱把8个圈全套上针，圣诞跨年雪球/透明紫水机/吨吨杯3款皮肤，30秒测手速！",
+      hook_en: "Peak 90s core memory unlocked! Mash L/R water jets to hook all 8 rings in 30s across 3 tactile shells.",
+      tag_cn: "复古物理手感",
+      tag_en: "90s Water Toy",
+      cover: "./assets/aqua-rings-cover.webp",
+      gradient: "linear-gradient(135deg,#261c58,#101c3a)",
+      url_cn: "./play/20261225-aqua-rings-cn/index.html",
+      url_en: "./play/20261225-aqua-rings-en/index.html"
+    }
+  ];
+  var livePlayables = FALLBACK_PLAYABLES.slice();
+
+  function resolvePlayUrl(rel) {
+    if (!rel) return PLAY_ORIGIN;
+    if (/^https?:\/\//i.test(rel)) return rel;
+    return PLAY_ORIGIN + rel.replace(/^\.\//, "");
+  }
+
+  function renderLivePlayables() {
+    var grid = document.getElementById("live-playables-grid");
+    if (!grid) return;
+    var d = dict();
+    var useCn = currentLang === "zh-Hans" || currentLang === "zh-Hant";
+    var list = (Array.isArray(livePlayables) && livePlayables.length) ? livePlayables : FALLBACK_PLAYABLES;
+
+    var countEl = document.getElementById("playables-live-count");
+    if (countEl && d.play_live_count) {
+      countEl.textContent = d.play_live_count.replace("{n}", String(list.length));
+    }
+
+    var latest = list[0];
+    var featBtn = document.getElementById("play-cta-featured");
+    if (featBtn && latest) {
+      var latestTitle = useCn ? (latest.title_cn || latest.title_en) : (latest.title_en || latest.title_cn);
+      featBtn.href = resolvePlayUrl(useCn ? latest.url_cn : latest.url_en);
+      if (useCn) {
+        featBtn.textContent = (currentLang === "zh-Hant" ? "立即試玩最新《" : "立即试玩最新《") + latestTitle + "》";
+      } else if (currentLang === "ja") {
+        featBtn.textContent = "最新作『" + latestTitle + "』を遊ぶ";
+      } else if (currentLang === "ko") {
+        featBtn.textContent = "최신작 " + latestTitle + " 플레이";
+      } else {
+        featBtn.textContent = "Play Latest: " + latestTitle;
+      }
+    }
+
+    grid.innerHTML = "";
+    list.slice(0, 6).forEach(function (g) {
+      var a = document.createElement("a");
+      a.className = "playable-mini-card";
+      a.href = resolvePlayUrl(useCn ? g.url_cn : g.url_en);
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.setAttribute("data-sfx", "click");
+
+      var cover = document.createElement("div");
+      cover.className = "playable-mini-cover";
+      if (g.gradient) cover.style.background = g.gradient;
+      if (g.cover) {
+        var img = document.createElement("img");
+        img.src = resolvePlayUrl(g.cover);
+        img.alt = useCn ? (g.title_cn || g.title_en) : (g.title_en || g.title_cn);
+        img.loading = "lazy";
+        img.decoding = "async";
+        cover.appendChild(img);
+      }
+      var badge = document.createElement("span");
+      badge.className = "playable-mini-badge";
+      badge.textContent = useCn ? (g.tag_cn || g.tag_en || "互动游戏") : (g.tag_en || g.tag_cn || "Playable");
+      cover.appendChild(badge);
+
+      var body = document.createElement("div");
+      body.className = "playable-mini-body";
+      var h3 = document.createElement("h3");
+      h3.className = "playable-mini-title";
+      h3.textContent = useCn ? (g.title_cn || g.title_en) : (g.title_en || g.title_cn);
+      var p = document.createElement("p");
+      p.className = "playable-mini-hook";
+      p.textContent = useCn ? (g.hook_cn || g.hook_en || "") : (g.hook_en || g.hook_cn || "");
+      var cta = document.createElement("span");
+      cta.className = "playable-mini-cta";
+      cta.textContent = d.play_card_cta || "Play Now →";
+
+      body.appendChild(h3);
+      body.appendChild(p);
+      body.appendChild(cta);
+      a.appendChild(cover);
+      a.appendChild(body);
+      grid.appendChild(a);
+    });
+  }
+
+  function loadLivePlayablesManifest() {
+    renderLivePlayables();
+    if (Array.isArray(window.YUMO_GAMES) && window.YUMO_GAMES.length) {
+      livePlayables = window.YUMO_GAMES.slice();
+      renderLivePlayables();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = PLAY_ORIGIN + "games-manifest.js?t=" + Math.floor(Date.now() / 60000);
+    s.async = true;
+    s.onload = function () {
+      if (Array.isArray(window.YUMO_GAMES) && window.YUMO_GAMES.length) {
+        livePlayables = window.YUMO_GAMES.slice();
+        renderLivePlayables();
+      }
+    };
+    document.head.appendChild(s);
+  }
+
   function boot() {
     applyLanguage(detectLang(), false);
+    loadLivePlayablesManifest();
     initInteractions();
     initAtelierCanvas();
   }
