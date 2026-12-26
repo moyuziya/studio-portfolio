@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "registry_id": "STUDIO-PORTFOLIO-REGISTRY-01",
   "hub_base_url": "https://moyuziya.github.io/studio-portfolio",
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-26",
   "studio": {
     "id": "yumo-ai-lab",
     "cn_name": "墨羽AI工作室",
@@ -448,46 +448,47 @@
       },
       "locales": {
         "zh-Hans": {
-          "name": "《墨羽每日互动小游戏》Playables",
-          "short_name": "每日互动小游戏",
-          "genre": "零下载浏览器轻互动游乐场 × 每日上新",
-          "tagline": "点开即玩、无需下载！收录《热歌秒弹琴》《一刀分一半》《童年水机套圈》与每日持续上新的水墨肉鸽、技能五子棋等免费轻互动游戏。",
-          "scene_caption": "纯离线 HTML5 Canvas + 真实合成音效与排行榜，同步登陆抖音、小红书、B站与网页游乐场。",
-          "platform_pill": "网页免费即玩"
+          "name": "《墨羽每日互动小游戏》Playables（7款神作）",
+          "short_name": "互动小游戏 · 7款",
+          "genre": "零下载全平台神作级互动游乐场 × 持续上新",
+          "tagline": "点开即玩、无需下载！已收录《百味人生》《技能五子棋（双人乱斗+榜一攻擂）》《剑匣渡劫》《热歌秒弹琴》《无字母盲打》《一刀分一半》《童年水机套圈》共 7 款全平台互动神作。",
+          "scene_caption": "纯离线 HTML5 Canvas + 真实物理声效与双人对战，同步登陆小红书、B站、抖音与网页游乐场。",
+          "platform_pill": "7款免费即玩"
         },
         "en": {
-          "name": "YU MO Daily Playables Arcade",
-          "short_name": "YU MO Playables",
+          "name": "YU MO Playables Arcade (7 Handcrafted Games)",
+          "short_name": "Playables · 7 Games",
           "genre": "Zero-Download Instant Browser Micro-Games",
-          "tagline": "Tap and play in 1 second! Play Viral Piano Rush, 50/50 Split, Aqua Ring Toss '99, and fresh daily browser micro-games with instant score receipts.",
-          "scene_caption": "Pure offline HTML5 Canvas + procedural Web Audio with seasonal drops and instant dares.",
-          "platform_pill": "Play Free on Web"
+          "tagline": "Tap and play in 1 second! 7 certified instant-play games: Life Unfolded Dynasty, Arcane Gomoku (2P Brawl & #1 Boss), Bladefall Xianxia, Viral Piano, Blind Keycaps, 50/50 Cut, and Aqua Rings.",
+          "scene_caption": "Pure offline HTML5 Canvas + procedural Web Audio, notch-safe mobile UX, and shareable receipts.",
+          "platform_pill": "7 Free Web Games"
         },
         "ko": {
-          "name": "YU MO 일일 미니게임 아케이드",
-          "short_name": "YU MO Playables",
+          "name": "YU MO 미니게임 아케이드 (7종 무료)",
+          "short_name": "미니게임 · 7종",
           "genre": "설치 없는 60초 브라우저 미니게임 아케이드",
-          "tagline": "설치 없이 1초 만에 바로 플레이! Viral Piano Rush, 50/50 Split, Aqua Ring Toss '99 등 매일 신작 브라우저 미니게임 무료 공개.",
+          "tagline": "설치 없이 1초 만에 바로 플레이! 인생 시뮬레이터, 2인 스킬 오목, 선협 검무, 바이럴 피아노, 무각인 타자 등 7종의 프리미엄 웹 미니게임을 무료로 즐기세요.",
           "scene_caption": "순수 HTML5 Canvas와 프로시저럴 사운드로 완성한 무료 웹 아케이드.",
-          "platform_pill": "웹 무료 플레이"
+          "platform_pill": "7종 웹 무료 플레이"
         },
         "ja": {
-          "name": "YU MO 毎日ミニゲーム広場",
-          "short_name": "YU MO Playables",
-          "genre": "ダウンロード不要の60秒ブラウザゲーム集",
-          "tagline": "ワンタップで即スタート！『Viral Piano Rush』『50/50 Split』『Aqua Ring Toss '99』など毎日新作ミニゲームを無料公開。",
+          "name": "YU MO 毎日ミニゲーム広場（全7作無料）",
+          "short_name": "ミニゲーム · 7作",
+          "genre": "ダウンロード不要のブラウザゲーム集",
+          "tagline": "ワンタップで即スタート！人生シミュレーター、2人対戦スキル五目並べ、仙侠ローグライク、人気ピアノ、無刻印ブラインドタイピングなど全7作を無料公開中。",
           "scene_caption": "HTML5 Canvas＋触覚サウンドの完全無料ブラウザアーケード。",
-          "platform_pill": "Webで無料プレイ"
+          "platform_pill": "全7作 Web無料"
         },
         "zh-Hant": {
-          "name": "《墨羽每日互動小遊戲》Playables",
-          "short_name": "每日互動小遊戲",
-          "genre": "免下載瀏覽器輕互動遊樂場 × 每日上新",
-          "tagline": "點開即玩、免下載！收錄《熱歌秒彈琴》《一刀分一半》《童年水機套圈》與每日上新的免費互動小遊戲及可曬圖成績單。",
-          "scene_caption": "純離線 HTML5 Canvas + 真實合成音效，全平台同步更新。",
-          "platform_pill": "網頁免費即玩"
+          "name": "《墨羽每日互動小遊戲》Playables（7款神作）",
+          "short_name": "互動小遊戲 · 7款",
+          "genre": "免下載全平台神作級互動遊樂場 × 持續上新",
+          "tagline": "點開即玩、免下載！已收錄《百味人生》《技能五子棋（雙人亂鬥+榜一攻擂）》《劍匣渡劫》《熱歌秒彈琴》《無字母盲打》《一刀分一半》《童年水機套圈》共 7 款免費互動小遊戲。",
+          "scene_caption": "純離線 HTML5 Canvas + 真實物理音效與雙人對戰，全平台同步更新。",
+          "platform_pill": "7款網頁免費即玩"
         }
-      }
+      },
+      "playables_count": 7
     }
   ]
 }

@@ -1645,46 +1645,112 @@
 
   var PLAY_ORIGIN = "https://moyuziya.github.io/play/";
   var FALLBACK_PLAYABLES = [
-    {
-      slug: "20261225-viral-piano",
-      title_cn: "热歌秒弹琴",
-      title_en: "Viral Piano Rush",
-      hook_cn: "16首爆款流行热歌副歌（晴天/孤勇者/起风了/青花瓷/赤伶/大鱼等）搬进黑白键！3秒带入接棒、点歌台与跟弹练琴。",
-      hook_en: "Play 16 iconic hit piano drops on glowing keys! Daily global song, 3s chord lead-in, songbook, loop drill & wait-mode.",
-      tag_cn: "热歌钢琴挑战",
-      tag_en: "Piano Rhythm",
-      cover: "./assets/viral-piano-cover.webp",
-      gradient: "linear-gradient(135deg,#2d1e4a,#10142a)",
-      url_cn: "./play/20261225-viral-piano-cn/index.html",
-      url_en: "./play/20261225-viral-piano-en/index.html"
-    },
-    {
-      slug: "20261225-split-5050",
-      title_cn: "一刀分一半",
-      title_en: "50/50 Split",
-      hook_cn: "30种圣诞跨年与解压美味，今日全网同题5关+全黑盲切，0.01%真实面积实测出鉴定小票。",
-      hook_en: "30 festive & ASMR shapes, 5 cuts every run! 0.01% area scan + blackout finale expose if you're surgical or a pie thief.",
-      tag_cn: "几何手感挑战",
-      tag_en: "Precision Toy",
-      cover: "./assets/split-5050-cover.webp",
-      gradient: "linear-gradient(135deg,#6b3a22,#241510)",
-      url_cn: "./play/20261225-split-5050-cn/index.html",
-      url_en: "./play/20261225-split-5050-en/index.html"
-    },
-    {
-      slug: "20261225-aqua-rings",
-      title_cn: "童年水机套圈",
-      title_en: "Aqua Ring Toss '99",
-      hook_cn: "双拇指狂按水柱把8个圈全套上针，圣诞跨年雪球/透明紫水机/吨吨杯3款皮肤，30秒测手速！",
-      hook_en: "Peak 90s core memory unlocked! Mash L/R water jets to hook all 8 rings in 30s across 3 tactile shells.",
-      tag_cn: "复古物理手感",
-      tag_en: "90s Water Toy",
-      cover: "./assets/aqua-rings-cover.webp",
-      gradient: "linear-gradient(135deg,#261c58,#101c3a)",
-      url_cn: "./play/20261225-aqua-rings-cn/index.html",
-      url_en: "./play/20261225-aqua-rings-en/index.html"
-    }
-  ];
+  {
+    "slug": "20261226-life-simulator",
+    "date": "2026-12-26",
+    "slot": "20:00",
+    "title_cn": "百味人生：命运档案",
+    "title_en": "Life Unfolded: Dynasty",
+    "hook_cn": "五代世家血脉传承、六十张天命塔罗、八大人生轨道（含隐藏修仙飞升、火星远征、殿堂乐圣与大漠考古）与四十个传奇结局图鉴，一卷读尽百年悲欢！",
+    "hook_en": "Hand-painted 5-era Dynasty Life Simulator! Draft from 60 Tarot Talents, refine 6 Ancestral Heirlooms across generations, explore 8 career & secret tracks, and collect all 40 legendary endings.",
+    "tag_cn": "五代60塔罗40结局",
+    "tag_en": "Dynasty Life Sim",
+    "cover": "./assets/life-simulator-cover.webp",
+    "gradient": "linear-gradient(135deg,#382515,#100e17)",
+    "url_cn": "./play/20261226-life-simulator-cn/index.html",
+    "url_en": "./play/20261226-life-simulator-en/index.html"
+  },
+  {
+    "slug": "20261225-l4-arcane-gomoku",
+    "date": "2026-12-26",
+    "slot": "20:00",
+    "title_cn": "技能五子棋：双人乱斗 · 棋圣破局",
+    "title_en": "Arcane Gomoku: 2P Brawl & Trials",
+    "hook_cn": "全新支持同屏双人技能乱斗（黑1气白2气公平贴气）与全服榜一攻擂（双镇殿封格）！更有十二重宗师擂台、五十重必杀残局塔与传世名盘收藏，飞沙走石偷梁换柱掀翻全场！",
+    "hook_en": "Now with 2P Pass-and-Play Arcane Brawl (balanced 1 vs 2 Qi komi) & #1 Champion Boss Arena! Plus 12 Grandmaster Trials, 50-Stage Endgame Tower, and 4 luxury wooden/jade boards.",
+    "tag_cn": "双人乱斗·榜一攻擂",
+    "tag_en": "2P Brawl · #1 Boss",
+    "cover": "./assets/l4-gomoku-cover.webp",
+    "gradient": "linear-gradient(135deg,#2c1e14,#b68342)",
+    "url_cn": "./play/20261225-l4-arcane-gomoku-cn/index.html",
+    "url_en": "./play/20261225-l4-arcane-gomoku-en/index.html"
+  },
+  {
+    "slug": "20261225-l3-bladefall-xianxia",
+    "date": "2026-12-26",
+    "slot": "20:00",
+    "title_cn": "剑匣渡劫 · 万界飞升",
+    "title_en": "Bladefall: 5 Realms",
+    "hook_cn": "一匣藏万剑，五界问长生！瞬闪破招反斩五界妖王，回炉三合铸就仙品红武，二十五重天与百层无尽魔塔任你问剑！",
+    "hook_en": "One casket holds ten thousand blades. Parry dragon lightning, fuse Immortal Red swords, and conquer 25 Ascension tiers plus a 100-Floor Abyss!",
+    "tag_cn": "25重天百层魔塔",
+    "tag_en": "Xianxia Roguelike",
+    "cover": "./assets/l3-bladefall-cover.webp",
+    "gradient": "linear-gradient(135deg,#17363e,#061117)",
+    "url_cn": "./play/20261225-l3-bladefall-xianxia-cn/index.html",
+    "url_en": "./play/20261225-l3-bladefall-xianxia-en/index.html"
+  },
+  {
+    "slug": "20261225-viral-piano",
+    "date": "2026-12-25",
+    "slot": "20:00",
+    "title_cn": "热歌秒弹琴：殿堂巡演",
+    "title_en": "Viral Piano: Grand Tour",
+    "hook_cn": "30首全网爆款热歌副歌、90套三档谱面（标准/1.25x疾风/幽灵盲弹）、无尽串烧马拉松、5款实录琴音与4座音乐厅实景舞台！短音轻点、长条按住真实延音！",
+    "hook_en": "30 viral piano hooks across 90 mastery charts (Beat 1.0x, Turbo 1.25x, Ghost Pro fade), Endless Medley Marathon, 5 real-time sustain timbres, and 4 live concert stages!",
+    "tag_cn": "30热歌90谱面",
+    "tag_en": "Sustain Piano",
+    "cover": "./assets/viral-piano-cover.webp",
+    "gradient": "linear-gradient(135deg,#2d1e4a,#10142a)",
+    "url_cn": "./play/20261225-viral-piano-cn/index.html",
+    "url_en": "./play/20261225-viral-piano-en/index.html"
+  },
+  {
+    "slug": "20261226-blind-typing",
+    "date": "2026-12-26",
+    "slot": "20:00",
+    "title_cn": "无字母盲打键盘：客制化大师",
+    "title_en": "Blind Keycaps: Custom Lab",
+    "hook_cn": "把26键和9键字母全擦掉！10大主题章节300词库、60星双模式收集、3心无尽盲打生存，更有12款客制化键帽主题与12种真实机械轴体键音！",
+    "hook_en": "Every letter erased! Conquer 10 chapters (300 prompts, 60 Mastery Stars across QWERTY & T9), Endless Survival, 12 custom keycap themes, and 12 procedural ASMR switches!",
+    "tag_cn": "300词12款轴体",
+    "tag_en": "Blind Keycap Lab",
+    "cover": "./assets/blind-typing-cover.webp",
+    "gradient": "linear-gradient(135deg,#192334,#0b1018)",
+    "url_cn": "./play/20261226-blind-typing-cn/index.html",
+    "url_en": "./play/20261226-blind-typing-en/index.html"
+  },
+  {
+    "slug": "20261225-split-5050",
+    "date": "2026-12-25",
+    "slot": "20:00",
+    "title_cn": "一刀分一半：三星刀神",
+    "title_en": "50/50 Cut: Grand Chef",
+    "hook_cn": "30道圣诞跨年、深夜日料与脆皮香皂（90★主厨工坊）+ 6把传奇名刀 + 6块大师砧板 + 3心无尽刀神连切与银罩全黑盲切，0.01%真实面积实测，切完出热敏鉴定小票！",
+    "hook_en": "30 gourmet dishes (90★ Chef Atelier), 6 legendary blades, 6 studio boards, 3-heart Endless Ladder & blackout cloche trials. 0.01% area scan exposes surgical chefs vs pie thieves.",
+    "tag_cn": "30道菜90★刀神",
+    "tag_en": "Grand Chef 50/50",
+    "cover": "./assets/split-5050-cover.webp",
+    "gradient": "linear-gradient(135deg,#6b3a22,#241510)",
+    "url_cn": "./play/20261225-split-5050-cn/index.html",
+    "url_en": "./play/20261225-split-5050-en/index.html"
+  },
+  {
+    "slug": "20261225-aqua-rings",
+    "date": "2026-12-25",
+    "slot": "20:00",
+    "title_cn": "童年水机套圈：深海典藏",
+    "title_en": "Aqua Rings: Collector",
+    "hook_cn": "30关5大海底世界（90★深海典藏）+ 6款复古水机外壳 + 4套彩圈材质 + 5级水柱物理升级 + 3心无尽速通赛，真实水流涡旋与气泡手感，双指狂按测你的童年手速！",
+    "hook_en": "30 underwater diorama stages across 5 worlds (90★), 6 collectible handheld shells, 4 ring sets, 5 real hydro-jet upgrades & 3-heart Endless Speedrun Ladder with authentic vortex physics.",
+    "tag_cn": "30关深海90★",
+    "tag_en": "30-Stage Water Toy",
+    "cover": "./assets/aqua-rings-cover.webp",
+    "gradient": "linear-gradient(135deg,#261c58,#101c3a)",
+    "url_cn": "./play/20261225-aqua-rings-cn/index.html",
+    "url_en": "./play/20261225-aqua-rings-en/index.html"
+  }
+];
   var livePlayables = FALLBACK_PLAYABLES.slice();
 
   function resolvePlayUrl(rel) {
@@ -1722,7 +1788,7 @@
     }
 
     grid.innerHTML = "";
-    list.slice(0, 6).forEach(function (g) {
+    list.slice(0, 12).forEach(function (g) {
       var a = document.createElement("a");
       a.className = "playable-mini-card";
       a.href = resolvePlayUrl(useCn ? g.url_cn : g.url_en);
