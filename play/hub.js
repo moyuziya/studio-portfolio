@@ -752,6 +752,8 @@
         var playBtn = document.createElement("a");
         playBtn.className = "play-btn";
         playBtn.href = primaryHref;
+        playBtn.target = "_blank";
+        playBtn.rel = "noopener noreferrer";
         playBtn.textContent = t.playNow;
 
         var qrBtn = document.createElement("button");
@@ -765,6 +767,8 @@
         var altBtn = document.createElement("a");
         altBtn.className = "play-alt-btn";
         altBtn.href = altHref;
+        altBtn.target = "_blank";
+        altBtn.rel = "noopener noreferrer";
         altBtn.textContent = t.altLangBtn;
 
         ctaRow.appendChild(playBtn);

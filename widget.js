@@ -272,7 +272,7 @@
     var store = getStoreCta(work, lang, ui);
 
     var primaryBtn = isCurrent
-      ? '<a class="sp-btn sp-btn-ghost" href="' + esc(work.press_kit_url) + '">' + esc(ui.pressKit) + '</a>'
+      ? '<a class="sp-btn sp-btn-ghost" href="' + esc(work.press_kit_url) + '" target="_blank" rel="noopener noreferrer">' + esc(ui.pressKit) + '</a>'
       : '<a class="sp-btn sp-btn-primary" href="' + esc(work.official_site_url) + '" target="_blank" rel="noopener noreferrer">' + esc(ui.officialSite) + '</a>';
 
     var secondaryBtn = "";

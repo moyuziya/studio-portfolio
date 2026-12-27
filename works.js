@@ -572,6 +572,8 @@
     if (featBtn && latest) {
       var latestTitle = useCn ? (latest.title_cn || latest.title_en) : (latest.title_en || latest.title_cn);
       featBtn.href = resolvePlayUrl(useCn ? latest.url_cn : latest.url_en);
+      featBtn.target = "_blank";
+      featBtn.rel = "noopener noreferrer";
       if (useCn) {
         featBtn.textContent = (currentLang === "zh-Hant" ? "立即試玩最新《" : "立即试玩最新《") + latestTitle + "》";
       } else if (currentLang === "ja") {

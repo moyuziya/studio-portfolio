@@ -42,11 +42,15 @@
   var backA = document.createElement("a");
   backA.className = "yumo-hub-link yumo-hub-back";
   backA.href = hubHref;
+  backA.target = "_blank";
+  backA.rel = "noopener noreferrer";
   backA.textContent = isEn ? "← Arcade (" + GAMES.length + ")" : "← 游乐场大厅 (" + GAMES.length + "款)";
 
   var nextA = document.createElement("a");
   nextA.className = "yumo-hub-link yumo-hub-next";
   nextA.href = nextHref;
+  nextA.target = "_blank";
+  nextA.rel = "noopener noreferrer";
   nextA.textContent = isEn ? ("Next: " + nextGame.en + " ▶") : ("下一款：" + nextGame.cn + " ▶");
 
   bar.appendChild(backA);
