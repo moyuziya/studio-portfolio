@@ -816,34 +816,39 @@ button:focus-visible {
 }
 
 .sanc-actions {
-  display: -webkit-box;
-  display: flex;
-  flex-wrap: nowrap;
-  margin: 0 -3px;
-}
-
-.sanc-actions.has-4 {
-  flex-wrap: wrap;
-}
-
-.sanc-actions.has-4 .btn {
-  -webkit-box-flex: 0;
-  flex: 0 0 calc(50% - 4px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
 }
 
 .sanc-actions .btn {
-  -webkit-box-flex: 1;
-  flex: 1 1 0;
+  width: 100%;
   min-width: 0;
-  padding: 6px 4px;
+  padding: 8px 6px;
   font-size: 13px;
-  margin: 2px 2px;
+  margin: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .sanc-actions .btn .svg-ico {
-  margin-right: 3px;
+  margin-right: 4px;
+}
+
+body.is-desktop .sanc-actions {
+  display: -webkit-box;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+body.is-desktop .sanc-actions .btn {
+  -webkit-box-flex: 1;
+  flex: 1 1 0;
+  width: auto;
+  padding: 8px 10px;
 }
 
 /* ---------- Mobile Bottom Dock ---------- */

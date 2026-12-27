@@ -408,11 +408,7 @@
   }
 
   function countTamed() {
-    var n = 0, k;
-    for (k in profile.tamedStages) {
-      if (profile.tamedStages.hasOwnProperty(k) && profile.tamedStages[k]) n++;
-    }
-    return n;
+    return getTamedList().length;
   }
 
   function getTamedList() {

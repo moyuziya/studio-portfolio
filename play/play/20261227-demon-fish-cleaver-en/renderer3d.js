@@ -3727,34 +3727,51 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       drawCalls++;
 
-      /* 2. Grounded Riverbed Diorama ALONG THE BOTTOM (+Z = +2.35..+3.10) — ZERO floating props! */
-      var floorZ = 2.68;
+      /* 2. Grounded Riverbed Diorama ALONG THE BOTTOM (+Z = +2.15..+2.85) — visible cleanly above bottom dock! */
+      var floorZ = isLand ? 2.48 : 2.38;
       var boulders = [
-        [-spanX * 0.78, -0.15, floorZ - 0.18, 0.56, 0.30, 0.34, [0.22, 0.31, 0.29]],
-        [-spanX * 0.62, -0.22, floorZ + 0.02, 0.38, 0.22, 0.25, [0.29, 0.38, 0.31]],
-        [ spanX * 0.76, -0.15, floorZ - 0.16, 0.52, 0.28, 0.32, [0.24, 0.33, 0.31]],
-        [ spanX * 0.58, -0.22, floorZ + 0.05, 0.34, 0.20, 0.24, [0.34, 0.32, 0.26]]
+        [-spanX * 0.80, -0.15, floorZ - 0.16, 0.58, 0.30, 0.34, [0.22, 0.31, 0.29]],
+        [-spanX * 0.62, -0.22, floorZ + 0.04, 0.40, 0.22, 0.26, [0.29, 0.38, 0.31]],
+        [-spanX * 0.45, -0.24, floorZ + 0.12, 0.28, 0.16, 0.20, [0.34, 0.36, 0.30]],
+        [ spanX * 0.78, -0.15, floorZ - 0.14, 0.54, 0.28, 0.32, [0.24, 0.33, 0.31]],
+        [ spanX * 0.58, -0.22, floorZ + 0.06, 0.36, 0.20, 0.24, [0.34, 0.32, 0.26]],
+        [ spanX * 0.42, -0.24, floorZ + 0.14, 0.26, 0.15, 0.18, [0.26, 0.36, 0.32]]
       ];
       for (var br = 0; br < boulders.length; br++) {
         var b0 = boulders[br];
         emitSphere(b0[0], b0[1], b0[2], b0[3], b0[4], b0[5], 14, 10, b0[6], 0.42, 0.04, 0);
         /* Lush green moss cap along the TOP (-Z) face of each boulder */
-        emitSphere(b0[0], b0[1] + 0.06, b0[2] - b0[5] * 0.42, b0[3] * 0.74, b0[4] * 0.55, b0[5] * 0.38, 10, 6, [0.20, 0.56, 0.28], 0.35, 0, 0);
+        emitSphere(b0[0], b0[1] + 0.06, b0[2] - b0[5] * 0.42, b0[3] * 0.74, b0[4] * 0.55, b0[5] * 0.38, 10, 6, [0.20, 0.60, 0.30], 0.35, 0, 0);
       }
 
-      /* Sunken dark-walnut driftwood branch arching UP (-Z) from bottom-left riverbed! */
-      emitSmoothCurvedTube(-spanX * 0.58, -0.18, floorZ - 0.52, -PI * 0.36, 1.55, -0.24, 12, 8,
-        function (u) { return lerp(0.14, 0.045, u); },
-        function (u) { return [lerp(0.30, 0.22, u), lerp(0.20, 0.15, u), lerp(0.13, 0.10, u)]; }, 0.38);
+      /* Sunken dark-walnut driftwood branch arching UP (-Z) from bottom-left riverbed + warm coral sprig! */
+      emitSmoothCurvedTube(-spanX * 0.60, -0.16, floorZ - 0.56, -PI * 0.34, 1.65, -0.26, 12, 8,
+        function (u) { return lerp(0.14, 0.042, u); },
+        function (u) { return [lerp(0.32, 0.22, u), lerp(0.21, 0.15, u), lerp(0.13, 0.10, u)]; }, 0.38);
+      /* Warm coral anemone fan tucked by left rocks for rich color depth */
+      var coralColors = [[0.92, 0.42, 0.38], [0.96, 0.58, 0.42], [0.88, 0.34, 0.46]];
+      for (var cr = 0; cr < 5; cr++) {
+        var cAng = -PI * 0.5 + (cr - 2) * 0.26 + Math.sin(timeAcc * 1.8 + cr) * 0.06;
+        var cLen = 0.52 + (cr === 2 ? 0.14 : (cr % 2) * 0.08);
+        var cBaseX = -spanX * 0.74 + (cr - 2) * 0.06;
+        emitSmoothCurvedTube(
+          cBaseX + Math.cos(cAng) * cLen * 0.45, -0.10, (floorZ - 0.32) + Math.sin(cAng) * cLen * 0.45,
+          cAng, cLen, (cr - 2) * 0.06, 7, 6,
+          function (u) { return lerp(0.052, 0.022, u); },
+          function (u) {
+            var cc = coralColors[cr % 3];
+            return [lerp(cc[0] * 0.7, cc[0], u), lerp(cc[1] * 0.7, cc[1], u), lerp(cc[2] * 0.7, cc[2], u)];
+          }, 0.55);
+      }
 
       /* Upright Traditional Backyard Stone Lantern standing SOLIDLY on the bottom-right riverbed (-Z = UP!) */
-      var lx = spanX * 0.72, lzBase = floorZ - 0.12;
+      var lx = spanX * 0.73, lzBase = floorZ - 0.16;
       /* Stone pedestal base */
       emitBox(lx, -0.16, lzBase, 0.46, 0.22, 0.18, 0, 0, 0, [0.42, 0.45, 0.41], 0.35, 0, 0);
       /* Stone pillar column rising UP (-Z) */
       emitBox(lx, -0.14, lzBase - 0.28, 0.19, 0.20, 0.42, 0, 0, 0, [0.48, 0.50, 0.46], 0.38, 0, 0);
       /* Warm glowing amber lantern window box */
-      emitBox(lx, -0.10, lzBase - 0.62, 0.30, 0.22, 0.28, 0, 0, 0, [1.0, 0.84, 0.42], 0.90, 0.05, -0.88);
+      emitBox(lx, -0.10, lzBase - 0.62, 0.30, 0.22, 0.28, 0, 0, 0, [1.0, 0.86, 0.44], 0.90, 0.05, -0.88);
       /* Dark stone frame posts around lantern window */
       emitBox(lx - 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
       emitBox(lx + 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
@@ -3762,40 +3779,39 @@
       emitBox(lx, -0.08, lzBase - 0.84, 0.56, 0.24, 0.14, 0, 0, 0, [0.38, 0.42, 0.39], 0.42, 0, 0);
       emitSphere(lx, -0.06, lzBase - 0.96, 0.10, 0.10, 0.10, 8, 6, [0.46, 0.50, 0.45], 0.45, 0, 0);
       /* Soft warm halo radiating from stone lantern window */
-      pushFxQuad(fxAddData, true, lx, 0.06, lzBase - 0.62, 1.08 + Math.sin(timeAcc * 2.4) * 0.09, 1.0, 0.78, 0.32, 0.36, 2.0);
+      pushFxQuad(fxAddData, true, lx, 0.06, lzBase - 0.62, 1.25 + Math.sin(timeAcc * 2.4) * 0.10, 1.0, 0.78, 0.32, 0.40, 2.0);
 
-      /* 22 smooth multi-tone river pebbles resting across the sandy bottom edge */
-      for (var pb = 0; pb < 22; pb++) {
-        var px = -spanX * 0.92 + (pb / 21) * spanX * 1.84 + (hash2(pb, 2.3) - 0.5) * 0.25;
-        var pz = floorZ + 0.06 + (hash2(pb, 8.7) - 0.5) * 0.34;
+      /* 24 smooth multi-tone river pebbles resting across the sandy bottom edge */
+      for (var pb = 0; pb < 24; pb++) {
+        var px = -spanX * 0.92 + (pb / 23) * spanX * 1.84 + (hash2(pb, 2.3) - 0.5) * 0.25;
+        var pz = floorZ + 0.04 + (hash2(pb, 8.7) - 0.5) * 0.34;
         var pr = 0.08 + hash2(pb, 4.1) * 0.11;
-        var pCol = pb % 3 === 0 ? [0.24, 0.40, 0.40] : (pb % 3 === 1 ? [0.50, 0.44, 0.30] : [0.36, 0.38, 0.36]);
+        var pCol = pb % 3 === 0 ? [0.24, 0.42, 0.40] : (pb % 3 === 1 ? [0.52, 0.45, 0.30] : [0.36, 0.38, 0.36]);
         emitSphere(px, -0.26, pz, pr * 1.25, pr * 0.55, pr * 0.68, 10, 6, pCol, 0.72, 0.08, 0);
       }
 
-      /* 3. 18 Lush Tall 3D Emerald Aquatic Kelp & Waterweed Blades growing VERTICALLY UP (-Z) from the sandy floor! */
+      /* 3. 18 Lush Tall 3D Emerald Aquatic Kelp Fronds with organic side-leaves growing UP (-Z)! */
       var weedSpecs = [
-        [-0.90, 2.50, 0.14], [-0.84, 2.15, -0.12], [-0.77, 1.85, 0.10], [-0.69, 2.35, -0.15],
-        [-0.58, 1.70, 0.12], [-0.46, 1.50, -0.09], [-0.30, 1.25, 0.08], [-0.14, 1.15, -0.07],
-        [ 0.16, 1.18, 0.08], [ 0.34, 1.35, -0.10], [ 0.50, 1.65, 0.11], [ 0.60, 2.10, -0.14],
-        [ 0.68, 1.75, 0.10], [ 0.80, 2.40, -0.13], [ 0.86, 2.20, 0.12], [ 0.92, 2.55, -0.11],
-        [-0.87, 1.55, 0.09], [ 0.88, 1.65, -0.09]
+        [-0.91, 2.85, 0.18], [-0.85, 2.40, -0.15], [-0.78, 2.10, 0.14], [-0.70, 2.60, -0.18],
+        [-0.58, 1.95, 0.14], [-0.46, 1.65, -0.11], [-0.30, 1.35, 0.09], [-0.14, 1.25, -0.08],
+        [ 0.16, 1.28, 0.09], [ 0.34, 1.48, -0.11], [ 0.50, 1.85, 0.13], [ 0.60, 2.30, -0.16],
+        [ 0.68, 1.95, 0.12], [ 0.80, 2.65, -0.15], [ 0.87, 2.45, 0.15], [ 0.93, 2.85, -0.14],
+        [-0.88, 1.75, 0.11], [ 0.89, 1.85, -0.11]
       ];
       for (var wk = 0; wk < weedSpecs.length; wk++) {
         var ws = weedSpecs[wk];
         var baseX = ws[0] * spanX;
-        var wLen = ws[1] * (isLand ? 1.0 : 0.82);
+        var wLen = ws[1] * (isLand ? 1.0 : 0.84);
         var sway = Math.sin(timeAcc * (1.25 + (wk % 4) * 0.20) + wk * 1.15) * 0.16;
-        /* Point STRAIGHT UP (-PI/2 in XZ -> -Z direction!) with gentle current sway */
         var wAng = -PI * 0.5 + sway;
         var midX = baseX + Math.cos(wAng) * wLen * 0.48;
-        var midZ = (floorZ + 0.16) + Math.sin(wAng) * wLen * 0.48;
+        var midZ = (floorZ + 0.12) + Math.sin(wAng) * wLen * 0.48;
         emitSmoothCurvedTube(
           midX, -0.22 - (wk % 3) * 0.08, midZ,
           wAng, wLen, ws[2] + sway * 0.55, 11, 6,
-          function (u) { return lerp(0.072, 0.012, u); },
+          function (u) { return lerp(0.072, 0.015, u); },
           function (u) {
-            return [lerp(0.07, 0.24, u), lerp(0.38, 0.78, u), lerp(0.20, 0.34, u)];
+            return [lerp(0.06, 0.26, u), lerp(0.40, 0.82, u), lerp(0.22, 0.36, u)];
           },
           0.62
         );
@@ -3809,20 +3825,20 @@
         var bx, bz;
         if (isLeftStream) {
           bx = -spanX * 0.74 + Math.sin(timeAcc * 2.8 + bb * 1.7) * (0.07 + prog * 0.22);
-          bz = (floorZ - 0.10) - prog * 5.35;
+          bz = (floorZ - 0.10) - prog * 5.20;
         } else if (isRightStream) {
           bx = spanX * 0.74 + Math.cos(timeAcc * 2.5 + bb * 1.9) * (0.07 + prog * 0.22);
-          bz = (floorZ - 0.10) - prog * 5.35;
+          bz = (floorZ - 0.10) - prog * 5.20;
         } else {
           bx = Math.sin(bb * 4.7 + prog * 3.4) * spanX * 0.76;
-          bz = floorZ - prog * 5.45;
+          bz = floorZ - prog * 5.30;
         }
         var by = 0.18 + (bb % 4) * 0.14;
         var bSize = (isLeftStream || isRightStream) ? (0.040 + (bb % 4) * 0.020) : (0.052 + (bb % 4) * 0.022);
         pushFxQuad(fxAlphaData, false, bx, by, bz, bSize, 0.84, 0.99, 1.0, 0.76 * Math.sin(prog * PI), 4.0);
       }
 
-      /* 5. Update & Render Delicate Falling & Drifting Chopped Scallions (撒一把嫩葱花 — ZERO eyeball circles!) */
+      /* 5. Update & Render Delicate Falling & Drifting Chopped Scallions (撒一把嫩葱花 — crisp minced emerald flecks!) */
       for (var si = sancScallions.length - 1; si >= 0; si--) {
         var sc = sancScallions[si];
         sc.ttl -= dtS;
@@ -3845,24 +3861,23 @@
         } else {
           /* Float & sway delicately in the water current */
           sc.x = clamp(sc.x + (sc.vx + Math.sin(timeAcc * 1.15 + sc.bobPhase) * 0.14) * dtS, -spanX * 0.86, spanX * 0.86);
-          sc.z = clamp(sc.z + (0.04 + Math.cos(timeAcc * 1.4 + sc.bobPhase) * 0.06) * dtS, -2.15, 1.45);
+          sc.z = clamp(sc.z + (0.04 + Math.cos(timeAcc * 1.4 + sc.bobPhase) * 0.06) * dtS, -2.15, 1.35);
           sc.vx *= 0.96;
         }
         var scFade = clamp(sc.ttl / 1.5, 0, 1);
-        var sr = sc.r * (0.78 + 0.22 * scFade);
+        var sr = sc.r * (0.76 + 0.24 * scFade);
         if (sc.kind === 0) {
-          /* Delicate hollow emerald chopped scallion snippet (angled tube, soft pale-green inner — looks like REAL 葱花!) */
-          emitSmoothCurvedTube(sc.x, sc.y, sc.z, sc.rot, sr * 2.4, sr * 0.18, 4, 7,
-            function () { return sr * 0.62; },
-            function (u) { return u < 0.28 ? [0.88, 0.97, 0.78] : [0.20, 0.82, 0.22]; }, 0.84);
+          /* Delicate angled emerald chopped scallion snippet with pale-jade freshly cut tip */
+          emitSmoothCurvedTube(sc.x, sc.y, sc.z, sc.rot, sr * 2.25, sr * 0.15, 4, 7,
+            function () { return sr * 0.52; },
+            function (u) { return u < 0.28 ? [0.88, 0.98, 0.78] : [0.22, 0.84, 0.24]; }, 0.84);
         } else if (sc.kind === 1) {
-          /* Thin crisp green-onion ring rim with translucent jade center (NO black dot!) */
-          emitCylinderY(sc.x, sc.y, sc.z, sr * 0.92, sr * 0.92, 0.042, 12, [0.20, 0.84, 0.24], [0.16, 0.68, 0.18], 0.82, 0);
-          emitCylinderY(sc.x, sc.y + 0.044, sc.z, sr * 0.64, sr * 0.64, 0.008, 10, [0.84, 0.97, 0.76], [0.84, 0.97, 0.76], 0.50, 0);
-          emitCylinderY(sc.x, sc.y + 0.048, sc.z, sr * 0.38, sr * 0.38, 0.006, 8, [0.18, 0.56, 0.52], [0.18, 0.56, 0.52], 0.30, 0);
+          /* Crisp bright spring-green diced scallion flake (NO concentric dark-dot ring!) */
+          emitBox(sc.x, sc.y, sc.z, sr * 1.35, 0.030, sr * 0.74, sc.rot, 0.35, 0.22, [0.18, 0.82, 0.26], 0.82, 0, 0);
+          emitBox(sc.x + Math.cos(sc.rot) * sr * 0.42, sc.y + 0.012, sc.z + Math.sin(sc.rot) * sr * 0.42, sr * 0.48, 0.024, sr * 0.56, sc.rot, 0.22, 0.14, [0.86, 0.98, 0.76], 0.70, 0, 0);
         } else {
-          /* Diced fresh pale-green scallion fleck */
-          emitBox(sc.x, sc.y, sc.z, sr * 1.65, 0.036, sr * 0.82, sc.rot, 0.25, 0.15, [0.36, 0.88, 0.32], 0.80, 0, 0);
+          /* Tender pale-green & white minced scallion heart sliver */
+          emitBox(sc.x, sc.y, sc.z, sr * 1.55, 0.028, sr * 0.62, sc.rot, 0.28, 0.18, [0.46, 0.90, 0.38], 0.82, 0, 0);
         }
       }
 
@@ -3960,14 +3975,18 @@
         var dzF = (tgtZ - fs.z) + repZ;
         var distF = Math.hypot(dxF, dzF);
         if (distF > 0.04) {
-          var desiredAng = Math.atan2(dzF, dxF);
+          var moveAng = Math.atan2(dzF, dxF);
+          var stepLen = Math.min(distF, spd * dtS);
+          fs.x = clamp(fs.x + Math.cos(moveAng) * stepLen, -spanX * 0.72, spanX * 0.72);
+          fs.z = clamp(fs.z + Math.sin(moveAng) * stepLen, -1.78, 0.92);
+          /* Keep aquarium fish swimming gracefully horizontal (max ±32° incline/decline instead of vertical 90°!) */
+          var horizSign = Math.abs(dxF) > 0.08 ? (dxF >= 0 ? 1 : -1) : (Math.cos(fs.angle) >= 0 ? 1 : -1);
+          var tilt = clamp(dzF / Math.max(Math.abs(dxF), 0.75), -0.58, 0.58);
+          var desiredAng = horizSign > 0 ? Math.atan2(tilt, 1.0) : Math.atan2(tilt, -1.0);
           var diffA = desiredAng - fs.angle;
           while (diffA > PI) diffA -= TWO_PI;
           while (diffA < -PI) diffA += TWO_PI;
-          fs.angle += clamp(diffA, -4.6 * dtS, 4.6 * dtS);
-          var stepLen = Math.min(distF, spd * dtS);
-          fs.x = clamp(fs.x + Math.cos(fs.angle) * stepLen, -spanX * 0.72, spanX * 0.72);
-          fs.z = clamp(fs.z + Math.sin(fs.angle) * stepLen, -1.85, 1.15);
+          fs.angle += clamp(diffA, -5.2 * dtS, 5.2 * dtS);
         }
 
         var joyWave = fs.joyTimer > 0 ? Math.sin(timeAcc * 18.0) * 0.45 : 0;
