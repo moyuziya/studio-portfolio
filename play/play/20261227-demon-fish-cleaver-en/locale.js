@@ -829,14 +829,14 @@
       saveHint: 'Hold or screenshot this 3:4 Midnight Scorecard to flex your rank'
     },
     VERSION_MODAL: {
-      version: '1.0.0',
-      title: 'Midnight Stall Release Notes v1.0.0',
+      version: '1.1.0',
+      title: 'Midnight Stall Release Notes v1.1.0',
       notes: [
-        '12 articulated 3D demon fish with wearable crimson skirts, shades, parasols, and scallion foils',
-        '8 specialty knives, 4 cutting boards, 8 cuttable garnishes, and live wood-gouge friction physics',
-        'Dual-ending Story, 36-perk Midnight Chef Roguelike, Daily Sync, Asymmetric 1v1, and Board Lab'
+        'Rebuilt 3D Backyard Glass Aquarium with riverbed stones, driftwood, glowing lantern, swaying kelp, bubbles, and interactive scallion feeding',
+        'Added lush diced emerald scallion confetti and bouncing rings on both the cutting board and aquarium water',
+        'Upfront 3-Star score thresholds and live Fish Taming guides now visible on stage cards, HUD, Fever bar, and settlement scorecards'
       ],
-      upToDate: 'You are on the latest full build (100% playable offline)',
+      upToDate: 'You are on the latest v1.1.0 build (100% playable offline)',
       offlineSafeNote: 'Tuned for both portrait phones and widescreen desktops with auto-save'
     },
     FISHES: FISHES,

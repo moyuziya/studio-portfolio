@@ -6807,13 +6807,23 @@
     var lastSlicePointerMs = 0;
     var lastTouchMs = 0;
     var pressActive = false;
-    function markRelease(fromTouch) {
+    var activeBtnPid = null;
+    function markRelease(fromTouch, ev) {
+      if (ev && typeof ev.pointerId === 'number' && activeBtnPid !== null && ev.pointerId !== activeBtnPid) return;
+      if (fromTouch && ev && ev.changedTouches && activeBtnPid !== null) {
+        var matched = false;
+        for (var i = 0; i < ev.changedTouches.length; i++) {
+          if (ev.changedTouches[i].identifier === activeBtnPid) { matched = true; break; }
+        }
+        if (!matched) return;
+      }
       var now = Date.now();
       if (fromTouch) lastTouchMs = now;
       if (pressActive) {
         lastSlicePointerMs = now;
         pressActive = false;
       }
+      activeBtnPid = null;
     }
     function triggerCut(ev, kind) {
       if (kind === 'mouse' && (pressActive || Date.now() - lastTouchMs < 500)) return;
@@ -6821,6 +6831,9 @@
       if (kind === 'pointer' || kind === 'touch' || kind === 'mouse') {
         lastSlicePointerMs = Date.now();
         pressActive = true;
+        if (kind === 'pointer' && ev && typeof ev.pointerId === 'number') activeBtnPid = ev.pointerId;
+        else if (kind === 'touch' && ev && ev.changedTouches && ev.changedTouches.length > 0) activeBtnPid = ev.changedTouches[0].identifier;
+        else activeBtnPid = null;
         if (kind === 'touch') lastTouchMs = lastSlicePointerMs;
         if (ev && ev.preventDefault) ev.preventDefault();
       }
@@ -6832,24 +6845,26 @@
         if (ev && ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         triggerCut(ev, 'pointer');
       });
-      btn.addEventListener('pointerup', function () { markRelease(false); });
-      btn.addEventListener('pointercancel', function () { markRelease(false); });
-      btn.addEventListener('lostpointercapture', function () { markRelease(false); });
-      window.addEventListener('pointerup', function () { markRelease(false); });
-      window.addEventListener('pointercancel', function () { markRelease(false); });
+      btn.addEventListener('pointerup', function (ev) { markRelease(false, ev); });
+      btn.addEventListener('pointercancel', function (ev) { markRelease(false, ev); });
+      btn.addEventListener('lostpointercapture', function (ev) { markRelease(false, ev); });
+      window.addEventListener('pointerup', function (ev) { markRelease(false, ev); });
+      window.addEventListener('pointercancel', function (ev) { markRelease(false, ev); });
     } else {
       btn.addEventListener('touchstart', function (ev) {
         triggerCut(ev, 'touch');
       }, { passive: false });
-      btn.addEventListener('touchend', function () { markRelease(true); });
-      btn.addEventListener('touchcancel', function () { markRelease(true); });
+      btn.addEventListener('touchend', function (ev) { markRelease(true, ev); });
+      btn.addEventListener('touchcancel', function (ev) { markRelease(true, ev); });
       btn.addEventListener('mousedown', function (ev) {
         if (ev && typeof ev.button === 'number' && ev.button !== 0) return;
         triggerCut(ev, 'mouse');
       });
-      window.addEventListener('mouseup', function () { markRelease(false); });
+      window.addEventListener('mouseup', function () { markRelease(false, null); });
     }
-    window.addEventListener('blur', function () { markRelease(false); });
+    window.addEventListener('blur', function () { markRelease(false, null); });
+    window.addEventListener('pagehide', function () { markRelease(false, null); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) markRelease(false, null); });
     btn.addEventListener('click', function (ev) {
       triggerCut(ev, 'click');
     });
