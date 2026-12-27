@@ -229,7 +229,7 @@
       epithet: '八秒换一套剧本的百变影帝',
       traitShort: '每 8 秒轮换红裙尬舞 / 墨镜分身 / 油纸伞 / 大葱剑四套绝活',
       counterHint: '看清它当下道具见招拆招：切姜破分身、拍蒜断舞步、横劈破纸伞',
-      tameShort: '不伤鱼身，逐一用配菜回应四种变身',
+      tameShort: '不伤鱼身，依次用配菜回应四种变身',
       tameHint: '四种形态各见招拆招回应一次而不伤命，为影帝鼓掌收官',
       loreTitle: '鱼生手札 · 十一 · 老戏院常客',
       loreStory: '老巷尽头的戏院拆了，鳜鱼记住了一整本折子戏的行头和唱腔。它不停换装，是怕一旦停下来，这整条巷子就再没人记得戏台上的光。',
@@ -621,16 +621,16 @@
       starNeedMore: '3★差{diff}分',
       tameGuidePrefix: '收服',
       stageGuideTitle: '本关三星与收服秘籍',
-      stageEntryTip: '3★需 ≥{score}分 或 ≤{chops}刀 ｜ 收服：{tame}',
-      resultStarRuleNeed: '3★门槛：≥{score}分（还差 {diff} 分）或 ≤{chops}刀斩获 / 断拍超级狂切 / 留刀收服',
+      stageEntryTip: '3★需 ≥{score}分（2★ ≥{twoScore}分）· 收服：{tame}',
+      resultStarRuleNeed: '3★需 ≥{score}分（还差 {diff} 分；断拍超级狂切×2/换好刀或留刀收服可拿3★）',
       resultStarRuleDoneTamed: '3★满分达成！（留刀和平收服，灵鱼已入住后院玻璃缸）',
-      resultStarRuleDoneScore: '3★满分达成！（本局 ≥{score}分 或 ≤{chops}刀极速斩获）',
-      stageCardStar: '3★ ≥{score}分 · ≤{chops}刀',
+      resultStarRuleDoneScore: '3★满分达成！（得分达到 ≥{score}分 高分门槛）',
+      stageCardStar: '3★ ≥{score}分 · 2★ ≥{twoScore}分',
       pause: '暂停',
       resume: '继续',
       soundOn: '音效开',
       soundOff: '已静音',
-      versionLabel: '版本 v1.0.0',
+      versionLabel: '版本 v1.2.0',
       checkUpdate: '检查更新',
       dailyStreakLabel: '连签',
       RARITY_LABELS: {
@@ -829,14 +829,14 @@
       saveHint: '长按或截屏保存 3:4 深夜战报，晒出你的刀法段位'
     },
     VERSION_MODAL: {
-      version: '1.1.0',
-      title: '深夜鱼摊版本手记 v1.1.0',
+      version: '1.2.0',
+      title: '深夜鱼摊版本手记 v1.2.0',
       notes: [
-        '后院玻璃缸全面重做：水底河石沉木石灯笼、垂摇水草与双柱气泡，撒葱花直接飘落引鱼抢食',
-        '案板切大葱新增满板翠绿碎葱花与弹跳葱圈特效，切菜撒料更有真实厨摊手感',
-        '开局与选关页全程直白标明每条鱼的收服方法与3星分数线，再也不用盲猜条件'
+        '3★ 高分门槛全面上调（第1关 2600分起至第12关 7000分），关闭低分拿3★漏洞，断拍×2狂切、锻造名刀与留刀收服更有挑战感',
+        '后院玻璃缸全新升级为水底河石沉木暖灯造景，点按钮或水面即可撒落嫩葱花引灵鱼抢食',
+        '案板切大葱铺开满板翠绿碎葱花，开局与选关页全程透明标明每关3★分数线与收服秘籍'
       ],
-      upToDate: '当前已是最新 v1.1.0 完整版（离线本地可随时畅玩）',
+      upToDate: '当前已是最新 v1.2.0 完整版（离线本地可随时畅玩）',
       offlineSafeNote: '本版本已完整适配手机竖屏与电脑横屏，进度自动保存'
     },
     FISHES: FISHES,

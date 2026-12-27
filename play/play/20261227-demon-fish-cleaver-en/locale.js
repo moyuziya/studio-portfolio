@@ -621,16 +621,16 @@
       starNeedMore: '{diff} pts to 3★',
       tameGuidePrefix: 'Tame',
       stageGuideTitle: '3-Star & Tame Guide',
-      stageEntryTip: '3★: {score}+ pts or <={chops} chops | Tame: {tame}',
-      resultStarRuleNeed: '3★ Goal: {score}+ pts ({diff} short), <={chops} chops, Super Fever, or Tame',
+      stageEntryTip: '3★: {score}+ pts (2★: {twoScore}+) | Tame: {tame}',
+      resultStarRuleNeed: '3★ Goal: {score}+ pts ({diff} short; use Super Fever x2, sharper knives, or Peaceful Tame)',
       resultStarRuleDoneTamed: '3★ Mastery! Peacefully tamed into your Backyard Tank!',
-      resultStarRuleDoneScore: '3★ Mastery! Hit {score}+ pts or <={chops}-chop precision clear!',
-      stageCardStar: '3★ {score}+ pts · <={chops} chops',
+      resultStarRuleDoneScore: '3★ Mastery! Smashed the {score}+ pt high-score bar!',
+      stageCardStar: '3★ {score}+ · 2★ {twoScore}+',
       pause: 'Pause',
       resume: 'Resume',
       soundOn: 'Audio On',
       soundOff: 'Muted',
-      versionLabel: 'Build v1.0.0',
+      versionLabel: 'Build v1.2.0',
       checkUpdate: 'Check Updates',
       dailyStreakLabel: 'Streak',
       RARITY_LABELS: {
@@ -829,14 +829,14 @@
       saveHint: 'Hold or screenshot this 3:4 Midnight Scorecard to flex your rank'
     },
     VERSION_MODAL: {
-      version: '1.1.0',
-      title: 'Midnight Stall Release Notes v1.1.0',
+      version: '1.2.0',
+      title: 'Midnight Stall Release Notes v1.2.0',
       notes: [
-        'Rebuilt 3D Backyard Glass Aquarium with riverbed stones, driftwood, glowing lantern, swaying kelp, bubbles, and interactive scallion feeding',
-        'Added lush diced emerald scallion confetti and bouncing rings on both the cutting board and aquarium water',
-        'Upfront 3-Star score thresholds and live Fish Taming guides now visible on stage cards, HUD, Fever bar, and settlement scorecards'
+        'Raised 3-Star score mastery thresholds across all 12 stages (2,600 pts on Stage 1 up to 7,000 pts on Stage 12) and closed free-star loopholes',
+        'Rebuilt 3D Backyard Glass Aquarium with riverbed stones, driftwood, coral, glowing lantern, swaying kelp, bubbles, and interactive scallion feeding',
+        'Added lush diced emerald scallion confetti on the cutting board plus upfront 3-Star targets and Fish Taming guides'
       ],
-      upToDate: 'You are on the latest v1.1.0 build (100% playable offline)',
+      upToDate: 'You are on the latest v1.2.0 build (100% playable offline)',
       offlineSafeNote: 'Tuned for both portrait phones and widescreen desktops with auto-save'
     },
     FISHES: FISHES,

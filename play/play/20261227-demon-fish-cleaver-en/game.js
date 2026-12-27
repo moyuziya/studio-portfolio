@@ -786,12 +786,12 @@
     /* Immediately tell the player BOTH the 3-star target AND how to tame this fish! */
     if (currentMode === 'story' && uiMode === 'play') {
       var stDef = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[currentStageIndex]) || {};
-      var stT = stDef.starTargets || { threeStarChops: 8, threeStarScore: 900 };
+      var stT = stDef.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
       var flInfo = findFishLoc(currentStageIndex);
-      var tipTpl = (LOC.HUD && LOC.HUD.stageEntryTip) || '3★: {score}+ pts / <={chops} chops | Tame: {tame}';
+      var tipTpl = (LOC.HUD && LOC.HUD.stageEntryTip) || '3★: {score}+ pts (2★: {twoScore}+) | Tame: {tame}';
       showToast(fmt(tipTpl, {
-        score: stT.threeStarScore || 900,
-        chops: stT.threeStarChops || 8,
+        score: stT.threeStarScore || 2600,
+        twoScore: stT.twoStarScore || 1400,
         tame: flInfo.tameShort || flInfo.tameHint || ''
       }), 'jade', 3600);
     }
@@ -1107,19 +1107,19 @@
     var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Rest your hand to check your haul — buttons appearing...' : '先收起手指看看成绩单，按钮马上浮现…');
 
       var starRuleTxt = '';
-      var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { threeStarChops: 8, threeStarScore: 900 });
-      var reqScore = stT.threeStarScore || 900;
-      var reqChops = stT.threeStarChops || 8;
+      var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { twoStarScore: 1400, threeStarScore: 2600 });
+      var reqScore = stT.threeStarScore || 2600;
+      var reqTwo = stT.twoStarScore || 1400;
       if (currentMode !== 'versus' && rs.phase !== 'defeat') {
         if (isTamed) {
           starRuleTxt = (hud && hud.resultStarRuleDoneTamed) || '3★ Mastery! Tamed into Backyard Tank!';
         } else if ((summary.stars || 0) >= 3) {
-          starRuleTxt = fmt((hud && hud.resultStarRuleDoneScore) || '3★ Mastery! {score}+ pts or <={chops} chops!', { score: reqScore, chops: reqChops });
+          starRuleTxt = fmt((hud && hud.resultStarRuleDoneScore) || '3★ Mastery! {score}+ pts!', { score: reqScore, twoScore: reqTwo });
         } else {
-          starRuleTxt = fmt((hud && hud.resultStarRuleNeed) || '3★ Goal: {score}+ pts ({diff} short) or <={chops} chops / Tame', {
+          starRuleTxt = fmt((hud && hud.resultStarRuleNeed) || '3★ Goal: {score}+ pts ({diff} short) or Peaceful Tame', {
             score: reqScore,
-            diff: Math.max(0, reqScore - Math.round(summary.score || 0)),
-            chops: reqChops
+            twoScore: reqTwo,
+            diff: Math.max(0, reqScore - Math.round(summary.score || 0))
           });
         }
       }
@@ -1212,9 +1212,9 @@
     } else {
       stageLabel = (LOC.MODES && LOC.MODES.sandbox && LOC.MODES.sandbox.name) || 'Sandbox';
     }
-    var stT = rs.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 };
+    var stT = rs.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
     var curScore = Math.round(rs.score || 0);
-    var req3 = stT.threeStarScore || 900;
+    var req3 = stT.threeStarScore || 2600;
     var starTag = (currentMode === 'story' || currentMode === 'daily')
       ? (' / ' + (curScore >= req3 ? (hud.starReached || '★★★!') : fmt(hud.starTargetShort || '★★★{score}', { score: req3 })))
       : '';
@@ -1229,7 +1229,7 @@
       var secTxt = fmt(hud.feverSec || '{s}s', { s: rs.fever.timer.toFixed(1) });
       els.feverLabel.textContent = (rs.fever.isSuper ? (hud.superFeverTitle || 'SUPER FEVER!') : (hud.feverTitle || 'FEVER!')) + ' ' + secTxt;
       var feverStarHint = (currentMode === 'story' || currentMode === 'daily')
-        ? (' · ' + ((curScore >= req3 || rs.fever.isSuper || (rs.chops || 99) <= (stT.threeStarChops || 8))
+        ? (' · ' + (curScore >= req3
             ? (hud.starReached || '★★★!')
             : fmt(hud.starNeedMore || '{diff} to 3★', { diff: Math.max(0, req3 - curScore) })))
         : '';
@@ -1411,13 +1411,13 @@
       var tamed = !!profile.tamedStages[st.id];
       var starHtml = '';
       for (s = 1; s <= 3; s++) starHtml += ICONS.star(14, s <= stars);
-      var stT = st.starTargets || { threeStarChops: 8, threeStarScore: 900 };
+      var stT = st.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
       html += '<div class="card' + (currentStageIndex === i ? ' on' : '') + (tamed ? ' tamed' : '') + '">' +
         '<button class="card-btn" type="button" data-pick-stage="' + i + '" style="background:transparent;border:0;padding:0;width:100%">' +
         '<div class="card-tag">' + st.stageNum + (tamed ? (' · ' + ICONS.lotus(12)) : '') + '</div>' +
         '<div class="card-title">' + escHtml(fl.name || st.id) + '</div>' +
         '<div style="margin-top:4px">' + starHtml + '</div>' +
-        '<div class="stage-card-star">' + escHtml(fmt((LOC.HUD && LOC.HUD.stageCardStar) || '3★ {score}+ · <={chops}', { score: stT.threeStarScore || 900, chops: stT.threeStarChops || 8 })) + '</div>' +
+        '<div class="stage-card-star">' + escHtml(fmt((LOC.HUD && LOC.HUD.stageCardStar) || '3★ {score}+ · 2★ {twoScore}+', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400 })) + '</div>' +
         '<div class="stage-card-tame">' + escHtml(((LOC.HUD && LOC.HUD.tameGuidePrefix) || 'Tame') + ': ' + (fl.tameShort || fl.tameHint || '')) + '</div>' +
         '</button></div>';
     }
@@ -1797,8 +1797,8 @@
     els.tameChip.addEventListener('click', function () {
       playSfx('ui_tap');
       var idx = game ? (game.getRenderState().stageIndex || currentStageIndex) : currentStageIndex;
-      var st = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[idx]) || { stageNum: idx + 1, starTargets: { threeStarChops: 8, threeStarScore: 900 } };
-      var stT = st.starTargets || { threeStarChops: 8, threeStarScore: 900 };
+      var st = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[idx]) || { stageNum: idx + 1, starTargets: { twoStarScore: 1400, threeStarScore: 2600 } };
+      var stT = st.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
       var fl = findFishLoc(idx);
       var hud = LOC.HUD || {};
       var html = '<div class="card" style="margin-bottom:10px">' +
@@ -1806,8 +1806,8 @@
         '<div class="card-sub">' + escHtml(fl.traitShort || '') + '</div>' +
         '</div>' +
         '<div class="card" style="margin-bottom:10px;border-color:rgba(242,188,82,0.45)">' +
-        '<div class="card-title" style="color:#f6ce6c">' + escHtml(fmt(hud.stageCardStar || '3★ {score}+ · <={chops}', { score: stT.threeStarScore || 900, chops: stT.threeStarChops || 8 })) + '</div>' +
-        '<div class="card-sub">' + escHtml(fmt(hud.resultStarRuleNeed || '3★ Goal: {score}+ pts, <={chops} chops, Super Fever, or Tame', { score: stT.threeStarScore || 900, diff: 0, chops: stT.threeStarChops || 8 }).replace(/（还差 0 分）|\(0 short\)/g, '')) + '</div>' +
+        '<div class="card-title" style="color:#f6ce6c">' + escHtml(fmt(hud.stageCardStar || '3★ {score}+ · 2★ {twoScore}+', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400 })) + '</div>' +
+        '<div class="card-sub">' + escHtml(fmt(hud.resultStarRuleNeed || '3★ Goal: {score}+ pts or Peaceful Tame', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400, diff: 0 }).replace(/还差 0 分；|0 short;\s*/g, '')) + '</div>' +
         '</div>' +
         '<div class="card tamed" style="margin-bottom:10px">' +
         '<div class="card-title" style="color:#8cf0dd">' + ICONS.lotus(14) + ' ' + escHtml((LOC.BUTTONS && LOC.BUTTONS.tameHint) || 'Tame Clue') + '</div>' +
