@@ -1726,7 +1726,7 @@
     "slot": "20:00",
     "title_cn": "一刀分一半：三星刀神",
     "title_en": "50/50 Cut: Grand Chef",
-    "hook_cn": "v4.8全新升级！新增国内直连在线1v1实时抢切（4位房号/一键秒匹/表情互动）、每日全服同题（UTC+8零口令同盘第1-5刀直比）、30道节庆日料脆皂菜品（90★工坊）、8把传奇名刀与7块大师砧板，0.01%真实面积实测出热敏请客欠条！",
+    "hook_cn": "v4.8全新升级！新增国内直连在线1v1实时抢切（4位房号/一键秒匹/表情互动）、每日全服同题（UTC+8自动同盘第1-5刀直比）、30道节庆日料脆皂菜品（90★工坊）、8把传奇名刀与7块大师砧板，0.01%真实面积实测出热敏请客欠条！",
     "hook_en": "v4.8 Major Update! Live Online 1v1 Slice Arena (4-char rooms, Quick Match & emotes), Daily Worldwide Same-Dish Sync (UTC+8), 30 gourmet dishes (90★ Chef Atelier), 8 blades, 7 studio boards & 0.01% area-scanned Thermal IOU Receipts!",
     "tag_cn": "在线1v1·每日同题PK",
     "tag_en": "Online 1v1 · Daily PK",
