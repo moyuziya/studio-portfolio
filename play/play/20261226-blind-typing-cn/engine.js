@@ -656,6 +656,7 @@
   var deskQuickWrap = document.getElementById('desk-quick-wrap');
   var rcPosterCanvas = document.getElementById('rc-poster-canvas');
   var keyboardTray = document.getElementById('keyboard-tray');
+  var kbdPlate = keyboardTray ? keyboardTray.querySelector('.kbd-plate') : null;
   var kbdRows = document.getElementById('kbd-rows');
   var lgHit = document.getElementById('lg-hit');
   var lgNear = document.getElementById('lg-near');
@@ -1628,6 +1629,8 @@
     clearEl(kbdRows);
     keyElMap = {};
     keyDownTsMap = {};
+    keyHoldCountMap = {};
+    activePlatePointers = {};
     var isNine = state.mode === '9';
     kbdRows.classList.toggle('is-nine', isNine);
     btnNineBksp.classList.toggle('is-hidden', !isNine);
@@ -1643,6 +1646,8 @@
             var btn = mkEl('button', 'keycap');
             btn.type = 'button';
             btn.setAttribute('data-key', keyChar);
+            btn.setAttribute('data-col-norm', String(colIdx / Math.max(1, rowLen - 1)));
+            btn.setAttribute('data-large', (keyChar === 'BKSP' || keyChar === 'SHIFT') ? '1' : '0');
             if (keyChar === 'F' || keyChar === 'J') btn.classList.add('is-homing');
             if (keyChar === 'SHIFT') {
               btn.classList.add('is-shift');
@@ -1659,7 +1664,6 @@
             } else {
               btn.appendChild(mkEl('span', 'keycap-ghost', keyChar));
             }
-            bindKeyInteraction(btn, keyChar, colIdx / Math.max(1, rowLen - 1), keyChar === 'BKSP' || keyChar === 'SHIFT');
             keyElMap[keyChar] = btn;
             rowDiv.appendChild(btn);
           })(row[c], c, row.length);
@@ -1674,11 +1678,12 @@
             var btn = mkEl('button', 'keycap' + (cell.k === '5' ? ' is-homing' : ''));
             btn.type = 'button';
             btn.setAttribute('data-key', cell.k);
+            btn.setAttribute('data-col-norm', String(colIdx / 2));
+            btn.setAttribute('data-large', '0');
             var ghost = mkEl('span', 'keycap-ghost');
             ghost.appendChild(document.createTextNode(cell.k));
             ghost.appendChild(mkEl('span', 'keycap-ghost-sub', cell.sub));
             btn.appendChild(ghost);
-            bindKeyInteraction(btn, cell.k, colIdx / 2, false);
             keyElMap[cell.k] = btn;
             nRowDiv.appendChild(btn);
           })(NINE_ROWS[nr][nc], nc);
@@ -1688,6 +1693,72 @@
     }
   }
 
+  var keyHoldCountMap = {};
+  var activePlatePointers = {};
+  var activeDuelPointers = {};
+  var lastPlateDownMs = 0;
+  var lastAdvanceMs = 0;
+
+  function findClosestTargetEl(el, cls) {
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (cur.classList && cur.classList.contains(cls)) return cur;
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+
+  function findNearestKeyInContainer(container, selector, clientX, clientY, maxSnapPx) {
+    if (!container || typeof clientX !== 'number' || typeof clientY !== 'number') return null;
+    var nodes = container.querySelectorAll(selector);
+    var best = null;
+    var bestDistSq = (maxSnapPx || 28) * (maxSnapPx || 28);
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      var dx = clientX < r.left ? (r.left - clientX) : (clientX > r.right ? (clientX - r.right) : 0);
+      var dy = clientY < r.top ? (r.top - clientY) : (clientY > r.bottom ? (clientY - r.bottom) : 0);
+      var dSq = dx * dx + dy * dy;
+      if (dSq === 0) return nodes[i];
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        best = nodes[i];
+      }
+    }
+    return best;
+  }
+
+  function bindFastTap(el, handler) {
+    if (!el) return;
+    var lastPointerMs = 0;
+    if (global.PointerEvent) {
+      el.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        if (el.disabled) return;
+        lastPointerMs = Date.now();
+        if (ev.pointerType !== 'mouse' && ev.preventDefault) ev.preventDefault();
+        handler(ev);
+      });
+      el.addEventListener('pointerup', function () { lastPointerMs = Date.now(); });
+      el.addEventListener('pointercancel', function () { lastPointerMs = Date.now(); });
+    } else {
+      el.addEventListener('touchstart', function (ev) {
+        if (el.disabled) return;
+        lastPointerMs = Date.now();
+        state.lastTouchMs = lastPointerMs;
+        if (ev.preventDefault) ev.preventDefault();
+        handler(ev);
+      }, { passive: false });
+      el.addEventListener('touchend', function () { lastPointerMs = Date.now(); });
+      el.addEventListener('touchcancel', function () { lastPointerMs = Date.now(); });
+    }
+    el.addEventListener('click', function (ev) {
+      if (el.disabled) return;
+      if (Date.now() - lastPointerMs < 480) return;
+      handler(ev);
+    });
+  }
+
   function releaseAllPressed() {
     for (var k in keyElMap) {
       if (hasOwn(keyElMap, k)) {
@@ -1695,61 +1766,145 @@
         keyDownTsMap[k] = 0;
       }
     }
-    var duelEls = document.querySelectorAll('.duel-key.is-pressed, .duel-bksp-btn.is-pressed');
+    keyHoldCountMap = {};
+    activePlatePointers = {};
+    activeDuelPointers = {};
+    var duelEls = document.querySelectorAll('.duel-key.is-pressed, .duel-bksp-btn.is-pressed, .nine-bksp-btn.is-pressed');
     for (var i = 0; i < duelEls.length; i++) {
       duelEls[i].classList.remove('is-pressed');
     }
   }
 
-  function bindKeyInteraction(btn, keyChar, colNorm, isLarge) {
-    var fireDown = function () {
-      btn.classList.add('is-pressed');
-      keyDownTsMap[keyChar] = Date.now();
-      if (SFX.playKeyDown) SFX.playKeyDown(colNorm, isLarge, state.combo);
-      else SFX.playKey(colNorm, isLarge);
-      B.haptic('light');
-      if (keyChar === 'SHIFT') {
-        if (state.runType === 'sandbox') handleSandboxTap('SHIFT');
-        return;
-      }
-      handleKeyPress(keyChar, colNorm, isLarge, false, true);
-    };
-    var fireUp = function () {
-      if (!btn.classList.contains('is-pressed')) return;
-      btn.classList.remove('is-pressed');
-      var downAt = keyDownTsMap[keyChar] || 0;
-      keyDownTsMap[keyChar] = 0;
-      if (downAt > 0 && SFX.playKeyUp) {
-        SFX.playKeyUp(colNorm, isLarge, Date.now() - downAt);
-      }
-    };
-    if (global.PointerEvent) {
-      btn.addEventListener('pointerdown', function (ev) {
-        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-        if (ev.preventDefault) ev.preventDefault();
-        fireDown();
-      });
-      btn.addEventListener('pointerup', fireUp);
-      btn.addEventListener('pointerleave', fireUp);
-      btn.addEventListener('pointercancel', fireUp);
-    } else {
-      btn.addEventListener('touchstart', function (ev) {
-        state.lastTouchMs = Date.now();
-        if (ev.preventDefault) ev.preventDefault();
-        fireDown();
-      }, { passive: false });
-      btn.addEventListener('touchend', fireUp);
-      btn.addEventListener('touchcancel', fireUp);
-      btn.addEventListener('mousedown', function (ev) {
-        if (ev.button !== 0) return;
-        if (Date.now() - state.lastTouchMs < 480) return;
-        if (ev.preventDefault) ev.preventDefault();
-        fireDown();
-      });
-      btn.addEventListener('mouseup', fireUp);
-      btn.addEventListener('mouseleave', fireUp);
+  function triggerMainKeycapDown(btn, pointerKey) {
+    if (!btn) return;
+    var keyChar = btn.getAttribute('data-key') || '';
+    if (!keyChar) return;
+    var colNorm = parseFloat(btn.getAttribute('data-col-norm') || '0.5');
+    if (isNaN(colNorm)) colNorm = 0.5;
+    var isLarge = btn.getAttribute('data-large') === '1';
+    var now = Date.now();
+    btn.classList.add('is-pressed');
+    keyDownTsMap[keyChar] = now;
+    if (pointerKey !== null && pointerKey !== undefined) {
+      keyHoldCountMap[keyChar] = (keyHoldCountMap[keyChar] || 0) + 1;
+      activePlatePointers[String(pointerKey)] = {
+        btn: btn,
+        keyChar: keyChar,
+        colNorm: colNorm,
+        isLarge: isLarge,
+        downAt: now
+      };
+    }
+    if (SFX.playKeyDown) SFX.playKeyDown(colNorm, isLarge, state.combo);
+    else SFX.playKey(colNorm, isLarge);
+    B.haptic('light');
+    if (keyChar === 'SHIFT') {
+      if (state.runType === 'sandbox') handleSandboxTap('SHIFT');
+      return;
+    }
+    handleKeyPress(keyChar, colNorm, isLarge, false, true);
+  }
+
+  function releaseMainKeycapPointer(pointerKey) {
+    var pid = String(pointerKey);
+    var rec = activePlatePointers[pid];
+    if (!rec) return;
+    delete activePlatePointers[pid];
+    lastPlateDownMs = Date.now();
+    var rem = Math.max(0, (keyHoldCountMap[rec.keyChar] || 1) - 1);
+    keyHoldCountMap[rec.keyChar] = rem;
+    if (rem === 0) {
+      rec.btn.classList.remove('is-pressed');
+      keyDownTsMap[rec.keyChar] = 0;
+    }
+    if (rec.downAt > 0 && SFX.playKeyUp) {
+      SFX.playKeyUp(rec.colNorm, rec.isLarge, Date.now() - rec.downAt);
     }
   }
+
+  function initMainKeyboardPlateInput() {
+    var plate = kbdPlate || kbdRows;
+    if (!plate || plate.__yumoPlateBound) return;
+    plate.__yumoPlateBound = true;
+    var resolveKeycap = function (targetEl, clientX, clientY) {
+      var direct = findClosestTargetEl(targetEl, 'keycap');
+      if (direct && plate.contains(direct)) return direct;
+      return findNearestKeyInContainer(plate, '.keycap', clientX, clientY, 28);
+    };
+    if (global.PointerEvent) {
+      plate.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        var btn = resolveKeycap(ev.target, ev.clientX, ev.clientY);
+        if (!btn) return;
+        lastPlateDownMs = Date.now();
+        if (ev.preventDefault) ev.preventDefault();
+        triggerMainKeycapDown(btn, 'p:' + ev.pointerId);
+      });
+      global.addEventListener('pointerup', function (ev) {
+        releaseMainKeycapPointer('p:' + ev.pointerId);
+        releaseDuelPadPointer('p:' + ev.pointerId);
+      });
+      global.addEventListener('pointercancel', function (ev) {
+        releaseMainKeycapPointer('p:' + ev.pointerId);
+        releaseDuelPadPointer('p:' + ev.pointerId);
+      });
+    } else {
+      plate.addEventListener('touchstart', function (ev) {
+        state.lastTouchMs = Date.now();
+        lastPlateDownMs = state.lastTouchMs;
+        var list = ev.changedTouches || [];
+        var handled = false;
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          var btn = resolveKeycap(t.target || ev.target, t.clientX, t.clientY);
+          if (btn) {
+            handled = true;
+            triggerMainKeycapDown(btn, 't:' + t.identifier);
+          }
+        }
+        if (handled && ev.preventDefault) ev.preventDefault();
+      }, { passive: false });
+      global.addEventListener('touchend', function (ev) {
+        var list = ev.changedTouches || [];
+        for (var i = 0; i < list.length; i++) {
+          releaseMainKeycapPointer('t:' + list[i].identifier);
+          releaseDuelPadPointer('t:' + list[i].identifier);
+        }
+      });
+      global.addEventListener('touchcancel', function (ev) {
+        var list = ev.changedTouches || [];
+        for (var i = 0; i < list.length; i++) {
+          releaseMainKeycapPointer('t:' + list[i].identifier);
+          releaseDuelPadPointer('t:' + list[i].identifier);
+        }
+      });
+      plate.addEventListener('mousedown', function (ev) {
+        if (ev.button !== 0) return;
+        if (Date.now() - state.lastTouchMs < 480) return;
+        var btn = resolveKeycap(ev.target, ev.clientX, ev.clientY);
+        if (!btn) return;
+        lastPlateDownMs = Date.now();
+        if (ev.preventDefault) ev.preventDefault();
+        triggerMainKeycapDown(btn, 'm:0');
+      });
+      global.addEventListener('mouseup', function () {
+        releaseMainKeycapPointer('m:0');
+        releaseDuelPadPointer('m:0');
+      });
+    }
+    // Programmatic click fallback (e.g. button.click() or keyboard activation without pointerdown)
+    plate.addEventListener('click', function (ev) {
+      if (Date.now() - lastPlateDownMs < 480) return;
+      var btn = findClosestTargetEl(ev.target, 'keycap');
+      if (!btn || !plate.contains(btn)) return;
+      var kc = btn.getAttribute('data-key') || '';
+      triggerMainKeycapDown(btn, null);
+      setTimeout(function () {
+        if (!kc || (keyHoldCountMap[kc] || 0) === 0) btn.classList.remove('is-pressed');
+      }, 80);
+    });
+  }
+  initMainKeyboardPlateInput();
 
   function flashKeyEl(keyChar) {
     var el = keyElMap[keyChar];
@@ -2758,7 +2913,7 @@
       (function (ch) {
         var b = mkEl('button', 'kp-btn', ch);
         b.type = 'button';
-        b.addEventListener('click', function () {
+        bindFastTap(b, function () {
           SFX.playKey(0.5, false);
           onKey(ch);
         });
@@ -2867,58 +3022,142 @@
 
   function bindDuelTouchBtn(btn, onDownCb, onUpCb) {
     var lastTouch = 0;
+    var lastPointerMs = 0;
     if (global.PointerEvent) {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        if (btn.disabled) return;
+        lastPointerMs = Date.now();
         if (ev.preventDefault) ev.preventDefault();
         onDownCb();
       });
-      btn.addEventListener('pointerup', onUpCb);
+      btn.addEventListener('pointerup', function () { lastPointerMs = Date.now(); onUpCb(); });
       btn.addEventListener('pointerleave', onUpCb);
-      btn.addEventListener('pointercancel', onUpCb);
+      btn.addEventListener('pointercancel', function () { lastPointerMs = Date.now(); onUpCb(); });
     } else {
       btn.addEventListener('touchstart', function (ev) {
+        if (btn.disabled) return;
         lastTouch = Date.now();
+        lastPointerMs = lastTouch;
         if (ev.preventDefault) ev.preventDefault();
         onDownCb();
       }, { passive: false });
-      btn.addEventListener('touchend', onUpCb);
-      btn.addEventListener('touchcancel', onUpCb);
+      btn.addEventListener('touchend', function () { lastPointerMs = Date.now(); onUpCb(); });
+      btn.addEventListener('touchcancel', function () { lastPointerMs = Date.now(); onUpCb(); });
       btn.addEventListener('mousedown', function (ev) {
-        if (ev.button !== 0 || Date.now() - lastTouch < 480) return;
+        if (btn.disabled || ev.button !== 0 || Date.now() - lastTouch < 480) return;
+        lastPointerMs = Date.now();
         if (ev.preventDefault) ev.preventDefault();
         onDownCb();
       });
-      btn.addEventListener('mouseup', onUpCb);
+      btn.addEventListener('mouseup', function () { lastPointerMs = Date.now(); onUpCb(); });
       btn.addEventListener('mouseleave', onUpCb);
     }
+    btn.addEventListener('click', function () {
+      if (btn.disabled) return;
+      if (Date.now() - lastPointerMs < 480) return;
+      onDownCb();
+      setTimeout(onUpCb, 80);
+    });
+  }
+
+  function releaseDuelPadPointer(pointerKey) {
+    var pid = String(pointerKey);
+    var rec = activeDuelPointers[pid];
+    if (!rec) return;
+    delete activeDuelPointers[pid];
+    if (rec.onRelease) rec.onRelease();
+    rec.btn.classList.remove('is-pressed');
+    if (rec.downAt > 0 && SFX.playKeyUp) {
+      SFX.playKeyUp(rec.colNorm, false, Date.now() - rec.downAt);
+    }
+  }
+
+  function triggerDuelKeyBtn(btn, playerNum, pointerKey, onRelease) {
+    if (!btn) return;
+    var k = btn.getAttribute('data-duel-key') || '';
+    if (!k) return;
+    var colNorm = parseFloat(btn.getAttribute('data-col-norm') || '0.5');
+    if (isNaN(colNorm)) colNorm = 0.5;
+    var ps = playerNum === 1 ? duelSplit.p1 : duelSplit.p2;
+    if (!duelSplit.active || duelSplit.revealed || !ps || ps.done) return;
+    var now = Date.now();
+    btn.classList.add('is-pressed');
+    if (pointerKey !== null && pointerKey !== undefined) {
+      activeDuelPointers[String(pointerKey)] = { btn: btn, colNorm: colNorm, downAt: now, onRelease: onRelease };
+    }
+    if (SFX.playKeyDown) SFX.playKeyDown(colNorm, false, 0);
+    else SFX.playKey(colNorm, false);
+    B.haptic('light');
+    handleDuelSplitKey(playerNum, k);
+  }
+
+  function bindDuelPadContainer(container, playerNum) {
+    if (!container || container.__yumoDuelPadBound) return;
+    container.__yumoDuelPadBound = true;
+    var lastTouch = 0;
+    var lastPointerMs = 0;
+    var bumpRelease = function () { lastPointerMs = Date.now(); };
+    var resolveDuelKey = function (targetEl, clientX, clientY) {
+      var direct = findClosestTargetEl(targetEl, 'duel-key');
+      if (direct && container.contains(direct)) return direct;
+      return findNearestKeyInContainer(container, '.duel-key', clientX, clientY, 26);
+    };
+    if (global.PointerEvent) {
+      container.addEventListener('pointerdown', function (ev) {
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        var btn = resolveDuelKey(ev.target, ev.clientX, ev.clientY);
+        if (!btn) return;
+        lastPointerMs = Date.now();
+        if (ev.preventDefault) ev.preventDefault();
+        triggerDuelKeyBtn(btn, playerNum, 'p:' + ev.pointerId, bumpRelease);
+      });
+    } else {
+      container.addEventListener('touchstart', function (ev) {
+        lastTouch = Date.now();
+        lastPointerMs = lastTouch;
+        var list = ev.changedTouches || [];
+        var handled = false;
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          var btn = resolveDuelKey(t.target || ev.target, t.clientX, t.clientY);
+          if (btn) {
+            handled = true;
+            triggerDuelKeyBtn(btn, playerNum, 't:' + t.identifier, bumpRelease);
+          }
+        }
+        if (handled && ev.preventDefault) ev.preventDefault();
+      }, { passive: false });
+      container.addEventListener('mousedown', function (ev) {
+        if (ev.button !== 0 || Date.now() - lastTouch < 480) return;
+        var btn = resolveDuelKey(ev.target, ev.clientX, ev.clientY);
+        if (!btn) return;
+        lastPointerMs = Date.now();
+        if (ev.preventDefault) ev.preventDefault();
+        triggerDuelKeyBtn(btn, playerNum, 'm:0', bumpRelease);
+      });
+    }
+    container.addEventListener('click', function (ev) {
+      if (Date.now() - lastPointerMs < 480) return;
+      var btn = findClosestTargetEl(ev.target, 'duel-key');
+      if (!btn || !container.contains(btn)) return;
+      triggerDuelKeyBtn(btn, playerNum, null, null);
+      setTimeout(function () { btn.classList.remove('is-pressed'); }, 80);
+    });
   }
 
   function buildDuelPad(container, playerNum) {
     clearEl(container);
+    bindDuelPadContainer(container, playerNum);
     for (var r = 0; r < NINE_ROWS.length; r++) {
       var rowDiv = mkEl('div', 'duel-pad-row');
       for (var c = 0; c < NINE_ROWS[r].length; c++) {
         (function (cell, colIdx) {
           var btn = mkEl('button', 'duel-key' + (cell.k === '5' ? ' is-homing' : ''));
           btn.type = 'button';
+          btn.setAttribute('data-duel-key', cell.k);
+          btn.setAttribute('data-col-norm', String(colIdx / 2));
           btn.setAttribute('aria-label', 'P' + playerNum + ' ' + cell.k);
-          var downAt = 0;
-          bindDuelTouchBtn(btn, function () {
-            var ps = playerNum === 1 ? duelSplit.p1 : duelSplit.p2;
-            if (!duelSplit.active || duelSplit.revealed || !ps || ps.done) return;
-            btn.classList.add('is-pressed');
-            downAt = Date.now();
-            if (SFX.playKeyDown) SFX.playKeyDown(colIdx / 2, false, 0);
-            else SFX.playKey(colIdx / 2, false);
-            B.haptic('light');
-            handleDuelSplitKey(playerNum, cell.k);
-          }, function () {
-            if (!btn.classList.contains('is-pressed')) return;
-            btn.classList.remove('is-pressed');
-            if (downAt > 0 && SFX.playKeyUp) SFX.playKeyUp(colIdx / 2, false, Date.now() - downAt);
-            downAt = 0;
-          });
           rowDiv.appendChild(btn);
         })(NINE_ROWS[r][c], c);
       }
@@ -3836,12 +4075,23 @@
   tabLabChapters.addEventListener('click', function () { state.labTab = 'chapters'; renderLabModal(); });
   tabLabGear.addEventListener('click', function () { state.labTab = 'gear'; renderLabModal(); });
   tabLabBounties.addEventListener('click', function () { state.labTab = 'bounties'; renderLabModal(); });
-  btnModeTop.addEventListener('click', toggleKeyboardMode);
-  btnNineBksp.addEventListener('click', function () { handleKeyPress('BKSP', 0.9, true, false, false); });
+  bindFastTap(btnModeTop, toggleKeyboardMode);
+  bindDuelTouchBtn(btnNineBksp, function () {
+    if (isModalOpen() || duelSplit.active || (state.revealed && state.runType !== 'sandbox')) return;
+    btnNineBksp.classList.add('is-pressed');
+    if (SFX.playKeyDown) SFX.playKeyDown(0.9, true, state.combo);
+    else SFX.playKey(0.9, true);
+    B.haptic('light');
+    handleKeyPress('BKSP', 0.9, true, false, true);
+  }, function () {
+    if (!btnNineBksp.classList.contains('is-pressed')) return;
+    btnNineBksp.classList.remove('is-pressed');
+    if (SFX.playKeyUp) SFX.playKeyUp(0.9, true, 45);
+  });
 
   btnDuelPickClose.addEventListener('click', function () { modalDuelPick.classList.add('is-hidden'); });
-  btnDuelExit.addEventListener('click', function () { startDailyRun(); });
-  btnDuelNext.addEventListener('click', function () { advanceDuelSplitRound(); });
+  bindFastTap(btnDuelExit, function () { startDailyRun(); });
+  bindFastTap(btnDuelNext, function () { advanceDuelSplitRound(); });
   bindDuelTouchBtn(d1Bksp, function () {
     if (!duelSplit.active || duelSplit.revealed || !duelSplit.p1 || duelSplit.p1.done) return;
     d1Bksp.classList.add('is-pressed');
@@ -3863,7 +4113,7 @@
     if (SFX.playKeyUp) SFX.playKeyUp(0.9, true, 45);
   });
 
-  btnHandoffGo.addEventListener('click', function () {
+  bindFastTap(btnHandoffGo, function () {
     modalDuelHandoff.classList.add('is-hidden');
     state.relayTurn = 2;
     state.wordIdx = 0; state.typed = []; state.revealed = false;
@@ -3877,8 +4127,8 @@
     renderPrompt(-1);
   });
 
-  btnDrSolo.addEventListener('click', function () { startDailyRun(); });
-  btnDrRematch.addEventListener('click', function () {
+  bindFastTap(btnDrSolo, function () { startDailyRun(); });
+  bindFastTap(btnDrRematch, function () {
     modalDuelReport.classList.add('is-hidden');
     if (state.lastDuelKind === 'online_room') {
       var a = getArena();
@@ -3945,7 +4195,7 @@
   if (olMode9) olMode9.addEventListener('click', function () { onlineState.mode = '9'; syncOnlineModalUI(); SFX.playKey(0.6, false); });
   if (btnOlQuick) btnOlQuick.addEventListener('click', function () {
     var a = getArena();
-    if (!a) { openCodePadModal(); return; }
+    if (!a) { startDailyRun(); return; }
     if (olStatusBox) olStatusBox.classList.remove('is-hidden');
     if (olRoomCodeEl) olRoomCodeEl.textContent = '···';
     if (olStatusText) olStatusText.textContent = LOC.onlineMatching;
@@ -3955,7 +4205,7 @@
   });
   if (btnOlCreate) btnOlCreate.addEventListener('click', function () {
     var a = getArena();
-    if (!a) { openCodePadModal(); return; }
+    if (!a) { startDailyRun(); return; }
     var code = a.createRoom(ARENA_GAME_ID, makeOnlineHandlers(''));
     onlineState.roomCode = code;
     if (olStatusBox) olStatusBox.classList.remove('is-hidden');
@@ -3968,9 +4218,9 @@
       B.triggerNativeShare(LOC.appTitle, onlineState.inviteText || onlineState.roomCode);
     }
   });
-  if (btnOlJoinClear) btnOlJoinClear.addEventListener('click', function () { onlineState.joinBuf = ''; syncOnlineModalUI(); });
-  if (btnOlJoinBksp) btnOlJoinBksp.addEventListener('click', function () { onlineState.joinBuf = onlineState.joinBuf.slice(0, -1); syncOnlineModalUI(); });
-  if (btnOlJoinGo) btnOlJoinGo.addEventListener('click', function () {
+  if (btnOlJoinClear) bindFastTap(btnOlJoinClear, function () { onlineState.joinBuf = ''; syncOnlineModalUI(); });
+  if (btnOlJoinBksp) bindFastTap(btnOlJoinBksp, function () { onlineState.joinBuf = onlineState.joinBuf.slice(0, -1); syncOnlineModalUI(); });
+  if (btnOlJoinGo) bindFastTap(btnOlJoinGo, function () {
     if (onlineState.joinBuf.length < 4) return;
     var a = getArena();
     if (!a) return;
@@ -3991,7 +4241,7 @@
       flashOnlineAlert((LOC.onlineYou + '：' + (map[emId] || emId)), true, 1400);
     });
   }
-  btnLeftAction.addEventListener('click', function () {
+  bindFastTap(btnLeftAction, function () {
     if (state.runType === 'sandbox') {
       cyclePlate();
       return;
@@ -4010,14 +4260,17 @@
     } else { skipOrRetryWord(); SFX.playKey(0.2, false); }
   });
 
-  btnRightAction.addEventListener('click', function () {
+  bindFastTap(btnRightAction, function () {
     if (state.runType === 'sandbox') {
       cycleUnlockedSwitch();
       return;
     }
     if (state.revealed) {
+      lastAdvanceMs = Date.now();
       nextWordOrReport();
       SFX.playKey(0.7, true);
+    } else if (Date.now() - lastAdvanceMs < 260) {
+      return;
     } else if (state.runType === 'duel_relay' || state.runType === 'online_race') {
       startDailyRun();
     } else {
@@ -4025,12 +4278,12 @@
     }
   });
 
-  btnRcReplay.addEventListener('click', function () {
+  bindFastTap(btnRcReplay, function () {
     if (state.runType === 'endless') startEndlessRun();
     else if (state.runType === 'chapter') startChapterRun(state.chapterId);
     else startDailyRun();
   });
-  btnRcFlip.addEventListener('click', toggleKeyboardMode);
+  bindFastTap(btnRcFlip, toggleKeyboardMode);
   btnRcLab.addEventListener('click', function () {
     modalReport.classList.add('is-hidden');
     openLabModal(countClaimableBounties() > 0 ? 'bounties' : 'gear');
