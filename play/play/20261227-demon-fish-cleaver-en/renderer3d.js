@@ -937,45 +937,40 @@
         }
       } else if (sn.type === "scallion") {
         /* Freshly chopped emerald-and-white scallion confetti scattered naturally on wood (撒葱花!) */
-        var scR = sr * 0.95;
-        var scHalo = lctx.createRadialGradient(sx, sy, scR * 0.05, sx, sy, scR * 0.72);
-        scHalo.addColorStop(0, "rgba(124,218,86," + (0.18 * str).toFixed(3) + ")");
-        scHalo.addColorStop(1, "rgba(124,218,86,0)");
-        lctx.fillStyle = scHalo;
-        lctx.beginPath();
-        lctx.arc(sx, sy, scR * 0.72, 0, TWO_PI);
-        lctx.fill();
-        for (var sf = 0; sf < 24; sf++) {
+        var scR = sr * 0.96;
+        for (var sf = 0; sf < 26; sf++) {
           var sfa = hash2(k * 5.7, sf * 3.1) * TWO_PI;
-          var sfd = Math.sqrt(hash2(sf * 2.9, k * 4.3)) * scR * 1.08;
+          var sfd = Math.sqrt(hash2(sf * 2.9, k * 4.3)) * scR * 1.12;
           var sfx = sx + Math.cos(sfa) * sfd;
-          var sfy = sy + Math.sin(sfa) * sfd * 0.80;
-          var sfr = 3.2 + hash2(sf, k * 7.1) * 4.2;
-          if (sf % 3 !== 0) {
-            /* Miniature hollow emerald-and-ivory scallion ring */
-            lctx.strokeStyle = sf % 2 === 0
-              ? "rgba(44,174,42," + (0.94 * str).toFixed(3) + ")"
-              : "rgba(92,208,68," + (0.92 * str).toFixed(3) + ")";
-            lctx.lineWidth = Math.max(1.8, sfr * 0.48);
+          var sfy = sy + Math.sin(sfa) * sfd * 0.78;
+          var sfr = 2.6 + hash2(sf, k * 7.1) * 3.2;
+          lctx.save();
+          lctx.translate(sfx, sfy);
+          lctx.rotate(sfa);
+          if (sf % 3 === 0) {
+            /* Delicate hollow oval cut scallion ring (thin green wall + ivory inner rim, wood shows through center!) */
+            lctx.strokeStyle = "rgba(42,174,40," + (0.94 * str).toFixed(3) + ")";
+            lctx.lineWidth = Math.max(1.5, sfr * 0.42);
             lctx.beginPath();
-            lctx.arc(sfx, sfy, sfr, 0, TWO_PI);
+            lctx.ellipse(0, 0, sfr * 1.15, sfr * 0.78, 0, 0, TWO_PI);
             lctx.stroke();
-            lctx.strokeStyle = "rgba(238,250,214," + (0.78 * str).toFixed(3) + ")";
-            lctx.lineWidth = Math.max(1.0, sfr * 0.22);
+            lctx.strokeStyle = "rgba(232,248,202," + (0.72 * str).toFixed(3) + ")";
+            lctx.lineWidth = Math.max(0.8, sfr * 0.20);
             lctx.beginPath();
-            lctx.arc(sfx, sfy, sfr * 0.56, 0, TWO_PI);
+            lctx.ellipse(0, 0, sfr * 0.78, sfr * 0.48, 0, 0, TWO_PI);
             lctx.stroke();
           } else {
-            /* Fresh minced green-white scallion sliver */
-            lctx.save();
-            lctx.translate(sfx, sfy);
-            lctx.rotate(sfa);
-            lctx.fillStyle = "rgba(66,192,52," + (0.92 * str).toFixed(3) + ")";
-            lctx.fillRect(-sfr * 1.1, -sfr * 0.42, sfr * 2.2, sfr * 0.84);
-            lctx.fillStyle = "rgba(236,248,212," + (0.80 * str).toFixed(3) + ")";
-            lctx.fillRect(-sfr * 0.45, -sfr * 0.25, sfr * 0.9, sfr * 0.50);
-            lctx.restore();
+            /* Crisp diced emerald & pale-green minced scallion bits (real 葱花 shreds!) */
+            lctx.fillStyle = sf % 2 === 0
+              ? "rgba(46,184,44," + (0.94 * str).toFixed(3) + ")"
+              : "rgba(96,214,72," + (0.92 * str).toFixed(3) + ")";
+            lctx.beginPath();
+            lctx.roundRect ? lctx.roundRect(-sfr * 1.2, -sfr * 0.46, sfr * 2.4, sfr * 0.92, sfr * 0.35) : lctx.rect(-sfr * 1.2, -sfr * 0.46, sfr * 2.4, sfr * 0.92);
+            lctx.fill();
+            lctx.fillStyle = "rgba(236,250,214," + (0.76 * str).toFixed(3) + ")";
+            lctx.fillRect(-sfr * 0.55, -sfr * 0.20, sfr * 1.1, sfr * 0.40);
           }
+          lctx.restore();
         }
       } else if (sn.type === "aroma_fog") {
         var ag = lctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr * 1.15);
@@ -3258,11 +3253,19 @@
         }
       } else if (type === "scallion") {
         if (isPiece) {
-          /* Bold thick hollow emerald-and-white cut scallion ring / segment! */
-          var rRing = sz * 0.58;
-          emitCylinderY(wx, wy + 0.075, wz, rRing, rRing, 0.14, 20, [0.18, 0.72, 0.16], [0.14, 0.56, 0.12], 0.76, 0);
-          emitCylinderY(wx, wy + 0.148, wz, rRing * 0.76, rRing * 0.76, 0.012, 16, [0.94, 0.98, 0.86], [0.94, 0.98, 0.86], 0.48, 0);
-          emitCylinderY(wx, wy + 0.155, wz, rRing * 0.36, rRing * 0.36, 0.010, 12, [0.16, 0.30, 0.10], [0.16, 0.30, 0.10], 0.20, 0);
+          /* Authentic delicate chopped green-onion ring / angled scallion snippet (ZERO googly-eye dot!) */
+          var rRing = sz * 0.42;
+          if ((ing.id || 0) % 3 === 0) {
+            /* Short tilted emerald scallion segment */
+            emitSmoothCurvedTube(wx, wy + 0.04, wz, rot, sz * 0.95, 0.02, 5, 8,
+              function () { return sz * 0.26; },
+              function (u) { return u < 0.25 ? [0.88, 0.96, 0.78] : [0.20, 0.76, 0.18]; }, 0.78);
+          } else {
+            /* Crisp hollow green scallion ring with soft translucent jade-sage center */
+            emitCylinderY(wx, wy + 0.045, wz, rRing, rRing, 0.09, 18, [0.18, 0.74, 0.16], [0.14, 0.58, 0.12], 0.78, 0);
+            emitCylinderY(wx, wy + 0.092, wz, rRing * 0.74, rRing * 0.74, 0.010, 14, [0.86, 0.96, 0.74], [0.86, 0.96, 0.74], 0.46, 0);
+            emitCylinderY(wx, wy + 0.098, wz, rRing * 0.44, rRing * 0.44, 0.008, 12, [0.42, 0.54, 0.24], [0.42, 0.54, 0.24], 0.22, 0);
+          }
         } else {
           /* Lush Unmistakable Whole Scallion: Bulbous White Base + 6 White Root Whiskers + Twin Forked Green Leaves! */
           var scLen = sz * 5.6 * cutFrac;
@@ -3646,7 +3649,7 @@
       return isLandscape;
     }
 
-    /* --- Interactive Backyard Sanctuary Glass Aquarium (Lush Scenery + Live Scallion Feeding AI!) --- */
+    /* --- Interactive Backyard Sanctuary Glass Aquarium (Unified Front-View Axis: -Z = Surface UP, +Z = Riverbed DOWN!) --- */
     var sancScallions = [];
     var sancRipples = [];
     var sancSparks = [];
@@ -3654,43 +3657,43 @@
     var sancLastTime = -1;
 
     function scatterSanctuaryScallionsInternal(bx, by, count) {
-      var n = count || 22;
-      var cx = (bx !== undefined && bx !== null) ? clamp(bx * WORLD_SCALE, -2.0, 2.0) : 0;
-      var cz = (by !== undefined && by !== null) ? clamp(by * WORLD_SCALE, -2.1, 2.1) : 0;
-      var spreadX = (bx !== undefined && bx !== null) ? 0.95 : 2.35;
-      var spreadZ = (by !== undefined && by !== null) ? 0.95 : 2.40;
+      var n = count || 26;
+      var hasPt = (bx !== undefined && bx !== null && by !== undefined && by !== null);
+      var cx = hasPt ? clamp(bx * WORLD_SCALE, -3.2, 3.2) : 0;
+      var cz = hasPt ? clamp(by * WORLD_SCALE, -2.1, 1.3) : -1.55;
+      var spreadX = hasPt ? 1.05 : 3.20;
       for (var i = 0; i < n; i++) {
-        var ang = Math.random() * TWO_PI;
-        var rad = Math.sqrt(Math.random());
-        var sx = clamp(cx + Math.cos(ang) * rad * spreadX, -2.3, 2.3);
-        var sz = clamp(cz + Math.sin(ang) * rad * spreadZ, -2.4, 2.4);
-        if (sancScallions.length >= 64) sancScallions.shift();
+        var sx = clamp(cx + (Math.random() - 0.5) * 2.0 * spreadX, -3.5, 3.5);
+        var startZ = hasPt ? clamp(cz - 0.35 - Math.random() * 0.55, -2.95, 1.0) : (-2.85 - Math.random() * 0.55);
+        var targetZ = hasPt ? clamp(cz + (Math.random() - 0.5) * 0.85, -2.0, 1.35) : (-1.95 + Math.random() * 2.65);
+        if (sancScallions.length >= 72) sancScallions.shift();
         sancScallions.push({
           x: sx,
-          y: 1.55 + Math.random() * 1.15,
-          z: sz,
-          vx: (Math.random() - 0.5) * 0.55,
-          vy: -(1.8 + Math.random() * 1.1),
-          vz: (Math.random() - 0.5) * 0.55,
+          y: 0.30 + (Math.random() - 0.5) * 0.25,
+          z: startZ,
+          targetZ: targetZ,
+          vx: (Math.random() - 0.5) * 0.45,
+          vz: 1.45 + Math.random() * 1.15,
           rot: Math.random() * TWO_PI,
-          rotVel: (Math.random() - 0.5) * 4.5,
-          r: 0.085 + Math.random() * 0.055,
-          isRing: i % 4 !== 0,
+          rotVel: (Math.random() - 0.5) * 3.8,
+          r: 0.044 + Math.random() * 0.032,
+          kind: i % 3, /* 0 = thin green hollow ring, 1 = angled minced green bit, 2 = pale-green dice */
           splashed: false,
           bobPhase: Math.random() * TWO_PI,
-          ttl: 14.0 + Math.random() * 5.0
+          ttl: 15.0 + Math.random() * 5.0
         });
       }
-      /* Immediate water-entry ripple + bright splash droplets */
-      sancRipples.push({ x: cx, z: cz, r: 0.14, maxR: 1.45, life: 0.95, maxLife: 0.95, col: [0.68, 0.98, 0.88] });
+      /* Water-surface ripple & delicate sparkling droplets */
+      var ripZ = hasPt ? cz : -2.25;
+      sancRipples.push({ x: cx, z: ripZ, r: 0.10, maxR: 1.15, life: 0.85, maxLife: 0.85, col: [0.72, 0.98, 0.92] });
       for (var sp = 0; sp < 14; sp++) {
         var sa = Math.random() * TWO_PI;
-        var ssp = 0.5 + Math.random() * 1.3;
+        var ssp = 0.45 + Math.random() * 1.15;
         sancSparks.push({
-          x: cx + Math.cos(sa) * 0.25, y: 0.55, z: cz + Math.sin(sa) * 0.25,
-          vx: Math.cos(sa) * ssp, vy: 1.0 + Math.random() * 1.2, vz: Math.sin(sa) * ssp,
-          size: 0.055 + Math.random() * 0.035, life: 0.55 + Math.random() * 0.25, maxLife: 0.80,
-          col: sp % 3 === 0 ? [0.46, 0.96, 0.42] : [0.80, 0.98, 1.0], mode: 4.0
+          x: cx + Math.cos(sa) * 0.25, y: 0.42, z: ripZ + Math.sin(sa) * 0.20,
+          vx: Math.cos(sa) * ssp, vy: 0.15, vz: Math.sin(sa) * ssp - 0.35,
+          size: 0.045 + Math.random() * 0.028, life: 0.55 + Math.random() * 0.25, maxLife: 0.80,
+          col: sp % 3 === 0 ? [0.46, 0.96, 0.42] : [0.82, 0.99, 1.0], mode: 4.0
         });
       }
     }
@@ -3706,12 +3709,13 @@
       activeBubbles.length = 0;
       currentFever = 0;
 
-      updateCamera(null, true);
+      var isLand = updateCamera(null, true);
+      var spanX = isLand ? 4.4 : 2.25;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0.03, 0.16, 0.22, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      /* 1. Full-viewport glass aquarium water + volumetric god-rays + caustic sandy riverbed shader */
+      /* 1. Full-viewport front-view glass aquarium shader (-Z = top meniscus, +Z = bottom golden sand!) */
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
       gl.disable(gl.BLEND);
@@ -3723,141 +3727,153 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       drawCalls++;
 
-      /* 2. Sculpted 3D Riverbed Diorama: mossy boulders, driftwood log, mini glowing stone lantern & 18 smooth pebbles */
+      /* 2. Grounded Riverbed Diorama ALONG THE BOTTOM (+Z = +2.35..+3.10) — ZERO floating props! */
+      var floorZ = 2.68;
       var boulders = [
-        [-2.25, -0.32, -2.15, 0.48, 0.28, 0.40, [0.24, 0.34, 0.30]],
-        [-1.78, -0.36, -2.35, 0.32, 0.20, 0.28, [0.30, 0.42, 0.34]],
-        [ 2.15, -0.30,  2.05, 0.46, 0.26, 0.38, [0.26, 0.35, 0.33]],
-        [-2.18, -0.34,  2.10, 0.40, 0.24, 0.34, [0.34, 0.32, 0.26]]
+        [-spanX * 0.78, -0.15, floorZ - 0.18, 0.56, 0.30, 0.34, [0.22, 0.31, 0.29]],
+        [-spanX * 0.62, -0.22, floorZ + 0.02, 0.38, 0.22, 0.25, [0.29, 0.38, 0.31]],
+        [ spanX * 0.76, -0.15, floorZ - 0.16, 0.52, 0.28, 0.32, [0.24, 0.33, 0.31]],
+        [ spanX * 0.58, -0.22, floorZ + 0.05, 0.34, 0.20, 0.24, [0.34, 0.32, 0.26]]
       ];
       for (var br = 0; br < boulders.length; br++) {
         var b0 = boulders[br];
         emitSphere(b0[0], b0[1], b0[2], b0[3], b0[4], b0[5], 14, 10, b0[6], 0.42, 0.04, 0);
-        /* Soft moss cap on top of boulder */
-        emitSphere(b0[0], b0[1] + b0[4] * 0.62, b0[2], b0[3] * 0.72, b0[4] * 0.32, b0[5] * 0.72, 10, 6, [0.22, 0.56, 0.30], 0.35, 0, 0);
+        /* Lush green moss cap along the TOP (-Z) face of each boulder */
+        emitSphere(b0[0], b0[1] + 0.06, b0[2] - b0[5] * 0.42, b0[3] * 0.74, b0[4] * 0.55, b0[5] * 0.38, 10, 6, [0.20, 0.56, 0.28], 0.35, 0, 0);
       }
 
-      /* Sunken dark-walnut driftwood log curving along upper-left edge */
-      emitSmoothCurvedTube(-1.85, -0.26, -1.65, 0.52, 1.55, 0.22, 12, 8,
-        function (u) { return lerp(0.14, 0.06, u); },
-        function (u) { return [lerp(0.28, 0.20, u), lerp(0.19, 0.14, u), lerp(0.13, 0.10, u)]; }, 0.35);
+      /* Sunken dark-walnut driftwood branch arching UP (-Z) from bottom-left riverbed! */
+      emitSmoothCurvedTube(-spanX * 0.58, -0.18, floorZ - 0.52, -PI * 0.36, 1.55, -0.24, 12, 8,
+        function (u) { return lerp(0.14, 0.045, u); },
+        function (u) { return [lerp(0.30, 0.22, u), lerp(0.20, 0.15, u), lerp(0.13, 0.10, u)]; }, 0.38);
 
-      /* Traditional warm-lit mini backyard stone lantern nestled at upper-right corner of tank */
-      var lx = 2.02, lz = -2.02;
-      emitCylinderY(lx, -0.34, lz, 0.24, 0.28, 0.14, 10, [0.46, 0.48, 0.44], [0.36, 0.38, 0.35], 0.35, 0);
-      emitCylinderY(lx, -0.20, lz, 0.12, 0.15, 0.26, 10, [0.50, 0.52, 0.48], [0.40, 0.42, 0.38], 0.35, 0);
-      /* Warm glowing lantern chamber */
-      emitSphere(lx, 0.14, lz, 0.15, 0.16, 0.15, 10, 8, [1.0, 0.84, 0.42], 0.9, 0.05, -0.88);
-      /* Pagoda stone roof */
-      emitCylinderY(lx, 0.26, lz, 0.06, 0.34, 0.14, 8, [0.42, 0.46, 0.42], [0.32, 0.36, 0.34], 0.40, 0);
-      /* Soft warm halo radiating from stone lantern */
-      pushFxQuad(fxAddData, true, lx, 0.18, lz, 0.92 + Math.sin(timeAcc * 2.4) * 0.08, 1.0, 0.78, 0.34, 0.32, 2.0);
+      /* Upright Traditional Backyard Stone Lantern standing SOLIDLY on the bottom-right riverbed (-Z = UP!) */
+      var lx = spanX * 0.72, lzBase = floorZ - 0.12;
+      /* Stone pedestal base */
+      emitBox(lx, -0.16, lzBase, 0.46, 0.22, 0.18, 0, 0, 0, [0.42, 0.45, 0.41], 0.35, 0, 0);
+      /* Stone pillar column rising UP (-Z) */
+      emitBox(lx, -0.14, lzBase - 0.28, 0.19, 0.20, 0.42, 0, 0, 0, [0.48, 0.50, 0.46], 0.38, 0, 0);
+      /* Warm glowing amber lantern window box */
+      emitBox(lx, -0.10, lzBase - 0.62, 0.30, 0.22, 0.28, 0, 0, 0, [1.0, 0.84, 0.42], 0.90, 0.05, -0.88);
+      /* Dark stone frame posts around lantern window */
+      emitBox(lx - 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
+      emitBox(lx + 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
+      /* Curved pagoda stone roof cap on top (-Z) */
+      emitBox(lx, -0.08, lzBase - 0.84, 0.56, 0.24, 0.14, 0, 0, 0, [0.38, 0.42, 0.39], 0.42, 0, 0);
+      emitSphere(lx, -0.06, lzBase - 0.96, 0.10, 0.10, 0.10, 8, 6, [0.46, 0.50, 0.45], 0.45, 0, 0);
+      /* Soft warm halo radiating from stone lantern window */
+      pushFxQuad(fxAddData, true, lx, 0.06, lzBase - 0.62, 1.08 + Math.sin(timeAcc * 2.4) * 0.09, 1.0, 0.78, 0.32, 0.36, 2.0);
 
-      /* 18 smooth multi-tone river pebbles scattered naturally along tank floor perimeter */
-      for (var pb = 0; pb < 18; pb++) {
-        var sideX = (pb % 2 === 0 ? -1 : 1) * (1.45 + hash2(pb, 2.3) * 1.15);
-        var pz = -2.55 + (pb / 17) * 5.10 + (hash2(pb, 8.7) - 0.5) * 0.35;
-        var pr = 0.09 + hash2(pb, 4.1) * 0.13;
-        var pCol = pb % 3 === 0 ? [0.24, 0.42, 0.42] : (pb % 3 === 1 ? [0.46, 0.40, 0.30] : [0.34, 0.38, 0.40]);
-        emitSphere(sideX, -0.38, pz, pr, pr * 0.44, pr * 0.82, 10, 6, pCol, 0.72, 0.08, 0);
+      /* 22 smooth multi-tone river pebbles resting across the sandy bottom edge */
+      for (var pb = 0; pb < 22; pb++) {
+        var px = -spanX * 0.92 + (pb / 21) * spanX * 1.84 + (hash2(pb, 2.3) - 0.5) * 0.25;
+        var pz = floorZ + 0.06 + (hash2(pb, 8.7) - 0.5) * 0.34;
+        var pr = 0.08 + hash2(pb, 4.1) * 0.11;
+        var pCol = pb % 3 === 0 ? [0.24, 0.40, 0.40] : (pb % 3 === 1 ? [0.50, 0.44, 0.30] : [0.36, 0.38, 0.36]);
+        emitSphere(px, -0.26, pz, pr * 1.25, pr * 0.55, pr * 0.68, 10, 6, pCol, 0.72, 0.08, 0);
       }
 
-      /* 3. 16 Lush Swaying 3D Emerald Aquatic Kelp & Waterweed Ribbons */
-      var weedAnchors = [
-        [-2.35, -2.20, 1.35], [-2.10, -1.90, 1.10], [-2.42, -0.95, 1.45], [-2.22, -0.55, 1.05],
-        [-2.38,  0.85, 1.30], [-2.12,  1.45, 1.15], [-2.30,  2.25, 1.40], [-1.75,  2.40, 1.00],
-        [ 2.35, -1.60, 1.30], [ 2.15, -1.15, 1.05], [ 2.40,  0.15, 1.42], [ 2.20,  0.65, 1.10],
-        [ 2.34,  1.65, 1.36], [ 2.08,  2.15, 1.12], [ 1.60,  2.42, 1.05], [-0.45, -2.55, 1.18]
+      /* 3. 18 Lush Tall 3D Emerald Aquatic Kelp & Waterweed Blades growing VERTICALLY UP (-Z) from the sandy floor! */
+      var weedSpecs = [
+        [-0.90, 2.50, 0.14], [-0.84, 2.15, -0.12], [-0.77, 1.85, 0.10], [-0.69, 2.35, -0.15],
+        [-0.58, 1.70, 0.12], [-0.46, 1.50, -0.09], [-0.30, 1.25, 0.08], [-0.14, 1.15, -0.07],
+        [ 0.16, 1.18, 0.08], [ 0.34, 1.35, -0.10], [ 0.50, 1.65, 0.11], [ 0.60, 2.10, -0.14],
+        [ 0.68, 1.75, 0.10], [ 0.80, 2.40, -0.13], [ 0.86, 2.20, 0.12], [ 0.92, 2.55, -0.11],
+        [-0.87, 1.55, 0.09], [ 0.88, 1.65, -0.09]
       ];
-      for (var wk = 0; wk < weedAnchors.length; wk++) {
-        var wa = weedAnchors[wk];
-        var wSway = Math.sin(timeAcc * (1.35 + (wk % 4) * 0.22) + wk * 1.1) * 0.26;
-        var wLen = wa[2];
-        var wAng = (wa[0] < 0 ? 0.35 : PI - 0.35) + wSway * 0.65;
+      for (var wk = 0; wk < weedSpecs.length; wk++) {
+        var ws = weedSpecs[wk];
+        var baseX = ws[0] * spanX;
+        var wLen = ws[1] * (isLand ? 1.0 : 0.82);
+        var sway = Math.sin(timeAcc * (1.25 + (wk % 4) * 0.20) + wk * 1.15) * 0.16;
+        /* Point STRAIGHT UP (-PI/2 in XZ -> -Z direction!) with gentle current sway */
+        var wAng = -PI * 0.5 + sway;
+        var midX = baseX + Math.cos(wAng) * wLen * 0.48;
+        var midZ = (floorZ + 0.16) + Math.sin(wAng) * wLen * 0.48;
         emitSmoothCurvedTube(
-          wa[0] + Math.cos(wAng) * wLen * 0.35, -0.32 + wLen * 0.26, wa[1] + Math.sin(wAng) * wLen * 0.22,
-          wAng, wLen, 0.16 + wSway * 0.35, 9, 6,
-          function (u) { return lerp(0.075, 0.015, u); },
+          midX, -0.22 - (wk % 3) * 0.08, midZ,
+          wAng, wLen, ws[2] + sway * 0.55, 11, 6,
+          function (u) { return lerp(0.072, 0.012, u); },
           function (u) {
-            return [lerp(0.08, 0.28, u), lerp(0.42, 0.80, u), lerp(0.22, 0.36, u)];
+            return [lerp(0.07, 0.24, u), lerp(0.38, 0.78, u), lerp(0.20, 0.34, u)];
           },
           0.62
         );
       }
 
-      /* 4. Twin Air-Stone Bubblers + 32 Rising Shimmering Glass Air Bubbles */
-      for (var bb = 0; bb < 32; bb++) {
-        var isLeftStream = bb < 10;
-        var isRightStream = bb >= 10 && bb < 20;
-        var prog = ((timeAcc * (0.26 + (bb % 5) * 0.055) + bb * 0.13) % 1.0);
+      /* 4. Twin Bottom Air-Stone Bubblers streaming 34 Rising Glass Air Bubbles STRAIGHT UP (-Z)! */
+      for (var bb = 0; bb < 34; bb++) {
+        var isLeftStream = bb < 12;
+        var isRightStream = bb >= 12 && bb < 24;
+        var prog = ((timeAcc * (0.24 + (bb % 5) * 0.05) + bb * 0.11) % 1.0);
         var bx, bz;
         if (isLeftStream) {
-          bx = -2.12 + Math.sin(timeAcc * 2.8 + bb * 1.7) * (0.08 + prog * 0.22);
-          bz = 2.05 - prog * 4.55;
+          bx = -spanX * 0.74 + Math.sin(timeAcc * 2.8 + bb * 1.7) * (0.07 + prog * 0.22);
+          bz = (floorZ - 0.10) - prog * 5.35;
         } else if (isRightStream) {
-          bx = 2.08 + Math.cos(timeAcc * 2.5 + bb * 1.9) * (0.08 + prog * 0.22);
-          bz = 1.95 - prog * 4.45;
+          bx = spanX * 0.74 + Math.cos(timeAcc * 2.5 + bb * 1.9) * (0.07 + prog * 0.22);
+          bz = (floorZ - 0.10) - prog * 5.35;
         } else {
-          bx = Math.sin(bb * 4.7 + prog * 3.8) * 2.15;
-          bz = 2.55 - prog * 5.10;
+          bx = Math.sin(bb * 4.7 + prog * 3.4) * spanX * 0.76;
+          bz = floorZ - prog * 5.45;
         }
-        var by = 0.18 + (bb % 4) * 0.22;
-        var bSize = (isLeftStream || isRightStream) ? (0.048 + (bb % 4) * 0.022) : (0.062 + (bb % 4) * 0.026);
-        pushFxQuad(fxAlphaData, false, bx, by, bz, bSize, 0.82, 0.99, 1.0, 0.78 * Math.sin(prog * PI), 4.0);
+        var by = 0.18 + (bb % 4) * 0.14;
+        var bSize = (isLeftStream || isRightStream) ? (0.040 + (bb % 4) * 0.020) : (0.052 + (bb % 4) * 0.022);
+        pushFxQuad(fxAlphaData, false, bx, by, bz, bSize, 0.84, 0.99, 1.0, 0.76 * Math.sin(prog * PI), 4.0);
       }
 
-      /* 5. Update & Render Interactive Floating Chopped Scallions (撒一把嫩葱花!) */
+      /* 5. Update & Render Delicate Falling & Drifting Chopped Scallions (撒一把嫩葱花 — ZERO eyeball circles!) */
       for (var si = sancScallions.length - 1; si >= 0; si--) {
         var sc = sancScallions[si];
         sc.ttl -= dtS;
         if (sc.ttl <= 0) { sancScallions.splice(si, 1); continue; }
         sc.rot += sc.rotVel * dtS;
-        if (sc.y > 0.42) {
-          sc.vy -= 5.8 * dtS;
-          sc.x += sc.vx * dtS;
-          sc.y += sc.vy * dtS;
+        if (sc.z < sc.targetZ) {
+          /* Gently sink downward (+Z) from water surface into the water column */
           sc.z += sc.vz * dtS;
-          if (sc.y <= 0.42) {
-            sc.y = 0.42;
-            sc.vy = 0;
-            sc.vx *= 0.25;
-            sc.vz *= 0.25;
-            if (!sc.splashed) {
-              sc.splashed = true;
-              if (sancRipples.length < 24) {
-                sancRipples.push({ x: sc.x, z: sc.z, r: 0.06, maxR: 0.56, life: 0.62, maxLife: 0.62, col: [0.70, 1.0, 0.88] });
-              }
+          sc.x = clamp(sc.x + sc.vx * dtS, -spanX * 0.85, spanX * 0.85);
+          if (sc.z > -2.20 && !sc.splashed) {
+            sc.splashed = true;
+            if (sancRipples.length < 22) {
+              sancRipples.push({ x: sc.x, z: sc.z, r: 0.04, maxR: 0.36, life: 0.55, maxLife: 0.55, col: [0.72, 1.0, 0.90] });
             }
           }
+          if (sc.z >= sc.targetZ) {
+            sc.vz = 0.06 + (si % 3) * 0.02;
+            sc.vx *= 0.25;
+          }
         } else {
-          /* Gently bob & drift on the water current */
-          sc.x = clamp(sc.x + (sc.vx + Math.sin(timeAcc * 1.1 + sc.bobPhase) * 0.12) * dtS, -2.25, 2.25);
-          sc.z = clamp(sc.z + (sc.vz + Math.cos(timeAcc * 0.9 + sc.bobPhase) * 0.08) * dtS, -2.35, 2.35);
+          /* Float & sway delicately in the water current */
+          sc.x = clamp(sc.x + (sc.vx + Math.sin(timeAcc * 1.15 + sc.bobPhase) * 0.14) * dtS, -spanX * 0.86, spanX * 0.86);
+          sc.z = clamp(sc.z + (0.04 + Math.cos(timeAcc * 1.4 + sc.bobPhase) * 0.06) * dtS, -2.15, 1.45);
           sc.vx *= 0.96;
-          sc.vz *= 0.96;
-          sc.y = 0.38 + Math.sin(timeAcc * 3.4 + sc.bobPhase) * 0.045;
         }
         var scFade = clamp(sc.ttl / 1.5, 0, 1);
-        var sr = sc.r * (0.75 + 0.25 * scFade);
-        if (sc.isRing) {
-          /* Crisp vivid 3D hollow emerald-and-ivory chopped scallion ring floating in water! */
-          emitCylinderY(sc.x, sc.y, sc.z, sr, sr, 0.065, 14, [0.18, 0.84, 0.20], [0.14, 0.64, 0.16], 0.82, 0);
-          emitCylinderY(sc.x, sc.y + 0.068, sc.z, sr * 0.72, sr * 0.72, 0.010, 12, [0.95, 0.99, 0.86], [0.95, 0.99, 0.86], 0.55, 0);
-          emitCylinderY(sc.x, sc.y + 0.074, sc.z, sr * 0.34, sr * 0.34, 0.008, 10, [0.12, 0.34, 0.18], [0.12, 0.34, 0.18], 0.25, 0);
+        var sr = sc.r * (0.78 + 0.22 * scFade);
+        if (sc.kind === 0) {
+          /* Delicate hollow emerald chopped scallion snippet (angled tube, soft pale-green inner — looks like REAL 葱花!) */
+          emitSmoothCurvedTube(sc.x, sc.y, sc.z, sc.rot, sr * 2.4, sr * 0.18, 4, 7,
+            function () { return sr * 0.62; },
+            function (u) { return u < 0.28 ? [0.88, 0.97, 0.78] : [0.20, 0.82, 0.22]; }, 0.84);
+        } else if (sc.kind === 1) {
+          /* Thin crisp green-onion ring rim with translucent jade center (NO black dot!) */
+          emitCylinderY(sc.x, sc.y, sc.z, sr * 0.92, sr * 0.92, 0.042, 12, [0.20, 0.84, 0.24], [0.16, 0.68, 0.18], 0.82, 0);
+          emitCylinderY(sc.x, sc.y + 0.044, sc.z, sr * 0.64, sr * 0.64, 0.008, 10, [0.84, 0.97, 0.76], [0.84, 0.97, 0.76], 0.50, 0);
+          emitCylinderY(sc.x, sc.y + 0.048, sc.z, sr * 0.38, sr * 0.38, 0.006, 8, [0.18, 0.56, 0.52], [0.18, 0.56, 0.52], 0.30, 0);
         } else {
-          /* Crisp diced green scallion flake */
-          emitSphere(sc.x, sc.y + 0.02, sc.z, sr * 1.1, 0.032, sr * 0.58, 8, 5, [0.22, 0.86, 0.24], 0.78, 0, 0);
+          /* Diced fresh pale-green scallion fleck */
+          emitBox(sc.x, sc.y, sc.z, sr * 1.65, 0.036, sr * 0.82, sc.rot, 0.25, 0.15, [0.36, 0.88, 0.32], 0.80, 0, 0);
         }
       }
 
-      /* 6. Update & Render Water-Surface Ripples & Joy Sparks */
+      /* 6. Update & Render Water Ripples & Joy Sparks */
       for (var ri = sancRipples.length - 1; ri >= 0; ri--) {
         var rp = sancRipples[ri];
         rp.life -= dtS;
         if (rp.life <= 0) { sancRipples.splice(ri, 1); continue; }
         var rFrac = 1 - rp.life / rp.maxLife;
         var curR = lerp(rp.r, rp.maxR, rFrac);
-        pushFxRing(false, rp.x, 0.44, rp.z, curR * 0.86, curR, 22, rp.col[0], rp.col[1], rp.col[2], (1 - rFrac) * 0.62);
+        pushFxRing(false, rp.x, 0.36, rp.z, curR * 0.88, curR, 20, rp.col[0], rp.col[1], rp.col[2], (1 - rFrac) * 0.52);
       }
       for (var ki = sancSparks.length - 1; ki >= 0; ki--) {
         var sk = sancSparks[ki];
@@ -3866,20 +3882,19 @@
         sk.x += sk.vx * dtS;
         sk.y += sk.vy * dtS;
         sk.z += sk.vz * dtS;
-        sk.vy -= 1.8 * dtS;
         var kA = clamp(sk.life / sk.maxLife, 0, 1);
         pushFxQuad(fxAddData, true, sk.x, sk.y, sk.z, sk.size * (0.6 + 0.5 * kA), sk.col[0], sk.col[1], sk.col[2], kA * 0.88, sk.mode || 1.0);
       }
 
-      /* 7. Live Swimming Tamed Fish with Organic Steering & Active Scallion Nibbling! */
+      /* 7. Live Swimming Tamed Fish (Anti-Overlap Repulsion + Active Scallion Feeding!) */
       var list = (tamedList && tamedList.length) ? tamedList : [{ stageIndex: 0 }, { stageIndex: 4, prop: "flamenco" }, { stageIndex: 11 }];
       var maxShow = Math.min(list.length, 8);
       while (sancFishStates.length < maxShow) {
         var fi0 = sancFishStates.length;
-        var laneZ0 = ((fi0 + 0.5) / Math.max(1, maxShow) - 0.5) * 4.2;
+        var laneZ0 = -1.35 + (fi0 / Math.max(1, maxShow - 1)) * 2.35;
         sancFishStates.push({
-          x: (fi0 % 2 === 0 ? -1.1 : 1.1),
-          z: laneZ0,
+          x: (fi0 % 2 === 0 ? -1.45 : 1.45) * (isLand ? 1.0 : 0.65),
+          z: maxShow === 1 ? -0.35 : laneZ0,
           angle: fi0 % 2 === 0 ? 0 : PI,
           joyTimer: 0,
           swimPhase: fi0 * 1.9
@@ -3890,13 +3905,27 @@
         var fs = sancFishStates[i];
         fs.joyTimer = Math.max(0, fs.joyTimer - dtS);
 
-        /* Seek nearest floating scallion if any are in the tank! */
-        var bestSc = null, bestIdx = -1, bestDist = 99;
+        /* Soft fish-to-fish repulsion so swimming fish NEVER collide or overlap! */
+        var repX = 0, repZ = 0;
+        for (var j = 0; j < maxShow; j++) {
+          if (j === i) continue;
+          var other = sancFishStates[j];
+          var rdx = fs.x - other.x, rdz = fs.z - other.z;
+          var rdist = Math.hypot(rdx, rdz) || 0.01;
+          if (rdist < 1.18) {
+            var push = (1.18 - rdist) * 1.65;
+            repX += (rdx / rdist) * push;
+            repZ += (rdz / rdist) * push;
+          }
+        }
+
+        /* Seek nearest floating scallion (slightly preferring scallions in its own half/depth to spread out!) */
+        var bestSc = null, bestIdx = -1, bestScore = 99;
         for (var q = 0; q < sancScallions.length; q++) {
           var cand = sancScallions[q];
-          if (cand.y > 0.68) continue;
+          if (cand.z < -2.35) continue;
           var dd = Math.hypot(cand.x - fs.x, cand.z - fs.z);
-          if (dd < bestDist) { bestDist = dd; bestSc = cand; bestIdx = q; }
+          if (dd < bestScore) { bestScore = dd; bestSc = cand; bestIdx = q; }
         }
 
         var tgtX, tgtZ, spd;
@@ -3904,57 +3933,57 @@
           tgtX = bestSc.x;
           tgtZ = bestSc.z;
           spd = 1.65;
-          if (bestDist < 0.34) {
-            /* Fish nibbles & gulps the chopped scallion with sparkles + joyful wiggle! */
+          if (bestScore < 0.36) {
             sancScallions.splice(bestIdx, 1);
             fs.joyTimer = 1.15;
-            sancRipples.push({ x: fs.x, z: fs.z, r: 0.08, maxR: 0.72, life: 0.65, maxLife: 0.65, col: [1.0, 0.92, 0.48] });
+            sancRipples.push({ x: fs.x, z: fs.z, r: 0.07, maxR: 0.65, life: 0.62, maxLife: 0.62, col: [1.0, 0.92, 0.48] });
             for (var jp = 0; jp < 9; jp++) {
               var ja = (jp / 9) * TWO_PI;
               sancSparks.push({
                 x: fs.x, y: 0.42, z: fs.z,
-                vx: Math.cos(ja) * 0.9, vy: 1.2 + Math.random() * 0.8, vz: Math.sin(ja) * 0.9,
-                size: 0.075, life: 0.65, maxLife: 0.65,
+                vx: Math.cos(ja) * 0.85, vy: 0.1, vz: Math.sin(ja) * 0.85,
+                size: 0.068, life: 0.62, maxLife: 0.62,
                 col: jp % 2 === 0 ? [1.0, 0.86, 0.34] : [0.48, 1.0, 0.66], mode: 1.0
               });
             }
           }
         } else {
-          var laneZ = ((i + 0.5) / maxShow - 0.5) * 4.2;
+          var laneZ = maxShow === 1 ? -0.35 : (-1.35 + (i / (maxShow - 1)) * 2.25);
           var dir = (i % 2 === 0) ? 1 : -1;
-          var ph = timeAcc * (0.48 + (i % 3) * 0.11) * dir + i * 1.7;
-          tgtX = Math.sin(ph) * 1.62;
-          tgtZ = laneZ + Math.cos(ph * 1.45) * 0.36;
-          spd = 1.05;
+          var ph = timeAcc * (0.44 + (i % 3) * 0.10) * dir + i * 2.1;
+          tgtX = Math.sin(ph) * (spanX * 0.56);
+          tgtZ = laneZ + Math.cos(ph * 1.4) * 0.28;
+          spd = 1.02;
         }
 
-        var dxF = tgtX - fs.x, dzF = tgtZ - fs.z;
+        var dxF = (tgtX - fs.x) + repX;
+        var dzF = (tgtZ - fs.z) + repZ;
         var distF = Math.hypot(dxF, dzF);
         if (distF > 0.04) {
           var desiredAng = Math.atan2(dzF, dxF);
           var diffA = desiredAng - fs.angle;
           while (diffA > PI) diffA -= TWO_PI;
           while (diffA < -PI) diffA += TWO_PI;
-          fs.angle += clamp(diffA, -4.8 * dtS, 4.8 * dtS);
+          fs.angle += clamp(diffA, -4.6 * dtS, 4.6 * dtS);
           var stepLen = Math.min(distF, spd * dtS);
-          fs.x = clamp(fs.x + Math.cos(fs.angle) * stepLen, -2.05, 2.05);
-          fs.z = clamp(fs.z + Math.sin(fs.angle) * stepLen, -2.25, 2.25);
+          fs.x = clamp(fs.x + Math.cos(fs.angle) * stepLen, -spanX * 0.72, spanX * 0.72);
+          fs.z = clamp(fs.z + Math.sin(fs.angle) * stepLen, -1.85, 1.15);
         }
 
-        var joyWave = fs.joyTimer > 0 ? Math.sin(timeAcc * 18.0) * 0.55 : 0;
+        var joyWave = fs.joyTimer > 0 ? Math.sin(timeAcc * 18.0) * 0.45 : 0;
         emitFish({
           stageIndex: entry.stageIndex !== undefined ? entry.stageIndex : i,
           colorTheme: entry.colorTheme || entry.id,
           x: fs.x / WORLD_SCALE,
           y: fs.z / WORLD_SCALE,
-          z: 28 + Math.sin(timeAcc * 1.9 + i) * 12 + (fs.joyTimer > 0 ? 18 : 0),
+          z: 24 + Math.sin(timeAcc * 1.8 + i) * 10 + (fs.joyTimer > 0 ? 14 : 0),
           angle: fs.angle,
-          pitch: Math.sin(timeAcc * 2.1 + i) * 0.14 + (bestSc ? 0.16 : 0),
-          roll: Math.sin(timeAcc * 1.4 + i) * 0.18 + joyWave,
-          headArch: 0.25 + (fs.joyTimer > 0 ? 0.45 : 0),
-          tailArch: 0.30 + (bestSc ? 0.35 : 0),
-          mouthOpen: bestSc && bestDist < 0.7 ? 0.72 : 0.22,
-          scale: maxShow > 6 ? 0.64 : 0.74,
+          pitch: Math.sin(timeAcc * 2.0 + i) * 0.12 + (bestSc ? 0.14 : 0),
+          roll: Math.sin(timeAcc * 1.3 + i) * 0.14 + joyWave,
+          headArch: 0.22 + (fs.joyTimer > 0 ? 0.42 : 0),
+          tailArch: 0.26 + (bestSc ? 0.30 : 0),
+          mouthOpen: bestSc && bestScore < 0.7 ? 0.72 : 0.20,
+          scale: maxShow > 6 ? 0.62 : 0.72,
           state: "tamed",
           expression: "happy",
           prop: entry.prop !== undefined ? entry.prop : (entry.stageIndex === 4 ? "flamenco" : (entry.stageIndex === 6 ? "sunglasses" : ""))

@@ -4215,7 +4215,7 @@
   function bindPumpButton(btn, side) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
-    var lastDownMs = 0;
+    var lastDownMs = -1000;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
@@ -4224,7 +4224,7 @@
         fireJet(side);
       });
     } else {
-      var lastTouchMs = 0;
+      var lastTouchMs = -1000;
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
@@ -4241,7 +4241,6 @@
     }
     btn.addEventListener('click', function () {
       if (performance.now() - lastDownMs < 450) return;
-      lastDownMs = performance.now();
       fireJet(side);
     });
   }
@@ -4254,7 +4253,7 @@
   function bindActionButton(btn, fn) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
-    var lastDownMs = 0;
+    var lastDownMs = -1000;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
@@ -4263,7 +4262,7 @@
         fn();
       });
     } else {
-      var lastTouchMs = 0;
+      var lastTouchMs = -1000;
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
@@ -4279,7 +4278,6 @@
     }
     btn.addEventListener('click', function () {
       if (performance.now() - lastDownMs < 450) return;
-      lastDownMs = performance.now();
       fn();
     });
   }
@@ -4326,7 +4324,7 @@
       handleTankInput(ev.clientX, ev.clientY);
     });
   } else {
-    var lastCanvasTouchMs = 0;
+    var lastCanvasTouchMs = -1000;
     tankTarget.addEventListener('touchstart', function (ev) {
       if (isModalOpen()) return;
       ev.preventDefault();
@@ -5307,7 +5305,7 @@
   });
 
   window.addEventListener('keydown', function (ev) {
-    if (ev.repeat || isModalOpen()) return;
+    if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey || isModalOpen() || state.phase === 'finished') return;
     var rawCode = ev.code || '';
     var normKey = '';
     if (rawCode === 'KeyA') normKey = 'a';

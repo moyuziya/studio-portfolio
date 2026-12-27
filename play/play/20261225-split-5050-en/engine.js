@@ -5123,9 +5123,23 @@
 
   function getClientPoint(ev) {
     if (ev && ev.changedTouches && ev.changedTouches.length > 0) {
+      if (state.activePointerId !== null) {
+        for (var ci = 0; ci < ev.changedTouches.length; ci++) {
+          if (ev.changedTouches[ci].identifier === state.activePointerId) {
+            return { x: ev.changedTouches[ci].clientX, y: ev.changedTouches[ci].clientY, id: ev.changedTouches[ci].identifier };
+          }
+        }
+      }
       return { x: ev.changedTouches[0].clientX, y: ev.changedTouches[0].clientY, id: ev.changedTouches[0].identifier };
     }
     if (ev && ev.touches && ev.touches.length > 0) {
+      if (state.activePointerId !== null) {
+        for (var ti = 0; ti < ev.touches.length; ti++) {
+          if (ev.touches[ti].identifier === state.activePointerId) {
+            return { x: ev.touches[ti].clientX, y: ev.touches[ti].clientY, id: ev.touches[ti].identifier };
+          }
+        }
+      }
       return { x: ev.touches[0].clientX, y: ev.touches[0].clientY, id: ev.touches[0].identifier };
     }
     return { x: ev.clientX, y: ev.clientY, id: typeof ev.pointerId === "number" ? ev.pointerId : 0 };
@@ -6791,13 +6805,23 @@
   function bindDuelSliceButton(btn, playerIdx) {
     if (!btn) return;
     var lastSlicePointerMs = 0;
-    var lastTouchStartMs = 0;
+    var lastTouchMs = 0;
+    var pressActive = false;
+    function markRelease(fromTouch) {
+      var now = Date.now();
+      if (fromTouch) lastTouchMs = now;
+      if (pressActive) {
+        lastSlicePointerMs = now;
+        pressActive = false;
+      }
+    }
     function triggerCut(ev, kind) {
-      if (kind === 'mouse' && Date.now() - lastTouchStartMs < 500) return;
-      if (kind === 'click' && Date.now() - lastSlicePointerMs < 400) return;
+      if (kind === 'mouse' && (pressActive || Date.now() - lastTouchMs < 500)) return;
+      if (kind === 'click' && (pressActive || Date.now() - lastSlicePointerMs < 400)) return;
       if (kind === 'pointer' || kind === 'touch' || kind === 'mouse') {
         lastSlicePointerMs = Date.now();
-        if (kind === 'touch') lastTouchStartMs = lastSlicePointerMs;
+        pressActive = true;
+        if (kind === 'touch') lastTouchMs = lastSlicePointerMs;
         if (ev && ev.preventDefault) ev.preventDefault();
       }
       SFX.unlock();
@@ -6808,15 +6832,24 @@
         if (ev && ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         triggerCut(ev, 'pointer');
       });
+      btn.addEventListener('pointerup', function () { markRelease(false); });
+      btn.addEventListener('pointercancel', function () { markRelease(false); });
+      btn.addEventListener('lostpointercapture', function () { markRelease(false); });
+      window.addEventListener('pointerup', function () { markRelease(false); });
+      window.addEventListener('pointercancel', function () { markRelease(false); });
     } else {
       btn.addEventListener('touchstart', function (ev) {
         triggerCut(ev, 'touch');
       }, { passive: false });
+      btn.addEventListener('touchend', function () { markRelease(true); });
+      btn.addEventListener('touchcancel', function () { markRelease(true); });
       btn.addEventListener('mousedown', function (ev) {
         if (ev && typeof ev.button === 'number' && ev.button !== 0) return;
         triggerCut(ev, 'mouse');
       });
+      window.addEventListener('mouseup', function () { markRelease(false); });
     }
+    window.addEventListener('blur', function () { markRelease(false); });
     btn.addEventListener('click', function (ev) {
       triggerCut(ev, 'click');
     });
@@ -6852,14 +6885,15 @@
           ev.preventDefault();
           state.online.joinBuf = state.online.joinBuf.slice(0, -1);
           renderOnlineKeypadState();
-        } else if ((ev.key === 'Enter' || ev.code === 'Enter') && state.online.joinBuf.length === 4) {
+        } else if ((ev.key === 'Enter' || ev.code === 'Enter' || ev.code === 'NumpadEnter') && state.online.joinBuf.length === 4) {
           ev.preventDefault();
           joinOnlineRoomByCode(state.online.joinBuf);
         } else if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
           var chO = '';
-          if (ev.code && /^Key[A-Z]$/.test(ev.code)) chO = ev.code.charAt(3);
+          if (ev.key && ev.key.length === 1 && CODE_ALPHABET.indexOf(ev.key.toUpperCase()) >= 0) chO = ev.key.toUpperCase();
+          else if (ev.code && /^Key[A-Z]$/.test(ev.code)) chO = ev.code.charAt(3);
           else if (ev.code && /^Digit[0-9]$/.test(ev.code)) chO = ev.code.charAt(5);
-          else if (ev.key && ev.key.length === 1) chO = ev.key.toUpperCase();
+          else if (ev.code && /^Numpad[0-9]$/.test(ev.code)) chO = ev.code.charAt(6);
           if (chO && CODE_ALPHABET.indexOf(chO) >= 0 && state.online.joinBuf.length < 4) {
             ev.preventDefault();
             state.online.joinBuf += chO;
