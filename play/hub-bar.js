@@ -4,6 +4,7 @@
     window.location.pathname.indexOf("-en/") !== -1;
 
   var GAMES = [
+    { slug: "20261227-zero-gap-sausage", cn: "这根肠不对劲", en: "Sausage Zero Tolerance" },
     { slug: "20261226-life-simulator", cn: "逆天改命", en: "Defy Fate" },
     { slug: "20261225-l4-arcane-gomoku", cn: "技能五子棋", en: "Arcane Gomoku" },
     { slug: "20261225-l3-bladefall-xianxia", cn: "剑匣渡劫", en: "Bladefall" },
