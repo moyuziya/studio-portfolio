@@ -1899,6 +1899,21 @@
   var PLAY_ORIGIN = "./play/";
   var FALLBACK_PLAYABLES = [
   {
+    "slug": "20261227-zero-gap-sausage",
+    "date": "2026-12-27",
+    "slot": "20:00",
+    "title_cn": "这根肠不对劲：零工差大厨",
+    "title_en": "Sausage Zero Tolerance",
+    "hook_cn": "真实弹性软体物理 + 煎锅火候变硬度！嫩软挂刀锋信封、金黄黏老板地中海、脆硬笔直穿红砖一指缝！含5大章节60主线+12关阴间零工差、8种离谱食材、4口名锅、每日UTC+8全服同题、同屏双人家务裁决与卢浮宫馆藏战绩海报！",
+    "hook_en": "Real elastic soft-body physics meets live pan heat! Keep it tender to drape a razor envelope, golden to grip a bald boss dome, or crispy to spear a 1-brick slot! 72 stages (5 chapters + Omega Hell), 8 wild items, 4 pans, Daily Worldwide Sync, 2P Chore Duels & framed Louvre Exhibit Posters!",
+    "tag_cn": "软体物理·72关零工差",
+    "tag_en": "Soft-Body · 72 Wild Stages",
+    "cover": "./assets/zero-gap-sausage-cover.webp",
+    "gradient": "linear-gradient(135deg,#8c3b1e,#231511)",
+    "url_cn": "./play/20261227-zero-gap-sausage-cn/index.html",
+    "url_en": "./play/20261227-zero-gap-sausage-en/index.html"
+  },
+  {
     "slug": "20261226-life-simulator",
     "date": "2026-12-26",
     "slot": "20:00",
