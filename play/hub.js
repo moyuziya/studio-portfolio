@@ -505,7 +505,7 @@
         var linkBtn = document.createElement("a");
         linkBtn.className = "qr-act-btn qr-act-btn--primary";
         linkBtn.href = href;
-        if (href.indexOf("http") === 0) {
+        if (/^https?:/i.test(href)) {
           linkBtn.target = "_blank";
           linkBtn.rel = "noopener noreferrer";
         }
@@ -589,7 +589,7 @@
 
   function makePlatformChip(label, statusText, isLive, href, onClickQr) {
     var el;
-    if (isLive && href && href.indexOf("http") === 0) {
+    if (isLive && href && /^https?:/i.test(href)) {
       el = document.createElement("a");
       el.href = href;
       el.target = "_blank";
