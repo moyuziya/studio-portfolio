@@ -741,7 +741,8 @@
     var rOpen = elRankModal && !elRankModal.classList.contains('hidden');
     var pOpen = elPosterModal && !elPosterModal.classList.contains('hidden');
     var aOpen = elArenaModal && !elArenaModal.classList.contains('hidden');
-    return !!(vOpen || rOpen || pOpen || aOpen);
+    var dOpen = !!(document.querySelector && document.querySelector('[role="dialog"].is-open'));
+    return !!(vOpen || rOpen || pOpen || aOpen || dOpen);
   }
   function isOverlayOpen() {
     var resOpen = elResult && !elResult.classList.contains('hidden');
@@ -4203,13 +4204,23 @@
     elIconOff.classList.toggle('hidden', !m);
   }
 
+  function clearAllPressedVisuals() {
+    var btns = [elPumpLeft, elPumpRight, elP2LeftBtn, elP2RightBtn];
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i] && btns[i].classList) btns[i].classList.remove('pressed');
+    }
+  }
+  window.addEventListener('blur', clearAllPressedVisuals);
+
   function bindPumpButton(btn, side) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
+    var lastDownMs = 0;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         ev.preventDefault();
+        lastDownMs = performance.now();
         fireJet(side);
       });
     } else {
@@ -4217,15 +4228,22 @@
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
+        lastDownMs = lastTouchMs;
         var cnt = (ev.changedTouches && ev.changedTouches.length) || 1;
         for (var i = 0; i < cnt; i++) fireJet(side);
       }, { passive: false });
       btn.addEventListener('mousedown', function (ev) {
         if ((typeof ev.button === 'number' && ev.button !== 0) || performance.now() - lastTouchMs < 500) return;
         ev.preventDefault();
+        lastDownMs = performance.now();
         fireJet(side);
       });
     }
+    btn.addEventListener('click', function () {
+      if (performance.now() - lastDownMs < 450) return;
+      lastDownMs = performance.now();
+      fireJet(side);
+    });
   }
 
   bindPumpButton(elPumpLeft, 'left');
@@ -4236,10 +4254,12 @@
   function bindActionButton(btn, fn) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
+    var lastDownMs = 0;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         ev.preventDefault();
+        lastDownMs = performance.now();
         fn();
       });
     } else {
@@ -4247,14 +4267,21 @@
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
+        lastDownMs = lastTouchMs;
         fn();
       }, { passive: false });
       btn.addEventListener('mousedown', function (ev) {
         if ((typeof ev.button === 'number' && ev.button !== 0) || performance.now() - lastTouchMs < 500) return;
         ev.preventDefault();
+        lastDownMs = performance.now();
         fn();
       });
     }
+    btn.addEventListener('click', function () {
+      if (performance.now() - lastDownMs < 450) return;
+      lastDownMs = performance.now();
+      fn();
+    });
   }
 
   bindActionButton(elP1SabBtn, function () { triggerSabotage(1); });
@@ -5281,18 +5308,29 @@
 
   window.addEventListener('keydown', function (ev) {
     if (ev.repeat || isModalOpen()) return;
+    var rawCode = ev.code || '';
+    var normKey = '';
+    if (rawCode === 'KeyA') normKey = 'a';
+    else if (rawCode === 'KeyD') normKey = 'd';
+    else if (rawCode === 'KeyS') normKey = 's';
+    else if (rawCode === 'ArrowLeft' || rawCode === 'ArrowRight' || rawCode === 'ArrowDown') normKey = rawCode;
+    else {
+      var rawKey = ev.key || '';
+      if (rawKey === 'ArrowLeft' || rawKey === 'ArrowRight' || rawKey === 'ArrowDown') normKey = rawKey;
+      else normKey = rawKey.toLowerCase();
+    }
     if (state.runMode === 'pvp') {
       var rotKey = isP2DeckRotated();
-      if (ev.key === 'a' || ev.key === 'A') fireJet('left');
-      else if (ev.key === 'd' || ev.key === 'D') fireJet('right');
-      else if (ev.key === 's' || ev.key === 'S') triggerSabotage(1);
-      else if (ev.key === 'ArrowLeft') fireJet(rotKey ? 'p2_right' : 'p2_left');
-      else if (ev.key === 'ArrowRight') fireJet(rotKey ? 'p2_left' : 'p2_right');
-      else if (ev.key === 'ArrowDown') triggerSabotage(2);
+      if (normKey === 'a') { if (ev.preventDefault) ev.preventDefault(); fireJet('left'); }
+      else if (normKey === 'd') { if (ev.preventDefault) ev.preventDefault(); fireJet('right'); }
+      else if (normKey === 's') { if (ev.preventDefault) ev.preventDefault(); triggerSabotage(1); }
+      else if (normKey === 'ArrowLeft') { if (ev.preventDefault) ev.preventDefault(); fireJet(rotKey ? 'p2_right' : 'p2_left'); }
+      else if (normKey === 'ArrowRight') { if (ev.preventDefault) ev.preventDefault(); fireJet(rotKey ? 'p2_left' : 'p2_right'); }
+      else if (normKey === 'ArrowDown') { if (ev.preventDefault) ev.preventDefault(); triggerSabotage(2); }
       return;
     }
-    if (ev.key === 'ArrowLeft' || ev.key === 'a' || ev.key === 'A') fireJet('left');
-    else if (ev.key === 'ArrowRight' || ev.key === 'd' || ev.key === 'D') fireJet('right');
+    if (normKey === 'ArrowLeft' || normKey === 'a') { if (ev.preventDefault) ev.preventDefault(); fireJet('left'); }
+    else if (normKey === 'ArrowRight' || normKey === 'd') { if (ev.preventDefault) ev.preventDefault(); fireJet('right'); }
   });
 
   if (typeof B.setSharePosterProvider === 'function') {
@@ -5521,10 +5559,10 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopLoop();
+    if (document.hidden) { clearAllPressedVisuals(); stopLoop(); }
     else { syncCanvasSize(); startLoop(); }
   });
-  window.addEventListener('pagehide', stopLoop);
+  window.addEventListener('pagehide', function () { clearAllPressedVisuals(); stopLoop(); });
   window.addEventListener('pageshow', function () { syncCanvasSize(); startLoop(); });
 
   if (!getQueryParam('qa_state')) startLoop();

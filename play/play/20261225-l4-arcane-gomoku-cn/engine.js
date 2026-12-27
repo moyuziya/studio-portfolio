@@ -3438,13 +3438,27 @@
     canvas.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       e.preventDefault();
-      try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
-      onBoardDown('p_' + e.pointerId, e.clientX, e.clientY);
+      var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
+      try { canvas.setPointerCapture(pid); } catch (er) {}
+      onBoardDown('p_' + pid, e.clientX, e.clientY);
     });
-    global.addEventListener('pointermove', function (e) { onBoardMove('p_' + e.pointerId, e.clientX, e.clientY); });
-    global.addEventListener('pointerup', function (e) { onBoardUp('p_' + e.pointerId); });
+    global.addEventListener('pointermove', function (e) {
+      var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
+      onBoardMove('p_' + pid, e.clientX, e.clientY);
+    });
+    global.addEventListener('pointerup', function (e) {
+      var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
+      onBoardUp('p_' + pid);
+    });
     global.addEventListener('pointercancel', function (e) {
-      if (state.aimPointerId === 'p_' + e.pointerId) { state.aimPointerId = null; state.aimCell = null; }
+      if (!e || typeof e.pointerId !== 'number' || e.pointerId === 0 || state.aimPointerId === 'p_' + e.pointerId) {
+        state.aimPointerId = null;
+        state.aimCell = null;
+      }
+    });
+    canvas.addEventListener('lostpointercapture', function () {
+      state.aimPointerId = null;
+      state.aimCell = null;
     });
   } else {
     canvas.addEventListener('touchstart', function (e) {

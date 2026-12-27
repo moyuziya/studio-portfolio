@@ -3964,6 +3964,10 @@
   function joyUp(id) {
     if (state.joy.active && state.joy.id === id) { state.joy.active = false; state.joy.id = null; state.joy.dx = 0; state.joy.dy = 0; }
   }
+  function resetInputs() {
+    state.joy.active = false; state.joy.id = null; state.joy.dx = 0; state.joy.dy = 0;
+    state.keys = {};
+  }
 
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   canvas.addEventListener('gesturestart', function (e) { e.preventDefault(); });
@@ -3974,6 +3978,7 @@
       e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
       joyDown('p_' + e.pointerId, e.clientX, e.clientY);
     });
+    canvas.addEventListener('lostpointercapture', function (e) { joyUp('p_' + e.pointerId); });
     global.addEventListener('pointermove', function (e) { joyMove('p_' + e.pointerId, e.clientX, e.clientY); });
     global.addEventListener('pointerup', function (e) { joyUp('p_' + e.pointerId); });
     global.addEventListener('pointercancel', function (e) { joyUp('p_' + e.pointerId); });
@@ -4001,13 +4006,36 @@
     }
   }
 
-  global.addEventListener('blur', function () { state.joy.active = false; state.joy.id = null; state.joy.dx = 0; state.joy.dy = 0; state.keys = {}; });
+  function normalizeInputKey(code, key) {
+    var c = code || '';
+    if (c === 'KeyW') return 'w';
+    if (c === 'KeyA') return 'a';
+    if (c === 'KeyS') return 's';
+    if (c === 'KeyD') return 'd';
+    if (c === 'KeyE') return 'e';
+    if (c === 'KeyQ') return 'q';
+    if (c === 'Space') return ' ';
+    if (c === 'ShiftLeft' || c === 'ShiftRight') return 'shift';
+    if (c === 'ArrowUp') return 'arrowup';
+    if (c === 'ArrowDown') return 'arrowdown';
+    if (c === 'ArrowLeft') return 'arrowleft';
+    if (c === 'ArrowRight') return 'arrowright';
+    if (c.indexOf('Key') === 0 && c.length === 4) return c.charAt(3).toLowerCase();
+    return (key || '').toLowerCase();
+  }
+
+  global.addEventListener('blur', resetInputs);
   global.addEventListener('keydown', function (e) {
-    var lk = (e.key || '').toLowerCase(); state.keys[lk] = true;
+    var lk = normalizeInputKey(e.code, e.key);
+    if (!lk || lk === 'process') return;
+    state.keys[lk] = true;
     if (lk === ' ' || lk === 'shift') { if (state.phase === 'playing') e.preventDefault(); triggerDash(); }
     if (lk === 'e' || lk === 'q') { if (state.phase === 'playing' && state.feverReady) { e.preventDefault(); unleashMyriadBlades(); } }
   });
-  global.addEventListener('keyup', function (e) { state.keys[(e.key || '').toLowerCase()] = false; });
+  global.addEventListener('keyup', function (e) {
+    var lk = normalizeInputKey(e.code, e.key);
+    if (lk && lk !== 'process') state.keys[lk] = false;
+  });
 
   var hubTabEls = document.querySelectorAll('.hub-tab');
   for (var hti = 0; hti < hubTabEls.length; hti++) {
@@ -4636,7 +4664,7 @@
   function onBgHide() {
     if (B.flushCloudSaveNow) B.flushCloudSaveNow();
     if (state.phase === 'playing') { state.phase = 'paused'; state.pausedByBg = true; }
-    state.joy.active = false; state.joy.id = null; state.keys = {}; stopLoop();
+    resetInputs(); stopLoop();
   }
   function onBgShow() {
     if (typeof document !== 'undefined' && document.hidden) return;
@@ -5125,10 +5153,24 @@
         if (state.bossRef) { state.bossRef.hp = 981580; state.bossRef.maxHp = 999999; state.bossRef.bossDisplayName = L.raidBossName; }
         syncHud(); draw();
       },
+      armFever: function () {
+        state.fever = 100; state.feverReady = true; state.feverActive = 0; syncHud();
+      },
       getState: function () {
         var loadedImgs = 0;
         for (var k in IMG) { if (imgReady(k)) loadedImgs++; }
-        return { phase: state.phase, realm: state.activeRealm.id, enemies: state.enemies.length, kills: state.kills, hp: state.player.hp, score: state.score, rafRunning: state.rafId !== null, loadedImgs: loadedImgs, totalImgs: Object.keys(IMG).length };
+        var kSnap = {};
+        for (var kk in state.keys) { if (state.keys[kk]) kSnap[kk] = true; }
+        return {
+          phase: state.phase, realm: state.activeRealm.id, enemies: state.enemies.length, kills: state.kills,
+          hp: state.player.hp, score: state.score, rafRunning: state.rafId !== null,
+          loadedImgs: loadedImgs, totalImgs: Object.keys(IMG).length,
+          px: Math.round(state.player.x * 10) / 10, py: Math.round(state.player.y * 10) / 10,
+          dashCd: Math.round(state.player.dashCd * 100) / 100,
+          feverReady: !!state.feverReady, feverActive: Math.round(state.feverActive * 100) / 100,
+          joy: { active: !!state.joy.active, id: state.joy.id, dx: Math.round(state.joy.dx * 100) / 100, dy: Math.round(state.joy.dy * 100) / 100 },
+          keys: kSnap
+        };
       }
     };
   }

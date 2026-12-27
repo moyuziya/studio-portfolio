@@ -130,7 +130,7 @@
   ];
 
   var ING_DEFS = [
-    { id: 'scallion', r: 30, hp: 4, maxChops: 4, stainType: null, stainR: 0, stainTtl: 0, curiosityBoost: 52, tameBoost: 18 },
+    { id: 'scallion', r: 30, hp: 4, maxChops: 4, stainType: 'scallion', stainR: 92, stainTtl: 16.0, curiosityBoost: 52, tameBoost: 18 },
     { id: 'garlic', r: 28, hp: 2, maxChops: 2, stainType: null, stainR: 0, stainTtl: 0, stunRadius: 155, stunSec: 0.85, tameBoost: 10 },
     { id: 'ginger', r: 28, hp: 3, maxChops: 3, stainType: null, stainR: 0, stainTtl: 0, exposeRadius: 230, exposeSec: 5.5, tameBoost: 12 },
     { id: 'chili', r: 26, hp: 3, maxChops: 3, stainType: 'chili', stainR: 88, stainTtl: 9.5, spicySec: 3.6, tameBoost: 8 },
@@ -148,7 +148,7 @@
       tameCondition: 'chop_veggies_or_gentle', tameGoal: 50, radius: 34, length: 132, defaultProp: null,
       initialIngredients: ['scallion', 'tomato', 'garlic', 'chili', 'salt'],
       colorTheme: { primary: '#4a7a9e', secondary: '#a4cce8', belly: '#f0f6fa', fin: '#6f9ab8', accent: '#ffd98a', iridescent: 0.72 },
-      starTargets: { threeStarChops: 7, twoStarChops: 15 }
+      starTargets: { threeStarChops: 7, twoStarChops: 15, twoStarScore: 450, threeStarScore: 850 }
     },
     {
       id: 'oily_loach', stageNum: 2, baseSpeed: 154, dodgeReflex: 0.88, dodgeDist: 132, dodgeCooldown: 0.16,
@@ -156,7 +156,7 @@
       tameCondition: 'lemon_clean_tame', tameGoal: 60, radius: 28, length: 146, defaultProp: null,
       initialIngredients: ['lemon', 'tomato', 'salt', 'scallion', 'garlic'],
       colorTheme: { primary: '#635238', secondary: '#8c764e', belly: '#d8cfa8', fin: '#4e412d', accent: '#c9e07a', iridescent: 0.35 },
-      starTargets: { threeStarChops: 9, twoStarChops: 18 }
+      starTargets: { threeStarChops: 9, twoStarChops: 18, twoStarScore: 520, threeStarScore: 950 }
     },
     {
       id: 'golden_carp', stageNum: 3, baseSpeed: 146, dodgeReflex: 0.90, dodgeDist: 126, dodgeCooldown: 0.16,
@@ -164,7 +164,7 @@
       tameCondition: 'feed_scallions', tameGoal: 65, radius: 37, length: 134, defaultProp: null,
       initialIngredients: ['scallion', 'tomato', 'scallion', 'garlic', 'soy_dish'],
       colorTheme: { primary: '#d99a26', secondary: '#f5cb5c', belly: '#fff2cc', fin: '#e87e25', accent: '#ffe794', iridescent: 0.82 },
-      starTargets: { threeStarChops: 8, twoStarChops: 17 }
+      starTargets: { threeStarChops: 8, twoStarChops: 17, twoStarScore: 560, threeStarScore: 1020 }
     },
     {
       id: 'puffer_king', stageNum: 4, baseSpeed: 128, dodgeReflex: 0.88, dodgeDist: 108, dodgeCooldown: 0.18,
@@ -172,7 +172,7 @@
       tameCondition: 'sleep_peace', tameGoal: 70, radius: 40, length: 114, defaultProp: null,
       initialIngredients: ['garlic', 'tomato', 'garlic', 'scallion', 'ice'],
       colorTheme: { primary: '#9f8f6e', secondary: '#d8c598', belly: '#fbf4de', fin: '#c4ab74', accent: '#ff705c', iridescent: 0.28 },
-      starTargets: { threeStarChops: 9, twoStarChops: 19 }
+      starTargets: { threeStarChops: 9, twoStarChops: 19, twoStarScore: 600, threeStarScore: 1080 }
     },
     {
       id: 'rainbow_dancer', stageNum: 5, baseSpeed: 158, dodgeReflex: 0.91, dodgeDist: 134, dodgeCooldown: 0.15,
@@ -180,7 +180,7 @@
       tameCondition: 'watch_dance', tameGoal: 72, radius: 36, length: 138, defaultProp: 'flamenco',
       initialIngredients: ['chili', 'tomato', 'garlic', 'scallion', 'lemon'],
       colorTheme: { primary: '#df4a6a', secondary: '#3bc4d6', belly: '#ffe9b8', fin: '#f7b538', accent: '#ff3366', iridescent: 1.0 },
-      starTargets: { threeStarChops: 9, twoStarChops: 19 }
+      starTargets: { threeStarChops: 9, twoStarChops: 19, twoStarScore: 650, threeStarScore: 1150 }
     },
     {
       id: 'leek_bass', stageNum: 6, baseSpeed: 164, dodgeReflex: 0.92, dodgeDist: 136, dodgeCooldown: 0.15,
@@ -188,7 +188,7 @@
       tameCondition: 'disarm_gentle', tameGoal: 75, radius: 35, length: 142, defaultProp: 'leek_sword',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'salt'],
       colorTheme: { primary: '#354f52', secondary: '#52796f', belly: '#cad2c5', fin: '#84a98c', accent: '#8be04e', iridescent: 0.45 },
-      starTargets: { threeStarChops: 10, twoStarChops: 21 }
+      starTargets: { threeStarChops: 10, twoStarChops: 21, twoStarScore: 700, threeStarScore: 1220 }
     },
     {
       id: 'shadow_hairtail', stageNum: 7, baseSpeed: 174, dodgeReflex: 0.93, dodgeDist: 146, dodgeCooldown: 0.14,
@@ -196,7 +196,7 @@
       tameCondition: 'expose_peace', tameGoal: 80, radius: 29, length: 158, defaultProp: 'sunglasses',
       initialIngredients: ['ginger', 'soy_dish', 'tomato', 'garlic', 'salt'],
       colorTheme: { primary: '#30394a', secondary: '#96acc7', belly: '#dce8f5', fin: '#5b6d8a', accent: '#00d9ff', iridescent: 0.95 },
-      starTargets: { threeStarChops: 11, twoStarChops: 23 }
+      starTargets: { threeStarChops: 11, twoStarChops: 23, twoStarScore: 750, threeStarScore: 1300 }
     },
     {
       id: 'umbrella_grouper', stageNum: 8, baseSpeed: 148, dodgeReflex: 0.90, dodgeDist: 120, dodgeCooldown: 0.16,
@@ -204,7 +204,7 @@
       tameCondition: 'share_rain_tame', tameGoal: 80, radius: 39, length: 136, defaultProp: 'umbrella',
       initialIngredients: ['ice', 'salt', 'chili', 'lemon', 'tomato'],
       colorTheme: { primary: '#6d4c41', secondary: '#a1887f', belly: '#efe4d4', fin: '#d87d56', accent: '#e55934', iridescent: 0.40 },
-      starTargets: { threeStarChops: 11, twoStarChops: 23 }
+      starTargets: { threeStarChops: 11, twoStarChops: 23, twoStarScore: 800, threeStarScore: 1380 }
     },
     {
       id: 'pot_armor_mantis', stageNum: 9, baseSpeed: 168, dodgeReflex: 0.86, dodgeDist: 118, dodgeCooldown: 0.17,
@@ -212,7 +212,7 @@
       tameCondition: 'knock_shell_tame', tameGoal: 85, radius: 38, length: 138, defaultProp: 'pot_armor',
       initialIngredients: ['garlic', 'tomato', 'garlic', 'salt', 'chili'],
       colorTheme: { primary: '#495057', secondary: '#adb5bd', belly: '#f1f3f5', fin: '#d97706', accent: '#ff922b', iridescent: 0.55 },
-      starTargets: { threeStarChops: 12, twoStarChops: 25 }
+      starTargets: { threeStarChops: 12, twoStarChops: 25, twoStarScore: 850, threeStarScore: 1450 }
     },
     {
       id: 'sichuan_koi', stageNum: 10, baseSpeed: 176, dodgeReflex: 0.93, dodgeDist: 142, dodgeCooldown: 0.14,
@@ -220,7 +220,7 @@
       tameCondition: 'cool_down_tame', tameGoal: 85, radius: 36, length: 140, defaultProp: null,
       initialIngredients: ['ice', 'tomato', 'ice', 'soy_dish', 'chili', 'lemon'],
       colorTheme: { primary: '#b5171e', secondary: '#f0542d', belly: '#ffe3b3', fin: '#ff9f1c', accent: '#ffd60a', iridescent: 0.78 },
-      starTargets: { threeStarChops: 12, twoStarChops: 25 }
+      starTargets: { threeStarChops: 12, twoStarChops: 25, twoStarScore: 900, threeStarScore: 1520 }
     },
     {
       id: 'chameleon_mandarin', stageNum: 11, baseSpeed: 178, dodgeReflex: 0.94, dodgeDist: 140, dodgeCooldown: 0.14,
@@ -228,7 +228,7 @@
       tameCondition: 'applaud_roles', tameGoal: 90, radius: 37, length: 140, defaultProp: 'flamenco',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'chili', 'ice'],
       colorTheme: { primary: '#2d6a4f', secondary: '#e9c46a', belly: '#faf3dd', fin: '#9b5de5', accent: '#f15bb5', iridescent: 0.92 },
-      starTargets: { threeStarChops: 13, twoStarChops: 27 }
+      starTargets: { threeStarChops: 13, twoStarChops: 27, twoStarScore: 960, threeStarScore: 1620 }
     },
     {
       id: 'destiny_koi', stageNum: 12, baseSpeed: 184, dodgeReflex: 0.94, dodgeDist: 148, dodgeCooldown: 0.13,
@@ -236,7 +236,7 @@
       tameCondition: 'lantern_reunion', tameGoal: 95, radius: 40, length: 152, defaultProp: 'flamenco',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'chili', 'lemon', 'ice'],
       colorTheme: { primary: '#c81d25', secondary: '#f4a261', belly: '#fff9eb', fin: '#ffbe0b', accent: '#fff3b0', iridescent: 1.0 },
-      starTargets: { threeStarChops: 15, twoStarChops: 30 }
+      starTargets: { threeStarChops: 15, twoStarChops: 30, twoStarScore: 1050, threeStarScore: 1750 }
     }
   ];
 
@@ -1330,7 +1330,8 @@
           ing.sliced = true;
         }
       } else if (ing.type === 'scallion') {
-        spawnIngPieces('scallion', ing.x, ing.y, angle, isSmash ? 5 : 3, 'ring', def.r);
+        /* Generous scattering of crisp green-and-white chopped scallion rings (撒葱花!) */
+        spawnIngPieces('scallion', ing.x, ing.y, angle, isSmash ? 9 : 6, 'ring', def.r);
         if (ing.chopsLeft <= 0) ing.sliced = true;
         else {
           ing.vz = Math.max(ing.vz || 0, 95);
@@ -1939,10 +1940,10 @@
 
     function finalizeChopVictory() {
       var f = state.fish;
-      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18 };
+      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 };
       var stars = 1;
-      if (state.chops <= st.threeStarChops || state.fever.isSuper) stars = 3;
-      else if (state.chops <= st.twoStarChops || state.fever.pieces >= 10) stars = 2;
+      if (state.score >= (st.threeStarScore || 900) || state.chops <= st.threeStarChops || state.fever.isSuper) stars = 3;
+      else if (state.score >= (st.twoStarScore || 500) || state.chops <= st.twoStarChops || state.fever.pieces >= 10) stars = 2;
 
       var coinReward = computeStageReward({
         stageNum: stageDef.stageNum, stars: stars, firstClear: state.firstClear,
@@ -2883,7 +2884,9 @@
         perkIds: state.perkIds, perkChoices: state.perkChoices,
         versusTimer: state.versusTimer, versusMaxTimer: state.versusMaxTimer,
         versusTaunt: state.versusTaunt, versusTauntGoal: state.versusTauntGoal,
-        versusRound: state.versusRound, versusRoundScores: state.versusRoundScores
+        versusRound: state.versusRound, versusRoundScores: state.versusRoundScores,
+        starTargets: stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 },
+        tameCondition: stageDef.tameCondition || 'chop_veggies_or_gentle'
       };
     }
 
@@ -2898,18 +2901,18 @@
     }
 
     function getSummary() {
-      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18 };
+      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 };
       var stars = 0;
       if (state.phase === 'victory_tamed') stars = 3;
       else if (state.phase === 'victory_chop' || state.phase === 'perk_draft') {
-        if (state.chops <= st.threeStarChops || state.fever.isSuper) stars = 3;
-        else if (state.chops <= st.twoStarChops || state.fever.pieces >= 10) stars = 2;
+        if (state.score >= (st.threeStarScore || 900) || state.chops <= st.threeStarChops || state.fever.isSuper) stars = 3;
+        else if (state.score >= (st.twoStarScore || 500) || state.chops <= st.twoStarChops || state.fever.pieces >= 10) stars = 2;
         else stars = 1;
       }
       return {
         mode: state.mode, phase: state.phase, stageIndex: state.stageIndex, stageId: state.stageId,
         wave: state.wave, boardId: state.boardId, knifeId: state.knifeId,
-        score: state.score, rank: getRank(), stars: stars,
+        score: state.score, rank: getRank(), stars: stars, starTargets: st,
         chops: state.chops, vegChops: state.vegChops, gougeCount: state.gougeCount,
         feverChops: state.fever.chops, feverPieces: state.fever.pieces, isSuperFever: state.fever.isSuper,
         maxCombo: state.maxCombo, coins: state.coins, lastWaveReward: state.lastWaveReward,

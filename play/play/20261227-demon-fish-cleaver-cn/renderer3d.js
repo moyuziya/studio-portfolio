@@ -935,6 +935,48 @@
           lctx.ellipse(sx + Math.cos(ta) * td, sy + Math.sin(ta) * td * 0.78, ts % 3 === 0 ? 2.8 : 4.6, ts % 3 === 0 ? 1.6 : 2.9, ta, 0, TWO_PI);
           lctx.fill();
         }
+      } else if (sn.type === "scallion") {
+        /* Freshly chopped emerald-and-white scallion confetti scattered naturally on wood (撒葱花!) */
+        var scR = sr * 0.95;
+        var scHalo = lctx.createRadialGradient(sx, sy, scR * 0.05, sx, sy, scR * 0.72);
+        scHalo.addColorStop(0, "rgba(124,218,86," + (0.18 * str).toFixed(3) + ")");
+        scHalo.addColorStop(1, "rgba(124,218,86,0)");
+        lctx.fillStyle = scHalo;
+        lctx.beginPath();
+        lctx.arc(sx, sy, scR * 0.72, 0, TWO_PI);
+        lctx.fill();
+        for (var sf = 0; sf < 24; sf++) {
+          var sfa = hash2(k * 5.7, sf * 3.1) * TWO_PI;
+          var sfd = Math.sqrt(hash2(sf * 2.9, k * 4.3)) * scR * 1.08;
+          var sfx = sx + Math.cos(sfa) * sfd;
+          var sfy = sy + Math.sin(sfa) * sfd * 0.80;
+          var sfr = 3.2 + hash2(sf, k * 7.1) * 4.2;
+          if (sf % 3 !== 0) {
+            /* Miniature hollow emerald-and-ivory scallion ring */
+            lctx.strokeStyle = sf % 2 === 0
+              ? "rgba(44,174,42," + (0.94 * str).toFixed(3) + ")"
+              : "rgba(92,208,68," + (0.92 * str).toFixed(3) + ")";
+            lctx.lineWidth = Math.max(1.8, sfr * 0.48);
+            lctx.beginPath();
+            lctx.arc(sfx, sfy, sfr, 0, TWO_PI);
+            lctx.stroke();
+            lctx.strokeStyle = "rgba(238,250,214," + (0.78 * str).toFixed(3) + ")";
+            lctx.lineWidth = Math.max(1.0, sfr * 0.22);
+            lctx.beginPath();
+            lctx.arc(sfx, sfy, sfr * 0.56, 0, TWO_PI);
+            lctx.stroke();
+          } else {
+            /* Fresh minced green-white scallion sliver */
+            lctx.save();
+            lctx.translate(sfx, sfy);
+            lctx.rotate(sfa);
+            lctx.fillStyle = "rgba(66,192,52," + (0.92 * str).toFixed(3) + ")";
+            lctx.fillRect(-sfr * 1.1, -sfr * 0.42, sfr * 2.2, sfr * 0.84);
+            lctx.fillStyle = "rgba(236,248,212," + (0.80 * str).toFixed(3) + ")";
+            lctx.fillRect(-sfr * 0.45, -sfr * 0.25, sfr * 0.9, sfr * 0.50);
+            lctx.restore();
+          }
+        }
       } else if (sn.type === "aroma_fog") {
         var ag = lctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr * 1.15);
         ag.addColorStop(0, "rgba(255,222,162," + (0.34 * str).toFixed(3) + ")");
@@ -1096,6 +1138,22 @@
     }
 
     function burstIngredient(type, wx, wz) {
+      if (type === "scallion") {
+        /* Lush 24-piece flying chopped scallion confetti shower (vivid emerald & pale ivory!) */
+        for (var sc = 0; sc < 24; sc++) {
+          var sang = Math.random() * TWO_PI;
+          var sspd = 0.75 + Math.random() * 2.6;
+          var isIvory = sc % 4 === 0;
+          spawn("chip", wx + (Math.random() - 0.5) * 0.16, 0.12, wz + (Math.random() - 0.5) * 0.16,
+            Math.cos(sang) * sspd, 1.6 + Math.random() * 2.2, Math.sin(sang) * sspd,
+            0.042 + Math.random() * 0.036, 0.46 + Math.random() * 0.30,
+            isIvory ? 0.92 : (0.16 + (sc % 3) * 0.10),
+            isIvory ? 0.98 : (0.76 + (sc % 2) * 0.16),
+            isIvory ? 0.80 : 0.18,
+            0.96, 8.8);
+        }
+        return;
+      }
       var col = [0.36, 0.86, 0.28];
       var kind = "drop";
       if (type === "tomato") { col = [0.96, 0.18, 0.14]; kind = "drop"; }
@@ -1522,21 +1580,51 @@
     "varying vec2 vUv;",
     "uniform float uTime;",
     "void main(){",
+    "  float x = vUv.x;",
     "  float y = vUv.y;",
-    "  vec3 deep = vec3(0.03, 0.16, 0.20);",
-    "  vec3 mid  = vec3(0.07, 0.30, 0.34);",
-    "  vec3 top  = vec3(0.13, 0.45, 0.47);",
-    "  vec3 col = mix(deep, mid, smoothstep(0.0, 0.55, y));",
-    "  col = mix(col, top, smoothstep(0.45, 1.0, y));",
-    "  /* Warm amber backyard paper-lantern reflection shimmering from above */",
-    "  vec2 lp = vUv - vec2(0.5 + sin(uTime * 0.6) * 0.04, 0.88);",
-    "  float lantern = exp(-dot(lp * vec2(1.4, 2.2), lp * vec2(1.4, 2.2)) * 3.8);",
-    "  col += vec3(0.42, 0.32, 0.14) * lantern;",
-    "  /* Soft volumetric underwater caustic rays */",
-    "  float w1 = sin(vUv.x * 11.0 + vUv.y * 4.0 + uTime * 1.1) * 0.5 + 0.5;",
-    "  float w2 = sin(vUv.x * 17.0 - vUv.y * 6.0 - uTime * 0.85) * 0.5 + 0.5;",
-    "  float caust = pow(w1 * w2, 2.2) * smoothstep(0.05, 0.95, y) * 0.24;",
-    "  col += vec3(0.42, 0.88, 0.84) * caust;",
+    "  /* 4-layer lush glass aquarium depth: warm lantern surface -> turquoise -> deep jade -> sunlit sandy riverbed */",
+    "  vec3 sandDeep = vec3(0.16, 0.22, 0.18);",
+    "  vec3 sandLit  = vec3(0.42, 0.40, 0.26);",
+    "  vec3 deepWater = vec3(0.03, 0.18, 0.24);",
+    "  vec3 midWater  = vec3(0.07, 0.36, 0.41);",
+    "  vec3 topWater  = vec3(0.18, 0.58, 0.58);",
+    "  vec3 col = mix(deepWater, midWater, smoothstep(0.08, 0.55, y));",
+    "  col = mix(col, topWater, smoothstep(0.50, 0.96, y));",
+    "  /* Gently undulating sandy riverbed along bottom 20% of the tank */",
+    "  float bedH = 0.14 + 0.025 * sin(x * 7.5 + 0.6) + 0.014 * cos(x * 16.0 - 1.1);",
+    "  float bedMask = 1.0 - smoothstep(bedH - 0.035, bedH + 0.04, y);",
+    "  float sandGrain = 0.92 + 0.08 * sin(x * 110.0) * cos(y * 95.0);",
+    "  vec3 bedCol = mix(sandDeep, sandLit, smoothstep(0.0, bedH, y) * 0.85) * sandGrain;",
+    "  col = mix(col, bedCol, bedMask * 0.82);",
+    "  /* Animated shimmering water surface meniscus along top edge */",
+    "  float surfY = 0.915 + 0.008 * sin(x * 14.0 + uTime * 2.1) + 0.005 * cos(x * 23.0 - uTime * 1.6);",
+    "  float surfLine = exp(-abs(y - surfY) * 95.0);",
+    "  float aboveSurf = smoothstep(surfY, surfY + 0.05, y);",
+    "  col = mix(col, vec3(0.06, 0.12, 0.15), aboveSurf * 0.55);",
+    "  col += vec3(0.55, 0.92, 0.88) * surfLine * 0.52;",
+    "  /* Warm amber backyard lantern glow + diagonal volumetric god-rays */",
+    "  vec2 lp = vUv - vec2(0.5 + sin(uTime * 0.55) * 0.035, 0.92);",
+    "  float lantern = exp(-dot(lp * vec2(1.35, 2.0), lp * vec2(1.35, 2.0)) * 3.4);",
+    "  col += vec3(0.48, 0.36, 0.16) * lantern;",
+    "  float rayX = (x - 0.5) * 1.15 - (1.0 - y) * 0.32;",
+    "  float rays = pow(max(0.0, sin(rayX * 14.0 + uTime * 0.55) * 0.5 + 0.5), 4.0) * 0.45",
+    "             + pow(max(0.0, sin(rayX * 22.0 - uTime * 0.42 + 1.4) * 0.5 + 0.5), 5.0) * 0.35;",
+    "  col += vec3(0.42, 0.88, 0.82) * rays * smoothstep(0.05, 0.92, y) * (1.0 - aboveSurf) * 0.22;",
+    "  /* Dancing dual-wave underwater caustic web (brightest on riverbed & mid-water) */",
+    "  float w1 = sin(x * 13.0 + y * 5.0 + uTime * 1.25) * 0.5 + 0.5;",
+    "  float w2 = sin(x * 19.0 - y * 7.5 - uTime * 0.95) * 0.5 + 0.5;",
+    "  float w3 = sin((x - y) * 15.0 + uTime * 0.72) * 0.5 + 0.5;",
+    "  float caust = pow(w1 * w2, 2.1) * 0.24 + pow(w2 * w3, 3.0) * 0.18;",
+    "  col += vec3(0.52, 0.96, 0.88) * caust * (0.45 + bedMask * 0.95) * (1.0 - aboveSurf);",
+    "  /* Subtle realistic glass aquarium specular sheen & crisp backlit tank edges */",
+    "  float sheen = exp(-pow((x * 0.78 + y * 0.42) - 0.52, 2.0) * 28.0) * 0.085;",
+    "  col += vec3(0.75, 0.96, 1.0) * sheen;",
+    "  float edgeX = min(x, 1.0 - x);",
+    "  float edgeY = min(y, 1.0 - y);",
+    "  float glassRim = smoothstep(0.022, 0.008, min(edgeX, edgeY)) - smoothstep(0.008, 0.002, min(edgeX, edgeY));",
+    "  col += vec3(0.46, 0.88, 0.92) * max(0.0, glassRim) * 0.42;",
+    "  float outerFrame = 1.0 - smoothstep(0.004, 0.012, min(edgeX, edgeY));",
+    "  col = mix(col, vec3(0.10, 0.07, 0.05), outerFrame * 0.75);",
     "  gl_FragColor = vec4(col, 1.0);",
     "}"
   ].join("\n");
@@ -3558,10 +3646,61 @@
       return isLandscape;
     }
 
-    /* --- Seamless Backyard Sanctuary Aquarium Renderer (ZERO Seam / 32px Smooth Bubbles / Zero Overlap!) --- */
+    /* --- Interactive Backyard Sanctuary Glass Aquarium (Lush Scenery + Live Scallion Feeding AI!) --- */
+    var sancScallions = [];
+    var sancRipples = [];
+    var sancSparks = [];
+    var sancFishStates = [];
+    var sancLastTime = -1;
+
+    function scatterSanctuaryScallionsInternal(bx, by, count) {
+      var n = count || 22;
+      var cx = (bx !== undefined && bx !== null) ? clamp(bx * WORLD_SCALE, -2.0, 2.0) : 0;
+      var cz = (by !== undefined && by !== null) ? clamp(by * WORLD_SCALE, -2.1, 2.1) : 0;
+      var spreadX = (bx !== undefined && bx !== null) ? 0.95 : 2.35;
+      var spreadZ = (by !== undefined && by !== null) ? 0.95 : 2.40;
+      for (var i = 0; i < n; i++) {
+        var ang = Math.random() * TWO_PI;
+        var rad = Math.sqrt(Math.random());
+        var sx = clamp(cx + Math.cos(ang) * rad * spreadX, -2.3, 2.3);
+        var sz = clamp(cz + Math.sin(ang) * rad * spreadZ, -2.4, 2.4);
+        if (sancScallions.length >= 64) sancScallions.shift();
+        sancScallions.push({
+          x: sx,
+          y: 1.55 + Math.random() * 1.15,
+          z: sz,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: -(1.8 + Math.random() * 1.1),
+          vz: (Math.random() - 0.5) * 0.55,
+          rot: Math.random() * TWO_PI,
+          rotVel: (Math.random() - 0.5) * 4.5,
+          r: 0.085 + Math.random() * 0.055,
+          isRing: i % 4 !== 0,
+          splashed: false,
+          bobPhase: Math.random() * TWO_PI,
+          ttl: 14.0 + Math.random() * 5.0
+        });
+      }
+      /* Immediate water-entry ripple + bright splash droplets */
+      sancRipples.push({ x: cx, z: cz, r: 0.14, maxR: 1.45, life: 0.95, maxLife: 0.95, col: [0.68, 0.98, 0.88] });
+      for (var sp = 0; sp < 14; sp++) {
+        var sa = Math.random() * TWO_PI;
+        var ssp = 0.5 + Math.random() * 1.3;
+        sancSparks.push({
+          x: cx + Math.cos(sa) * 0.25, y: 0.55, z: cz + Math.sin(sa) * 0.25,
+          vx: Math.cos(sa) * ssp, vy: 1.0 + Math.random() * 1.2, vz: Math.sin(sa) * ssp,
+          size: 0.055 + Math.random() * 0.035, life: 0.55 + Math.random() * 0.25, maxLife: 0.80,
+          col: sp % 3 === 0 ? [0.46, 0.96, 0.42] : [0.80, 0.98, 1.0], mode: 4.0
+        });
+      }
+    }
+
     function renderSanctuaryInternal(tamedList, t) {
       if (contextLost) return;
-      timeAcc = t !== undefined ? t : timeAcc + 0.016;
+      var nextT = t !== undefined ? t : timeAcc + 0.016;
+      var dtS = (sancLastTime >= 0) ? clamp(nextT - sancLastTime, 0.001, 0.06) : 0.016;
+      sancLastTime = nextT;
+      timeAcc = nextT;
       drawCalls = 0;
       litCount = 0; texCount = 0; shCount = 0; fxAlphaCount = 0; fxAddCount = 0;
       activeBubbles.length = 0;
@@ -3569,10 +3708,10 @@
 
       updateCamera(null, true);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0.03, 0.16, 0.20, 1.0);
+      gl.clearColor(0.03, 0.16, 0.22, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      /* 1. Seamless full-viewport underwater gradient + volumetric caustic shader (ZERO horizontal seam!) */
+      /* 1. Full-viewport glass aquarium water + volumetric god-rays + caustic sandy riverbed shader */
       gl.disable(gl.DEPTH_TEST);
       gl.depthMask(false);
       gl.disable(gl.BLEND);
@@ -3584,47 +3723,238 @@
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       drawCalls++;
 
-      /* Smooth rounded river pebbles nestled subtly along bottom corners */
-      for (var pb = 0; pb < 10; pb++) {
-        var px = (pb < 5 ? -2.2 : 2.2) + (hash2(pb, 2.3) - 0.5) * 1.1;
-        var pz = -2.4 + (pb % 5) * 1.2 + (hash2(pb, 8.7) - 0.5) * 0.4;
-        var pr = 0.14 + hash2(pb, 4.1) * 0.16;
-        emitSphere(px, -0.35, pz, pr, pr * 0.45, pr * 0.80, 12, 8, pb % 2 === 0 ? [0.22, 0.36, 0.38] : [0.36, 0.34, 0.28], 0.65, 0.05, 0);
+      /* 2. Sculpted 3D Riverbed Diorama: mossy boulders, driftwood log, mini glowing stone lantern & 18 smooth pebbles */
+      var boulders = [
+        [-2.25, -0.32, -2.15, 0.48, 0.28, 0.40, [0.24, 0.34, 0.30]],
+        [-1.78, -0.36, -2.35, 0.32, 0.20, 0.28, [0.30, 0.42, 0.34]],
+        [ 2.15, -0.30,  2.05, 0.46, 0.26, 0.38, [0.26, 0.35, 0.33]],
+        [-2.18, -0.34,  2.10, 0.40, 0.24, 0.34, [0.34, 0.32, 0.26]]
+      ];
+      for (var br = 0; br < boulders.length; br++) {
+        var b0 = boulders[br];
+        emitSphere(b0[0], b0[1], b0[2], b0[3], b0[4], b0[5], 14, 10, b0[6], 0.42, 0.04, 0);
+        /* Soft moss cap on top of boulder */
+        emitSphere(b0[0], b0[1] + b0[4] * 0.62, b0[2], b0[3] * 0.72, b0[4] * 0.32, b0[5] * 0.72, 10, 6, [0.22, 0.56, 0.30], 0.35, 0, 0);
       }
 
-      /* Smooth silky circular glass air bubbles (mode 4.0 shader = infinitely smooth round rim + specular dot!) */
-      for (var bb = 0; bb < 18; bb++) {
-        var prog = ((timeAcc * (0.24 + (bb % 4) * 0.06) + bb * 0.17) % 1.0);
-        var bx = Math.sin(bb * 4.7 + prog * 4.5) * 2.3;
-        var bz = 2.6 - prog * 5.2;
-        var by = 0.15 + (bb % 3) * 0.25;
-        pushFxQuad(fxAlphaData, false, bx, by, bz, 0.075 + (bb % 4) * 0.025, 0.80, 0.98, 1.0, 0.72 * Math.sin(prog * PI), 4.0);
+      /* Sunken dark-walnut driftwood log curving along upper-left edge */
+      emitSmoothCurvedTube(-1.85, -0.26, -1.65, 0.52, 1.55, 0.22, 12, 8,
+        function (u) { return lerp(0.14, 0.06, u); },
+        function (u) { return [lerp(0.28, 0.20, u), lerp(0.19, 0.14, u), lerp(0.13, 0.10, u)]; }, 0.35);
+
+      /* Traditional warm-lit mini backyard stone lantern nestled at upper-right corner of tank */
+      var lx = 2.02, lz = -2.02;
+      emitCylinderY(lx, -0.34, lz, 0.24, 0.28, 0.14, 10, [0.46, 0.48, 0.44], [0.36, 0.38, 0.35], 0.35, 0);
+      emitCylinderY(lx, -0.20, lz, 0.12, 0.15, 0.26, 10, [0.50, 0.52, 0.48], [0.40, 0.42, 0.38], 0.35, 0);
+      /* Warm glowing lantern chamber */
+      emitSphere(lx, 0.14, lz, 0.15, 0.16, 0.15, 10, 8, [1.0, 0.84, 0.42], 0.9, 0.05, -0.88);
+      /* Pagoda stone roof */
+      emitCylinderY(lx, 0.26, lz, 0.06, 0.34, 0.14, 8, [0.42, 0.46, 0.42], [0.32, 0.36, 0.34], 0.40, 0);
+      /* Soft warm halo radiating from stone lantern */
+      pushFxQuad(fxAddData, true, lx, 0.18, lz, 0.92 + Math.sin(timeAcc * 2.4) * 0.08, 1.0, 0.78, 0.34, 0.32, 2.0);
+
+      /* 18 smooth multi-tone river pebbles scattered naturally along tank floor perimeter */
+      for (var pb = 0; pb < 18; pb++) {
+        var sideX = (pb % 2 === 0 ? -1 : 1) * (1.45 + hash2(pb, 2.3) * 1.15);
+        var pz = -2.55 + (pb / 17) * 5.10 + (hash2(pb, 8.7) - 0.5) * 0.35;
+        var pr = 0.09 + hash2(pb, 4.1) * 0.13;
+        var pCol = pb % 3 === 0 ? [0.24, 0.42, 0.42] : (pb % 3 === 1 ? [0.46, 0.40, 0.30] : [0.34, 0.38, 0.40]);
+        emitSphere(sideX, -0.38, pz, pr, pr * 0.44, pr * 0.82, 10, 6, pCol, 0.72, 0.08, 0);
       }
 
-      /* Non-overlapping lane separation steering so tamed fishes NEVER clip or collide! */
+      /* 3. 16 Lush Swaying 3D Emerald Aquatic Kelp & Waterweed Ribbons */
+      var weedAnchors = [
+        [-2.35, -2.20, 1.35], [-2.10, -1.90, 1.10], [-2.42, -0.95, 1.45], [-2.22, -0.55, 1.05],
+        [-2.38,  0.85, 1.30], [-2.12,  1.45, 1.15], [-2.30,  2.25, 1.40], [-1.75,  2.40, 1.00],
+        [ 2.35, -1.60, 1.30], [ 2.15, -1.15, 1.05], [ 2.40,  0.15, 1.42], [ 2.20,  0.65, 1.10],
+        [ 2.34,  1.65, 1.36], [ 2.08,  2.15, 1.12], [ 1.60,  2.42, 1.05], [-0.45, -2.55, 1.18]
+      ];
+      for (var wk = 0; wk < weedAnchors.length; wk++) {
+        var wa = weedAnchors[wk];
+        var wSway = Math.sin(timeAcc * (1.35 + (wk % 4) * 0.22) + wk * 1.1) * 0.26;
+        var wLen = wa[2];
+        var wAng = (wa[0] < 0 ? 0.35 : PI - 0.35) + wSway * 0.65;
+        emitSmoothCurvedTube(
+          wa[0] + Math.cos(wAng) * wLen * 0.35, -0.32 + wLen * 0.26, wa[1] + Math.sin(wAng) * wLen * 0.22,
+          wAng, wLen, 0.16 + wSway * 0.35, 9, 6,
+          function (u) { return lerp(0.075, 0.015, u); },
+          function (u) {
+            return [lerp(0.08, 0.28, u), lerp(0.42, 0.80, u), lerp(0.22, 0.36, u)];
+          },
+          0.62
+        );
+      }
+
+      /* 4. Twin Air-Stone Bubblers + 32 Rising Shimmering Glass Air Bubbles */
+      for (var bb = 0; bb < 32; bb++) {
+        var isLeftStream = bb < 10;
+        var isRightStream = bb >= 10 && bb < 20;
+        var prog = ((timeAcc * (0.26 + (bb % 5) * 0.055) + bb * 0.13) % 1.0);
+        var bx, bz;
+        if (isLeftStream) {
+          bx = -2.12 + Math.sin(timeAcc * 2.8 + bb * 1.7) * (0.08 + prog * 0.22);
+          bz = 2.05 - prog * 4.55;
+        } else if (isRightStream) {
+          bx = 2.08 + Math.cos(timeAcc * 2.5 + bb * 1.9) * (0.08 + prog * 0.22);
+          bz = 1.95 - prog * 4.45;
+        } else {
+          bx = Math.sin(bb * 4.7 + prog * 3.8) * 2.15;
+          bz = 2.55 - prog * 5.10;
+        }
+        var by = 0.18 + (bb % 4) * 0.22;
+        var bSize = (isLeftStream || isRightStream) ? (0.048 + (bb % 4) * 0.022) : (0.062 + (bb % 4) * 0.026);
+        pushFxQuad(fxAlphaData, false, bx, by, bz, bSize, 0.82, 0.99, 1.0, 0.78 * Math.sin(prog * PI), 4.0);
+      }
+
+      /* 5. Update & Render Interactive Floating Chopped Scallions (撒一把嫩葱花!) */
+      for (var si = sancScallions.length - 1; si >= 0; si--) {
+        var sc = sancScallions[si];
+        sc.ttl -= dtS;
+        if (sc.ttl <= 0) { sancScallions.splice(si, 1); continue; }
+        sc.rot += sc.rotVel * dtS;
+        if (sc.y > 0.42) {
+          sc.vy -= 5.8 * dtS;
+          sc.x += sc.vx * dtS;
+          sc.y += sc.vy * dtS;
+          sc.z += sc.vz * dtS;
+          if (sc.y <= 0.42) {
+            sc.y = 0.42;
+            sc.vy = 0;
+            sc.vx *= 0.25;
+            sc.vz *= 0.25;
+            if (!sc.splashed) {
+              sc.splashed = true;
+              if (sancRipples.length < 24) {
+                sancRipples.push({ x: sc.x, z: sc.z, r: 0.06, maxR: 0.56, life: 0.62, maxLife: 0.62, col: [0.70, 1.0, 0.88] });
+              }
+            }
+          }
+        } else {
+          /* Gently bob & drift on the water current */
+          sc.x = clamp(sc.x + (sc.vx + Math.sin(timeAcc * 1.1 + sc.bobPhase) * 0.12) * dtS, -2.25, 2.25);
+          sc.z = clamp(sc.z + (sc.vz + Math.cos(timeAcc * 0.9 + sc.bobPhase) * 0.08) * dtS, -2.35, 2.35);
+          sc.vx *= 0.96;
+          sc.vz *= 0.96;
+          sc.y = 0.38 + Math.sin(timeAcc * 3.4 + sc.bobPhase) * 0.045;
+        }
+        var scFade = clamp(sc.ttl / 1.5, 0, 1);
+        var sr = sc.r * (0.75 + 0.25 * scFade);
+        if (sc.isRing) {
+          /* Crisp vivid 3D hollow emerald-and-ivory chopped scallion ring floating in water! */
+          emitCylinderY(sc.x, sc.y, sc.z, sr, sr, 0.065, 14, [0.18, 0.84, 0.20], [0.14, 0.64, 0.16], 0.82, 0);
+          emitCylinderY(sc.x, sc.y + 0.068, sc.z, sr * 0.72, sr * 0.72, 0.010, 12, [0.95, 0.99, 0.86], [0.95, 0.99, 0.86], 0.55, 0);
+          emitCylinderY(sc.x, sc.y + 0.074, sc.z, sr * 0.34, sr * 0.34, 0.008, 10, [0.12, 0.34, 0.18], [0.12, 0.34, 0.18], 0.25, 0);
+        } else {
+          /* Crisp diced green scallion flake */
+          emitSphere(sc.x, sc.y + 0.02, sc.z, sr * 1.1, 0.032, sr * 0.58, 8, 5, [0.22, 0.86, 0.24], 0.78, 0, 0);
+        }
+      }
+
+      /* 6. Update & Render Water-Surface Ripples & Joy Sparks */
+      for (var ri = sancRipples.length - 1; ri >= 0; ri--) {
+        var rp = sancRipples[ri];
+        rp.life -= dtS;
+        if (rp.life <= 0) { sancRipples.splice(ri, 1); continue; }
+        var rFrac = 1 - rp.life / rp.maxLife;
+        var curR = lerp(rp.r, rp.maxR, rFrac);
+        pushFxRing(false, rp.x, 0.44, rp.z, curR * 0.86, curR, 22, rp.col[0], rp.col[1], rp.col[2], (1 - rFrac) * 0.62);
+      }
+      for (var ki = sancSparks.length - 1; ki >= 0; ki--) {
+        var sk = sancSparks[ki];
+        sk.life -= dtS;
+        if (sk.life <= 0) { sancSparks.splice(ki, 1); continue; }
+        sk.x += sk.vx * dtS;
+        sk.y += sk.vy * dtS;
+        sk.z += sk.vz * dtS;
+        sk.vy -= 1.8 * dtS;
+        var kA = clamp(sk.life / sk.maxLife, 0, 1);
+        pushFxQuad(fxAddData, true, sk.x, sk.y, sk.z, sk.size * (0.6 + 0.5 * kA), sk.col[0], sk.col[1], sk.col[2], kA * 0.88, sk.mode || 1.0);
+      }
+
+      /* 7. Live Swimming Tamed Fish with Organic Steering & Active Scallion Nibbling! */
       var list = (tamedList && tamedList.length) ? tamedList : [{ stageIndex: 0 }, { stageIndex: 4, prop: "flamenco" }, { stageIndex: 11 }];
-      var maxShow = Math.min(list.length, 6);
+      var maxShow = Math.min(list.length, 8);
+      while (sancFishStates.length < maxShow) {
+        var fi0 = sancFishStates.length;
+        var laneZ0 = ((fi0 + 0.5) / Math.max(1, maxShow) - 0.5) * 4.2;
+        sancFishStates.push({
+          x: (fi0 % 2 === 0 ? -1.1 : 1.1),
+          z: laneZ0,
+          angle: fi0 % 2 === 0 ? 0 : PI,
+          joyTimer: 0,
+          swimPhase: fi0 * 1.9
+        });
+      }
       for (var i = 0; i < maxShow; i++) {
         var entry = typeof list[i] === "number" ? { stageIndex: list[i] } : (typeof list[i] === "string" ? { colorTheme: list[i] } : list[i]);
-        /* Dedicated vertical Z-lane per fish + opposite horizontal sweep phase -> guaranteed separation! */
-        var laneZ = ((i + 0.5) / maxShow - 0.5) * 4.6;
-        var dir = (i % 2 === 0) ? 1 : -1;
-        var ph = timeAcc * (0.55 + (i % 3) * 0.12) * dir + i * 1.7;
-        var fx = Math.sin(ph) * 1.45;
-        var fz = laneZ + Math.cos(ph * 1.5) * 0.22;
-        var vx = Math.cos(ph) * 1.45 * dir;
-        var vz = -Math.sin(ph * 1.5) * 0.22 * 1.5 * dir;
-        var fAng = Math.atan2(vz, vx);
+        var fs = sancFishStates[i];
+        fs.joyTimer = Math.max(0, fs.joyTimer - dtS);
+
+        /* Seek nearest floating scallion if any are in the tank! */
+        var bestSc = null, bestIdx = -1, bestDist = 99;
+        for (var q = 0; q < sancScallions.length; q++) {
+          var cand = sancScallions[q];
+          if (cand.y > 0.68) continue;
+          var dd = Math.hypot(cand.x - fs.x, cand.z - fs.z);
+          if (dd < bestDist) { bestDist = dd; bestSc = cand; bestIdx = q; }
+        }
+
+        var tgtX, tgtZ, spd;
+        if (bestSc) {
+          tgtX = bestSc.x;
+          tgtZ = bestSc.z;
+          spd = 1.65;
+          if (bestDist < 0.34) {
+            /* Fish nibbles & gulps the chopped scallion with sparkles + joyful wiggle! */
+            sancScallions.splice(bestIdx, 1);
+            fs.joyTimer = 1.15;
+            sancRipples.push({ x: fs.x, z: fs.z, r: 0.08, maxR: 0.72, life: 0.65, maxLife: 0.65, col: [1.0, 0.92, 0.48] });
+            for (var jp = 0; jp < 9; jp++) {
+              var ja = (jp / 9) * TWO_PI;
+              sancSparks.push({
+                x: fs.x, y: 0.42, z: fs.z,
+                vx: Math.cos(ja) * 0.9, vy: 1.2 + Math.random() * 0.8, vz: Math.sin(ja) * 0.9,
+                size: 0.075, life: 0.65, maxLife: 0.65,
+                col: jp % 2 === 0 ? [1.0, 0.86, 0.34] : [0.48, 1.0, 0.66], mode: 1.0
+              });
+            }
+          }
+        } else {
+          var laneZ = ((i + 0.5) / maxShow - 0.5) * 4.2;
+          var dir = (i % 2 === 0) ? 1 : -1;
+          var ph = timeAcc * (0.48 + (i % 3) * 0.11) * dir + i * 1.7;
+          tgtX = Math.sin(ph) * 1.62;
+          tgtZ = laneZ + Math.cos(ph * 1.45) * 0.36;
+          spd = 1.05;
+        }
+
+        var dxF = tgtX - fs.x, dzF = tgtZ - fs.z;
+        var distF = Math.hypot(dxF, dzF);
+        if (distF > 0.04) {
+          var desiredAng = Math.atan2(dzF, dxF);
+          var diffA = desiredAng - fs.angle;
+          while (diffA > PI) diffA -= TWO_PI;
+          while (diffA < -PI) diffA += TWO_PI;
+          fs.angle += clamp(diffA, -4.8 * dtS, 4.8 * dtS);
+          var stepLen = Math.min(distF, spd * dtS);
+          fs.x = clamp(fs.x + Math.cos(fs.angle) * stepLen, -2.05, 2.05);
+          fs.z = clamp(fs.z + Math.sin(fs.angle) * stepLen, -2.25, 2.25);
+        }
+
+        var joyWave = fs.joyTimer > 0 ? Math.sin(timeAcc * 18.0) * 0.55 : 0;
         emitFish({
           stageIndex: entry.stageIndex !== undefined ? entry.stageIndex : i,
           colorTheme: entry.colorTheme || entry.id,
-          x: fx / WORLD_SCALE,
-          y: fz / WORLD_SCALE,
-          z: 24 + Math.sin(timeAcc * 1.8 + i) * 10,
-          angle: fAng,
-          pitch: Math.sin(timeAcc * 1.8 + i) * 0.08,
-          roll: Math.cos(ph) * 0.12,
-          scale: 0.74,
+          x: fs.x / WORLD_SCALE,
+          y: fs.z / WORLD_SCALE,
+          z: 28 + Math.sin(timeAcc * 1.9 + i) * 12 + (fs.joyTimer > 0 ? 18 : 0),
+          angle: fs.angle,
+          pitch: Math.sin(timeAcc * 2.1 + i) * 0.14 + (bestSc ? 0.16 : 0),
+          roll: Math.sin(timeAcc * 1.4 + i) * 0.18 + joyWave,
+          headArch: 0.25 + (fs.joyTimer > 0 ? 0.45 : 0),
+          tailArch: 0.30 + (bestSc ? 0.35 : 0),
+          mouthOpen: bestSc && bestDist < 0.7 ? 0.72 : 0.22,
+          scale: maxShow > 6 ? 0.64 : 0.74,
           state: "tamed",
           expression: "happy",
           prop: entry.prop !== undefined ? entry.prop : (entry.stageIndex === 4 ? "flamenco" : (entry.stageIndex === 6 ? "sunglasses" : ""))
@@ -4004,6 +4334,7 @@
       resize: resize,
       render: render,
       renderSanctuary: renderSanctuaryInternal,
+      scatterSanctuaryScallions: scatterSanctuaryScallionsInternal,
       screenToBoard: screenToBoard,
       boardToScreen: boardToScreen,
       triggerFx: function (ev) { particles.handleFxEvent(ev); },
@@ -4222,24 +4553,70 @@
       }
     }
 
+    var sanc2dScallions = [];
+    function scatterSanctuaryScallions2D(bx, by, count) {
+      var n = count || 20;
+      var cx = (bx !== undefined && bx !== null) ? (originX + bx * scalePx) : (cssW * 0.5);
+      var cy = (by !== undefined && by !== null) ? (originY + by * scalePx) : (cssH * 0.45);
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * TWO_PI, d = Math.random() * Math.min(cssW, cssH) * 0.30;
+        if (sanc2dScallions.length >= 60) sanc2dScallions.shift();
+        sanc2dScallions.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r: 5 + Math.random() * 4, ph: Math.random() * TWO_PI, ttl: 12 });
+      }
+    }
+
     function renderSanctuary2D(tamedList, t) {
       if (!ctx) return;
       timeAcc = t !== undefined ? t : timeAcc + 0.016;
       ctx.save();
       ctx.scale(dpr, dpr);
       var wg = ctx.createLinearGradient(0, 0, 0, cssH);
-      wg.addColorStop(0, "#1c6e72");
-      wg.addColorStop(0.55, "#0e444b");
-      wg.addColorStop(1, "#082930");
+      wg.addColorStop(0, "#248688");
+      wg.addColorStop(0.55, "#0f4e56");
+      wg.addColorStop(0.84, "#092f38");
+      wg.addColorStop(1, "#3d3c28");
       ctx.fillStyle = wg;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      for (var b = 0; b < 16; b++) {
-        var prog = ((timeAcc * 0.24 + b * 0.17) % 1);
-        ctx.strokeStyle = "rgba(198,248,255,0.48)";
+      /* Swaying emerald kelp along bottom */
+      for (var w = 0; w < 10; w++) {
+        var wx0 = (w + 0.5) / 10 * cssW;
+        var sway = Math.sin(timeAcc * 1.6 + w) * 18;
+        ctx.strokeStyle = "rgba(48,176,94,0.62)";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(wx0, cssH);
+        ctx.quadraticCurveTo(wx0 + sway, cssH * 0.85, wx0 + sway * 1.4, cssH * 0.72);
+        ctx.stroke();
+      }
+      /* Glass tank rim & bubbles */
+      ctx.strokeStyle = "rgba(150,238,242,0.38)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, cssW - 8, cssH - 8);
+      for (var b = 0; b < 22; b++) {
+        var prog = ((timeAcc * 0.24 + b * 0.15) % 1);
+        ctx.strokeStyle = "rgba(198,248,255,0.52)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc((b + 0.5) / 16 * cssW + Math.sin(timeAcc * 2 + b) * 18, cssH * (1 - prog), 4 + (b % 4) * 2.5, 0, TWO_PI);
+        ctx.arc((b + 0.5) / 22 * cssW + Math.sin(timeAcc * 2 + b) * 16, cssH * (1 - prog), 3.5 + (b % 4) * 2.2, 0, TWO_PI);
+        ctx.stroke();
+      }
+      /* Floating chopped scallions */
+      for (var s2 = sanc2dScallions.length - 1; s2 >= 0; s2--) {
+        var sf2 = sanc2dScallions[s2];
+        sf2.ttl -= 0.016;
+        if (sf2.ttl <= 0) { sanc2dScallions.splice(s2, 1); continue; }
+        var sy2 = sf2.y + Math.sin(timeAcc * 3.2 + sf2.ph) * 4;
+        ctx.strokeStyle = "#2ecc40";
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(sf2.x, sy2, sf2.r, 0, TWO_PI);
+        ctx.stroke();
+        ctx.strokeStyle = "#eefad6";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(sf2.x, sy2, sf2.r * 0.55, 0, TWO_PI);
         ctx.stroke();
       }
       var list = (tamedList && tamedList.length) ? tamedList : [{ stageIndex: 0 }, { stageIndex: 4, prop: "flamenco" }, { stageIndex: 11 }];
@@ -4389,6 +4766,7 @@
       resize: resize,
       render: render,
       renderSanctuary: renderSanctuary2D,
+      scatterSanctuaryScallions: scatterSanctuaryScallions2D,
       screenToBoard: screenToBoard,
       boardToScreen: boardToScreen,
       triggerFx: function (ev) { particles.handleFxEvent(ev); },
@@ -4533,6 +4911,9 @@
     },
     renderSanctuary: function (tamedList, time) {
       if (activeInst) activeInst.renderSanctuary(tamedList, time);
+    },
+    scatterSanctuaryScallions: function (bx, by, count) {
+      if (activeInst && activeInst.scatterSanctuaryScallions) activeInst.scatterSanctuaryScallions(bx, by, count);
     },
     renderPreviewSnapshot: function (opts) {
       if (opts && opts.canvas) {

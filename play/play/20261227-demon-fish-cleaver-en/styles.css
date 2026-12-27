@@ -477,8 +477,50 @@ button:focus-visible {
 }
 
 .tame-chip {
-  border-color: rgba(88, 204, 184, 0.56);
+  pointer-events: auto;
+  cursor: pointer;
+  max-width: 92vw;
+  border-color: rgba(88, 204, 184, 0.65);
+  background: rgba(12, 34, 30, 0.88);
   color: #c8fff4;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.tame-chip:active {
+  transform: scale(0.97);
+}
+
+#tameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 68vw;
+}
+
+.rs-star-rule {
+  margin: 4px auto 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(242, 188, 82, 0.12);
+  border: 1px solid rgba(242, 188, 82, 0.28);
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe7b0;
+  line-height: 1.35;
+}
+
+.stage-card-star {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f6ce6c;
+}
+
+.stage-card-tame {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8cf0dd;
+  line-height: 1.25;
 }
 
 .chip-ico {

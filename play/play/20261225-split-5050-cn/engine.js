@@ -5204,7 +5204,9 @@
 
   function finishDrag(ev, cancelled) {
     if (state.activePointerId === null) return;
-    if (ev) {
+    if (ev && ev.type === 'lostpointercapture') {
+      if (typeof ev.pointerId === 'number' && ev.pointerId !== 0 && ev.pointerId !== state.activePointerId) return;
+    } else if (ev) {
       var cp = getClientPoint(ev);
       if (cp.id !== state.activePointerId) return;
     }
@@ -6615,6 +6617,7 @@
     boardTarget.addEventListener('pointermove', handleBoardMove);
     boardTarget.addEventListener('pointerup', function (ev) { finishDrag(ev, false); });
     boardTarget.addEventListener('pointercancel', function (ev) { finishDrag(ev, true); });
+    boardTarget.addEventListener('lostpointercapture', function (ev) { finishDrag(ev, true); });
     window.addEventListener('pointerup', function (ev) { finishDrag(ev, false); });
     window.addEventListener('pointercancel', function (ev) { finishDrag(ev, true); });
   } else {
@@ -6785,30 +6788,41 @@
       else startDuelFaceRun();
     });
   }
-  if (elDuelP1SliceBtn) {
-    elDuelP1SliceBtn.addEventListener('pointerdown', function (ev) {
-      if (ev && ev.preventDefault) ev.preventDefault();
+  function bindDuelSliceButton(btn, playerIdx) {
+    if (!btn) return;
+    var lastSlicePointerMs = 0;
+    var lastTouchStartMs = 0;
+    function triggerCut(ev, kind) {
+      if (kind === 'mouse' && Date.now() - lastTouchStartMs < 500) return;
+      if (kind === 'click' && Date.now() - lastSlicePointerMs < 400) return;
+      if (kind === 'pointer' || kind === 'touch' || kind === 'mouse') {
+        lastSlicePointerMs = Date.now();
+        if (kind === 'touch') lastTouchStartMs = lastSlicePointerMs;
+        if (ev && ev.preventDefault) ev.preventDefault();
+      }
       SFX.unlock();
-      duelFaceTriggerCut(1, false);
-    });
-    elDuelP1SliceBtn.addEventListener('click', function (ev) {
-      if (ev && ev.detail > 0) return;
-      SFX.unlock();
-      duelFaceTriggerCut(1, false);
+      duelFaceTriggerCut(playerIdx, false);
+    }
+    if (typeof window.PointerEvent === 'function') {
+      btn.addEventListener('pointerdown', function (ev) {
+        if (ev && ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
+        triggerCut(ev, 'pointer');
+      });
+    } else {
+      btn.addEventListener('touchstart', function (ev) {
+        triggerCut(ev, 'touch');
+      }, { passive: false });
+      btn.addEventListener('mousedown', function (ev) {
+        if (ev && typeof ev.button === 'number' && ev.button !== 0) return;
+        triggerCut(ev, 'mouse');
+      });
+    }
+    btn.addEventListener('click', function (ev) {
+      triggerCut(ev, 'click');
     });
   }
-  if (elDuelP2SliceBtn) {
-    elDuelP2SliceBtn.addEventListener('pointerdown', function (ev) {
-      if (ev && ev.preventDefault) ev.preventDefault();
-      SFX.unlock();
-      duelFaceTriggerCut(2, false);
-    });
-    elDuelP2SliceBtn.addEventListener('click', function (ev) {
-      if (ev && ev.detail > 0) return;
-      SFX.unlock();
-      duelFaceTriggerCut(2, false);
-    });
-  }
+  bindDuelSliceButton(elDuelP1SliceBtn, 1);
+  bindDuelSliceButton(elDuelP2SliceBtn, 2);
   if (elDuelExitTopBtn) elDuelExitTopBtn.addEventListener('click', exitDuelToSolo);
   if (elDuelExitBotBtn) elDuelExitBotBtn.addEventListener('click', exitDuelToSolo);
   if (elRelayGoP2Btn) {
@@ -6824,7 +6838,7 @@
   }
   window.addEventListener('keydown', function (ev) {
     if (elDuelModal && !elDuelModal.classList.contains('hidden')) {
-      if (ev.key === 'Escape') {
+      if (ev.key === 'Escape' || ev.code === 'Escape') {
         ev.preventDefault();
         SFX.playUiTick();
         if (state.online.phase === 'queuing' || state.online.phase === 'waiting_room' || state.online.phase === 'joining') {
@@ -6834,16 +6848,19 @@
         return;
       }
       if (state.mpTab === 'online' && state.online.joinOpen) {
-        if (ev.key === 'Backspace') {
+        if (ev.key === 'Backspace' || ev.code === 'Backspace') {
           ev.preventDefault();
           state.online.joinBuf = state.online.joinBuf.slice(0, -1);
           renderOnlineKeypadState();
-        } else if (ev.key === 'Enter' && state.online.joinBuf.length === 4) {
+        } else if ((ev.key === 'Enter' || ev.code === 'Enter') && state.online.joinBuf.length === 4) {
           ev.preventDefault();
           joinOnlineRoomByCode(state.online.joinBuf);
-        } else if (ev.key && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
-          var chO = ev.key.toUpperCase();
-          if (CODE_ALPHABET.indexOf(chO) >= 0 && state.online.joinBuf.length < 4) {
+        } else if (!ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+          var chO = '';
+          if (ev.code && /^Key[A-Z]$/.test(ev.code)) chO = ev.code.charAt(3);
+          else if (ev.code && /^Digit[0-9]$/.test(ev.code)) chO = ev.code.charAt(5);
+          else if (ev.key && ev.key.length === 1) chO = ev.key.toUpperCase();
+          if (chO && CODE_ALPHABET.indexOf(chO) >= 0 && state.online.joinBuf.length < 4) {
             ev.preventDefault();
             state.online.joinBuf += chO;
             renderOnlineKeypadState();
@@ -7387,10 +7404,16 @@
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopLoop();
-    else { syncCanvasSize(); startLoop(); }
+    if (document.hidden) {
+      finishDrag(null, true);
+      stopLoop();
+    } else {
+      syncCanvasSize();
+      startLoop();
+    }
   });
   window.addEventListener('pagehide', function () {
+    finishDrag(null, true);
     stopLoop();
     if (state.online.active || state.online.phase !== 'idle') leaveOnlineSession(true);
   });

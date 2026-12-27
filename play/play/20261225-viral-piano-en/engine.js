@@ -2906,6 +2906,7 @@
     });
     canvas.addEventListener('pointerup', function (ev) { handlePointerEnd('p_' + ev.pointerId); });
     canvas.addEventListener('pointercancel', function (ev) { handlePointerEnd('p_' + ev.pointerId); });
+    canvas.addEventListener('lostpointercapture', function (ev) { handlePointerEnd('p_' + ev.pointerId); });
     global.addEventListener('pointerup', function (ev) { handlePointerEnd('p_' + ev.pointerId); });
     global.addEventListener('pointercancel', function (ev) { handlePointerEnd('p_' + ev.pointerId); });
   } else {
@@ -2933,10 +2934,26 @@
     global.addEventListener('mouseup', function () { handlePointerEnd('m_0'); });
   }
 
+  var CODE_TO_CHAR = {
+    Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Quote: "'",
+    BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Space: ' '
+  };
+
+  function resolveKbKey(ev) {
+    if (!ev) return '';
+    var code = ev.code ? String(ev.code) : '';
+    if (code) {
+      if (code.indexOf('Key') === 0 && code.length === 4) return code.charAt(3).toLowerCase();
+      if (code.indexOf('Digit') === 0 && code.length === 6) return code.charAt(5);
+      if (Object.prototype.hasOwnProperty.call(CODE_TO_CHAR, code)) return CODE_TO_CHAR[code];
+    }
+    return ev.key ? String(ev.key).toLowerCase() : '';
+  }
+
   global.addEventListener('blur', function () { clearAllPressedKeys(false); });
   global.addEventListener('keydown', function (ev) {
-    if (ev.repeat || isModalOpen()) return;
-    var k = (ev.key || '').toLowerCase();
+    if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || isModalOpen()) return;
+    var k = resolveKbKey(ev);
     var midi = keyByKb[k];
     if (midi !== undefined && state.kbHeld[k] === undefined) {
       state.kbHeld[k] = midi;
@@ -2945,7 +2962,7 @@
     }
   });
   global.addEventListener('keyup', function (ev) {
-    var k = (ev.key || '').toLowerCase();
+    var k = resolveKbKey(ev);
     if (state.kbHeld[k] !== undefined) {
       releaseKeyMidi(state.kbHeld[k]);
       delete state.kbHeld[k];
@@ -4325,6 +4342,7 @@
 
   function openDuelModal(defaultTab) {
     if (!modalDuel) return;
+    clearAllPressedKeys(false);
     duel.pickSongIdx = state.songIdx;
     duel.pickSpeedIdx = Math.max(1, Math.min(3, state.speedIdx || 1));
     duel.trackSongIdx = state.songIdx;
@@ -4537,7 +4555,7 @@
   }
 
   function onHideBackground() {
-    clearAllPressedKeys(true);
+    clearAllPressedKeys(false);
     if (state.phase === 'playing') state.paused = true;
     SFX.cancelPending();
     if (SFX.stopAllVoices) SFX.stopAllVoices(true);
@@ -4556,8 +4574,12 @@
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) onHideBackground();
-      else onShowForeground();
+      if (document.hidden) {
+        clearAllPressedKeys(false);
+        onHideBackground();
+      } else {
+        onShowForeground();
+      }
     });
   }
   global.addEventListener('pagehide', onHideBackground);

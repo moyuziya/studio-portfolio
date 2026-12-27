@@ -349,6 +349,7 @@
     sancActions: document.querySelector('#sanctuaryBar .sanc-actions'),
     btnSancFeed: $('btnSancFeed'),
     btnSancDance: $('btnSancDance'),
+    btnSancCodex: $('btnSancCodex'),
     btnSancEnding: $('btnSancEnding'),
     btnSancBack: $('btnSancBack'),
     dock: $('dock'),
@@ -670,6 +671,7 @@
     els.sancTitle.textContent = (LOC.SANCTUARY && LOC.SANCTUARY.title) || 'Sanctuary';
     els.btnSancFeed.innerHTML = ICONS.leaf(16) + escHtml((LOC.SANCTUARY && LOC.SANCTUARY.feedBtn) || 'Feed');
     els.btnSancDance.innerHTML = ICONS.music(16) + escHtml((LOC.SANCTUARY && LOC.SANCTUARY.danceBtn) || 'Dance');
+    if (els.btnSancCodex) els.btnSancCodex.innerHTML = ICONS.lotus(16) + escHtml((LOC.SANCTUARY && LOC.SANCTUARY.codexBtn) || 'Tame Guide');
     els.btnSancEnding.innerHTML = ICONS.lotus(16) + escHtml((LOC.ENDINGS && LOC.ENDINGS.sanctuaryTrue && LOC.ENDINGS.sanctuaryTrue.title) || 'Ending');
     els.btnSancBack.innerHTML = ICONS.cleaver(16) + escHtml(btns.back || 'Back');
 
@@ -785,6 +787,18 @@
     else playBgm('night_stall');
     renderSideStrips();
     updateUiVisibility();
+    /* Immediately tell the player BOTH the 3-star target AND how to tame this fish! */
+    if (currentMode === 'story' && uiMode === 'play') {
+      var stDef = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[currentStageIndex]) || {};
+      var stT = stDef.starTargets || { threeStarChops: 8, threeStarScore: 900 };
+      var flInfo = findFishLoc(currentStageIndex);
+      var tipTpl = (LOC.HUD && LOC.HUD.stageEntryTip) || '3★: {score}+ pts / <={chops} chops | Tame: {tame}';
+      showToast(fmt(tipTpl, {
+        score: stT.threeStarScore || 900,
+        chops: stT.threeStarChops || 8,
+        tame: flInfo.tameShort || flInfo.tameHint || ''
+      }), 'jade', 3600);
+    }
   }
 
   function setUiMode(next) {
@@ -1096,10 +1110,28 @@
 
     var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Rest your hand to check your haul — buttons appearing...' : '先收起手指看看成绩单，按钮马上浮现…');
 
-    var html = '<div class="rs-head">' +
+      var starRuleTxt = '';
+      var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { threeStarChops: 8, threeStarScore: 900 });
+      var reqScore = stT.threeStarScore || 900;
+      var reqChops = stT.threeStarChops || 8;
+      if (currentMode !== 'versus' && rs.phase !== 'defeat') {
+        if (isTamed) {
+          starRuleTxt = (hud && hud.resultStarRuleDoneTamed) || '3★ Mastery! Tamed into Backyard Tank!';
+        } else if ((summary.stars || 0) >= 3) {
+          starRuleTxt = fmt((hud && hud.resultStarRuleDoneScore) || '3★ Mastery! {score}+ pts or <={chops} chops!', { score: reqScore, chops: reqChops });
+        } else {
+          starRuleTxt = fmt((hud && hud.resultStarRuleNeed) || '3★ Goal: {score}+ pts ({diff} short) or <={chops} chops / Tame', {
+            score: reqScore,
+            diff: Math.max(0, reqScore - Math.round(summary.score || 0)),
+            chops: reqChops
+          });
+        }
+      }
+
+      var html = '<div class="rs-head">' +
       '<div class="rs-kicker">' + escHtml(kicker + roundNote) + (reward > 0 ? (' · +' + reward) : '') + '</div>' +
       '<div class="rs-title">' + escHtml(titleText) + '</div>' +
-      (currentMode !== 'versus' && rs.phase !== 'defeat' ? ('<div class="rs-stars">' + starsHtml + '</div>') : '') +
+      (currentMode !== 'versus' && rs.phase !== 'defeat' ? ('<div class="rs-stars">' + starsHtml + '</div>' + (starRuleTxt ? ('<div class="rs-star-rule">' + escHtml(starRuleTxt) + '</div>') : '')) : '') +
       '</div>' +
       '<div class="rs-stats">' +
         '<div class="rs-stat"><span>' + escHtml(hud.score || 'Score') + '</span><b>' + Math.round(summary.score || 0) + '</b></div>' +
@@ -1184,8 +1216,14 @@
     } else {
       stageLabel = (LOC.MODES && LOC.MODES.sandbox && LOC.MODES.sandbox.name) || 'Sandbox';
     }
+    var stT = rs.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 };
+    var curScore = Math.round(rs.score || 0);
+    var req3 = stT.threeStarScore || 900;
+    var starTag = (currentMode === 'story' || currentMode === 'daily')
+      ? (' / ' + (curScore >= req3 ? (hud.starReached || '★★★!') : fmt(hud.starTargetShort || '★★★{score}', { score: req3 })))
+      : '';
     els.hudStagePill.textContent = stageLabel;
-    els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + Math.round(rs.score || 0) + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
+    els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + curScore + starTag + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
 
     var inFever = !!(rs.fever && rs.fever.active && rs.phase === 'fever');
     els.feverBar.classList.toggle('hidden', !inFever);
@@ -1194,16 +1232,24 @@
       els.feverFill.style.width = pct.toFixed(1) + '%';
       var secTxt = fmt(hud.feverSec || '{s}s', { s: rs.fever.timer.toFixed(1) });
       els.feverLabel.textContent = (rs.fever.isSuper ? (hud.superFeverTitle || 'SUPER FEVER!') : (hud.feverTitle || 'FEVER!')) + ' ' + secTxt;
-      els.feverStats.textContent = fmt(hud.feverStats || '{c} · {p}', { c: rs.fever.chops || 0, p: rs.fever.pieces || 0 });
+      var feverStarHint = (currentMode === 'story' || currentMode === 'daily')
+        ? (' · ' + ((curScore >= req3 || rs.fever.isSuper || (rs.chops || 99) <= (stT.threeStarChops || 8))
+            ? (hud.starReached || '★★★!')
+            : fmt(hud.starNeedMore || '{diff} to 3★', { diff: Math.max(0, req3 - curScore) })))
+        : '';
+      els.feverStats.textContent = fmt(hud.feverStats || '{c} · {p}', { c: rs.fever.chops || 0, p: rs.fever.pieces || 0 }) + feverStarHint;
     }
 
     if (currentMode !== 'versus') {
       var f = rs.fish || {};
       var tameRatio = (f.tameGoal > 0) ? Math.min(100, (f.tameProgress / f.tameGoal) * 100) : 0;
-      els.tameChip.classList.toggle('hidden', inFever || tameRatio <= 0);
-      if (tameRatio > 0) {
+      var showTameGuide = !inFever && (currentMode === 'story' || currentMode === 'sandbox' || tameRatio > 0);
+      els.tameChip.classList.toggle('hidden', !showTameGuide);
+      if (showTameGuide) {
         els.tameBar.style.width = tameRatio.toFixed(0) + '%';
-        els.tameText.textContent = (hud.tameGauge || 'Tame') + ' ' + Math.round(tameRatio) + '%';
+        var tPrefix = (hud.tameGuidePrefix || 'Tame');
+        var tShort = fishLoc.tameShort || fishLoc.tameHint || '';
+        els.tameText.textContent = tPrefix + ' ' + Math.round(tameRatio) + '% · ' + tShort;
       }
       var chipMsg = '';
       var chipAlert = false;
@@ -1369,11 +1415,14 @@
       var tamed = !!profile.tamedStages[st.id];
       var starHtml = '';
       for (s = 1; s <= 3; s++) starHtml += ICONS.star(14, s <= stars);
+      var stT = st.starTargets || { threeStarChops: 8, threeStarScore: 900 };
       html += '<div class="card' + (currentStageIndex === i ? ' on' : '') + (tamed ? ' tamed' : '') + '">' +
         '<button class="card-btn" type="button" data-pick-stage="' + i + '" style="background:transparent;border:0;padding:0;width:100%">' +
         '<div class="card-tag">' + st.stageNum + (tamed ? (' · ' + ICONS.lotus(12)) : '') + '</div>' +
         '<div class="card-title">' + escHtml(fl.name || st.id) + '</div>' +
         '<div style="margin-top:4px">' + starHtml + '</div>' +
+        '<div class="stage-card-star">' + escHtml(fmt((LOC.HUD && LOC.HUD.stageCardStar) || '3★ {score}+ · <={chops}', { score: stT.threeStarScore || 900, chops: stT.threeStarChops || 8 })) + '</div>' +
+        '<div class="stage-card-tame">' + escHtml(((LOC.HUD && LOC.HUD.tameGuidePrefix) || 'Tame') + ': ' + (fl.tameShort || fl.tameHint || '')) + '</div>' +
         '</button></div>';
     }
     html += '</div>';
@@ -1748,9 +1797,39 @@
     els.dockCodex.addEventListener('click', function () { playSfx('ui_tap'); setUiMode('sanctuary'); });
     els.dockModes.addEventListener('click', function () { playSfx('ui_tap'); openPosterModal(); });
 
+    /* Tapping the live tame guide chip pops up current stage 3-Star & Tame Guide card! */
+    els.tameChip.addEventListener('click', function () {
+      playSfx('ui_tap');
+      var idx = game ? (game.getRenderState().stageIndex || currentStageIndex) : currentStageIndex;
+      var st = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[idx]) || { stageNum: idx + 1, starTargets: { threeStarChops: 8, threeStarScore: 900 } };
+      var stT = st.starTargets || { threeStarChops: 8, threeStarScore: 900 };
+      var fl = findFishLoc(idx);
+      var hud = LOC.HUD || {};
+      var html = '<div class="card" style="margin-bottom:10px">' +
+        '<div class="card-title">' + st.stageNum + '. ' + escHtml(fl.name || '') + '</div>' +
+        '<div class="card-sub">' + escHtml(fl.traitShort || '') + '</div>' +
+        '</div>' +
+        '<div class="card" style="margin-bottom:10px;border-color:rgba(242,188,82,0.45)">' +
+        '<div class="card-title" style="color:#f6ce6c">' + escHtml(fmt(hud.stageCardStar || '3★ {score}+ · <={chops}', { score: stT.threeStarScore || 900, chops: stT.threeStarChops || 8 })) + '</div>' +
+        '<div class="card-sub">' + escHtml(fmt(hud.resultStarRuleNeed || '3★ Goal: {score}+ pts, <={chops} chops, Super Fever, or Tame', { score: stT.threeStarScore || 900, diff: 0, chops: stT.threeStarChops || 8 }).replace(/（还差 0 分）|\(0 short\)/g, '')) + '</div>' +
+        '</div>' +
+        '<div class="card tamed" style="margin-bottom:10px">' +
+        '<div class="card-title" style="color:#8cf0dd">' + ICONS.lotus(14) + ' ' + escHtml((LOC.BUTTONS && LOC.BUTTONS.tameHint) || 'Tame Clue') + '</div>' +
+        '<div class="card-sub" style="color:#e4fff8;margin-top:4px">' + escHtml(fl.tameHint || fl.tameShort || '') + '</div>' +
+        '</div>' +
+        '<div class="card">' +
+        '<div class="card-title" style="color:#f2bc52">' + ICONS.cleaver(14) + ' ' + escHtml(fl.counterHint || '') + '</div>' +
+        '</div>';
+      openModal((hud.stageGuideTitle) || '3-Star & Tame Guide', html, 'guide');
+    });
+
     /* Sanctuary Bar */
     els.btnSancFeed.addEventListener('click', function () {
       playSfx('veg_crunch');
+      setTimeout(function () { playSfx('water_splash'); }, 140);
+      if (renderer && typeof renderer.scatterSanctuaryScallions === 'function') {
+        renderer.scatterSanctuaryScallions(null, null, 26);
+      }
       var tList = getTamedList();
       if (tList.length > 0) {
         var fLoc = findFishLoc(tList[Math.floor(Math.random() * tList.length)].stageIndex);
@@ -1760,6 +1839,9 @@
       }
       updateUiVisibility();
     });
+    if (els.btnSancCodex) {
+      els.btnSancCodex.addEventListener('click', function () { playSfx('ui_tap'); openCodexModal(); });
+    }
     els.btnSancDance.addEventListener('click', function () { playBgm('fish_dance'); sanctuaryDanceBoost = 8.0; showToast('Music!', 'gold', 1600); });
     els.btnSancEnding.addEventListener('click', function () { openEndingModal(true); });
     els.btnSancBack.addEventListener('click', function () { playBgm('night_stall'); setUiMode('play'); });
@@ -1813,6 +1895,10 @@
       lastPointerBoard = bp;
       if (uiMode === 'title') { startFirstPlay(bp); return; }
       if (uiMode === 'sanctuary') {
+        if (renderer && typeof renderer.scatterSanctuaryScallions === 'function') {
+          renderer.scatterSanctuaryScallions(bp.x, bp.y, 12);
+        }
+        playSfx('water_splash');
         var tList = getTamedList();
         if (tList.length > 0) {
           var fl = findFishLoc(tList[Math.floor(Math.random() * tList.length)].stageIndex);
