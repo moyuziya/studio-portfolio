@@ -43,7 +43,7 @@
         12
       ],
       "name": "深夜城中村小灶",
-      "subtitle": "12道烟火气入门考题 · 红砖缝与反手勺首秀",
+      "subtitle": "12道烟火气爆款考题 · 绿头鸭开张与红砖反手勺",
       "badge": "烟火开锅"
     },
     {
@@ -93,7 +93,7 @@
         36
       ],
       "name": "迷惑生物园",
-      "subtitle": "12位鲜活街坊客串 · 绿头鸭加冕与喷嚏狂风",
+      "subtitle": "12位鲜活街坊客串 · 胖橘弹肚皮与喷嚏狂风",
       "badge": "萌物接驾"
     },
     {
@@ -180,9 +180,10 @@
       "chapterIndex": 0,
       "orderInChapter": 1,
       "code": "1-1",
-      "name": "白瓷平盘开张",
-      "artType": "ceramic_plate",
-      "signature": false,
+      "name": "呆滞绿头鸭开张",
+      "shortName": "绿头鸭开张",
+      "artType": "mallard_duck",
+      "signature": true,
       "pan": {
         "x": 78,
         "y": 318
@@ -192,43 +193,72 @@
       "difficulty": 1,
       "recommendedItem": "sausage",
       "recommendedHeat": "any",
-      "facePos": null,
+      "facePos": {
+        "x": 348,
+        "y": 312,
+        "r": 40
+      },
       "colliders": [
         {
           "type": "box",
-          "x": 336,
-          "y": 362,
-          "w": 148,
+          "x": 348,
+          "y": 286,
+          "w": 108,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.62,
-          "restitution": 0.14
+          "friction": 0.76,
+          "restitution": 0.1,
+          "motion": {
+            "kind": "oscillate",
+            "ampX": 6,
+            "ampY": 6,
+            "ampAngle": 0.02,
+            "speed": 1.0,
+            "phase": 0
+          }
+        },
+        {
+          "type": "circle",
+          "x": 348,
+          "y": 320,
+          "r": 38,
+          "role": "obstacle",
+          "friction": 0.48,
+          "restitution": 0.2,
+          "motion": {
+            "kind": "oscillate",
+            "ampX": 6,
+            "ampY": 6,
+            "ampAngle": 0.02,
+            "speed": 1.0,
+            "phase": 0
+          }
         },
         {
           "type": "box",
-          "x": 336,
-          "y": 384,
-          "w": 108,
-          "h": 22,
+          "x": 358,
+          "y": 382,
+          "w": 126,
+          "h": 52,
           "angle": 0,
           "role": "obstacle",
-          "friction": 0.5,
-          "restitution": 0.12
+          "friction": 0.45,
+          "restitution": 0.18
         }
       ],
       "zones": [],
-      "trickHint": "轻按蓄力再松手，一锅端进盘里稳拿三星！",
+      "trickHint": "长按蓄力再松手，把热腾腾的脆皮肠稳稳戴在绿头鸭脑门上！",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
       },
-      "museumTitle": "《午夜第一根：大排档开山之作》",
-      "chefNote": "阿强说：第一关别想太多，先听听油锅滋滋声，顺手给它翻个身。",
+      "museumTitle": "《午夜开张：绿头鸭加冕瞬间》",
+      "chefNote": "阿强说：第一关直接上名场面！给这位淡定街坊戴顶烤肠皇冠吧。",
       "targetQuotes": {
-        "idle": "盘子热好了，来吧",
-        "bonk": "哎哟砸盘边上了",
-        "crowned": "漂亮，夜宵正式开张！"
+        "idle": "嘎。第一关就拿我开涮？",
+        "bonk": "嘎！打我嘴上了兄弟",
+        "crowned": "嘎...挺香，夜宵正式开张！"
       }
     },
     {
@@ -238,93 +268,8 @@
       "chapterIndex": 0,
       "orderInChapter": 2,
       "code": "1-2",
-      "name": "铝锅圆盖滑滑梯",
-      "artType": "pot_lid",
-      "signature": false,
-      "pan": {
-        "x": 78,
-        "y": 318
-      },
-      "gravityScale": 1.0,
-      "parFlips": 1,
-      "difficulty": 1,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "golden",
-      "facePos": null,
-      "colliders": [
-        {
-          "type": "box",
-          "x": 342,
-          "y": 314,
-          "w": 48,
-          "h": 16,
-          "angle": 0,
-          "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
-        },
-        {
-          "type": "slope",
-          "x": 268,
-          "y": 356,
-          "x2": 340,
-          "y2": 326,
-          "r": 9,
-          "w": 78.0,
-          "h": 18,
-          "angle": -0.3948,
-          "role": "target",
-          "friction": 0.46,
-          "restitution": 0.16
-        },
-        {
-          "type": "slope",
-          "x": 344,
-          "y": 326,
-          "x2": 416,
-          "y2": 356,
-          "r": 9,
-          "w": 78.0,
-          "h": 18,
-          "angle": 0.3948,
-          "role": "target",
-          "friction": 0.46,
-          "restitution": 0.16
-        },
-        {
-          "type": "box",
-          "x": 342,
-          "y": 378,
-          "w": 152,
-          "h": 26,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.15
-        }
-      ],
-      "zones": [],
-      "trickHint": "锅盖坡面有点滑，煎出微焦金黄再抛，贴得更牢！",
-      "trickRule": {
-        "kind": "heat_golden",
-        "value": 1
-      },
-      "museumTitle": "《拱桥上的烤肠·不滑走宣言》",
-      "chefNote": "这口老铝锅盖传了三代，油光锃亮，专治不爱控火的急性子。",
-      "targetQuotes": {
-        "idle": "盖顶提手位置管够",
-        "bonk": "滑下去了哈哈",
-        "crowned": "稳稳压住锅气！"
-      }
-    },
-    {
-      "id": 3,
-      "chapter": 1,
-      "chapterId": "ch1",
-      "chapterIndex": 0,
-      "orderInChapter": 3,
-      "code": "1-3",
       "name": "傻乐大金毛接驾",
+      "shortName": "金毛接驾",
       "artType": "golden_retriever",
       "signature": false,
       "pan": {
@@ -388,7 +333,7 @@
         "value": 1
       },
       "museumTitle": "《汪星人的高光时刻：鼻梁托肠》",
-      "chefNote": "隔壁修车摊的旺财每天十一点准时蹲点，眼神比美食评委还真诚。",
+      "chefNote": "第二关登场！隔壁修车摊旺财每天十一点准时蹲点，眼神比美食评委还真诚。",
       "targetQuotes": {
         "idle": "汪！今天加蒜了吗",
         "bonk": "呜！砸我脑门啦",
@@ -396,71 +341,14 @@
       }
     },
     {
-      "id": 4,
+      "id": 3,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 4,
-      "code": "1-4",
-      "name": "泡面桶压盖仪式",
-      "artType": "instant_noodle",
-      "signature": false,
-      "pan": {
-        "x": 78,
-        "y": 320
-      },
-      "gravityScale": 1.0,
-      "parFlips": 2,
-      "difficulty": 2,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "any",
-      "facePos": null,
-      "colliders": [
-        {
-          "type": "box",
-          "x": 350,
-          "y": 294,
-          "w": 96,
-          "h": 14,
-          "angle": 0.03,
-          "role": "target",
-          "friction": 0.58,
-          "restitution": 0.24
-        },
-        {
-          "type": "box",
-          "x": 350,
-          "y": 362,
-          "w": 86,
-          "h": 118,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.18
-        }
-      ],
-      "zones": [],
-      "trickHint": "高抛轻落，像盖泡面一样压在桶顶才不会弹飞！",
-      "trickRule": {
-        "kind": "one_shot",
-        "value": 1
-      },
-      "museumTitle": "《三分钟等待的终极配重》",
-      "chefNote": "泡面没烤肠等于白泡，但纸盖太弹，砸重了直接给你表演原地起飞。",
-      "targetQuotes": {
-        "idle": "快盖住，面要凉了",
-        "bonk": "盖子掀翻啦！",
-        "crowned": "香气锁死，三分钟开吃"
-      }
-    },
-    {
-      "id": 5,
-      "chapter": 1,
-      "chapterId": "ch1",
-      "chapterIndex": 0,
-      "orderInChapter": 5,
-      "code": "1-5",
+      "orderInChapter": 3,
+      "code": "1-3",
       "name": "红砖一指零工差",
+      "shortName": "红砖一指缝",
       "artType": "brick_gap",
       "signature": true,
       "pan": {
@@ -503,13 +391,14 @@
       }
     },
     {
-      "id": 6,
+      "id": 4,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 6,
-      "code": "1-6",
+      "orderInChapter": 4,
+      "code": "1-4",
       "name": "反手锅底木饭勺",
+      "shortName": "反手木饭勺",
       "artType": "reverse_ladle",
       "signature": true,
       "pan": {
@@ -577,13 +466,14 @@
       }
     },
     {
-      "id": 7,
+      "id": 5,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 7,
-      "code": "1-7",
+      "orderInChapter": 5,
+      "code": "1-5",
       "name": "九十度老木楼梯",
+      "shortName": "九十度楼梯",
       "artType": "wooden_stairs",
       "signature": true,
       "pan": {
@@ -668,6 +558,152 @@
       }
     },
     {
+      "id": 6,
+      "chapter": 1,
+      "chapterId": "ch1",
+      "chapterIndex": 0,
+      "orderInChapter": 6,
+      "code": "1-6",
+      "name": "白瓷平盘开张",
+      "shortName": "白瓷平盘",
+      "artType": "ceramic_plate",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 318
+      },
+      "gravityScale": 1.0,
+      "parFlips": 1,
+      "difficulty": 1,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "any",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 336,
+          "y": 362,
+          "w": 148,
+          "h": 18,
+          "angle": 0,
+          "role": "target",
+          "friction": 0.62,
+          "restitution": 0.14
+        },
+        {
+          "type": "box",
+          "x": 336,
+          "y": 384,
+          "w": 108,
+          "h": 22,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.5,
+          "restitution": 0.12
+        }
+      ],
+      "zones": [],
+      "trickHint": "轻按蓄力再松手，一锅端进盘里稳拿三星！",
+      "trickRule": {
+        "kind": "one_shot",
+        "value": 1
+      },
+      "museumTitle": "《午夜白瓷盘：经典返场》",
+      "chefNote": "逛完前面五个名场面，来个复古白瓷盘喘口气，听听滋滋油声！",
+      "targetQuotes": {
+        "idle": "盘子热好了，来吧",
+        "bonk": "哎哟砸盘边上了",
+        "crowned": "漂亮，夜宵正式开张！"
+      }
+    },
+    {
+      "id": 7,
+      "chapter": 1,
+      "chapterId": "ch1",
+      "chapterIndex": 0,
+      "orderInChapter": 7,
+      "code": "1-7",
+      "name": "铝锅圆盖滑滑梯",
+      "shortName": "铝锅圆盖",
+      "artType": "pot_lid",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 318
+      },
+      "gravityScale": 1.0,
+      "parFlips": 1,
+      "difficulty": 1,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "golden",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 342,
+          "y": 314,
+          "w": 48,
+          "h": 16,
+          "angle": 0,
+          "role": "target",
+          "friction": 0.66,
+          "restitution": 0.12
+        },
+        {
+          "type": "slope",
+          "x": 268,
+          "y": 356,
+          "x2": 340,
+          "y2": 326,
+          "r": 9,
+          "w": 78.0,
+          "h": 18,
+          "angle": -0.3948,
+          "role": "target",
+          "friction": 0.46,
+          "restitution": 0.16
+        },
+        {
+          "type": "slope",
+          "x": 344,
+          "y": 326,
+          "x2": 416,
+          "y2": 356,
+          "r": 9,
+          "w": 78.0,
+          "h": 18,
+          "angle": 0.3948,
+          "role": "target",
+          "friction": 0.46,
+          "restitution": 0.16
+        },
+        {
+          "type": "box",
+          "x": 342,
+          "y": 378,
+          "w": 152,
+          "h": 26,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.45,
+          "restitution": 0.15
+        }
+      ],
+      "zones": [],
+      "trickHint": "锅盖坡面有点滑，煎出微焦金黄再抛，贴得更牢！",
+      "trickRule": {
+        "kind": "heat_golden",
+        "value": 1
+      },
+      "museumTitle": "《拱桥上的烤肠·不滑走宣言》",
+      "chefNote": "这口老铝锅盖传了三代，油光锃亮，专治不爱控火的急性子。",
+      "targetQuotes": {
+        "idle": "盖顶提手位置管够",
+        "bonk": "滑下去了哈哈",
+        "crowned": "稳稳压住锅气！"
+      }
+    },
+    {
       "id": 8,
       "chapter": 1,
       "chapterId": "ch1",
@@ -675,6 +711,7 @@
       "orderInChapter": 8,
       "code": "1-8",
       "name": "华夫格烤盘卡槽",
+      "shortName": "华夫格烤盘",
       "artType": "waffle_grid",
       "signature": false,
       "pan": {
@@ -755,6 +792,7 @@
       "orderInChapter": 9,
       "code": "1-9",
       "name": "老吊扇顺风顶帽",
+      "shortName": "老吊扇顶帽",
       "artType": "ceiling_fan",
       "signature": false,
       "pan": {
@@ -770,42 +808,42 @@
       "colliders": [
         {
           "type": "box",
-          "x": 342,
-          "y": 232,
-          "w": 68,
+          "x": 358,
+          "y": 224,
+          "w": 96,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
+          "friction": 0.72,
+          "restitution": 0.1
         },
         {
           "type": "box",
-          "x": 342,
-          "y": 266,
-          "w": 156,
+          "x": 262,
+          "y": 336,
+          "w": 108,
           "h": 12,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.35,
-          "restitution": 0.38,
+          "restitution": 0.36,
           "motion": {
             "kind": "rotate",
             "speed": 1.85,
-            "pivotX": 342,
-            "pivotY": 266
+            "pivotX": 262,
+            "pivotY": 336
           }
         }
       ],
       "zones": [
         {
           "type": "wind",
-          "x": 342,
-          "y": 360,
-          "w": 144,
-          "h": 190,
+          "x": 272,
+          "y": 346,
+          "w": 140,
+          "h": 160,
           "fx": 0,
-          "fy": -250,
+          "fy": -230,
           "pulsePeriod": 0
         }
       ],
@@ -830,6 +868,7 @@
       "orderInChapter": 10,
       "code": "1-10",
       "name": "珍珠奶茶斜吸管",
+      "shortName": "奶茶斜吸管",
       "artType": "milktea_straw",
       "signature": false,
       "pan": {
@@ -902,6 +941,7 @@
       "orderInChapter": 11,
       "code": "1-11",
       "name": "火漆竖立薄信封",
+      "shortName": "火漆薄信封",
       "artType": "wax_envelope",
       "signature": true,
       "pan": {
@@ -944,7 +984,7 @@
         "kind": "heat_tender",
         "value": 1
       },
-      "museumTitle": "《刀锋上的情书：14毫米平衡术》",
+      "museumTitle": "《刀锋上的情书：刀锋毫米平衡术》",
       "chefNote": "据说这是前任主厨寄来的绝交信，阿强决定把烤肠稳稳骑在信封脊背上。",
       "targetQuotes": {
         "idle": "我只有一张纸厚，你确定？",
@@ -960,6 +1000,7 @@
       "orderInChapter": 12,
       "code": "1-12",
       "name": "三层颠勺宝塔",
+      "shortName": "三层锅宝塔",
       "artType": "pan_tower",
       "signature": false,
       "pan": {
@@ -1029,6 +1070,7 @@
       "orderInChapter": 1,
       "code": "2-1",
       "name": "歪斜冰美式马克杯",
+      "shortName": "斜美式杯",
       "artType": "tilted_mug",
       "signature": false,
       "pan": {
@@ -1089,6 +1131,7 @@
       "orderInChapter": 2,
       "code": "2-2",
       "name": "老板反光地中海",
+      "shortName": "反光地中海",
       "artType": "bald_boss",
       "signature": false,
       "pan": {
@@ -1149,6 +1192,7 @@
       "orderInChapter": 3,
       "code": "2-3",
       "name": "青轴大号回车键",
+      "shortName": "青轴回车键",
       "artType": "enter_key",
       "signature": false,
       "pan": {
@@ -1218,6 +1262,7 @@
       "orderInChapter": 4,
       "code": "2-4",
       "name": "工位仙人掌花盆沿",
+      "shortName": "仙人掌盆沿",
       "artType": "office_cactus",
       "signature": false,
       "pan": {
@@ -1230,17 +1275,17 @@
       "recommendedItem": "sausage",
       "recommendedHeat": "golden",
       "facePos": {
-        "x": 330,
-        "y": 286,
-        "r": 24
+        "x": 252,
+        "y": 332,
+        "r": 22
       },
       "colliders": [
         {
           "type": "box",
-          "x": 330,
-          "y": 294,
-          "w": 34,
-          "h": 86,
+          "x": 252,
+          "y": 344,
+          "w": 28,
+          "h": 62,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -1249,33 +1294,21 @@
         },
         {
           "type": "box",
-          "x": 306,
-          "y": 286,
-          "w": 20,
-          "h": 34,
-          "angle": -0.45,
-          "role": "hazard",
-          "friction": 0.4,
-          "restitution": 0.2,
-          "artType": "office_cactus"
-        },
-        {
-          "type": "box",
-          "x": 382,
-          "y": 348,
-          "w": 86,
+          "x": 368,
+          "y": 342,
+          "w": 122,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
+          "friction": 0.74,
+          "restitution": 0.1
         },
         {
           "type": "box",
           "x": 354,
           "y": 396,
-          "w": 118,
-          "h": 76,
+          "w": 134,
+          "h": 78,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.5,
@@ -1304,6 +1337,7 @@
       "orderInChapter": 5,
       "code": "2-5",
       "name": "考勤机准点插卡槽",
+      "shortName": "考勤打卡槽",
       "artType": "punch_clock",
       "signature": false,
       "pan": {
@@ -1353,6 +1387,7 @@
       "orderInChapter": 6,
       "code": "2-6",
       "name": "摇晃吊装投影仪",
+      "shortName": "摇晃投影仪",
       "artType": "projector_arm",
       "signature": false,
       "pan": {
@@ -1369,8 +1404,8 @@
         {
           "type": "box",
           "x": 334,
-          "y": 212,
-          "w": 108,
+          "y": 228,
+          "w": 122,
           "h": 22,
           "angle": 0,
           "role": "target",
@@ -1378,7 +1413,7 @@
           "restitution": 0.14,
           "motion": {
             "kind": "oscillate",
-            "ampX": 48,
+            "ampX": 36,
             "ampY": 6,
             "ampAngle": 0.06,
             "speed": 1.35,
@@ -1387,8 +1422,8 @@
         },
         {
           "type": "box",
-          "x": 334,
-          "y": 150,
+          "x": 388,
+          "y": 166,
           "w": 14,
           "h": 96,
           "angle": 0,
@@ -1397,7 +1432,7 @@
           "restitution": 0.2,
           "motion": {
             "kind": "oscillate",
-            "ampX": 48,
+            "ampX": 36,
             "ampY": 6,
             "ampAngle": 0.06,
             "speed": 1.35,
@@ -1427,6 +1462,7 @@
       "orderInChapter": 7,
       "code": "2-7",
       "name": "斜塔报销单高堆",
+      "shortName": "斜塔报销单",
       "artType": "paper_stack",
       "signature": false,
       "pan": {
@@ -1485,6 +1521,7 @@
       "orderInChapter": 8,
       "code": "2-8",
       "name": "后仰人体工学椅",
+      "shortName": "人体工学椅",
       "artType": "office_chair",
       "signature": false,
       "pan": {
@@ -1551,6 +1588,7 @@
       "orderInChapter": 9,
       "code": "2-9",
       "name": "碎纸机边缘试探",
+      "shortName": "碎纸机边缘",
       "artType": "paper_shredder_slot",
       "signature": false,
       "pan": {
@@ -1620,6 +1658,7 @@
       "orderInChapter": 10,
       "code": "2-10",
       "name": "白板笔狭长浅槽",
+      "shortName": "白板笔浅槽",
       "artType": "whiteboard_tray",
       "signature": false,
       "pan": {
@@ -1689,6 +1728,7 @@
       "orderInChapter": 11,
       "code": "2-11",
       "name": "年度画饼空奖杯",
+      "shortName": "空塑料奖杯",
       "artType": "empty_trophy",
       "signature": false,
       "pan": {
@@ -1760,6 +1800,7 @@
       "orderInChapter": 12,
       "code": "2-12",
       "name": "年终画饼薄信封",
+      "shortName": "年终薄信封",
       "artType": "year_end_envelope",
       "signature": false,
       "pan": {
@@ -1824,94 +1865,8 @@
       "chapterIndex": 2,
       "orderInChapter": 1,
       "code": "3-1",
-      "name": "呆滞绿头鸭加冕",
-      "artType": "mallard_duck",
-      "signature": true,
-      "pan": {
-        "x": 78,
-        "y": 320
-      },
-      "gravityScale": 1.0,
-      "parFlips": 2,
-      "difficulty": 2,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "golden",
-      "facePos": {
-        "x": 348,
-        "y": 296,
-        "r": 36
-      },
-      "colliders": [
-        {
-          "type": "box",
-          "x": 348,
-          "y": 268,
-          "w": 72,
-          "h": 16,
-          "angle": 0,
-          "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12,
-          "motion": {
-            "kind": "oscillate",
-            "ampX": 12,
-            "ampY": 14,
-            "ampAngle": 0.04,
-            "speed": 1.4,
-            "phase": 0
-          }
-        },
-        {
-          "type": "circle",
-          "x": 348,
-          "y": 304,
-          "r": 38,
-          "role": "obstacle",
-          "friction": 0.48,
-          "restitution": 0.2,
-          "motion": {
-            "kind": "oscillate",
-            "ampX": 12,
-            "ampY": 14,
-            "ampAngle": 0.04,
-            "speed": 1.4,
-            "phase": 0
-          }
-        },
-        {
-          "type": "box",
-          "x": 366,
-          "y": 368,
-          "w": 114,
-          "h": 52,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.18
-        }
-      ],
-      "zones": [],
-      "trickHint": "这只鸭子看破红尘自带慢悠悠上下漂浮，稳稳扣在它绿油油脑瓜顶！",
-      "trickRule": {
-        "kind": "one_shot",
-        "value": 1
-      },
-      "museumTitle": "《绿头鸭的灵魂出窍瞬间》",
-      "chefNote": "让阿强一夜爆红的名场面原型！绿头鸭全程面无表情，仿佛头顶本就该长一根烤肠。",
-      "targetQuotes": {
-        "idle": "嘎。你尽管扔，我没意见",
-        "bonk": "嘎！打我嘴上了兄弟",
-        "crowned": "嘎...挺香，我就这么顶着吧"
-      }
-    },
-    {
-      "id": 26,
-      "chapter": 3,
-      "chapterId": "ch3",
-      "chapterIndex": 2,
-      "orderInChapter": 2,
-      "code": "3-2",
       "name": "胖橘弹弹肚皮",
+      "shortName": "胖橘弹肚皮",
       "artType": "orange_cat",
       "signature": false,
       "pan": {
@@ -1971,6 +1926,65 @@
       }
     },
     {
+      "id": 26,
+      "chapter": 3,
+      "chapterId": "ch3",
+      "chapterIndex": 2,
+      "orderInChapter": 2,
+      "code": "3-2",
+      "name": "泡面桶压盖仪式",
+      "shortName": "泡面压桶盖",
+      "artType": "instant_noodle",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 320
+      },
+      "gravityScale": 1.0,
+      "parFlips": 2,
+      "difficulty": 2,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "any",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 350,
+          "y": 294,
+          "w": 96,
+          "h": 14,
+          "angle": 0.03,
+          "role": "target",
+          "friction": 0.58,
+          "restitution": 0.24
+        },
+        {
+          "type": "box",
+          "x": 350,
+          "y": 362,
+          "w": 86,
+          "h": 118,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.45,
+          "restitution": 0.18
+        }
+      ],
+      "zones": [],
+      "trickHint": "高抛轻落，像盖泡面一样压在桶顶才不会弹飞！",
+      "trickRule": {
+        "kind": "one_shot",
+        "value": 1
+      },
+      "museumTitle": "《三分钟等待的终极配重》",
+      "chefNote": "逛公园带桶泡面压烤肠是基本礼仪，可惜纸盖太弹，砸重了原地起飞。",
+      "targetQuotes": {
+        "idle": "快盖住，面要凉了",
+        "bonk": "盖子掀翻啦！",
+        "crowned": "香气锁死，三分钟开吃"
+      }
+    },
+    {
       "id": 27,
       "chapter": 3,
       "chapterId": "ch3",
@@ -1978,6 +1992,7 @@
       "orderInChapter": 3,
       "code": "3-3",
       "name": "喷嚏大爷遮阳帽",
+      "shortName": "喷嚏大爷帽",
       "artType": "sneezing_grandpa",
       "signature": false,
       "pan": {
@@ -2049,6 +2064,7 @@
       "orderInChapter": 4,
       "code": "3-4",
       "name": "打哈欠河马大嘴",
+      "shortName": "河马大哈欠",
       "artType": "yawning_hippo",
       "signature": false,
       "pan": {
@@ -2127,6 +2143,7 @@
       "orderInChapter": 5,
       "code": "3-5",
       "name": "倒挂树懒吊床",
+      "shortName": "树懒毛吊床",
       "artType": "hanging_sloth",
       "signature": false,
       "pan": {
@@ -2146,10 +2163,10 @@
       "colliders": [
         {
           "type": "box",
-          "x": 346,
-          "y": 224,
-          "w": 168,
-          "h": 16,
+          "x": 362,
+          "y": 148,
+          "w": 132,
+          "h": 14,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.55,
@@ -2157,22 +2174,22 @@
         },
         {
           "type": "arc_bowl",
-          "x": 350,
-          "y": 294,
-          "w": 100,
-          "h": 28,
+          "x": 348,
+          "y": 318,
+          "w": 114,
+          "h": 30,
           "r": 5.5,
           "thickness": 5.5,
           "angle": 0,
           "role": "target",
-          "friction": 0.7,
+          "friction": 0.74,
           "restitution": 0.1,
           "motion": {
             "kind": "oscillate",
-            "ampX": 28,
-            "ampY": 6,
-            "ampAngle": 0.1,
-            "speed": 0.95,
+            "ampX": 22,
+            "ampY": 5,
+            "ampAngle": 0.08,
+            "speed": 0.9,
             "phase": 0
           }
         }
@@ -2199,6 +2216,7 @@
       "orderInChapter": 6,
       "code": "3-6",
       "name": "歪头杀柴犬大脑袋",
+      "shortName": "歪头杀柴犬",
       "artType": "shiba_head",
       "signature": false,
       "pan": {
@@ -2267,6 +2285,7 @@
       "orderInChapter": 7,
       "code": "3-7",
       "name": "庆典氦气球弹球阵",
+      "shortName": "氦气球弹阵",
       "artType": "balloon_bunch",
       "signature": false,
       "pan": {
@@ -2348,6 +2367,7 @@
       "orderInChapter": 8,
       "code": "3-8",
       "name": "冰面摇摆小企鹅",
+      "shortName": "冰帽小企鹅",
       "artType": "wobbly_penguin",
       "signature": false,
       "pan": {
@@ -2416,6 +2436,7 @@
       "orderInChapter": 9,
       "code": "3-9",
       "name": "狂奔仓鼠转轮",
+      "shortName": "仓鼠狂转轮",
       "artType": "hamster_wheel",
       "signature": false,
       "pan": {
@@ -2482,11 +2503,12 @@
       "orderInChapter": 10,
       "code": "3-10",
       "name": "长颈鹿双角龙门架",
+      "shortName": "长颈鹿双角",
       "artType": "giraffe_horns",
       "signature": false,
       "pan": {
         "x": 74,
-        "y": 358
+        "y": 338
       },
       "gravityScale": 1.0,
       "parFlips": 2,
@@ -2494,51 +2516,51 @@
       "recommendedItem": "latiao",
       "recommendedHeat": "crispy",
       "facePos": {
-        "x": 378,
-        "y": 224,
+        "x": 350,
+        "y": 296,
         "r": 32
       },
       "colliders": [
         {
           "type": "box",
-          "x": 378,
-          "y": 196,
-          "w": 62,
-          "h": 14,
+          "x": 350,
+          "y": 266,
+          "w": 132,
+          "h": 16,
           "angle": 0,
           "role": "target",
-          "friction": 0.68,
-          "restitution": 0.1
+          "friction": 0.78,
+          "restitution": 0.08
         },
         {
           "type": "box",
-          "x": 346,
-          "y": 178,
+          "x": 262,
+          "y": 244,
           "w": 10,
           "h": 38,
-          "angle": -0.18,
+          "angle": -0.22,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.16
+          "restitution": 0.14
         },
         {
           "type": "box",
-          "x": 410,
-          "y": 178,
+          "x": 438,
+          "y": 244,
           "w": 10,
           "h": 38,
-          "angle": 0.18,
+          "angle": 0.22,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.16
+          "restitution": 0.14
         },
         {
           "type": "box",
-          "x": 384,
-          "y": 326,
-          "w": 36,
-          "h": 210,
-          "angle": 0.08,
+          "x": 350,
+          "y": 376,
+          "w": 38,
+          "h": 198,
+          "angle": 0,
           "role": "obstacle",
           "friction": 0.45,
           "restitution": 0.18
@@ -2566,6 +2588,7 @@
       "orderInChapter": 11,
       "code": "3-11",
       "name": "招财猫守门金爪",
+      "shortName": "招财猫金爪",
       "artType": "lucky_cat_arm",
       "signature": false,
       "pan": {
@@ -2647,6 +2670,7 @@
       "orderInChapter": 12,
       "code": "3-12",
       "name": "公园跷跷板支点",
+      "shortName": "公园跷跷板",
       "artType": "park_seesaw",
       "signature": false,
       "pan": {
@@ -2711,6 +2735,7 @@
       "orderInChapter": 1,
       "code": "4-1",
       "name": "维纳斯大理石香肩",
+      "shortName": "维纳斯香肩",
       "artType": "venus_shoulder",
       "signature": false,
       "pan": {
@@ -2787,6 +2812,7 @@
       "orderInChapter": 2,
       "code": "4-2",
       "name": "思想者青铜额头",
+      "shortName": "思想者额头",
       "artType": "thinker_brow",
       "signature": false,
       "pan": {
@@ -2858,6 +2884,7 @@
       "orderInChapter": 3,
       "code": "4-3",
       "name": "蒙娜丽莎鎏金画框",
+      "shortName": "蒙娜丽莎框",
       "artType": "mona_frame_top",
       "signature": false,
       "pan": {
@@ -2899,7 +2926,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "高抛精准贴上 12 像素薄金框顶，看看她那抹神秘微笑会不会破防！",
+      "trickHint": "高抛精准贴上 薄如纸背薄金框顶，看看她那抹神秘微笑会不会破防！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -2920,6 +2947,7 @@
       "orderInChapter": 4,
       "code": "4-4",
       "name": "罗马柱一线天缝",
+      "shortName": "罗马柱微缝",
       "artType": "roman_pillar_gap",
       "signature": false,
       "pan": {
@@ -2969,6 +2997,7 @@
       "orderInChapter": 5,
       "code": "4-5",
       "name": "摇曳水晶大吊灯",
+      "shortName": "水晶大吊灯",
       "artType": "swinging_chandelier",
       "signature": false,
       "pan": {
@@ -3043,6 +3072,7 @@
       "orderInChapter": 6,
       "code": "4-6",
       "name": "复古正义黄铜天平",
+      "shortName": "黄铜老天平",
       "artType": "antique_scale",
       "signature": false,
       "pan": {
@@ -3140,6 +3170,7 @@
       "orderInChapter": 7,
       "code": "4-7",
       "name": "大提琴雕花琴头",
+      "shortName": "大提琴琴头",
       "artType": "cello_scroll",
       "signature": false,
       "pan": {
@@ -3224,6 +3255,7 @@
       "orderInChapter": 8,
       "code": "4-8",
       "name": "宫廷丝绒宝石王冠",
+      "shortName": "丝绒宝石冠",
       "artType": "royal_crown",
       "signature": false,
       "pan": {
@@ -3284,6 +3316,7 @@
       "orderInChapter": 9,
       "code": "4-9",
       "name": "钢化展柜玻璃薄边",
+      "shortName": "展柜玻璃边",
       "artType": "glass_case_edge",
       "signature": false,
       "pan": {
@@ -3332,7 +3365,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "先越过前玻璃壁，再把嫩软烤肠稳稳骑在 12 像素的后玻璃沿上！",
+      "trickHint": "先越过前玻璃壁，再把嫩软烤肠稳稳骑在 薄如纸背的后玻璃沿上！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -3353,6 +3386,7 @@
       "orderInChapter": 10,
       "code": "4-10",
       "name": "复古沙漏细蜂腰",
+      "shortName": "沙漏细蜂腰",
       "artType": "hourglass_waist",
       "signature": false,
       "pan": {
@@ -3369,66 +3403,66 @@
         {
           "type": "box",
           "x": 356,
-          "y": 310,
-          "w": 48,
+          "y": 326,
+          "w": 92,
           "h": 16,
           "angle": 0,
           "role": "target",
-          "friction": 0.68,
+          "friction": 0.74,
           "restitution": 0.1
         },
         {
           "type": "slope",
-          "x": 306,
-          "y": 232,
-          "x2": 354,
-          "y2": 294,
-          "r": 9,
-          "w": 78.4,
-          "h": 18,
-          "angle": 0.912,
-          "role": "obstacle",
-          "friction": 0.32,
-          "restitution": 0.22
-        },
-        {
-          "type": "slope",
-          "x": 406,
-          "y": 232,
-          "x2": 358,
-          "y2": 294,
-          "r": 9,
-          "w": 78.4,
-          "h": 18,
-          "angle": 2.2296,
-          "role": "obstacle",
-          "friction": 0.32,
-          "restitution": 0.22
-        },
-        {
-          "type": "slope",
-          "x": 354,
-          "y": 326,
+          "x": 264,
+          "y": 226,
           "x2": 306,
-          "y2": 392,
-          "r": 9,
-          "w": 81.6,
-          "h": 18,
-          "angle": 2.1996,
+          "y2": 286,
+          "r": 8,
+          "w": 73.2,
+          "h": 16,
+          "angle": 0.9601,
+          "role": "obstacle",
+          "friction": 0.34,
+          "restitution": 0.18
+        },
+        {
+          "type": "slope",
+          "x": 448,
+          "y": 226,
+          "x2": 406,
+          "y2": 286,
+          "r": 8,
+          "w": 73.2,
+          "h": 16,
+          "angle": 2.1815,
+          "role": "obstacle",
+          "friction": 0.34,
+          "restitution": 0.18
+        },
+        {
+          "type": "slope",
+          "x": 308,
+          "y": 342,
+          "x2": 268,
+          "y2": 406,
+          "r": 8,
+          "w": 75.5,
+          "h": 16,
+          "angle": 2.1294,
           "role": "obstacle",
           "friction": 0.38,
           "restitution": 0.2
         },
         {
           "type": "slope",
-          "x": 358,
-          "y": 326,
-          "x2": 406,
-          "y2": 392,
-          "r": 9,
-          "w": 81.6,
-          "h": 18,
-          "angle": 0.942,
+          "x": 404,
+          "y": 342,
+          "x2": 444,
+          "y2": 406,
+          "r": 8,
+          "w": 75.5,
+          "h": 16,
+          "angle": 1.0122,
           "role": "obstacle",
           "friction": 0.38,
           "restitution": 0.2
@@ -3456,6 +3490,7 @@
       "orderInChapter": 11,
       "code": "4-11",
       "name": "留声机黄铜大喇叭",
+      "shortName": "留声机喇叭",
       "artType": "gramophone_horn",
       "signature": false,
       "pan": {
@@ -3516,6 +3551,7 @@
       "orderInChapter": 12,
       "code": "4-12",
       "name": "卢浮镇馆鎏金餐盘",
+      "shortName": "镇馆鎏金盘",
       "artType": "michelin_gold_plate",
       "signature": true,
       "pan": {
@@ -3612,6 +3648,7 @@
       "orderInChapter": 1,
       "code": "5-1",
       "name": "空间站微重力扶手",
+      "shortName": "空间站扶手",
       "artType": "station_handrail",
       "signature": false,
       "pan": {
@@ -3681,6 +3718,7 @@
       "orderInChapter": 2,
       "code": "5-2",
       "name": "月球环形山浅坑",
+      "shortName": "月球环形山",
       "artType": "moon_crater_rim",
       "signature": false,
       "pan": {
@@ -3741,6 +3779,7 @@
       "orderInChapter": 3,
       "code": "5-3",
       "name": "旋转气闸防护门",
+      "shortName": "旋转气闸门",
       "artType": "rotating_airlock",
       "signature": false,
       "pan": {
@@ -3805,6 +3844,7 @@
       "orderInChapter": 4,
       "code": "5-4",
       "name": "外星吃货天线架",
+      "shortName": "外星小天线",
       "artType": "alien_antenna",
       "signature": false,
       "pan": {
@@ -3881,6 +3921,7 @@
       "orderInChapter": 5,
       "code": "5-5",
       "name": "太阳能帆板微缝",
+      "shortName": "光伏板微缝",
       "artType": "solar_panel_slot",
       "signature": false,
       "pan": {
@@ -3930,6 +3971,7 @@
       "orderInChapter": 6,
       "code": "5-6",
       "name": "弹跳陨石跳板",
+      "shortName": "弹跳小陨石",
       "artType": "bouncy_asteroids",
       "signature": false,
       "pan": {
@@ -3998,6 +4040,7 @@
       "orderInChapter": 7,
       "code": "5-7",
       "name": "迷你行星引力弹弓",
+      "shortName": "引力弹弓球",
       "artType": "orbit_curve",
       "signature": false,
       "pan": {
@@ -4062,6 +4105,7 @@
       "orderInChapter": 8,
       "code": "5-8",
       "name": "土星冰环零工差",
+      "shortName": "土星冰环缝",
       "artType": "saturn_ring_gap",
       "signature": false,
       "pan": {
@@ -4126,6 +4170,7 @@
       "orderInChapter": 9,
       "code": "5-9",
       "name": "火星车自拍桅杆",
+      "shortName": "火星车桅杆",
       "artType": "rover_mast",
       "signature": false,
       "pan": {
@@ -4199,6 +4244,7 @@
       "orderInChapter": 10,
       "code": "5-10",
       "name": "火箭尾翼耐热坡",
+      "shortName": "火箭耐热翼",
       "artType": "rocket_fin",
       "signature": false,
       "pan": {
@@ -4282,6 +4328,7 @@
       "orderInChapter": 11,
       "code": "5-11",
       "name": "宇航员透明面罩",
+      "shortName": "宇航透明罩",
       "artType": "astronaut_helmet",
       "signature": false,
       "pan": {
@@ -4339,6 +4386,7 @@
       "orderInChapter": 12,
       "code": "5-12",
       "name": "星际零工差终极星门",
+      "shortName": "终极星门",
       "artType": "galaxy_zero_gap_gate",
       "signature": true,
       "pan": {
@@ -4384,7 +4432,7 @@
           "power": 120
         }
       ],
-      "trickHint": "主线收官！借引力绕过星核，把烤肠精准送入 38 像素星际零工差闸门！",
+      "trickHint": "主线收官！借引力绕过星核，把烤肠精准送入 一指宽星际零工差闸门！",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -4405,6 +4453,7 @@
       "orderInChapter": 1,
       "code": "Ω-1",
       "name": "双层红砖穿心缝",
+      "shortName": "双层红砖缝",
       "artType": "double_brick_gap",
       "signature": false,
       "pan": {
@@ -4448,7 +4497,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "先穿第一道高窗，再落进后墙 36 像素极限红砖缝！必须煎脆拉直线！",
+      "trickHint": "先穿第一道高窗，再落进后墙 毫米级极限红砖缝！必须煎脆拉直线！",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -4469,6 +4518,7 @@
       "orderInChapter": 2,
       "code": "Ω-2",
       "name": "十级逆风魔鬼阶梯",
+      "shortName": "逆风魔鬼梯",
       "artType": "headwind_stairs",
       "signature": false,
       "pan": {
@@ -4560,6 +4610,7 @@
       "orderInChapter": 3,
       "code": "Ω-3",
       "name": "锅底双反手木勺",
+      "shortName": "双反手木勺",
       "artType": "twin_reverse_ladle",
       "signature": false,
       "pan": {
@@ -4632,6 +4683,7 @@
       "orderInChapter": 4,
       "code": "Ω-4",
       "name": "漂移刀锋薄信封",
+      "shortName": "漂移薄信封",
       "artType": "moving_razor_envelope",
       "signature": false,
       "pan": {
@@ -4665,7 +4717,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "12 像素薄如刀片还带高速左右漂移！预判折返停顿点，嫩软挂脊背！",
+      "trickHint": "薄如纸背薄如刀片还带高速左右漂移！预判折返停顿点，嫩软挂脊背！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -4673,7 +4725,7 @@
       "museumTitle": "《走位最风骚的一封信》",
       "chefNote": "阿强当年在这关把计数器刷到了 4.999 把，差点现场转行卖煎饼。",
       "targetQuotes": {
-        "idle": "我闪！我再闪！12像素哦",
+        "idle": "我闪！我再闪！刀锋级哦",
         "bonk": "差 0.2 毫米擦肩而过",
         "crowned": "走位被你预判死了！膜拜"
       }
@@ -4686,6 +4738,7 @@
       "orderInChapter": 5,
       "code": "Ω-5",
       "name": "连环弹床越墙术",
+      "shortName": "连环弹床墙",
       "artType": "bouncy_asteroids",
       "signature": false,
       "pan": {
@@ -4786,6 +4839,7 @@
       "orderInChapter": 6,
       "code": "Ω-6",
       "name": "仙人掌针锋峡谷",
+      "shortName": "仙人掌峡谷",
       "artType": "office_cactus",
       "signature": false,
       "pan": {
@@ -4798,17 +4852,17 @@
       "recommendedItem": "sausage",
       "recommendedHeat": "golden",
       "facePos": {
-        "x": 286,
-        "y": 306,
-        "r": 22
+        "x": 250,
+        "y": 312,
+        "r": 20
       },
       "colliders": [
         {
           "type": "box",
-          "x": 286,
-          "y": 314,
-          "w": 30,
-          "h": 96,
+          "x": 250,
+          "y": 326,
+          "w": 26,
+          "h": 82,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -4817,10 +4871,10 @@
         },
         {
           "type": "box",
-          "x": 426,
-          "y": 314,
-          "w": 30,
-          "h": 96,
+          "x": 460,
+          "y": 326,
+          "w": 26,
+          "h": 82,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -4831,17 +4885,17 @@
           "type": "box",
           "x": 356,
           "y": 344,
-          "w": 72,
-          "h": 16,
+          "w": 118,
+          "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.7,
+          "friction": 0.76,
           "restitution": 0.08,
           "artType": "ceramic_plate"
         }
       ],
       "zones": [],
-      "trickHint": "左右两尊高刺仙人掌夹出一条窄峡谷！高抛垂直落进正中 72 像素安全台！",
+      "trickHint": "左右两尊高刺仙人掌夹出一条窄峡谷！高抛垂直落进正中 掌心宽安全台！",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -4862,6 +4916,7 @@
       "orderInChapter": 7,
       "code": "Ω-7",
       "name": "双涡轮穿堂抽油烟机",
+      "shortName": "双扇油烟机",
       "artType": "ceiling_fan",
       "signature": false,
       "pan": {
@@ -4957,6 +5012,7 @@
       "orderInChapter": 8,
       "code": "Ω-8",
       "name": "冰面打蜡移动地中海",
+      "shortName": "打蜡地中海",
       "artType": "bald_boss",
       "signature": false,
       "pan": {
@@ -5014,6 +5070,7 @@
       "orderInChapter": 9,
       "code": "Ω-9",
       "name": "旋转碎纸刀刃星阵",
+      "shortName": "碎纸刃星阵",
       "artType": "paper_shredder_slot",
       "signature": false,
       "pan": {
@@ -5096,6 +5153,7 @@
       "orderInChapter": 10,
       "code": "Ω-10",
       "name": "失重绣花针穿孔",
+      "shortName": "失重绣花针",
       "artType": "solar_panel_slot",
       "signature": false,
       "pan": {
@@ -5132,15 +5190,15 @@
           "power": 185
         }
       ],
-      "trickHint": "下方引力井会把轨迹往下拽！煎脆拉直，略微抬高抛物线穿进 34 像素微缝！",
+      "trickHint": "下方引力井会把轨迹往下拽！煎脆拉直，略微抬高抛物线穿进 微米级微缝！",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
       },
-      "museumTitle": "《太空绣花针：34像素的偏执》",
+      "museumTitle": "《太空绣花针：头发丝级的偏执》",
       "chefNote": "仅比烤肠直径宽 9 像素的失重缝隙，过完这关可以去应聘卫星对接师。",
       "targetQuotes": {
-        "idle": "缝宽34像素，误差清零",
+        "idle": "缝宽头发丝级，误差清零",
         "bonk": "被下面引力拽歪了一毫米",
         "crowned": "太空穿针引线！宇宙级手稳"
       }
@@ -5153,6 +5211,7 @@
       "orderInChapter": 11,
       "code": "Ω-11",
       "name": "跷跷板顶鸭叠叠乐",
+      "shortName": "跷跷板顶鸭",
       "artType": "mallard_duck",
       "signature": false,
       "pan": {
@@ -5249,6 +5308,7 @@
       "orderInChapter": 12,
       "code": "Ω-12",
       "name": "终极零工差圣殿",
+      "shortName": "零工差圣殿",
       "artType": "hell_brick_gap",
       "signature": true,
       "pan": {
@@ -5328,7 +5388,7 @@
           "angle": -0.22
         }
       ],
-      "trickHint": "脉冲逆风+升降闸门+34像素终极窄缝！煎至金脆挺直，等风停闸开一击入魂！",
+      "trickHint": "脉冲逆风+升降闸门+头发丝级终极窄缝！煎至金脆挺直，等风停闸开一击入魂！",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -5430,7 +5490,7 @@
       "shortName": "大辣条",
       "badge": "超长搭桥",
       "unlockDesc": "累计 44★ 解锁",
-      "physicsTag": "148px 超长身段 · 跨缝搭桥容错翻倍",
+      "physicsTag": "超长身段 · 跨缝搭桥容错翻倍",
       "lore": "童年小卖部社交硬通货，又长又韧红油闪亮，轻松横跨两根立柱。"
     },
     {
@@ -5546,7 +5606,7 @@
     {
       "id": "ach_first_clear",
       "name": "开锅大吉",
-      "desc": "完成第 1 关白瓷平盘开张",
+      "desc": "完成第 1 关呆滞绿头鸭开张",
       "badgeIcon": "star",
       "conditionType": "levels_cleared",
       "targetVal": 1,
@@ -5645,28 +5705,28 @@
     {
       "id": "ach_brick_master",
       "name": "红砖建筑奇才",
-      "desc": "在经典第 5 关红砖缝稳稳过关",
+      "desc": "在第 3 关红砖一指缝稳稳过关",
       "badgeIcon": "brick",
       "conditionType": "level_clear_id",
-      "targetVal": 5,
+      "targetVal": 3,
       "roastTitle": "瓦工羡慕对象"
     },
     {
       "id": "ach_reverse_genius",
       "name": "灯下黑破局者",
-      "desc": "成功识破并通关第 6 关反手木饭勺",
+      "desc": "成功识破并通关第 4 关反手木饭勺",
       "badgeIcon": "spoon",
       "conditionType": "level_clear_id",
-      "targetVal": 6,
+      "targetVal": 4,
       "roastTitle": "反逻辑奇才"
     },
     {
       "id": "ach_stairs_brake",
       "name": "楼梯刹车冠军",
-      "desc": "稳稳停在第 7 关九十度老木楼梯上",
+      "desc": "稳稳停在第 5 关九十度老木楼梯上",
       "badgeIcon": "stairs",
       "conditionType": "level_clear_id",
-      "targetVal": 7,
+      "targetVal": 5,
       "roastTitle": "ABS防抱死厨师"
     },
     {
@@ -5681,10 +5741,10 @@
     {
       "id": "ach_duck_crowned",
       "name": "鸭顶有肠名场面",
-      "desc": "给第 25 关呆滞绿头鸭完美加冕",
+      "desc": "给第 1 关呆滞绿头鸭完美加冕",
       "badgeIcon": "duck",
       "conditionType": "level_clear_id",
-      "targetVal": 25,
+      "targetVal": 1,
       "roastTitle": "街拍爆款摄影师"
     },
     {
@@ -5756,7 +5816,7 @@
       "desc": "单关把嘴硬计数器刷到 4.99 把以上",
       "badgeIcon": "clock",
       "conditionType": "max_attempts_single",
-      "targetVal": 12,
+      "targetVal": 14,
       "roastTitle": "小数点发明家"
     },
     {
@@ -5968,16 +6028,16 @@
       "code": "LOG-02",
       "triggerType": "bonk_duck_5",
       "title": "绿头鸭观察日记",
-      "triggerHint": "在第 25 关连续轻敲绿头鸭 5 次再过关",
+      "triggerHint": "在第 1 关连续轻敲绿头鸭 5 次再过关",
       "diaryEntry": "第 42 夜：那只绿头鸭其实认识我。半年前我失业坐在湖边哭，它默默把捡来的半片吐司推到我鞋边。今天换我请它戴冠。",
       "rewardTitle": "鸭界荣誉长老"
     },
     {
       "id": "sec_reverse_genius",
       "code": "LOG-03",
-      "triggerType": "clear_6_oneshot",
+      "triggerType": "clear_4_oneshot",
       "title": "反手颠勺失传心法",
-      "triggerHint": "仅用 1 次操作直接通关第 6 关反手木饭勺",
+      "triggerHint": "仅用 1 次操作直接通关第 4 关反手木饭勺",
       "diaryEntry": "第 63 夜：人生有时候就像那把藏在锅底的木饭勺。拼命往前猛冲未必有路，回头轻轻一滑，反而稳稳接住自己。",
       "rewardTitle": "反手宗师"
     },
@@ -6105,9 +6165,9 @@
       "stamp": "承包三天洗碗"
     },
     {
-      "id": "coffee",
-      "label": "请喝一杯冰美式",
-      "stamp": "请喝一杯冰美式"
+      "id": "massage",
+      "label": "捶背五分钟加夸三句",
+      "stamp": "捶背夸大厨"
     },
     {
       "id": "praise",
@@ -6143,32 +6203,32 @@
   "ONLINE_EMOTES": [
     {
       "id": "sizzle",
-      "icon": "🔥",
+      "icon": "flame",
       "label": "稳了！"
     },
     {
       "id": "sweat",
-      "icon": "💦",
+      "icon": "sweat",
       "label": "手抖了吧"
     },
     {
       "id": "duck",
-      "icon": "🦆",
+      "icon": "duck",
       "label": "嘎？"
     },
     {
       "id": "caliper",
-      "icon": "📏",
+      "icon": "ruler",
       "label": "差0.1mm"
     },
     {
       "id": "clap",
-      "icon": "👏",
+      "icon": "clap",
       "label": "好颠！"
     },
     {
       "id": "charcoal",
-      "icon": "💨",
+      "icon": "wind",
       "label": "焦了焦了"
     }
   ],

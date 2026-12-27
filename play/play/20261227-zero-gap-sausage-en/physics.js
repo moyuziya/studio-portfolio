@@ -1089,7 +1089,7 @@
         pan.whipStartX = pan.x;
         pan.whipStartY = pan.y;
         pan.tiltDuration = 0.28;
-        pan.tiltHold = 0.74;
+        pan.tiltHold = 1.26;
         pan.tiltPeakAngle = 0.25 + clamp(power, 0, 0.2) * 0.22;
         pan.whipPower = clamp(power, 0.05, 0.2);
         emitEvent({
@@ -1988,7 +1988,7 @@
           vx[k] = postVx;
           vy[k] = postVy;
         }
-        /* Gentle heel rollover speed control so sliding off pan heel drops cleanly straight into under-pan ladle (x~62) */
+        /* Gentle heel rollover speed control so sliding off pan heel drops cleanly into under-pan ladle (x~62) */
         if ((pan.state === 'tilting' || pan.state === 'recovering') && nx[k] < pan.x + panBowlStart + 52 && ny[k] < pan.y + 42 && vx[k] < -26) {
           vx[k] = -26 + (vx[k] + 26) * 0.62;
         }
@@ -2017,8 +2017,8 @@
           /* On pan, respect pan friction (crucial for maglev low-friction reverse slide!) */
           mu = panProfile.friction * (0.65 + itemProfile.friction * 0.45);
           if (pan.state === 'tilting') {
-            /* Lower kinetic oil-film friction during deliberate gentle reverse-slide tilt */
-            mu = panProfile.friction * 0.48;
+            /* Hot oil-film sliding during gentle reverse tilt so starter iron pan achieves crisp 1-tap reverse-ladle drops (while maglev stays even slicker) */
+            mu = panProfile.friction * 0.20;
           }
           rest = Math.min(itemRest, panProfile.restitution);
         } else {
@@ -2306,11 +2306,11 @@
         if (targetContactNodes > 0) {
           touchedTargetFlight = true;
         }
-        /* Emit millimeter near-miss when item came within 7px (or grazed briefly) and bounced away */
+        /* Emit millimeter near-miss when item came within 10.5px (or grazed rim/slot) and bounced away */
         if (!nearMissEmitted && nearMissCooldown <= 0 && settleProgress < 0.35) {
-          if (minTargetDist <= 7.0 && curMinDist > minTargetDist + 14.0 && targetContactNodes === 0) {
-            var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.5;
-            var gapMm = +Math.max(0.1, gapRaw * 0.18).toFixed(1);
+          if (minTargetDist <= 10.5 && curMinDist > minTargetDist + 11.0 && targetContactNodes === 0) {
+            var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
+            var gapMm = +Math.max(0.1, Math.min(1.5, gapRaw * 0.14)).toFixed(1);
             nearMissEmitted = true;
             nearMissCooldown = 0.85;
             emitEvent({
@@ -2471,15 +2471,15 @@
       var outLeft = cx < -140;
       var outRight = cx > WORLD_W + 140;
       if (outBottom || outLeft || outRight) {
-        /* Last chance near-miss check if we grazed within 7px before falling out */
-        if (!nearMissEmitted && minTargetDist <= 7.0 && nearMissCooldown <= 0) {
-          var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.5;
+        /* Last chance near-miss check if we grazed within 10.5px before falling out */
+        if (!nearMissEmitted && minTargetDist <= 10.5 && nearMissCooldown <= 0) {
+          var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
           nearMissEmitted = true;
           emitEvent({
             type: 'near_miss',
             x: +nearX.toFixed(1),
             y: +nearY.toFixed(1),
-            gapMm: +Math.max(0.1, gapRaw * 0.18).toFixed(1),
+            gapMm: +Math.max(0.1, Math.min(1.5, gapRaw * 0.14)).toFixed(1),
             distPx: +minTargetDist.toFixed(2),
             targetId: nearTargetId
           });

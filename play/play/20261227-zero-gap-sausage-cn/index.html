@@ -12,25 +12,31 @@
   <div id="app" class="app">
     <div id="stageWrap" class="stage-wrap">
       <canvas id="stage" class="stage-canvas"></canvas>
+      <div id="holdRing" class="hold-ring hidden" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <circle cx="32" cy="32" r="26" stroke="rgba(255,246,230,0.28)" stroke-width="5"/>
+          <circle id="holdRingArc" cx="32" cy="32" r="26" stroke="#FFCC5C" stroke-width="5" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"/>
+        </svg>
+      </div>
       <div id="cue" class="cue"><span id="cueMain" class="cue-main"></span><span id="cueSub" class="cue-sub"></span></div>
       <div id="settleChip" class="settle-chip hidden"><span id="settleText"></span><i class="settle-track"><b id="settleBar"></b></i></div>
       <div id="emoteFloat" class="emote-float hidden"></div>
     </div>
 
     <header id="hudTop" class="hud-top">
-      <button id="btnHub" class="ibtn" type="button">&#9776;</button>
+      <button id="btnHub" class="ibtn" type="button"></button>
       <div class="hud-title">
         <div id="hudLevel" class="hud-level"></div>
         <div id="hudGoals" class="hud-goals"></div>
       </div>
-      <div id="hudAttempt" class="attempt-badge"></div>
-      <button id="btnHint" class="ibtn" type="button">&#128161;</button>
-      <button id="btnReset" class="ibtn" type="button">&#8635;</button>
-      <button id="btnMute" class="ibtn" type="button">&#128266;</button>
+      <button id="btnHint" class="ibtn" type="button"></button>
+      <button id="btnReset" class="ibtn" type="button"></button>
+      <button id="btnMute" class="ibtn" type="button"></button>
     </header>
 
     <div id="hudSub" class="hud-sub">
       <div id="heatPill" class="heat-pill heat-tender"><i id="heatFill" class="heat-fill"></i><span id="heatText" class="heat-text"></span></div>
+      <div id="hudAttempt" class="attempt-badge"></div>
       <div id="flipChip" class="chip"></div>
       <div id="modeChip" class="chip mode-chip hidden"></div>
     </div>
@@ -58,7 +64,7 @@
       <div class="modal-card">
         <div class="modal-head">
           <h2 id="modalTitle" class="modal-title"></h2>
-          <button id="modalClose" class="ibtn" type="button">&#10005;</button>
+          <button id="modalClose" class="ibtn" type="button"></button>
         </div>
         <div id="modalBody" class="modal-body"></div>
       </div>

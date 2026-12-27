@@ -7,9 +7,13 @@
 
 var ZG_UI = {
     lang: 'en',
-    cue: 'HOLD TO COCK · RELEASE TO FLIP!',
-    cueSub: 'Light tap = backslide · Watch the heat',
-    cueFeed: 'HOLD TO COCK · RELEASE TO FLIP!',
+    cue: 'HOLD TO CHARGE · RELEASE TO FLIP!',
+    cueSub: 'Hold to build power, then release',
+    cueSubCrispy: 'Sear it crispy first to spear straight through!',
+    cueSubLadle: 'Tap lightly to slide backward into the ladle!',
+    cueSubGolden: 'Sear to golden for extra grip!',
+    holdNudge: 'Hold down longer before releasing!',
+    cueFeed: 'HOLD TO CHARGE · RELEASE TO FLIP!',
     modes: { campaign: 'Stages', daily: 'Daily', endless: 'Streak', lab: 'Lab', duel: 'Duel', pantry: 'Pantry' },
     modeNames: { campaign: 'Campaign', daily: 'Daily Worldwide', endless: 'Endless Michelin', lab: 'Sandbox Lab', duel: 'Dish Duty Duel', champion: 'Champion Arena', online: 'Online 1v1 Race' },
     aria: { hub: 'Kitchen hub', hint: 'Chef tip', reset: 'Reset this try', mute: 'Toggle audio', close: 'Close', stage: 'Skillet stage. Hold to charge, release to flip' },
@@ -19,7 +23,7 @@ var ZG_UI = {
     flipsFree: 'Flips {n}',
     stageFmt: '{code} · {name}',
     goalsStar1: 'Land',
-    goalsStar2: '<={par}',
+    goalsStar2: '≤{par}',
     trick: { heat_crispy: 'Crispy', heat_tender: 'Tender', heat_golden: 'Golden', one_shot: '1-Try', item_use: '{item}', air_juggle: 'Juggle' },
     qbItems: { sausage: 'Sausage', bacon: 'Bacon', mochi: 'Mochi', beefball: 'Beefball', latiao: 'Latiao', boss_pie: 'Pie', salted_fish: 'Fish', flipflop: 'Sandal' },
     qbPans: { iron: 'Iron', copper: 'Copper', wok: 'Wok', maglev: 'Maglev' },
@@ -188,10 +192,110 @@ var ZG_UI = {
     return (v > 0.04 ? '+' : '') + t;
   }
 
-  var ITEM_ICON = { sausage: '\uD83C\uDF2D', bacon: '\uD83E\uDD53', mochi: '\uD83C\uDF61', beefball: '\uD83C\uDF62', latiao: '\uD83C\uDF36\uFE0F', boss_pie: '\uD83E\uDD67', salted_fish: '\uD83D\uDC1F', flipflop: '\uD83D\uDC61' };
-  var PAN_COLOR = { iron: '#3b3634', copper: '#c9773f', wok: '#5a5f66', maglev: '#6fd0ff' };
-  var BADGE_ICON = { star: '\u2B50', stove: '\uD83D\uDD25', briefcase: '\uD83D\uDCBC', duck: '\uD83E\uDD86', frame: '\uD83D\uDDBC\uFE0F', rocket: '\uD83D\uDE80', skull: '\uD83D\uDC80', crown: '\uD83D\uDC51', bolt: '\u26A1', brick: '\uD83E\uDDF1', spoon: '\uD83E\uDD44', stairs: '\uD83D\uDCF6', mail: '\u2709\uFE0F', flame: '\uD83D\uDD25', heart: '\u2764\uFE0F', sparkle: '\u2728', smoke: '\uD83D\uDCA8', ruler: '\uD83D\uDCCF', clock: '\u23F0', bonk: '\uD83D\uDCA5', cactus: '\uD83C\uDF35', box: '\uD83D\uDCE6', pan: '\uD83C\uDF73', calendar: '\uD83D\uDCC5', swords: '\u2694\uFE0F', infinity: '\u267E\uFE0F', book: '\uD83D\uDCD6' };
-  var MODE_ICON = { campaign: '\uD83D\uDDFA\uFE0F', daily: '\uD83D\uDCC5', endless: '\u267E\uFE0F', lab: '\uD83E\uDDEA', duel: '\u2694\uFE0F', pantry: '\uD83C\uDF2D' };
+/* Cohesive Warm-Ink Culinary Inline-SVG Icon System (zero OS Emojis, zero external URLs) */
+  var INK = '#2C1810';
+  var SVG_ICONS = {
+    /* HUD & UI */
+    menu: '<path d="M4 7h16M4 12h16M4 17h16" stroke="#FFF6E6" stroke-width="2.4"/>',
+    hint: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z" fill="#FFD977" stroke="' + INK + '" stroke-width="1.6"/>',
+    reset: '<path d="M4 12a8 8 0 1 1 2.3 5.6M4 7v5h5" stroke="#FFF6E6" stroke-width="2.2"/>',
+    sound_on: '<path d="M4 10h4l5-4v12l-5-4H4z" fill="#FFCC5C" stroke="' + INK + '" stroke-width="1.5"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="#FFF6E6" stroke-width="2"/>',
+    sound_off: '<path d="M4 10h4l5-4v12l-5-4H4z" fill="#A98C74" stroke="' + INK + '" stroke-width="1.5"/><path d="M16 9l5 6M21 9l-5 6" stroke="#FF856B" stroke-width="2.2"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18" stroke="#FFF6E6" stroke-width="2.4"/>',
+    del: '<path d="M9 6h11a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 18H9l-6-6 6-6z" fill="#63402C" stroke="#FFD977" stroke-width="1.6"/><path d="M13 10l4 4M17 10l-4 4" stroke="#FFF6E6" stroke-width="1.8"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke="#FFCC5C" stroke-width="2.6"/>',
+
+    /* Modes & Hub */
+    campaign: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z" fill="#F2B544" stroke="' + INK + '" stroke-width="1.6"/><path d="M9 4v14M15 6v14" stroke="' + INK + '" stroke-width="1.5"/><circle cx="12" cy="11" r="2.2" fill="#D94B34" stroke="' + INK + '" stroke-width="1.2"/>',
+    daily: '<rect x="3" y="5" width="18" height="16" rx="3" fill="#FFF3DC" stroke="' + INK + '" stroke-width="1.6"/><path d="M3 10h18" stroke="' + INK + '" stroke-width="1.6"/><path d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3V8z" fill="#D94B34"/><path d="M8 3v4M16 3v4" stroke="#FFD977" stroke-width="2.2"/><circle cx="12" cy="15.5" r="2.6" fill="#F2A93B"/>',
+    endless: '<path d="M7.5 16c-2.5 0-4.5-1.8-4.5-4s2-4 4.5-4c3 0 6 8 9 8 2.5 0 4.5-1.8 4.5-4s-2-4-4.5-4c-3 0-6 8-9 8z" stroke="#FFCC5C" stroke-width="2.4"/>',
+    lab: '<path d="M9 3h6M10 3v5.5L5.2 17.8A2.2 2.2 0 0 0 7.1 21h9.8a2.2 2.2 0 0 0 1.9-3.2L14 8.5V3" fill="#2A170F" stroke="#FFF6E6" stroke-width="1.7"/><path d="M7.5 16h9l1.4 2.7a1 1 0 0 1-.9 1.3H7a1 1 0 0 1-.9-1.3L7.5 16z" fill="#5ED17A"/><circle cx="11" cy="13.5" r="1.1" fill="#A6F5B8"/><circle cx="14" cy="15" r="0.9" fill="#FFF6E6"/>',
+    duel: '<path d="M5 19l9-9M13.5 4.5l6 6-3.2 3.2-6-6 3.2-3.2z" fill="#FFE6B3" stroke="' + INK + '" stroke-width="1.3"/><path d="M5 19l6.5-6.5" stroke="#FFE6B3" stroke-width="2.4"/><path d="M19 19l-6.5-6.5" stroke="#FFCC5C" stroke-width="2.4"/><path d="M10.5 4.5l-6 6 3.2 3.2 6-6-3.2-3.2z" fill="#FFCC5C" stroke="' + INK + '" stroke-width="1.3"/>',
+    pantry: '<ellipse cx="13.5" cy="12" rx="7.5" ry="6.5" fill="#463D39" stroke="' + INK + '" stroke-width="1.7"/><ellipse cx="13.5" cy="12" rx="5" ry="4.2" fill="#2E2724"/><path d="M6 12H2" stroke="#D98B38" stroke-width="3"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4z" fill="#FFD25A" stroke="' + INK + '" stroke-width="1.6"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 3.5M17 6h2.5A2.5 2.5 0 0 1 17 9.5" stroke="#F2A93B" stroke-width="1.8"/><path d="M12 14v4M8 20h8" stroke="#FFD25A" stroke-width="2.2"/>',
+    diary: '<rect x="5" y="3" width="14" height="18" rx="2.5" fill="#9E4229" stroke="' + INK + '" stroke-width="1.6"/><path d="M8 3v18M11 8h5M11 12h4" stroke="#FFD977" stroke-width="1.6"/>',
+    settings: '<circle cx="12" cy="12" r="3.4" fill="#FFCC5C" stroke="' + INK + '" stroke-width="1.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8" stroke="#E8CFA9" stroke-width="2.2"/>',
+    frame: '<rect x="3" y="4" width="18" height="16" rx="2" fill="#F2B544" stroke="' + INK + '" stroke-width="1.6"/><rect x="6" y="7" width="12" height="10" fill="#63222A" stroke="' + INK + '" stroke-width="1.3"/><path d="M8 14c2.5-2.5 5.5-2.5 8 0" stroke="#F07855" stroke-width="2.4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2.5" fill="#D99B38" stroke="' + INK + '" stroke-width="1.6"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#FFE08A" stroke-width="2"/><circle cx="12" cy="16" r="1.4" fill="' + INK + '"/>',
+
+    /* Semantic badges & emotes */
+    star: '<path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.2-.9z" fill="#FFD25A" stroke="' + INK + '" stroke-width="1.5"/>',
+    star_off: '<path d="M12 2.8l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2L3 9.4l6.2-.9z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,220,160,0.45)" stroke-width="1.5"/>',
+    bolt: '<path d="M13.5 2L5 13h6l-1.5 9L19 11h-6z" fill="#FFE066" stroke="' + INK + '" stroke-width="1.5"/>',
+    crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z" fill="#FFD25A" stroke="' + INK + '" stroke-width="1.5"/>',
+    medal: '<circle cx="12" cy="14" r="6" fill="#C9D4E0" stroke="' + INK + '" stroke-width="1.6"/><path d="M8.5 8.5L6 3h4.5l1.5 5M15.5 8.5L18 3h-4.5L12 8" fill="#D94B34" stroke="' + INK + '" stroke-width="1.3"/>',
+    heart: '<path d="M12 20.5s-7.5-4.7-7.5-10A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.5 3.3c0 5.3-7.5 10-7.5 10z" fill="#E8513E" stroke="' + INK + '" stroke-width="1.5"/>',
+    heart_off: '<path d="M12 20.5s-7.5-4.7-7.5-10A4.5 4.5 0 0 1 12 7.2a4.5 4.5 0 0 1 7.5 3.3c0 5.3-7.5 10-7.5 10z" fill="rgba(255,255,255,0.14)" stroke="rgba(255,220,160,0.45)" stroke-width="1.5"/>',
+    flame: '<path d="M12 2.5c2.5 3.5 6 6.2 6 11a6 6 0 1 1-12 0c0-2.6 1.3-4.8 2.8-6.4-.1 1.6.7 2.8 1.8 3.2C10.1 7.5 10.6 4.8 12 2.5z" fill="#FF8438" stroke="' + INK + '" stroke-width="1.5"/><path d="M12 12c1.4 1.5 2.4 2.7 2.4 4.3a2.4 2.4 0 1 1-4.8 0c0-1.6 1-2.8 2.4-4.3z" fill="#FFE47A"/>',
+    stove: '<rect x="3" y="13" width="18" height="7" rx="2" fill="#463D39" stroke="' + INK + '" stroke-width="1.5"/><path d="M8 12c0-2.5 1.8-4.5 4-7 2.2 2.5 4 4.5 4 7H8z" fill="#FF8438" stroke="' + INK + '" stroke-width="1.4"/>',
+    duck: '<circle cx="14" cy="9.5" r="4.5" fill="#1F8A5B" stroke="' + INK + '" stroke-width="1.5"/><path d="M9.8 10.5c-2.6 0-4.8.7-4.8 1.8s2.2 1.8 5 1.8" fill="#F2B830" stroke="' + INK + '" stroke-width="1.4"/><circle cx="13.5" cy="8.7" r="1" fill="#FFF"/><path d="M9 17.5c1.5-2.2 7.5-2.5 10.5 0v2H9v-2z" fill="#8E4E2E" stroke="' + INK + '" stroke-width="1.4"/>',
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1.5" fill="#F2C85B" stroke="' + INK + '" stroke-width="1.5"/><path d="M7 8v3.5M10.5 8v2.2M14 8v3.5M17.5 8v2.2" stroke="' + INK + '" stroke-width="1.5"/>',
+    sweat: '<path d="M12 3.5c3.5 5 6 8.3 6 11.2a6 6 0 1 1-12 0c0-2.9 2.5-6.2 6-11.2z" fill="#70C6FF" stroke="' + INK + '" stroke-width="1.5"/><path d="M9.5 14a2.5 2.5 0 0 0 2 2.5" stroke="#FFF" stroke-width="1.5"/>',
+    clap: '<path d="M6 14l4.5-6.5a1.5 1.5 0 0 1 2.4 1.7L10.5 13l4.2-4.8a1.5 1.5 0 0 1 2.2 2L13 15l3.2-2.6a1.4 1.4 0 0 1 1.8 2.1L12.5 20a5 5 0 0 1-6.5-6z" fill="#FFD39E" stroke="' + INK + '" stroke-width="1.5"/><path d="M5 6l2 2M11 3v2.5M17 4l-1.5 2" stroke="#FFD25A" stroke-width="1.7"/>',
+    smoke: '<circle cx="8" cy="14.5" r="3.5" fill="#9E948E" stroke="' + INK + '" stroke-width="1.4"/><circle cx="13" cy="12" r="4.5" fill="#B5ABA5" stroke="' + INK + '" stroke-width="1.4"/><circle cx="17.5" cy="14.5" r="3" fill="#8C827C" stroke="' + INK + '" stroke-width="1.4"/>',
+    wind: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 13.5h14.5a2.5 2.5 0 1 1-2.5 2.5M5 17.5h6" stroke="#A6DCFF" stroke-width="2"/>',
+    sparkle: '<path d="M12 3l2 6.5L20.5 12 14 14l-2 6.5L10 14 3.5 12 10 9.5z" fill="#FFE88A" stroke="' + INK + '" stroke-width="1.4"/>',
+    briefcase: '<rect x="3" y="7" width="18" height="13" rx="2" fill="#8C5834" stroke="' + INK + '" stroke-width="1.5"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3 12h18" stroke="' + INK + '" stroke-width="1.5"/>',
+    rocket: '<path d="M12 2.5c3.5 2.5 5 6.5 4.5 11.5h-9C7 9 8.5 5 12 2.5z" fill="#F2F0EC" stroke="' + INK + '" stroke-width="1.5"/><circle cx="12" cy="9.5" r="2" fill="#63B8FF" stroke="' + INK + '" stroke-width="1.3"/><path d="M7.5 12L4.5 16h3M16.5 12l3 4h-3" fill="#E2553A" stroke="' + INK + '" stroke-width="1.4"/><path d="M10 16.5L12 21l2-4.5" fill="#FF9E38"/>',
+    skull: '<path d="M12 3.5a7 7 0 0 0-7 7c0 2.6 1.4 4.8 3.5 6V19h7v-2.5c2.1-1.2 3.5-3.4 3.5-6a7 7 0 0 0-7-7z" fill="#F5EBDC" stroke="' + INK + '" stroke-width="1.5"/><circle cx="9.3" cy="11" r="1.7" fill="' + INK + '"/><circle cx="14.7" cy="11" r="1.7" fill="' + INK + '"/><path d="M10.5 19v-2M13.5 19v-2" stroke="' + INK + '" stroke-width="1.4"/>',
+    brick: '<rect x="3" y="6" width="18" height="12" rx="1.5" fill="#C95438" stroke="' + INK + '" stroke-width="1.5"/><path d="M3 12h18M9 6v6M15 12v6" stroke="#F5DEC4" stroke-width="1.5"/>',
+    spoon: '<ellipse cx="15.5" cy="8.5" rx="4.5" ry="5.5" transform="rotate(38 15.5 8.5)" fill="#C98746" stroke="' + INK + '" stroke-width="1.5"/><path d="M11.8 12.2L4.5 19.5" stroke="#A66A32" stroke-width="2.6"/>',
+    stairs: '<path d="M4 19h16V5h-4v4h-4v4H8v4H4z" fill="#C98A4B" stroke="' + INK + '" stroke-width="1.5"/>',
+    mail: '<rect x="3" y="5.5" width="18" height="13" rx="2" fill="#FFF3DC" stroke="' + INK + '" stroke-width="1.5"/><path d="M4 6.5l8 6 8-6" stroke="' + INK + '" stroke-width="1.5"/><circle cx="12" cy="12.5" r="2.2" fill="#C93B2B"/>',
+    clock: '<circle cx="12" cy="12.5" r="8" fill="#FFF3DC" stroke="' + INK + '" stroke-width="1.6"/><path d="M12 8v4.5l3 2" stroke="#D94B34" stroke-width="2"/>',
+    bonk: '<path d="M12 3l2 4.5 5-1.5-2.5 4.5 4.5 2-4.5 2.5 2 4.5-5-1.5L12 22l-2-4.5-5 1.5 2.5-4.5-4.5-2 4.5-2.5-2-4.5 5 1.5z" fill="#FF8C42" stroke="' + INK + '" stroke-width="1.4"/>',
+    cactus: '<path d="M12 4v16M7 9v3a3 3 0 0 0 3 3h2M17 7v4a3 3 0 0 1-3 3h-2" stroke="#4FAF5B" stroke-width="3.6"/><rect x="7.5" y="18" width="9" height="3.5" rx="1" fill="#C26A3E" stroke="' + INK + '" stroke-width="1.3"/>',
+    box: '<path d="M3.5 8l8.5-4.5L20.5 8v8.5L12 21l-8.5-4.5V8z" fill="#D99B52" stroke="' + INK + '" stroke-width="1.5"/><path d="M3.5 8L12 12.5 20.5 8M12 12.5V21" stroke="' + INK + '" stroke-width="1.4"/>',
+    p1: '<circle cx="12" cy="12" r="7.5" fill="#E2553A" stroke="' + INK + '" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="#FF9E8A"/>',
+    p2: '<circle cx="12" cy="12" r="7.5" fill="#3F8FE0" stroke="' + INK + '" stroke-width="1.8"/><circle cx="10" cy="10" r="2" fill="#A6D4FF"/>',
+
+    /* All 8 Food Items (bespoke illustrated miniature silhouettes!) */
+    item_sausage: '<path d="M5.5 16c2.5-5.5 7.5-9 13-8.5 1.8.2 2.4 2.2 1.2 3.8-2.5 3.4-6.8 6.8-11.8 7.5-2 .3-3.2-1.2-2.4-2.8z" fill="#E05A3B" stroke="' + INK + '" stroke-width="1.6"/><path d="M8.5 12.2l2.2 2.5M12 9.8l2 2.4M15.4 8.6l1.7 2" stroke="#8C2C19" stroke-width="1.3"/><path d="M8.5 15.8c3.2-1.4 6.5-3.8 8.8-6.4" stroke="#FFBC9A" stroke-width="1.4"/><path d="M4.2 17.2l1.6-1M19.2 8.2l1.6-1" stroke="' + INK + '" stroke-width="1.8"/>',
+    item_bacon: '<path d="M3.5 14.5c2.5-3.5 4.5-3.5 6.8-.5 2.2 3 4.2 3 6.8-.5l3.2-4-2.8-2.2c-2.2 2.8-3.5 2.8-5.6 0-2.2-2.8-4.8-2.8-7.4.8L3.5 14.5z" fill="#B93B32" stroke="' + INK + '" stroke-width="1.5"/><path d="M5.2 13.5c2.2-2.8 4-2.8 6-.2 2 2.6 3.8 2.6 6-.3l2-2.5" stroke="#F8E2C8" stroke-width="2"/>',
+    item_mochi: '<rect x="4" y="8" width="16" height="10" rx="5" fill="#FFF2D6" stroke="' + INK + '" stroke-width="1.6"/><path d="M8 12.5c2 1.2 6 1.2 8 0" stroke="#F2B830" stroke-width="2.2"/><path d="M9.5 18c.5 2.2 2.2 2.8 3.2 1.2" stroke="#FFE08A" stroke-width="1.8"/>',
+    item_beefball: '<path d="M4 20L20 4" stroke="#D9A86C" stroke-width="2"/><circle cx="8" cy="16" r="3.2" fill="#7D4932" stroke="' + INK + '" stroke-width="1.4"/><circle cx="12" cy="12" r="3.4" fill="#8C5339" stroke="' + INK + '" stroke-width="1.4"/><circle cx="16" cy="8" r="3.2" fill="#7D4932" stroke="' + INK + '" stroke-width="1.4"/><circle cx="11" cy="10.8" r="0.9" fill="#D9A082"/>',
+    item_latiao: '<path d="M3.5 15.5l14-9.5 3 4-14 9.5z" fill="#D63B1F" stroke="' + INK + '" stroke-width="1.5"/><path d="M7.5 13l7.5-5" stroke="#FF8F52" stroke-width="1.5"/><circle cx="10" cy="14" r="0.8" fill="#FFE07A"/><circle cx="14.5" cy="11" r="0.8" fill="#FFE07A"/><circle cx="12.5" cy="9.5" r="0.7" fill="#FFE07A"/>',
+    item_boss_pie: '<ellipse cx="12" cy="13.5" rx="8.5" ry="5.5" fill="#E8A948" stroke="' + INK + '" stroke-width="1.6"/><path d="M6.5 11.5l11 4M6.5 15.5l11-4M12 8.5v10" stroke="#A6651C" stroke-width="1.3"/><ellipse cx="12" cy="12.5" rx="7.8" ry="4.2" stroke="#FFE09A" stroke-width="1.1"/>',
+    item_salted_fish: '<path d="M18.5 12c-2.5-3.8-7.5-5-11.5-2.5L3.5 7.5v9l3.5-2c4 2.5 9 1.3 11.5-2.5z" fill="#8CA4BD" stroke="' + INK + '" stroke-width="1.5"/><path d="M10.5 10.5l2 3M13.2 10l1.6 3.5" stroke="#DCE9F5" stroke-width="1.3"/><circle cx="15.8" cy="11.2" r="1.1" fill="' + INK + '"/>',
+    item_flipflop: '<path d="M7 18.5c-1.8-4.5-1.5-11 2.2-13.5 3.4-2.2 7.8-.2 8.3 4.2.5 4.2-1.5 8.5-4.5 10.5-2.2 1.4-5 .8-6-1.2z" fill="#FFFDF8" stroke="' + INK + '" stroke-width="1.6"/><path d="M8.2 14.5c1.5-2.8 3.2-5 4.2-6.8 1.4 1.8 2.6 4.2 3.2 6.8" stroke="#2D7CC4" stroke-width="2.4"/><circle cx="12.4" cy="7.5" r="1.3" fill="#2D7CC4" stroke="' + INK + '" stroke-width="1.1"/>',
+
+    /* All 4 Pans (bespoke illustrated miniature skillets) */
+    pan_iron: '<path d="M2 13h6" stroke="#C9B8A6" stroke-width="2.6"/><path d="M7.5 10h14l-1.7 5.5a2.5 2.5 0 0 1-2.4 1.8h-5.8a2.5 2.5 0 0 1-2.4-1.8L7.5 10z" fill="#544C47" stroke="#E0CFC0" stroke-width="1.4"/><path d="M9.5 12h9.5" stroke="#A6998F" stroke-width="1.3"/>',
+    pan_copper: '<path d="M2.5 13h6" stroke="#E0A842" stroke-width="2.8"/><path d="M8 10.5h13l-1.6 5.2a2.5 2.5 0 0 1-2.4 1.8h-5a2.5 2.5 0 0 1-2.4-1.8L8 10.5z" fill="#D47E42" stroke="' + INK + '" stroke-width="1.6"/><path d="M10 12.2h8.5" stroke="#FFD0A1" stroke-width="1.5"/>',
+    pan_wok: '<path d="M2 11.5l5.5 1.5" stroke="#B56E3A" stroke-width="3"/><path d="M7.5 10.5c1 5.5 4 7.5 7.5 7.5s6.2-2.2 7-7.5H7.5z" fill="#525861" stroke="' + INK + '" stroke-width="1.6"/><path d="M10 12c1.2 2.8 4.2 3.6 7.5 2.4" stroke="#9EA6B2" stroke-width="1.3"/>',
+    pan_maglev: '<path d="M2.5 12.5h5.5" stroke="#6FD0FF" stroke-width="2.4"/><path d="M8 10h13l-1.6 4.8a2.5 2.5 0 0 1-2.4 1.7h-5a2.5 2.5 0 0 1-2.4-1.7L8 10z" fill="#2A3E52" stroke="#6FD0FF" stroke-width="1.6"/><path d="M9.5 19h10" stroke="#6FD0FF" stroke-width="2"/>'
+  };
+
+  /* Alias map for semantic badge/emote keys from ZGData */
+  var ICON_ALIAS = {
+    sizzle: 'flame', charcoal: 'smoke', caliper: 'ruler', book: 'diary', calendar: 'daily',
+    swords: 'duel', infinity: 'endless', pan: 'pantry', back: 'reset'
+  };
+
+  function svgIcon(name, size) {
+    var sz = size || 20;
+    var key = SVG_ICONS[name] ? name : (ICON_ALIAS[name] || 'star');
+    var body = SVG_ICONS[key] || SVG_ICONS.star;
+    var wrap = document.createElement('span');
+    wrap.className = 'zgi-wrap';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<svg class="zgi" viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>';
+    return wrap.firstChild;
+  }
+
+  function setIcon(node, name, size) {
+    if (!node) return;
+    clearNode(node);
+    node.appendChild(svgIcon(name, size || 20));
+  }
+
+  function iconBtn(cls, iconName, text, fn, sz) {
+    var b = btn(cls, '', fn);
+    b.className += ' has-ico';
+    b.appendChild(svgIcon(iconName, sz || 18));
+    if (text) b.appendChild(el('span', 'btn-lbl', text));
+    return b;
+  }
   var HEAT_FIXED = { tender: 0.14, golden: 0.46, crispy: 0.78 };
 
   /* ======================= Save system ======================= */
@@ -476,7 +580,7 @@ var ZG_UI = {
     }
     var mb = $('btnMute');
     if (mb) {
-      mb.textContent = save.muted ? '\uD83D\uDD07' : '\uD83D\uDD0A';
+      setIcon(mb, save.muted ? 'sound_off' : 'sound_on', 20);
       mb.setAttribute('aria-pressed', save.muted ? 'true' : 'false');
     }
     persist(false);
@@ -500,6 +604,7 @@ var ZG_UI = {
 
   function toast(text, kind, ms) {
     if (!text) return;
+    if (G.victory && kind === 'gold') return;
     toastQueue.push({ text: text, kind: kind || '', ms: ms || 2100 });
     if (toastQueue.length > 4) toastQueue.shift();
     if (!toastBusy) nextToast();
@@ -541,6 +646,15 @@ var ZG_UI = {
     return def;
   }
 
+  function cueSubForLevel(lv) {
+    if (!lv) return U.cueSub;
+    var art = String(lv.artType || '');
+    if (art.indexOf('ladle') >= 0) return U.cueSubLadle;
+    if (art.indexOf('brick') >= 0 || lv.recommendedHeat === 'crispy') return U.cueSubCrispy;
+    if (lv.recommendedHeat === 'golden') return U.cueSubGolden;
+    return U.cueSub;
+  }
+
   function startLevel(levelId, opts) {
     opts = opts || {};
     var base = getLevel(levelId);
@@ -553,6 +667,7 @@ var ZG_UI = {
     G.attemptFlips = 0;
     G.levelFlips = 0;
     G.burnStreak = 0;
+    G.shortTaps = 0;
     G.lastMeltText = '';
     G.victory = false;
     G.victoryT = 0;
@@ -564,6 +679,10 @@ var ZG_UI = {
     G.timeScale = 1;
     uiState.museumTitle = base.museumTitle || '';
     uiState.plaqueSub = '';
+    var cs = $('cueSub');
+    if (cs) cs.textContent = cueSubForLevel(base);
+    var hr = $('holdRing');
+    if (hr) hr.className = 'hold-ring hidden';
     hideVictory();
     if (G.mode === 'campaign') {
       save.lastLevel = base.id;
@@ -657,6 +776,7 @@ var ZG_UI = {
       if (k === 'r' || k === 'R' || code === 82) { resetAttempt(); return; }
       if (k === 'm' || k === 'M' || code === 77) { setMuted(!save.muted); toast(save.muted ? U.toasts.muteOff : U.toasts.muteOn); return; }
       if (k === 'Enter' || code === 13) {
+        e.preventDefault();
         if (G.victory && G.victoryShown && G.primaryAction) G.primaryAction();
         return;
       }
@@ -767,6 +887,22 @@ var ZG_UI = {
       G.firstFlipDone = true;
       var cue = $('cue');
       if (cue) cue.className = 'cue cue-out';
+    }
+    if (G.level && G.level.id === 1 && e.isGentleTap) {
+      G.shortTaps = (G.shortTaps || 0) + 1;
+      if (G.shortTaps >= 2 && !G.victory) {
+        var cueEl = $('cue');
+        var cm = $('cueMain');
+        var cs2 = $('cueSub');
+        if (cueEl && cm && cs2) {
+          cm.textContent = U.holdNudge;
+          cs2.textContent = U.cueSub;
+          cueEl.className = 'cue';
+          G.firstFlipDone = false;
+        }
+      }
+    } else if (!e.isGentleTap) {
+      G.shortTaps = 0;
     }
     sfx('pan_whip', e.isGentleTap ? 0.55 : 0.75 + (e.power || 0) * 0.25, e.isGentleTap ? 1.08 : 1);
     haptic(e.isGentleTap ? 'light' : 'medium');
@@ -884,11 +1020,14 @@ var ZG_UI = {
   function onVictory(e) {
     if (G.victory) return;
     G.victory = true;
+    clearToasts();
     G.victoryT = 0;
     G.victoryShown = false;
     G.inputDown = false;
     G.burnStreak = 0;
     G.victorySnap = deepClone(G.world.getSnapshot());
+    var hr = $('holdRing');
+    if (hr) hr.className = 'hold-ring hidden';
     sfx('opera_win', 1);
     haptic('heavy');
     var lv = G.level;
@@ -941,13 +1080,14 @@ var ZG_UI = {
       for (ci = 0; ci < CHAPTERS.length; ci++) {
         if (!prevChUnlocked[ci] && chapterUnlocked(ci)) toast(fmt(U.toasts.chapterFmt, { name: CHAPTERS[ci].name }), 'gold', 2400);
       }
-      if (lv.id === 6 && oneShot) unlockSecretByTrigger('clear_6_oneshot');
+      if ((lv.id === 4 || lv.artType === 'reverse_ladle') && oneShot) {
+        unlockSecretByTrigger('clear_4_oneshot');
+        unlockSecretByTrigger('clear_6_oneshot');
+      }
       if ((lv.id === 14 || lv.id === 68 || lv.artType === 'bald_boss') && currentItem() === 'mochi') unlockSecretByTrigger('mochi_on_boss');
       if (lv.id === 60 && hs === 'golden' && currentItem() === 'sausage') unlockSecretByTrigger('clear_60_golden_sausage');
       submitScore(BOARD_STARS, nowStars, nowStars + '\u2605');
       syncPass(nowStars);
-      for (i = 0; i < info.newItems.length; i++) toast(fmt(U.toasts.newItemFmt, { name: info.newItems[i].name }), 'gold', 2400);
-      for (i = 0; i < info.newPans.length; i++) toast(fmt(U.toasts.newPanFmt, { name: info.newPans[i].name }), 'gold', 2400);
     } else if (G.mode === 'daily') {
       G.daily.ms = Math.round(G.runClock * 1000);
       G.daily.idx++;
@@ -1018,8 +1158,10 @@ var ZG_UI = {
       var flags = [info.s1, info.s2, info.s3];
       for (var i = 0; i < 3; i++) {
         var st = el('div', 'vs-star ' + (flags[i] ? 'on' : 'off'));
-        st.style.animationDelay = (0.12 + i * 0.18) + 's';
-        st.appendChild(el('b', '', flags[i] ? '\u2605' : '\u2606'));
+        st.style.animationDelay = (0.08 + i * 0.14) + 's';
+        var sb = el('b', '');
+        sb.appendChild(svgIcon(flags[i] ? 'star' : 'star_off', 26));
+        st.appendChild(sb);
         st.appendChild(el('span', '', labels[i]));
         starRow.appendChild(st);
       }
@@ -1036,6 +1178,8 @@ var ZG_UI = {
       vs.appendChild(gradeLine);
     }
     if (info.isNewBest) vs.appendChild(el('div', 'vs-note gold', U.victory.newBest));
+    if (info.newItems && info.newItems.length) vs.appendChild(el('div', 'vs-note gold', fmt(U.toasts.newItemFmt, { name: info.newItems[0].name })));
+    if (info.newPans && info.newPans.length) vs.appendChild(el('div', 'vs-note gold', fmt(U.toasts.newPanFmt, { name: info.newPans[0].name })));
     if (info.chapterClear && info.chapterClear.clearLines) {
       var cc = el('div', 'vs-chapter');
       cc.appendChild(el('b', '', U.victory.chapterClear + ' ' + (info.chapterClear.actLabel || '')));
@@ -1047,9 +1191,9 @@ var ZG_UI = {
     }
     var row = el('div', 'vs-actions');
     var primary = null;
-    var shareBtn = btn('btn ghost', '\uD83D\uDDBC\uFE0F ' + U.victory.share, function () { openPoster(); });
+    var shareBtn = iconBtn('btn ghost', 'frame', U.victory.share, function () { openPoster(); }, 16);
     if (G.mode === 'campaign') {
-      row.appendChild(btn('btn ghost', '\u21BB ' + U.victory.replay, function () { startLevel(lv.id, { skipStory: true }); }));
+      row.appendChild(iconBtn('btn ghost', 'reset', U.victory.replay, function () { startLevel(lv.id, { skipStory: true }); }, 16));
       row.appendChild(shareBtn);
       var nextId = nextCampaignLevel(lv.id);
       primary = function () {
@@ -1071,7 +1215,7 @@ var ZG_UI = {
       primary = function () { nextEndless(); };
       row.appendChild(btn('btn primary', U.victory.endlessNext, primary));
     } else if (G.mode === 'lab') {
-      row.appendChild(btn('btn ghost', '\u21BB ' + U.victory.replay, function () { startLevel(G.lab.levelId); }));
+      row.appendChild(iconBtn('btn ghost', 'reset', U.victory.replay, function () { startLevel(G.lab.levelId); }, 16));
       row.appendChild(shareBtn);
       primary = function () { openLab(); };
       row.appendChild(btn('btn primary', U.victory.labBack, primary));
@@ -1214,7 +1358,7 @@ var ZG_UI = {
       if (achValue(a) >= a.targetVal) {
         save.ach[a.id] = Date.now();
         got = true;
-        toast((BADGE_ICON[a.badgeIcon] || '\uD83C\uDFC6') + ' ' + fmt(str('misc.toastAchUnlocked', '{name}'), { name: a.name }), 'gold', 2300);
+        toast(fmt(str('misc.toastAchUnlocked', '{name}'), { name: a.name }), 'gold', 2300);
       }
     }
     if (got) {
@@ -1229,7 +1373,7 @@ var ZG_UI = {
       var s = list[i];
       if (s.triggerType === trigger && !save.secrets[s.id]) {
         save.secrets[s.id] = Date.now();
-        toast('\uD83D\uDCD6 ' + fmt(str('misc.toastSecretFound', '{title}'), { title: s.title }), 'gold', 2600);
+        toast(fmt(str('misc.toastSecretFound', '{title}'), { title: s.title }), 'gold', 2600);
         persist(true);
         checkAchievements();
       }
@@ -1307,18 +1451,20 @@ var ZG_UI = {
   function openHub() {
     var body = el('div', 'hub-grid');
     var items = [
-      ['\uD83D\uDDFA\uFE0F', U.hub.map, function () { openMap(); }],
-      ['\uD83C\uDF2D', U.hub.pantry, function () { openPantry('items'); }],
-      ['\uD83C\uDFC6', U.hub.trophies, function () { openAchievements(); }],
-      ['\uD83D\uDCD6', U.hub.diary, function () { openDiary('story'); }],
-      ['\uD83D\uDDBC\uFE0F', U.hub.share, function () { closeModal(); openPoster(); }],
-      ['\uD83D\uDCA1', U.hub.tips, function () { closeModal(); showTips(); }],
-      ['\u2699\uFE0F', U.hub.settings, function () { openSettings(); }]
+      ['campaign', U.hub.map, function () { openMap(); }],
+      ['pantry', U.hub.pantry, function () { openPantry('items'); }],
+      ['trophy', U.hub.trophies, function () { openAchievements(); }],
+      ['diary', U.hub.diary, function () { openDiary('story'); }],
+      ['frame', U.hub.share, function () { closeModal(); openPoster(); }],
+      ['hint', U.hub.tips, function () { closeModal(); showTips(); }],
+      ['settings', U.hub.settings, function () { openSettings(); }]
     ];
     for (var i = 0; i < items.length; i++) {
       (function (it) {
         var b = btn('hub-btn', '', it[2]);
-        b.appendChild(el('b', '', it[0]));
+        var ic = el('b', '');
+        ic.appendChild(svgIcon(it[0], 26));
+        b.appendChild(ic);
         b.appendChild(el('span', '', it[1]));
         body.appendChild(b);
       })(items[i]);
@@ -1353,7 +1499,14 @@ var ZG_UI = {
     var head = el('div', 'map-head');
     head.appendChild(el('div', 'map-name', ch.name));
     head.appendChild(el('div', 'map-sub', ch.subtitle || ''));
-    head.appendChild(el('div', 'map-stars', fmt(U.map.starsFmt, { n: chapterStars(chIdx) }) + (unlocked ? '' : ' \u00B7 \uD83D\uDD12 ' + fmt(U.map.lockedFmt, { n: ch.unlockStars }))));
+    var ms = el('div', 'map-stars inline-ico');
+    ms.appendChild(el('span', '', fmt(U.map.starsFmt, { n: chapterStars(chIdx) })));
+    if (!unlocked) {
+      ms.appendChild(el('span', '', ' \u00B7 '));
+      ms.appendChild(svgIcon('lock', 14));
+      ms.appendChild(el('span', '', fmt(U.map.lockedFmt, { n: ch.unlockStars })));
+    }
+    head.appendChild(ms);
     body.appendChild(head);
     var grid = el('div', 'level-grid');
     for (var j = 0; j < ch.levelIds.length; j++) {
@@ -1371,8 +1524,11 @@ var ZG_UI = {
         });
         b.appendChild(el('b', 'lv-code', lv.code));
         b.appendChild(el('span', 'lv-name', lv.name));
-        b.appendChild(el('i', 'lv-stars', open ? ('\u2605\u2605\u2605'.slice(0, stars) + '\u2606\u2606\u2606'.slice(0, 3 - stars)) : '\uD83D\uDD12'));
-        if (lv.signature) b.appendChild(el('em', 'lv-sig', '\u2726'));
+        var stEl = el('i', 'lv-stars');
+        if (open) stEl.textContent = '\u2605\u2605\u2605'.slice(0, stars) + '\u2606\u2606\u2606'.slice(0, 3 - stars);
+        else stEl.appendChild(svgIcon('lock', 14));
+        b.appendChild(stEl);
+        if (lv.signature) b.appendChild(el('em', 'lv-sig', '\u2605'));
         grid.appendChild(b);
       })(ch.levelIds[j]);
     }
@@ -1509,7 +1665,7 @@ var ZG_UI = {
     if (better) body.appendChild(el('div', 'pill-tag gold', U.victory.newBest));
     body.appendChild(el('p', 'mode-sub', U.daily.submitted));
     var actions = el('div', 'modal-actions');
-    actions.appendChild(btn('btn ghost', '\uD83D\uDDBC\uFE0F ' + U.victory.share, function () { closeModal(); openPoster(); }));
+    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () { closeModal(); openPoster(); }, 16));
     actions.appendChild(btn('btn primary', U.daily.replay, function () { beginDaily(true); }));
     body.appendChild(actions);
     openModal(U.daily.summaryTitle, body, 'daily', function () {
@@ -1527,7 +1683,9 @@ var ZG_UI = {
   function openEndless() {
     var body = el('div', 'mode-panel');
     body.appendChild(el('p', 'mode-sub', U.endless.sub));
-    body.appendChild(el('div', 'hearts-big', '\u2764\uFE0F\u2764\uFE0F\u2764\uFE0F'));
+    var hb = el('div', 'hearts-big');
+    for (var hi = 0; hi < 3; hi++) hb.appendChild(svgIcon('heart', 30));
+    body.appendChild(hb);
     body.appendChild(el('div', 'mode-date', fmt(U.endless.bestFmt, { n: save.stats.endless_best || 0 })));
     var actions = el('div', 'modal-actions');
     actions.appendChild(btn('btn primary', U.endless.start, function () { beginEndless(); }));
@@ -1614,7 +1772,9 @@ var ZG_UI = {
       (function (it, idx) {
         var locked = !unlockedBy(it);
         var b = btn('pick-chip' + (L.item === it.id ? ' on' : ''), '', function () { L.item = it.id; openLab(); });
-        b.appendChild(el('b', '', ITEM_ICON[it.id] || ''));
+        var ic = el('b', '');
+        ic.appendChild(svgIcon('item_' + it.id, 24));
+        b.appendChild(ic);
         b.appendChild(el('span', '', it.shortName));
         if (locked) b.appendChild(el('em', 'chip-tag', U.lab.preview));
         ig.appendChild(b);
@@ -1626,9 +1786,9 @@ var ZG_UI = {
     for (i = 0; i < D.PANS.length; i++) {
       (function (pn) {
         var b = btn('pick-chip' + (L.pan === pn.id ? ' on' : ''), '', function () { L.pan = pn.id; openLab(); });
-        var dot = el('b', 'pan-dot');
-        dot.style.background = PAN_COLOR[pn.id] || '#444';
-        b.appendChild(dot);
+        var ic = el('b', '');
+        ic.appendChild(svgIcon('pan_' + pn.id, 24));
+        b.appendChild(ic);
         b.appendChild(el('span', '', pn.shortName));
         if (!unlockedBy(pn)) b.appendChild(el('em', 'chip-tag', U.lab.preview));
         pg.appendChild(b);
@@ -1657,11 +1817,11 @@ var ZG_UI = {
       body.appendChild(lockRow);
     }
     var actions = el('div', 'modal-actions');
-    actions.appendChild(btn('btn primary', '\uD83E\uDDEA ' + U.lab.apply, function () {
+    actions.appendChild(iconBtn('btn primary', 'lab', U.lab.apply, function () {
       closeModal();
       setMode('lab');
       startLevel(L.levelId);
-    }));
+    }, 18));
     body.appendChild(actions);
     openModal(U.lab.title, body, 'lab');
   }
@@ -1697,14 +1857,14 @@ var ZG_UI = {
     }
     pane.appendChild(grid);
     var actions = el('div', 'modal-actions');
-    actions.appendChild(btn('btn primary', '\u2694\uFE0F ' + U.duel.start, function () { beginDuel(); }));
+    actions.appendChild(iconBtn('btn primary', 'duel', U.duel.start, function () { beginDuel(); }, 18));
     pane.appendChild(actions);
   }
 
   /* ---------- Same-screen 2P duel ---------- */
 
   function duelName(idx) {
-    return idx === 0 ? ('\uD83D\uDD34 ' + str('modes.p1Name', U.duel.p1)) : ('\uD83D\uDD35 ' + str('modes.p2Name', U.duel.p2));
+    return idx === 0 ? str('modes.p1Name', U.duel.p1) : str('modes.p2Name', U.duel.p2);
   }
 
   function beginDuel() {
@@ -1818,7 +1978,9 @@ var ZG_UI = {
 
   function buildChampPane(pane) {
     var info = el('div', 'champ-card');
-    info.appendChild(el('div', 'champ-crown', '\uD83D\uDC51'));
+    var cr = el('div', 'champ-crown');
+    cr.appendChild(svgIcon('crown', 38));
+    info.appendChild(cr);
     var nameEl = el('div', 'champ-name', U.champ.loading);
     var noteEl = el('div', 'champ-note', '');
     var goalEl = el('div', 'champ-goal', '');
@@ -1903,10 +2065,12 @@ var ZG_UI = {
     var win = c.flips <= c.info.flips;
     if (win) sfx('opera_win', 0.9);
     var body = el('div', 'mode-panel result');
-    body.appendChild(el('div', 'champ-crown', win ? '\uD83D\uDC51' : '\uD83E\uDD48'));
+    var cr = el('div', 'champ-crown');
+    cr.appendChild(svgIcon(win ? 'crown' : 'medal', 38));
+    body.appendChild(cr);
     body.appendChild(el('div', 'result-big', win ? fmt(U.champ.winFmt, { f: c.flips, name: c.info.name }) : fmt(U.champ.loseFmt, { f: c.flips, name: c.info.name, n: c.info.flips })));
     var actions = el('div', 'modal-actions');
-    actions.appendChild(btn('btn ghost', '\uD83D\uDDBC\uFE0F ' + U.victory.share, function () { closeModal(); openPoster(); }));
+    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () { closeModal(); openPoster(); }, 16));
     actions.appendChild(btn('btn primary', U.champ.again, function () { beginChampion(c.info); }));
     body.appendChild(actions);
     openModal(U.champ.resultTitle, body, 'champ', function () {
@@ -1949,7 +2113,7 @@ var ZG_UI = {
     }
     pane.appendChild(ng);
     var row = el('div', 'modal-actions');
-    row.appendChild(btn('btn primary', '\u26A1 ' + U.online.quick, function () { onlineQuick(); }));
+    row.appendChild(iconBtn('btn primary', 'bolt', U.online.quick, function () { onlineQuick(); }, 16));
     row.appendChild(btn('btn ghost', U.online.create, function () { onlineCreate(); }));
     pane.appendChild(row);
     pane.appendChild(el('div', 'sec-title', U.online.keypadTitle));
@@ -1967,7 +2131,7 @@ var ZG_UI = {
     }
     pane.appendChild(pad);
     var jr = el('div', 'modal-actions');
-    jr.appendChild(btn('btn ghost', '\u232B ' + U.online.del, function () { keypadCode = keypadCode.slice(0, -1); openDuel('online'); }));
+    jr.appendChild(iconBtn('btn ghost', 'del', U.online.del, function () { keypadCode = keypadCode.slice(0, -1); openDuel('online'); }, 16));
     jr.appendChild(btn('btn primary', U.online.joinGo, function () { onlineJoin(); }));
     pane.appendChild(jr);
     onlineStatusEl = el('div', 'online-status', '');
@@ -2081,7 +2245,12 @@ var ZG_UI = {
     var o = G.online;
     if (!o || o.finished) return;
     o.finished = true;
-    if (win) sfx('opera_win', 0.9);
+    if (win) {
+      save.stats.duel_wins = (save.stats.duel_wins || 0) + 1;
+      persist(true);
+      checkAchievements();
+      sfx('opera_win', 0.9);
+    }
     var body = el('div', 'mode-panel result');
     body.appendChild(el('div', 'result-big', byLeave ? U.online.rivalLeft : (win ? U.online.youWin : U.online.youLose)));
     body.appendChild(el('div', 'duel-score', U.online.meLbl + ' ' + o.idx + '/' + o.ids.length + ' \u00B7 ' + o.flips + '  vs  ' + U.online.rivalLbl + ' ' + o.rival.stage + '/' + o.ids.length + ' \u00B7 ' + o.rival.flips));
@@ -2113,8 +2282,11 @@ var ZG_UI = {
     if (!em) return;
     var f = $('emoteFloat');
     if (!f) return;
-    f.textContent = (fromRival ? (U.online.rivalLbl + ': ') : '') + em.icon + ' ' + em.label;
-    f.className = 'emote-float show ' + (fromRival ? 'rival' : 'me');
+    clearNode(f);
+    if (fromRival) f.appendChild(el('span', '', U.online.rivalLbl + ': '));
+    f.appendChild(svgIcon(em.icon || em.id, 20));
+    f.appendChild(el('span', 'btn-lbl', em.label));
+    f.className = 'emote-float has-ico show ' + (fromRival ? 'rival' : 'me');
     clearTimeout(showEmote.t);
     showEmote.t = setTimeout(function () { f.className = 'emote-float hidden'; }, 1800);
   }
@@ -2149,13 +2321,9 @@ var ZG_UI = {
         var equipped = tab === 'pans' ? currentPan() === def.id : currentItem() === def.id;
         var card = el('div', 'pantry-card' + (open ? '' : ' locked') + (equipped ? ' equipped' : ''));
         var head = el('div', 'pc-head');
-        if (tab === 'pans') {
-          var dot = el('b', 'pan-dot big');
-          dot.style.background = PAN_COLOR[def.id] || '#444';
-          head.appendChild(dot);
-        } else {
-          head.appendChild(el('b', 'pc-icon', ITEM_ICON[def.id] || ''));
-        }
+        var ic = el('b', 'pc-icon');
+        ic.appendChild(svgIcon((tab === 'pans' ? 'pan_' : 'item_') + def.id, 32));
+        head.appendChild(ic);
         var tt = el('div', 'pc-title');
         tt.appendChild(el('div', 'pc-name', (tab === 'items' ? (idx + 1) + '. ' : '') + def.name));
         tt.appendChild(el('div', 'pc-tag', tab === 'pans' ? (def.perkTag || '') : (def.physicsTag || '')));
@@ -2165,7 +2333,7 @@ var ZG_UI = {
         if (tab === 'items') card.appendChild(statBars(def.stats));
         var foot = el('div', 'pc-foot');
         if (open) {
-          if (equipped) foot.appendChild(el('span', 'pill-tag gold', str('collection.equipped', '\u2714')));
+          if (equipped) foot.appendChild(el('span', 'pill-tag gold', str('collection.equipped', 'OK')));
           else foot.appendChild(btn('btn small primary', str('collection.equipBtn', U.misc.yes), function () {
             if (tab === 'pans') equipPan(def.id, true); else equipItem(def.id, true);
             openPantry(tab);
@@ -2177,7 +2345,10 @@ var ZG_UI = {
           fill.style.width = Math.round(clamp(have / Math.max(1, def.unlockValue), 0, 1) * 100) + '%';
           bar.appendChild(fill);
           prog.appendChild(bar);
-          prog.appendChild(el('span', '', '\uD83D\uDD12 ' + fmt(U.pantry.progressFmt, { have: Math.min(have, def.unlockValue), need: def.unlockValue }) + ' \u00B7 ' + U.pantry.previewOnly));
+          var sp = el('span', 'inline-ico');
+          sp.appendChild(svgIcon('lock', 13));
+          sp.appendChild(el('span', '', fmt(U.pantry.progressFmt, { have: Math.min(have, def.unlockValue), need: def.unlockValue }) + ' \u00B7 ' + U.pantry.previewOnly));
+          prog.appendChild(sp);
           foot.appendChild(prog);
         }
         card.appendChild(foot);
@@ -2198,13 +2369,15 @@ var ZG_UI = {
       var a = list[i];
       var got = !!save.ach[a.id];
       var card = el('div', 'ach-card' + (got ? ' got' : ''));
-      card.appendChild(el('b', 'ach-icon', BADGE_ICON[a.badgeIcon] || '\uD83C\uDFC6'));
+      var aic = el('b', 'ach-icon');
+      aic.appendChild(svgIcon(a.badgeIcon || 'trophy', 24));
+      card.appendChild(aic);
       var t = el('div', 'ach-text');
       t.appendChild(el('div', 'ach-name', a.name));
       t.appendChild(el('div', 'ach-desc', a.desc));
       var v = Math.min(achValue(a), a.targetVal);
       var bin = (a.conditionType === 'chapter_cleared' || a.conditionType === 'level_clear_id');
-      t.appendChild(el('div', 'ach-prog', got ? ('\u2714 ' + (a.roastTitle || '')) : (bin ? str('achievements.lockedHint', '') : (v + '/' + a.targetVal))));
+      t.appendChild(el('div', 'ach-prog', got ? (a.roastTitle || 'OK') : (bin ? str('achievements.lockedHint', '') : (v + '/' + a.targetVal))));
       card.appendChild(t);
       grid.appendChild(card);
     }
@@ -2224,7 +2397,10 @@ var ZG_UI = {
         var open = chapterUnlocked(i);
         var card = el('div', 'diary-card' + (open ? '' : ' locked'));
         card.appendChild(el('div', 'diary-act', st.actLabel || ''));
-        card.appendChild(el('div', 'diary-title', open ? st.title : '\uD83D\uDD12 ' + st.title));
+        var dt = el('div', 'diary-title inline-ico');
+        if (!open) dt.appendChild(svgIcon('lock', 14));
+        dt.appendChild(el('span', '', st.title));
+        card.appendChild(dt);
         if (open) {
           for (var j = 0; j < (st.introLines || []).length; j++) card.appendChild(el('p', '', st.introLines[j]));
           if (chapterAllCleared(i)) for (j = 0; j < (st.clearLines || []).length; j++) card.appendChild(el('p', 'clear-line', st.clearLines[j]));
@@ -2241,7 +2417,10 @@ var ZG_UI = {
         var found = !!save.secrets[s.id];
         var c = el('div', 'diary-card' + (found ? ' found' : ' locked'));
         c.appendChild(el('div', 'diary-act', s.code + (found ? ' \u00B7 ' + (s.rewardTitle || '') : '')));
-        c.appendChild(el('div', 'diary-title', found ? s.title : '\uD83D\uDD12 ???'));
+        var stt = el('div', 'diary-title inline-ico');
+        if (!found) stt.appendChild(svgIcon('lock', 14));
+        stt.appendChild(el('span', '', found ? s.title : '???'));
+        c.appendChild(stt);
         c.appendChild(el('p', '', found ? s.diaryEntry : fmt(str('diary.lockedDiary', '{hint}'), { hint: s.triggerHint })));
         body.appendChild(c);
       }
@@ -2321,35 +2500,55 @@ var ZG_UI = {
     return out.join('  ');
   }
 
-  function modeChipText() {
+  function renderModeChip(mc) {
+    clearNode(mc);
     var sec = Math.round(G.runClock);
-    if (G.mode === 'daily') return fmt(U.daily.hudFmt, { i: Math.min(G.daily.idx + 1, G.daily.ids.length), n: G.daily.ids.length, flips: G.daily.flips, sec: sec });
+    if (G.mode === 'daily') {
+      mc.appendChild(svgIcon('daily', 14));
+      mc.appendChild(el('span', '', fmt(U.daily.hudFmt, { i: Math.min(G.daily.idx + 1, G.daily.ids.length), n: G.daily.ids.length, flips: G.daily.flips, sec: sec })));
+      return true;
+    }
     if (G.mode === 'endless') {
-      var h = '';
-      for (var i = 0; i < 3; i++) h += i < G.endless.hearts ? '\u2764\uFE0F' : '\uD83E\uDD0D';
-      return h + ' ' + fmt(U.endless.hudFmt, { n: G.endless.streak, w: signed(G.endless.wind) });
+      for (var i = 0; i < 3; i++) mc.appendChild(svgIcon(i < G.endless.hearts ? 'heart' : 'heart_off', 13));
+      mc.appendChild(el('span', '', fmt(U.endless.hudFmt, { n: G.endless.streak, w: signed(G.endless.wind) })));
+      return true;
     }
     if (G.mode === 'duel' && G.duel) {
       var d = G.duel;
-      return fmt(U.duel.scoreFmt, { a: d.wins[0], b: d.wins[1] }) + ' \u00B7 ' + fmt(U.duel.hudFmt, { r: Math.min(d.round + 1, 3), p: duelName(d.turn), f: d.turnFlips, x: d.turnFails });
+      mc.appendChild(svgIcon(d.turn === 0 ? 'p1' : 'p2', 13));
+      mc.appendChild(el('span', '', fmt(U.duel.scoreFmt, { a: d.wins[0], b: d.wins[1] }) + ' \u00B7 ' + fmt(U.duel.hudFmt, { r: Math.min(d.round + 1, 3), p: duelName(d.turn), f: d.turnFlips, x: d.turnFails })));
+      return true;
     }
-    if (G.mode === 'champion' && G.champ) return '\uD83D\uDC51 ' + fmt(U.champ.hudFmt, { i: Math.min(G.champ.idx + 1, G.champ.ids.length), n: G.champ.ids.length, flips: G.champ.flips, goal: G.champ.info.flips });
-    if (G.mode === 'online' && G.online) return fmt(U.online.raceFmt, { i: Math.min(G.online.idx + 1, G.online.ids.length), n: G.online.ids.length, flips: G.online.flips });
-    if (G.mode === 'lab') return '\uD83E\uDDEA ' + U.modeNames.lab;
-    return '';
+    if (G.mode === 'champion' && G.champ) {
+      mc.appendChild(svgIcon('crown', 14));
+      mc.appendChild(el('span', '', fmt(U.champ.hudFmt, { i: Math.min(G.champ.idx + 1, G.champ.ids.length), n: G.champ.ids.length, flips: G.champ.flips, goal: G.champ.info.flips })));
+      return true;
+    }
+    if (G.mode === 'online' && G.online) {
+      mc.appendChild(svgIcon('duel', 14));
+      mc.appendChild(el('span', '', fmt(U.online.raceFmt, { i: Math.min(G.online.idx + 1, G.online.ids.length), n: G.online.ids.length, flips: G.online.flips })));
+      return true;
+    }
+    if (G.mode === 'lab') {
+      mc.appendChild(svgIcon('lab', 14));
+      mc.appendChild(el('span', '', U.modeNames.lab));
+      return true;
+    }
+    return false;
   }
 
   function refreshHud() {
     var lv = G.level;
     if (!lv) return;
-    $('hudLevel').textContent = fmt(U.stageFmt, { code: lv.code, name: lv.name });
+    var vw = W.innerWidth || 390;
+    var titleName = (!isDesktop && vw <= 430 && lv.shortName) ? lv.shortName : lv.name;
+    $('hudLevel').textContent = fmt(U.stageFmt, { code: lv.code, name: titleName });
     $('hudGoals').textContent = goalsLine(lv);
     $('hudAttempt').textContent = badgeText(G.levelAttempts);
     $('flipChip').textContent = fmt(U.flipsFmt, { n: G.attemptFlips, par: lv.parFlips });
     var mc = $('modeChip');
-    var t = modeChipText();
-    mc.textContent = t;
-    mc.className = 'chip mode-chip' + (t ? '' : ' hidden');
+    var shown = renderModeChip(mc);
+    mc.className = 'chip mode-chip' + (shown ? '' : ' hidden');
     var rb = $('rivalBar');
     if (G.mode === 'online' && G.online) {
       rb.className = 'rival-bar';
@@ -2412,7 +2611,19 @@ var ZG_UI = {
     if (G.mode === 'daily' && !G.victory && !G.paused) {
       G.runClock += dt;
       var sec = Math.floor(G.runClock);
-      if (sec !== lastModeSec) { lastModeSec = sec; $('modeChip').textContent = modeChipText(); }
+      if (sec !== lastModeSec) { lastModeSec = sec; renderModeChip($('modeChip')); }
+    }
+    var hr = $('holdRing');
+    var hra = $('holdRingArc');
+    if (hr && hra) {
+      var charging = !!(s.pan && s.pan.isCharging && !G.victory && G.level && (G.level.id <= 2 || (G.shortTaps || 0) >= 2));
+      if (charging) {
+        hr.className = 'hold-ring';
+        var ch = clamp(s.pan.charge || 0, 0, 1);
+        hra.setAttribute('stroke-dashoffset', (163.36 * (1 - ch)).toFixed(1));
+      } else if (hr.className.indexOf('hidden') < 0) {
+        hr.className = 'hold-ring hidden';
+      }
     }
   }
 
@@ -2425,7 +2636,7 @@ var ZG_UI = {
       if (on) btns[i].classList.add('on'); else btns[i].classList.remove('on');
       if (m === 'pantry') {
         var ico = btns[i].querySelector('.dock-ico');
-        if (ico) ico.textContent = ITEM_ICON[currentItem()] || MODE_ICON.pantry;
+        if (ico) setIcon(ico, 'item_' + currentItem(), 22);
       }
     }
   }
@@ -2448,16 +2659,20 @@ var ZG_UI = {
       (function (m) {
         var b = btn('wing-mode', '', function () { onDock(m); });
         b.setAttribute('data-mode', m);
-        b.appendChild(el('b', '', MODE_ICON[m]));
+        var ic = el('b', '');
+        ic.appendChild(svgIcon(m, 18));
+        b.appendChild(ic);
         b.appendChild(el('span', '', U.modes[m]));
         mg.appendChild(b);
       })(ml[i]);
     }
     modes.appendChild(mg);
     var hubRow = el('div', 'wing-row');
-    hubRow.appendChild(btn('btn small ghost', '\uD83C\uDFC6 ' + U.hub.trophies, function () { openAchievements(); }));
-    hubRow.appendChild(btn('btn small ghost', '\uD83D\uDCD6 ' + U.hub.diary, function () { openDiary('story'); }));
-    hubRow.appendChild(btn('btn small ghost', '\u2699\uFE0F', function () { openSettings(); }));
+    hubRow.appendChild(iconBtn('btn small ghost', 'trophy', U.hub.trophies, function () { openAchievements(); }, 16));
+    hubRow.appendChild(iconBtn('btn small ghost', 'diary', U.hub.diary, function () { openDiary('story'); }, 16));
+    var setB = iconBtn('btn small ghost', 'settings', '', function () { openSettings(); }, 18);
+    setB.setAttribute('aria-label', U.hub.settings);
+    hubRow.appendChild(setB);
     modes.appendChild(hubRow);
     w.appendChild(modes);
 
@@ -2540,7 +2755,9 @@ var ZG_UI = {
         var b = btn('qb-btn' + (currentItem() === it.id ? ' on' : '') + (open ? '' : ' locked'), '', function () { equipItem(it.id, true); });
         b.title = it.name;
         b.appendChild(el('em', 'qb-key', String(idx + 1)));
-        b.appendChild(el('b', '', ITEM_ICON[it.id] || ''));
+        var ic = el('b', '');
+        ic.appendChild(svgIcon('item_' + it.id, 19));
+        b.appendChild(ic);
         b.appendChild(el('span', 'qb-lbl', open ? ((U.qbItems && U.qbItems[it.id]) || it.shortName) : (it.unlockValue + '\u2605')));
         qb.appendChild(b);
       })(D.ITEMS[i], i);
@@ -2551,9 +2768,9 @@ var ZG_UI = {
       (function (pn) {
         var open = unlockedBy(pn) || G.mode === 'lab';
         var b = btn('qb-btn' + (currentPan() === pn.id ? ' on' : '') + (open ? '' : ' locked'), '', function () { equipPan(pn.id, true); });
-        var dot = el('b', 'pan-dot');
-        dot.style.background = PAN_COLOR[pn.id] || '#444';
-        b.appendChild(dot);
+        var ic = el('b', '');
+        ic.appendChild(svgIcon('pan_' + pn.id, 19));
+        b.appendChild(ic);
         b.appendChild(el('span', 'qb-lbl', open ? ((U.qbPans && U.qbPans[pn.id]) || pn.shortName) : (pn.unlockValue + '\u2605')));
         pb.appendChild(b);
       })(D.PANS[i]);
@@ -2632,6 +2849,11 @@ var ZG_UI = {
     $('btnMute').setAttribute('aria-label', U.aria.mute);
     $('modalClose').setAttribute('aria-label', U.aria.close);
     $('stage').setAttribute('aria-label', U.aria.stage);
+    setIcon($('btnHub'), 'menu', 20);
+    setIcon($('btnHint'), 'hint', 20);
+    setIcon($('btnReset'), 'reset', 20);
+    setIcon($('btnMute'), save.muted ? 'sound_off' : 'sound_on', 20);
+    setIcon($('modalClose'), 'close', 20);
     $('btnHub').addEventListener('click', function () { sfx('ui_tap'); openHub(); });
     $('btnHint').addEventListener('click', function () {
       sfx('ui_tap');
@@ -2661,7 +2883,7 @@ var ZG_UI = {
         var lab = b.querySelector('.dock-lbl');
         var ico = b.querySelector('.dock-ico');
         if (lab) lab.textContent = U.modes[m] || m;
-        if (ico) ico.textContent = MODE_ICON[m] || '';
+        if (ico) setIcon(ico, m === 'pantry' ? ('item_' + currentItem()) : m, 21);
         b.addEventListener('click', function () { sfx('ui_tap'); unlockAudio(); onDock(m); });
       })(dockBtns[i]);
     }
@@ -2669,7 +2891,8 @@ var ZG_UI = {
     var emotes = D.ONLINE_EMOTES || [];
     for (i = 0; i < emotes.length; i++) {
       (function (em) {
-        var b = btn('emote-btn', em.icon, function () { sendEmote(em.id); });
+        var b = btn('emote-btn has-ico', '', function () { sendEmote(em.id); });
+        b.appendChild(svgIcon(em.icon || em.id, 22));
         b.setAttribute('aria-label', em.label);
         eb.appendChild(b);
       })(emotes[i]);
@@ -2679,15 +2902,6 @@ var ZG_UI = {
   /* ======================= Main loop ======================= */
 
   function frame(t) {
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        pressEnd();
-        G.lastT = 0;
-      } else {
-        G.lastT = 0;
-      }
-    });
-    W.addEventListener('pagehide', pressEnd);
     W.requestAnimationFrame(frame);
     var dt = G.lastT ? (t - G.lastT) / 1000 : 1 / 60;
     G.lastT = t;
@@ -2709,7 +2923,7 @@ var ZG_UI = {
     }
     if (G.victory && !G.paused) {
       G.victoryT += dt;
-      if (!G.victoryShown && G.victoryT >= 1.2 && G.mode !== 'online') showVictorySheet();
+      if (!G.victoryShown && G.victoryT >= 0.65 && G.mode !== 'online') showVictorySheet();
     }
     if (renderer && G.snap) {
       uiState.cameraOverride = save.reduceMotion ? { zoom: 1, x: 240, y: 270 } : null;

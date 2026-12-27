@@ -43,7 +43,7 @@
         12
       ],
       "name": "Midnight Alley Stove",
-      "subtitle": "12 warm-up trials · Iconic Brick Slot & Reverse Ladle",
+      "subtitle": "12 viral alley trials · Duck Debut, Brick Slot & Back Ladle",
       "badge": "Alley Heat"
     },
     {
@@ -93,7 +93,7 @@
         36
       ],
       "name": "Absurd Menagerie",
-      "subtitle": "12 living targets · Deadpan Mallard & Hurricane Sneeze",
+      "subtitle": "12 living targets · Bouncy Tabby Belly & Hurricane Sneeze",
       "badge": "Wild Crowd"
     },
     {
@@ -180,9 +180,10 @@
       "chapterIndex": 0,
       "orderInChapter": 1,
       "code": "1-1",
-      "name": "Diner Plate Warm-Up",
-      "artType": "ceramic_plate",
-      "signature": false,
+      "name": "Deadpan Mallard Debut",
+      "shortName": "Duck Debut",
+      "artType": "mallard_duck",
+      "signature": true,
       "pan": {
         "x": 78,
         "y": 318
@@ -192,43 +193,72 @@
       "difficulty": 1,
       "recommendedItem": "sausage",
       "recommendedHeat": "any",
-      "facePos": null,
+      "facePos": {
+        "x": 348,
+        "y": 312,
+        "r": 40
+      },
       "colliders": [
         {
           "type": "box",
-          "x": 336,
-          "y": 362,
-          "w": 148,
+          "x": 348,
+          "y": 286,
+          "w": 108,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.62,
-          "restitution": 0.14
+          "friction": 0.76,
+          "restitution": 0.1,
+          "motion": {
+            "kind": "oscillate",
+            "ampX": 6,
+            "ampY": 6,
+            "ampAngle": 0.02,
+            "speed": 1.0,
+            "phase": 0
+          }
+        },
+        {
+          "type": "circle",
+          "x": 348,
+          "y": 320,
+          "r": 38,
+          "role": "obstacle",
+          "friction": 0.48,
+          "restitution": 0.2,
+          "motion": {
+            "kind": "oscillate",
+            "ampX": 6,
+            "ampY": 6,
+            "ampAngle": 0.02,
+            "speed": 1.0,
+            "phase": 0
+          }
         },
         {
           "type": "box",
-          "x": 336,
-          "y": 384,
-          "w": 108,
-          "h": 22,
+          "x": 358,
+          "y": 382,
+          "w": 126,
+          "h": 52,
           "angle": 0,
           "role": "obstacle",
-          "friction": 0.5,
-          "restitution": 0.12
+          "friction": 0.45,
+          "restitution": 0.18
         }
       ],
       "zones": [],
-      "trickHint": "Short hold, clean snap. Stick it in one flip for the bonus star!",
+      "trickHint": "Hold to build charge, release to flip, and crown this unbothered duck!",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
       },
-      "museumTitle": "First Sizzle at 11:04 PM (Ceramic on Grease)",
-      "chefNote": "Chef A-Qiang: Easy warm-up. Feel the wrist spring before the alley gets weird.",
+      "museumTitle": "Opening Night: Duck Reaches Nirvana",
+      "chefNote": "Chef A-Qiang: Straight to the legend. Give our calmest regular a sizzling crown.",
       "targetQuotes": {
-        "idle": "Plate is warm. Send it.",
-        "bonk": "Rimshot. Respect the porcelain.",
-        "crowned": "Clean drop. Night shift is open!"
+        "idle": "Quack. Stage one already?",
+        "bonk": "Quack! Watch the bill, pal.",
+        "crowned": "This is my hat now. Game on."
       }
     },
     {
@@ -238,93 +268,8 @@
       "chapterIndex": 0,
       "orderInChapter": 2,
       "code": "1-2",
-      "name": "Domed Aluminum Lid",
-      "artType": "pot_lid",
-      "signature": false,
-      "pan": {
-        "x": 78,
-        "y": 318
-      },
-      "gravityScale": 1.0,
-      "parFlips": 1,
-      "difficulty": 1,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "golden",
-      "facePos": null,
-      "colliders": [
-        {
-          "type": "box",
-          "x": 342,
-          "y": 314,
-          "w": 48,
-          "h": 16,
-          "angle": 0,
-          "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
-        },
-        {
-          "type": "slope",
-          "x": 268,
-          "y": 356,
-          "x2": 340,
-          "y2": 326,
-          "r": 9,
-          "w": 78.0,
-          "h": 18,
-          "angle": -0.3948,
-          "role": "target",
-          "friction": 0.46,
-          "restitution": 0.16
-        },
-        {
-          "type": "slope",
-          "x": 344,
-          "y": 326,
-          "x2": 416,
-          "y2": 356,
-          "r": 9,
-          "w": 78.0,
-          "h": 18,
-          "angle": 0.3948,
-          "role": "target",
-          "friction": 0.46,
-          "restitution": 0.16
-        },
-        {
-          "type": "box",
-          "x": 342,
-          "y": 378,
-          "w": 152,
-          "h": 26,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.15
-        }
-      ],
-      "zones": [],
-      "trickHint": "That dome is slick. Sear to golden brown for extra cling!",
-      "trickRule": {
-        "kind": "heat_golden",
-        "value": 1
-      },
-      "museumTitle": "Gravity Negotiated on Brushed Tin",
-      "chefNote": "Heirloom lid from 1998. Slippery enough to humble an overconfident flip.",
-      "targetQuotes": {
-        "idle": "Top knob is prime real estate.",
-        "bonk": "Whoops, straight down the slide!",
-        "crowned": "Locked down the lid!"
-      }
-    },
-    {
-      "id": 3,
-      "chapter": 1,
-      "chapterId": "ch1",
-      "chapterIndex": 0,
-      "orderInChapter": 3,
-      "code": "1-3",
       "name": "Good Boy Golden",
+      "shortName": "Good Boy",
       "artType": "golden_retriever",
       "signature": false,
       "pan": {
@@ -388,7 +333,7 @@
         "value": 1
       },
       "museumTitle": "Monument to Self-Control (Canine & Pork)",
-      "chefNote": "Biscuit clocks in outside the alley cart every night at 11 sharp. Zero thoughts, pure devotion.",
+      "chefNote": "Stage 2 star! Biscuit clocks in every night at 11 sharp. Zero thoughts, pure devotion.",
       "targetQuotes": {
         "idle": "Is that for me? Asking for a friend.",
         "bonk": "Oof! Right in the snoot!",
@@ -396,71 +341,14 @@
       }
     },
     {
-      "id": 4,
+      "id": 3,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 4,
-      "code": "1-4",
-      "name": "Midnight Cup Noodle Lid",
-      "artType": "instant_noodle",
-      "signature": false,
-      "pan": {
-        "x": 78,
-        "y": 320
-      },
-      "gravityScale": 1.0,
-      "parFlips": 2,
-      "difficulty": 2,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "any",
-      "facePos": null,
-      "colliders": [
-        {
-          "type": "box",
-          "x": 350,
-          "y": 294,
-          "w": 96,
-          "h": 14,
-          "angle": 0.03,
-          "role": "target",
-          "friction": 0.58,
-          "restitution": 0.24
-        },
-        {
-          "type": "box",
-          "x": 350,
-          "y": 362,
-          "w": 86,
-          "h": 118,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.18
-        }
-      ],
-      "zones": [],
-      "trickHint": "Loft it high so it drops soft. Slamming that foil lid bounces you off!",
-      "trickRule": {
-        "kind": "one_shot",
-        "value": 1
-      },
-      "museumTitle": "Three-Minute Counterweight Study",
-      "chefNote": "Instant ramen without a weighted lid is chaos. Respect the cardboard rim.",
-      "targetQuotes": {
-        "idle": "Hurry, the steam is escaping!",
-        "bonk": "You flipped the foil!",
-        "crowned": "Sealed tight. Dinner in 3 minutes."
-      }
-    },
-    {
-      "id": 5,
-      "chapter": 1,
-      "chapterId": "ch1",
-      "chapterIndex": 0,
-      "orderInChapter": 5,
-      "code": "1-5",
+      "orderInChapter": 3,
+      "code": "1-3",
       "name": "The One-Brick Slot",
+      "shortName": "Brick Slot",
       "artType": "brick_gap",
       "signature": true,
       "pan": {
@@ -503,13 +391,14 @@
       }
     },
     {
-      "id": 6,
+      "id": 4,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 6,
-      "code": "1-6",
+      "orderInChapter": 4,
+      "code": "1-4",
       "name": "Under-Pan Reverse Ladle",
+      "shortName": "Back Ladle",
       "artType": "reverse_ladle",
       "signature": true,
       "pan": {
@@ -577,13 +466,14 @@
       }
     },
     {
-      "id": 7,
+      "id": 5,
       "chapter": 1,
       "chapterId": "ch1",
       "chapterIndex": 0,
-      "orderInChapter": 7,
-      "code": "1-7",
+      "orderInChapter": 5,
+      "code": "1-5",
       "name": "Ninety-Degree Oak Stairs",
+      "shortName": "Oak Stairs",
       "artType": "wooden_stairs",
       "signature": true,
       "pan": {
@@ -668,6 +558,152 @@
       }
     },
     {
+      "id": 6,
+      "chapter": 1,
+      "chapterId": "ch1",
+      "chapterIndex": 0,
+      "orderInChapter": 6,
+      "code": "1-6",
+      "name": "Diner Plate Warm-Up",
+      "shortName": "Diner Plate",
+      "artType": "ceramic_plate",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 318
+      },
+      "gravityScale": 1.0,
+      "parFlips": 1,
+      "difficulty": 1,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "any",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 336,
+          "y": 362,
+          "w": 148,
+          "h": 18,
+          "angle": 0,
+          "role": "target",
+          "friction": 0.62,
+          "restitution": 0.14
+        },
+        {
+          "type": "box",
+          "x": 336,
+          "y": 384,
+          "w": 108,
+          "h": 22,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.5,
+          "restitution": 0.12
+        }
+      ],
+      "zones": [],
+      "trickHint": "Short hold, clean snap. Stick it in one flip for the bonus star!",
+      "trickRule": {
+        "kind": "one_shot",
+        "value": 1
+      },
+      "museumTitle": "Classic Diner Plate (Encore Study)",
+      "chefNote": "After those viral stunts, enjoy a classic porcelain plate to catch your breath.",
+      "targetQuotes": {
+        "idle": "Plate is warm. Send it.",
+        "bonk": "Rimshot. Respect the porcelain.",
+        "crowned": "Clean drop. Night shift is open!"
+      }
+    },
+    {
+      "id": 7,
+      "chapter": 1,
+      "chapterId": "ch1",
+      "chapterIndex": 0,
+      "orderInChapter": 7,
+      "code": "1-7",
+      "name": "Domed Aluminum Lid",
+      "shortName": "Alum. Lid",
+      "artType": "pot_lid",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 318
+      },
+      "gravityScale": 1.0,
+      "parFlips": 1,
+      "difficulty": 1,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "golden",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 342,
+          "y": 314,
+          "w": 48,
+          "h": 16,
+          "angle": 0,
+          "role": "target",
+          "friction": 0.66,
+          "restitution": 0.12
+        },
+        {
+          "type": "slope",
+          "x": 268,
+          "y": 356,
+          "x2": 340,
+          "y2": 326,
+          "r": 9,
+          "w": 78.0,
+          "h": 18,
+          "angle": -0.3948,
+          "role": "target",
+          "friction": 0.46,
+          "restitution": 0.16
+        },
+        {
+          "type": "slope",
+          "x": 344,
+          "y": 326,
+          "x2": 416,
+          "y2": 356,
+          "r": 9,
+          "w": 78.0,
+          "h": 18,
+          "angle": 0.3948,
+          "role": "target",
+          "friction": 0.46,
+          "restitution": 0.16
+        },
+        {
+          "type": "box",
+          "x": 342,
+          "y": 378,
+          "w": 152,
+          "h": 26,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.45,
+          "restitution": 0.15
+        }
+      ],
+      "zones": [],
+      "trickHint": "That dome is slick. Sear to golden brown for extra cling!",
+      "trickRule": {
+        "kind": "heat_golden",
+        "value": 1
+      },
+      "museumTitle": "Gravity Negotiated on Brushed Tin",
+      "chefNote": "Heirloom lid from 1998. Slippery enough to humble an overconfident flip.",
+      "targetQuotes": {
+        "idle": "Top knob is prime real estate.",
+        "bonk": "Whoops, straight down the slide!",
+        "crowned": "Locked down the lid!"
+      }
+    },
+    {
       "id": 8,
       "chapter": 1,
       "chapterId": "ch1",
@@ -675,6 +711,7 @@
       "orderInChapter": 8,
       "code": "1-8",
       "name": "Waffle Iron Grid",
+      "shortName": "Waffle Grid",
       "artType": "waffle_grid",
       "signature": false,
       "pan": {
@@ -755,6 +792,7 @@
       "orderInChapter": 9,
       "code": "1-9",
       "name": "Alley Ceiling Fan",
+      "shortName": "Ceiling Fan",
       "artType": "ceiling_fan",
       "signature": false,
       "pan": {
@@ -770,42 +808,42 @@
       "colliders": [
         {
           "type": "box",
-          "x": 342,
-          "y": 232,
-          "w": 68,
+          "x": 358,
+          "y": 224,
+          "w": 96,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
+          "friction": 0.72,
+          "restitution": 0.1
         },
         {
           "type": "box",
-          "x": 342,
-          "y": 266,
-          "w": 156,
+          "x": 262,
+          "y": 336,
+          "w": 108,
           "h": 12,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.35,
-          "restitution": 0.38,
+          "restitution": 0.36,
           "motion": {
             "kind": "rotate",
             "speed": 1.85,
-            "pivotX": 342,
-            "pivotY": 266
+            "pivotX": 262,
+            "pivotY": 336
           }
         }
       ],
       "zones": [
         {
           "type": "wind",
-          "x": 342,
-          "y": 360,
-          "w": 144,
-          "h": 190,
+          "x": 272,
+          "y": 346,
+          "w": 140,
+          "h": 160,
           "fx": 0,
-          "fy": -250,
+          "fy": -230,
           "pulsePeriod": 0
         }
       ],
@@ -830,6 +868,7 @@
       "orderInChapter": 10,
       "code": "1-10",
       "name": "Boba Cup & Slanted Straw",
+      "shortName": "Boba Straw",
       "artType": "milktea_straw",
       "signature": false,
       "pan": {
@@ -902,6 +941,7 @@
       "orderInChapter": 11,
       "code": "1-11",
       "name": "Razor-Edge Wax Envelope",
+      "shortName": "Wax Envelope",
       "artType": "wax_envelope",
       "signature": true,
       "pan": {
@@ -947,7 +987,7 @@
       "museumTitle": "Tightrope Over a Crimson Wax Seal",
       "chefNote": "A formal dismissal letter standing straight on edge. Drape dinner across its razor spine.",
       "targetQuotes": {
-        "idle": "Fourteen pixels wide. Bold choice.",
+        "idle": "Paper-thin wide. Bold choice.",
         "bonk": "Slipped straight off the paper.",
         "crowned": "Balanced on a knife-edge!"
       }
@@ -960,6 +1000,7 @@
       "orderInChapter": 12,
       "code": "1-12",
       "name": "Triple Skillet Pagoda",
+      "shortName": "Pan Pagoda",
       "artType": "pan_tower",
       "signature": false,
       "pan": {
@@ -1029,6 +1070,7 @@
       "orderInChapter": 1,
       "code": "2-1",
       "name": "Tilted Cold-Brew Mug",
+      "shortName": "Tilted Mug",
       "artType": "tilted_mug",
       "signature": false,
       "pan": {
@@ -1089,6 +1131,7 @@
       "orderInChapter": 2,
       "code": "2-2",
       "name": "Glossy Executive Scalp",
+      "shortName": "Boss Scalp",
       "artType": "bald_boss",
       "signature": false,
       "pan": {
@@ -1149,6 +1192,7 @@
       "orderInChapter": 3,
       "code": "2-3",
       "name": "Clicky Mechanical Enter Key",
+      "shortName": "Enter Key",
       "artType": "enter_key",
       "signature": false,
       "pan": {
@@ -1218,6 +1262,7 @@
       "orderInChapter": 4,
       "code": "2-4",
       "name": "Desk Cactus & Safe Rim",
+      "shortName": "Desk Cactus",
       "artType": "office_cactus",
       "signature": false,
       "pan": {
@@ -1230,17 +1275,17 @@
       "recommendedItem": "sausage",
       "recommendedHeat": "golden",
       "facePos": {
-        "x": 330,
-        "y": 286,
-        "r": 24
+        "x": 252,
+        "y": 332,
+        "r": 22
       },
       "colliders": [
         {
           "type": "box",
-          "x": 330,
-          "y": 294,
-          "w": 34,
-          "h": 86,
+          "x": 252,
+          "y": 344,
+          "w": 28,
+          "h": 62,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -1249,33 +1294,21 @@
         },
         {
           "type": "box",
-          "x": 306,
-          "y": 286,
-          "w": 20,
-          "h": 34,
-          "angle": -0.45,
-          "role": "hazard",
-          "friction": 0.4,
-          "restitution": 0.2,
-          "artType": "office_cactus"
-        },
-        {
-          "type": "box",
-          "x": 382,
-          "y": 348,
-          "w": 86,
+          "x": 368,
+          "y": 342,
+          "w": 122,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12
+          "friction": 0.74,
+          "restitution": 0.1
         },
         {
           "type": "box",
           "x": 354,
           "y": 396,
-          "w": 118,
-          "h": 76,
+          "w": 134,
+          "h": 78,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.5,
@@ -1304,6 +1337,7 @@
       "orderInChapter": 5,
       "code": "2-5",
       "name": "Time-Card Punch Slot",
+      "shortName": "Punch Slot",
       "artType": "punch_clock",
       "signature": false,
       "pan": {
@@ -1353,6 +1387,7 @@
       "orderInChapter": 6,
       "code": "2-6",
       "name": "Swinging Ceiling Projector",
+      "shortName": "Projector",
       "artType": "projector_arm",
       "signature": false,
       "pan": {
@@ -1369,8 +1404,8 @@
         {
           "type": "box",
           "x": 334,
-          "y": 212,
-          "w": 108,
+          "y": 228,
+          "w": 122,
           "h": 22,
           "angle": 0,
           "role": "target",
@@ -1378,7 +1413,7 @@
           "restitution": 0.14,
           "motion": {
             "kind": "oscillate",
-            "ampX": 48,
+            "ampX": 36,
             "ampY": 6,
             "ampAngle": 0.06,
             "speed": 1.35,
@@ -1387,8 +1422,8 @@
         },
         {
           "type": "box",
-          "x": 334,
-          "y": 150,
+          "x": 388,
+          "y": 166,
           "w": 14,
           "h": 96,
           "angle": 0,
@@ -1397,7 +1432,7 @@
           "restitution": 0.2,
           "motion": {
             "kind": "oscillate",
-            "ampX": 48,
+            "ampX": 36,
             "ampY": 6,
             "ampAngle": 0.06,
             "speed": 1.35,
@@ -1427,6 +1462,7 @@
       "orderInChapter": 7,
       "code": "2-7",
       "name": "Leaning Expense Tower",
+      "shortName": "Receipt Pile",
       "artType": "paper_stack",
       "signature": false,
       "pan": {
@@ -1485,6 +1521,7 @@
       "orderInChapter": 8,
       "code": "2-8",
       "name": "Rocking Ergonomic Chair",
+      "shortName": "Ergo Chair",
       "artType": "office_chair",
       "signature": false,
       "pan": {
@@ -1551,6 +1588,7 @@
       "orderInChapter": 9,
       "code": "2-9",
       "name": "Paper Shredder Ledge",
+      "shortName": "Shredder",
       "artType": "paper_shredder_slot",
       "signature": false,
       "pan": {
@@ -1620,6 +1658,7 @@
       "orderInChapter": 10,
       "code": "2-10",
       "name": "Whiteboard Marker Tray",
+      "shortName": "Marker Tray",
       "artType": "whiteboard_tray",
       "signature": false,
       "pan": {
@@ -1689,6 +1728,7 @@
       "orderInChapter": 11,
       "code": "2-11",
       "name": "Hollow Annual Trophy",
+      "shortName": "Empty Cup",
       "artType": "empty_trophy",
       "signature": false,
       "pan": {
@@ -1760,6 +1800,7 @@
       "orderInChapter": 12,
       "code": "2-12",
       "name": "Paper-Thin Bonus Envelope",
+      "shortName": "Bonus Mail",
       "artType": "year_end_envelope",
       "signature": false,
       "pan": {
@@ -1824,94 +1865,8 @@
       "chapterIndex": 2,
       "orderInChapter": 1,
       "code": "3-1",
-      "name": "Deadpan Mallard Duck",
-      "artType": "mallard_duck",
-      "signature": true,
-      "pan": {
-        "x": 78,
-        "y": 320
-      },
-      "gravityScale": 1.0,
-      "parFlips": 2,
-      "difficulty": 2,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "golden",
-      "facePos": {
-        "x": 348,
-        "y": 296,
-        "r": 36
-      },
-      "colliders": [
-        {
-          "type": "box",
-          "x": 348,
-          "y": 268,
-          "w": 72,
-          "h": 16,
-          "angle": 0,
-          "role": "target",
-          "friction": 0.66,
-          "restitution": 0.12,
-          "motion": {
-            "kind": "oscillate",
-            "ampX": 12,
-            "ampY": 14,
-            "ampAngle": 0.04,
-            "speed": 1.4,
-            "phase": 0
-          }
-        },
-        {
-          "type": "circle",
-          "x": 348,
-          "y": 304,
-          "r": 38,
-          "role": "obstacle",
-          "friction": 0.48,
-          "restitution": 0.2,
-          "motion": {
-            "kind": "oscillate",
-            "ampX": 12,
-            "ampY": 14,
-            "ampAngle": 0.04,
-            "speed": 1.4,
-            "phase": 0
-          }
-        },
-        {
-          "type": "box",
-          "x": 366,
-          "y": 368,
-          "w": 114,
-          "h": 52,
-          "angle": 0,
-          "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.18
-        }
-      ],
-      "zones": [],
-      "trickHint": "Gentle pond bob! Crown his emerald noggin cleanly without bonking his beak!",
-      "trickRule": {
-        "kind": "one_shot",
-        "value": 1
-      },
-      "museumTitle": "Mallard Reaching Nirvana Under Sausage",
-      "chefNote": "The viral photo that launched A-Qiang to fame. Zero panic, pure feathered stoicism.",
-      "targetQuotes": {
-        "idle": "Quack. Do your worst.",
-        "bonk": "Quack! Watch the bill, pal.",
-        "crowned": "This is my hat now. Quack."
-      }
-    },
-    {
-      "id": 26,
-      "chapter": 3,
-      "chapterId": "ch3",
-      "chapterIndex": 2,
-      "orderInChapter": 2,
-      "code": "3-2",
       "name": "Bouncy Tabby Belly",
+      "shortName": "Tabby Belly",
       "artType": "orange_cat",
       "signature": false,
       "pan": {
@@ -1971,6 +1926,65 @@
       }
     },
     {
+      "id": 26,
+      "chapter": 3,
+      "chapterId": "ch3",
+      "chapterIndex": 2,
+      "orderInChapter": 2,
+      "code": "3-2",
+      "name": "Midnight Cup Noodle Lid",
+      "shortName": "Cup Noodle",
+      "artType": "instant_noodle",
+      "signature": false,
+      "pan": {
+        "x": 78,
+        "y": 320
+      },
+      "gravityScale": 1.0,
+      "parFlips": 2,
+      "difficulty": 2,
+      "recommendedItem": "sausage",
+      "recommendedHeat": "any",
+      "facePos": null,
+      "colliders": [
+        {
+          "type": "box",
+          "x": 350,
+          "y": 294,
+          "w": 96,
+          "h": 14,
+          "angle": 0.03,
+          "role": "target",
+          "friction": 0.58,
+          "restitution": 0.24
+        },
+        {
+          "type": "box",
+          "x": 350,
+          "y": 362,
+          "w": 86,
+          "h": 118,
+          "angle": 0,
+          "role": "obstacle",
+          "friction": 0.45,
+          "restitution": 0.18
+        }
+      ],
+      "zones": [],
+      "trickHint": "Loft it high so it drops soft. Slamming that foil lid bounces you off!",
+      "trickRule": {
+        "kind": "one_shot",
+        "value": 1
+      },
+      "museumTitle": "Three-Minute Counterweight Study",
+      "chefNote": "Park picnic cup noodles need a weighted lid. Drop softly or watch the foil fly.",
+      "targetQuotes": {
+        "idle": "Hurry, the steam is escaping!",
+        "bonk": "You flipped the foil!",
+        "crowned": "Sealed tight. Dinner in 3 minutes."
+      }
+    },
+    {
       "id": 27,
       "chapter": 3,
       "chapterId": "ch3",
@@ -1978,6 +1992,7 @@
       "orderInChapter": 3,
       "code": "3-3",
       "name": "Sneezing Park Grandpa",
+      "shortName": "Grandpa Hat",
       "artType": "sneezing_grandpa",
       "signature": false,
       "pan": {
@@ -2049,6 +2064,7 @@
       "orderInChapter": 4,
       "code": "3-4",
       "name": "Yawning Hippo Cave",
+      "shortName": "Hippo Yawn",
       "artType": "yawning_hippo",
       "signature": false,
       "pan": {
@@ -2127,6 +2143,7 @@
       "orderInChapter": 5,
       "code": "3-5",
       "name": "Hanging Sloth Hammock",
+      "shortName": "Sloth Sling",
       "artType": "hanging_sloth",
       "signature": false,
       "pan": {
@@ -2146,10 +2163,10 @@
       "colliders": [
         {
           "type": "box",
-          "x": 346,
-          "y": 224,
-          "w": 168,
-          "h": 16,
+          "x": 362,
+          "y": 148,
+          "w": 132,
+          "h": 14,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.55,
@@ -2157,22 +2174,22 @@
         },
         {
           "type": "arc_bowl",
-          "x": 350,
-          "y": 294,
-          "w": 100,
-          "h": 28,
+          "x": 348,
+          "y": 318,
+          "w": 114,
+          "h": 30,
           "r": 5.5,
           "thickness": 5.5,
           "angle": 0,
           "role": "target",
-          "friction": 0.7,
+          "friction": 0.74,
           "restitution": 0.1,
           "motion": {
             "kind": "oscillate",
-            "ampX": 28,
-            "ampY": 6,
-            "ampAngle": 0.1,
-            "speed": 0.95,
+            "ampX": 22,
+            "ampY": 5,
+            "ampAngle": 0.08,
+            "speed": 0.9,
             "phase": 0
           }
         }
@@ -2199,6 +2216,7 @@
       "orderInChapter": 6,
       "code": "3-6",
       "name": "Head-Tilting Shiba Inu",
+      "shortName": "Shiba Tilt",
       "artType": "shiba_head",
       "signature": false,
       "pan": {
@@ -2267,6 +2285,7 @@
       "orderInChapter": 7,
       "code": "3-7",
       "name": "Festival Balloon Bumper",
+      "shortName": "Balloons",
       "artType": "balloon_bunch",
       "signature": false,
       "pan": {
@@ -2348,6 +2367,7 @@
       "orderInChapter": 8,
       "code": "3-8",
       "name": "Wobbly Ice-Cap Penguin",
+      "shortName": "Ice Penguin",
       "artType": "wobbly_penguin",
       "signature": false,
       "pan": {
@@ -2416,6 +2436,7 @@
       "orderInChapter": 9,
       "code": "3-9",
       "name": "Turbo Hamster Wheel",
+      "shortName": "Hamster Run",
       "artType": "hamster_wheel",
       "signature": false,
       "pan": {
@@ -2482,11 +2503,12 @@
       "orderInChapter": 10,
       "code": "3-10",
       "name": "Giraffe Ossicone Goalposts",
+      "shortName": "Giraffe Rim",
       "artType": "giraffe_horns",
       "signature": false,
       "pan": {
         "x": 74,
-        "y": 358
+        "y": 338
       },
       "gravityScale": 1.0,
       "parFlips": 2,
@@ -2494,51 +2516,51 @@
       "recommendedItem": "latiao",
       "recommendedHeat": "crispy",
       "facePos": {
-        "x": 378,
-        "y": 224,
+        "x": 350,
+        "y": 296,
         "r": 32
       },
       "colliders": [
         {
           "type": "box",
-          "x": 378,
-          "y": 196,
-          "w": 62,
-          "h": 14,
+          "x": 350,
+          "y": 266,
+          "w": 132,
+          "h": 16,
           "angle": 0,
           "role": "target",
-          "friction": 0.68,
-          "restitution": 0.1
+          "friction": 0.78,
+          "restitution": 0.08
         },
         {
           "type": "box",
-          "x": 346,
-          "y": 178,
+          "x": 262,
+          "y": 244,
           "w": 10,
           "h": 38,
-          "angle": -0.18,
+          "angle": -0.22,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.16
+          "restitution": 0.14
         },
         {
           "type": "box",
-          "x": 410,
-          "y": 178,
+          "x": 438,
+          "y": 244,
           "w": 10,
           "h": 38,
-          "angle": 0.18,
+          "angle": 0.22,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.16
+          "restitution": 0.14
         },
         {
           "type": "box",
-          "x": 384,
-          "y": 326,
-          "w": 36,
-          "h": 210,
-          "angle": 0.08,
+          "x": 350,
+          "y": 376,
+          "w": 38,
+          "h": 198,
+          "angle": 0,
           "role": "obstacle",
           "friction": 0.45,
           "restitution": 0.18
@@ -2566,6 +2588,7 @@
       "orderInChapter": 11,
       "code": "3-11",
       "name": "Beckoning Lucky Cat Paw",
+      "shortName": "Lucky Paw",
       "artType": "lucky_cat_arm",
       "signature": false,
       "pan": {
@@ -2647,6 +2670,7 @@
       "orderInChapter": 12,
       "code": "3-12",
       "name": "Park Seesaw Fulcrum",
+      "shortName": "Seesaw",
       "artType": "park_seesaw",
       "signature": false,
       "pan": {
@@ -2711,6 +2735,7 @@
       "orderInChapter": 1,
       "code": "4-1",
       "name": "Venus Marble Shoulder",
+      "shortName": "Venus Rim",
       "artType": "venus_shoulder",
       "signature": false,
       "pan": {
@@ -2787,6 +2812,7 @@
       "orderInChapter": 2,
       "code": "4-2",
       "name": "The Thinker Brow",
+      "shortName": "Thinker Brow",
       "artType": "thinker_brow",
       "signature": false,
       "pan": {
@@ -2858,6 +2884,7 @@
       "orderInChapter": 3,
       "code": "4-3",
       "name": "Mona Gilded Frame Top",
+      "shortName": "Mona Frame",
       "artType": "mona_frame_top",
       "signature": false,
       "pan": {
@@ -2899,7 +2926,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Soft high arc onto the skinny 12-pixel gold molding. Watch her eyes follow you!",
+      "trickHint": "Soft high arc onto the skinny razor-thin gold molding. Watch her eyes follow you!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -2920,6 +2947,7 @@
       "orderInChapter": 4,
       "code": "4-4",
       "name": "Roman Pillar Slot",
+      "shortName": "Pillar Gap",
       "artType": "roman_pillar_gap",
       "signature": false,
       "pan": {
@@ -2969,6 +2997,7 @@
       "orderInChapter": 5,
       "code": "4-5",
       "name": "Swinging Crystal Chandelier",
+      "shortName": "Chandelier",
       "artType": "swinging_chandelier",
       "signature": false,
       "pan": {
@@ -3043,6 +3072,7 @@
       "orderInChapter": 6,
       "code": "4-6",
       "name": "Antique Brass Scale",
+      "shortName": "Brass Scale",
       "artType": "antique_scale",
       "signature": false,
       "pan": {
@@ -3140,6 +3170,7 @@
       "orderInChapter": 7,
       "code": "4-7",
       "name": "Carved Cello Scroll",
+      "shortName": "Cello Scroll",
       "artType": "cello_scroll",
       "signature": false,
       "pan": {
@@ -3224,6 +3255,7 @@
       "orderInChapter": 8,
       "code": "4-8",
       "name": "Velvet Royal Crown",
+      "shortName": "Royal Crown",
       "artType": "royal_crown",
       "signature": false,
       "pan": {
@@ -3284,6 +3316,7 @@
       "orderInChapter": 9,
       "code": "4-9",
       "name": "Tempered Glass Rim",
+      "shortName": "Glass Edge",
       "artType": "glass_case_edge",
       "signature": false,
       "pan": {
@@ -3332,12 +3365,12 @@
         }
       ],
       "zones": [],
-      "trickHint": "Clear the front glass wall and drape softly onto the razor-thin 12px back edge!",
+      "trickHint": "Clear the front glass wall and drape softly onto the razor-thin razor-thin back edge!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
       },
-      "museumTitle": "Twelve Pixels of Tempered Nerve",
+      "museumTitle": "Razor-Thin of Tempered Nerve",
       "chefNote": "An empty display case waiting for its masterpiece. Balance on the back rim to complete it.",
       "targetQuotes": {
         "idle": "Back glass rim only!",
@@ -3353,6 +3386,7 @@
       "orderInChapter": 10,
       "code": "4-10",
       "name": "Giant Hourglass Waist",
+      "shortName": "Hourglass",
       "artType": "hourglass_waist",
       "signature": false,
       "pan": {
@@ -3369,66 +3403,66 @@
         {
           "type": "box",
           "x": 356,
-          "y": 310,
-          "w": 48,
+          "y": 326,
+          "w": 92,
           "h": 16,
           "angle": 0,
           "role": "target",
-          "friction": 0.68,
+          "friction": 0.74,
           "restitution": 0.1
         },
         {
           "type": "slope",
-          "x": 306,
-          "y": 232,
-          "x2": 354,
-          "y2": 294,
-          "r": 9,
-          "w": 78.4,
-          "h": 18,
-          "angle": 0.912,
-          "role": "obstacle",
-          "friction": 0.32,
-          "restitution": 0.22
-        },
-        {
-          "type": "slope",
-          "x": 406,
-          "y": 232,
-          "x2": 358,
-          "y2": 294,
-          "r": 9,
-          "w": 78.4,
-          "h": 18,
-          "angle": 2.2296,
-          "role": "obstacle",
-          "friction": 0.32,
-          "restitution": 0.22
-        },
-        {
-          "type": "slope",
-          "x": 354,
-          "y": 326,
+          "x": 264,
+          "y": 226,
           "x2": 306,
-          "y2": 392,
-          "r": 9,
-          "w": 81.6,
-          "h": 18,
-          "angle": 2.1996,
+          "y2": 286,
+          "r": 8,
+          "w": 73.2,
+          "h": 16,
+          "angle": 0.9601,
+          "role": "obstacle",
+          "friction": 0.34,
+          "restitution": 0.18
+        },
+        {
+          "type": "slope",
+          "x": 448,
+          "y": 226,
+          "x2": 406,
+          "y2": 286,
+          "r": 8,
+          "w": 73.2,
+          "h": 16,
+          "angle": 2.1815,
+          "role": "obstacle",
+          "friction": 0.34,
+          "restitution": 0.18
+        },
+        {
+          "type": "slope",
+          "x": 308,
+          "y": 342,
+          "x2": 268,
+          "y2": 406,
+          "r": 8,
+          "w": 75.5,
+          "h": 16,
+          "angle": 2.1294,
           "role": "obstacle",
           "friction": 0.38,
           "restitution": 0.2
         },
         {
           "type": "slope",
-          "x": 358,
-          "y": 326,
-          "x2": 406,
-          "y2": 392,
-          "r": 9,
-          "w": 81.6,
-          "h": 18,
-          "angle": 0.942,
+          "x": 404,
+          "y": 342,
+          "x2": 444,
+          "y2": 406,
+          "r": 8,
+          "w": 75.5,
+          "h": 16,
+          "angle": 1.0122,
           "role": "obstacle",
           "friction": 0.38,
           "restitution": 0.2
@@ -3456,6 +3490,7 @@
       "orderInChapter": 11,
       "code": "4-11",
       "name": "Brass Gramophone Horn",
+      "shortName": "Gramophone",
       "artType": "gramophone_horn",
       "signature": false,
       "pan": {
@@ -3516,6 +3551,7 @@
       "orderInChapter": 12,
       "code": "4-12",
       "name": "Louvre Golden Centerpiece",
+      "shortName": "Gold Plate",
       "artType": "michelin_gold_plate",
       "signature": true,
       "pan": {
@@ -3612,6 +3648,7 @@
       "orderInChapter": 1,
       "code": "5-1",
       "name": "Station Grab Handrail",
+      "shortName": "Grab Rail",
       "artType": "station_handrail",
       "signature": false,
       "pan": {
@@ -3681,6 +3718,7 @@
       "orderInChapter": 2,
       "code": "5-2",
       "name": "Lunar Crater Bowl",
+      "shortName": "Moon Crater",
       "artType": "moon_crater_rim",
       "signature": false,
       "pan": {
@@ -3741,6 +3779,7 @@
       "orderInChapter": 3,
       "code": "5-3",
       "name": "Rotating Airlock Hatch",
+      "shortName": "Airlock",
       "artType": "rotating_airlock",
       "signature": false,
       "pan": {
@@ -3805,6 +3844,7 @@
       "orderInChapter": 4,
       "code": "5-4",
       "name": "Curious Alien Antennae",
+      "shortName": "Alien Head",
       "artType": "alien_antenna",
       "signature": false,
       "pan": {
@@ -3881,6 +3921,7 @@
       "orderInChapter": 5,
       "code": "5-5",
       "name": "Solar Array Micro-Slot",
+      "shortName": "Solar Slot",
       "artType": "solar_panel_slot",
       "signature": false,
       "pan": {
@@ -3930,6 +3971,7 @@
       "orderInChapter": 6,
       "code": "5-6",
       "name": "Bouncy Asteroid Pad",
+      "shortName": "Space Rock",
       "artType": "bouncy_asteroids",
       "signature": false,
       "pan": {
@@ -3998,6 +4040,7 @@
       "orderInChapter": 7,
       "code": "5-7",
       "name": "Gravity Slingshot Curve",
+      "shortName": "Slingshot",
       "artType": "orbit_curve",
       "signature": false,
       "pan": {
@@ -4062,6 +4105,7 @@
       "orderInChapter": 8,
       "code": "5-8",
       "name": "Saturn Ring Gap",
+      "shortName": "Saturn Ring",
       "artType": "saturn_ring_gap",
       "signature": false,
       "pan": {
@@ -4126,6 +4170,7 @@
       "orderInChapter": 9,
       "code": "5-9",
       "name": "Mars Rover Camera Mast",
+      "shortName": "Rover Mast",
       "artType": "rover_mast",
       "signature": false,
       "pan": {
@@ -4178,7 +4223,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Drop a soft orbital lob onto the rover tall camera head without tipping past!",
+      "trickHint": "Drop a soft orbital lob onto the rover's tall camera head without tipping past!",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -4199,6 +4244,7 @@
       "orderInChapter": 10,
       "code": "5-10",
       "name": "Rocket Stabilizer Fin",
+      "shortName": "Rocket Fin",
       "artType": "rocket_fin",
       "signature": false,
       "pan": {
@@ -4282,6 +4328,7 @@
       "orderInChapter": 11,
       "code": "5-11",
       "name": "Orbital Astronaut Helmet",
+      "shortName": "Helmet Visor",
       "artType": "astronaut_helmet",
       "signature": false,
       "pan": {
@@ -4339,6 +4386,7 @@
       "orderInChapter": 12,
       "code": "5-12",
       "name": "Galaxy Zero-Gap Star Gate",
+      "shortName": "Star Gate",
       "artType": "galaxy_zero_gap_gate",
       "signature": true,
       "pan": {
@@ -4384,7 +4432,7 @@
           "power": 120
         }
       ],
-      "trickHint": "Grand Finale! Curve gently around the star core and spear the 38px Zero-Gap Gate!",
+      "trickHint": "Grand Finale! Curve gently around the star core and spear the one-finger Zero-Gap Gate!",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -4405,6 +4453,7 @@
       "orderInChapter": 1,
       "code": "Ω-1",
       "name": "Double Brick Needle",
+      "shortName": "2x Brick Gap",
       "artType": "double_brick_gap",
       "signature": false,
       "pan": {
@@ -4448,7 +4497,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Thread the front masonry window AND spear the tight 36px rear brick slot! Crispy mandatory!",
+      "trickHint": "Thread the front masonry window AND spear the tight snug rear brick slot! Crispy mandatory!",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -4469,6 +4518,7 @@
       "orderInChapter": 2,
       "code": "Ω-2",
       "name": "Gale-Force Headwind Stairs",
+      "shortName": "Wind Stairs",
       "artType": "headwind_stairs",
       "signature": false,
       "pan": {
@@ -4560,6 +4610,7 @@
       "orderInChapter": 3,
       "code": "Ω-3",
       "name": "Double-Bank Reverse Ladle",
+      "shortName": "2x Ladle",
       "artType": "twin_reverse_ladle",
       "signature": false,
       "pan": {
@@ -4632,6 +4683,7 @@
       "orderInChapter": 4,
       "code": "Ω-4",
       "name": "Drifting Razor Envelope",
+      "shortName": "Drift Mail",
       "artType": "moving_razor_envelope",
       "signature": false,
       "pan": {
@@ -4665,7 +4717,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Twelve pixels wide and skating horizontally! Catch it at the turnaround pause with a tender drape!",
+      "trickHint": "Razor-thin wide and skating horizontally! Catch it at the turnaround pause with a tender drape!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -4673,7 +4725,7 @@
       "museumTitle": "The Most Evasive Piece of Mail Alive",
       "chefNote": "This trial pushed A-Qiang to attempt 4.9999. Wait for the turnaround slowdown.",
       "targetQuotes": {
-        "idle": "Twelve pixels wide and moving!",
+        "idle": "Razor-thin wide and moving!",
         "bonk": "Missed by a paper cut!",
         "crowned": "Read the drift like a psychic!"
       }
@@ -4686,6 +4738,7 @@
       "orderInChapter": 5,
       "code": "Ω-5",
       "name": "Trampoline Wall-Hop",
+      "shortName": "Wall Hop",
       "artType": "bouncy_asteroids",
       "signature": false,
       "pan": {
@@ -4786,6 +4839,7 @@
       "orderInChapter": 6,
       "code": "Ω-6",
       "name": "Cactus Needle Canyon",
+      "shortName": "Spike Gap",
       "artType": "office_cactus",
       "signature": false,
       "pan": {
@@ -4798,17 +4852,17 @@
       "recommendedItem": "sausage",
       "recommendedHeat": "golden",
       "facePos": {
-        "x": 286,
-        "y": 306,
-        "r": 22
+        "x": 250,
+        "y": 312,
+        "r": 20
       },
       "colliders": [
         {
           "type": "box",
-          "x": 286,
-          "y": 314,
-          "w": 30,
-          "h": 96,
+          "x": 250,
+          "y": 326,
+          "w": 26,
+          "h": 82,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -4817,10 +4871,10 @@
         },
         {
           "type": "box",
-          "x": 426,
-          "y": 314,
-          "w": 30,
-          "h": 96,
+          "x": 460,
+          "y": 326,
+          "w": 26,
+          "h": 82,
           "angle": 0,
           "role": "hazard",
           "friction": 0.4,
@@ -4831,11 +4885,11 @@
           "type": "box",
           "x": 356,
           "y": 344,
-          "w": 72,
-          "h": 16,
+          "w": 118,
+          "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.7,
+          "friction": 0.76,
           "restitution": 0.08,
           "artType": "ceramic_plate"
         }
@@ -4862,6 +4916,7 @@
       "orderInChapter": 7,
       "code": "Ω-7",
       "name": "Twin-Turbine Exhaust Duct",
+      "shortName": "Dual Fans",
       "artType": "ceiling_fan",
       "signature": false,
       "pan": {
@@ -4957,6 +5012,7 @@
       "orderInChapter": 8,
       "code": "Ω-8",
       "name": "Nano-Waxed Executive Dome",
+      "shortName": "Waxed Dome",
       "artType": "bald_boss",
       "signature": false,
       "pan": {
@@ -5014,6 +5070,7 @@
       "orderInChapter": 9,
       "code": "Ω-9",
       "name": "Orbiting Shredder Ring",
+      "shortName": "Blade Ring",
       "artType": "paper_shredder_slot",
       "signature": false,
       "pan": {
@@ -5096,6 +5153,7 @@
       "orderInChapter": 10,
       "code": "Ω-10",
       "name": "Zero-G Eye of the Needle",
+      "shortName": "Zero-G Slot",
       "artType": "solar_panel_slot",
       "signature": false,
       "pan": {
@@ -5132,13 +5190,13 @@
           "power": 185
         }
       ],
-      "trickHint": "A lower gravity well tugs your arc down! Aim slightly high, crispy-straight, into a 34px slot!",
+      "trickHint": "A lower gravity well tugs your arc down! Aim slightly high, crispy-straight, into a hairline slot!",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
       },
-      "museumTitle": "Threading a 34-Pixel Orbital Needle",
-      "chefNote": "Only nine pixels wider than the sausage itself. Clear this and apply to NASA.",
+      "museumTitle": "Threading a Hairline Orbital Needle",
+      "chefNote": "Barely wider than the sausage itself. Clear this and apply to NASA.",
       "targetQuotes": {
         "idle": "34 pixels of clearance. Breathe.",
         "bonk": "Pulled one millimeter low!",
@@ -5153,6 +5211,7 @@
       "orderInChapter": 11,
       "code": "Ω-11",
       "name": "Seesaw Mallard Encore",
+      "shortName": "Seesaw Duck",
       "artType": "mallard_duck",
       "signature": false,
       "pan": {
@@ -5249,6 +5308,7 @@
       "orderInChapter": 12,
       "code": "Ω-12",
       "name": "Sanctum of Zero Tolerance",
+      "shortName": "Final Sanctum",
       "artType": "hell_brick_gap",
       "signature": true,
       "pan": {
@@ -5328,7 +5388,7 @@
           "angle": -0.22
         }
       ],
-      "trickHint": "Pulsing headwind, sliding gate, and a 34px razor slot! Fry crispy and thread the ultimate needle!",
+      "trickHint": "Pulsing headwind, sliding gate, and a hairline razor slot! Fry crispy and thread the ultimate needle!",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -5377,7 +5437,7 @@
       "badge": "Ultra Drape",
       "unlockDesc": "Unlock at 8 Stars",
       "physicsTag": "Max flex · Zero bounce · Hugs razor edges",
-      "lore": "So gloriously floppy it drapes over a 12-pixel envelope like a warm blanket."
+      "lore": "So gloriously floppy it drapes over a razor-thin envelope like a warm blanket."
     },
     {
       "id": "mochi",
@@ -5430,7 +5490,7 @@
       "shortName": "Chili Strip",
       "badge": "Long Reach",
       "unlockDesc": "Unlock at 44 Stars",
-      "physicsTag": "148px extra span · Bridges wide gaps easily",
+      "physicsTag": "Extra-long span · Bridges wide gaps easily",
       "lore": "Glistening chili-oil ribbon that stretches across twin horns and narrow ledges with ease."
     },
     {
@@ -5546,7 +5606,7 @@
     {
       "id": "ach_first_clear",
       "name": "First Sizzle",
-      "desc": "Clear your very first level",
+      "desc": "Clear Stage 1 Deadpan Mallard Debut",
       "badgeIcon": "star",
       "conditionType": "levels_cleared",
       "targetVal": 1,
@@ -5645,28 +5705,28 @@
     {
       "id": "ach_brick_master",
       "name": "Master Mason",
-      "desc": "Thread the iconic Level 5 Brick Slot",
+      "desc": "Thread the Stage 3 One-Brick Slot",
       "badgeIcon": "brick",
       "conditionType": "level_clear_id",
-      "targetVal": 5,
+      "targetVal": 3,
       "roastTitle": "Brick Whisperer"
     },
     {
       "id": "ach_reverse_genius",
       "name": "Plot Twist Chef",
-      "desc": "Conquer the Level 6 Under-Pan Ladle",
+      "desc": "Conquer the Stage 4 Under-Pan Ladle",
       "badgeIcon": "spoon",
       "conditionType": "level_clear_id",
-      "targetVal": 6,
+      "targetVal": 4,
       "roastTitle": "Reverse Genius"
     },
     {
       "id": "ach_stairs_brake",
       "name": "Stairway Brakes",
-      "desc": "Stop cleanly on Level 7 Oak Stairs",
+      "desc": "Stop cleanly on Stage 5 Oak Stairs",
       "badgeIcon": "stairs",
       "conditionType": "level_clear_id",
-      "targetVal": 7,
+      "targetVal": 5,
       "roastTitle": "Anti-Lock Wrist"
     },
     {
@@ -5681,10 +5741,10 @@
     {
       "id": "ach_duck_crowned",
       "name": "Crowned the Duck",
-      "desc": "Land squarely on Level 25 Mallard Duck",
+      "desc": "Land squarely on Stage 1 Mallard Duck",
       "badgeIcon": "duck",
       "conditionType": "level_clear_id",
-      "targetVal": 25,
+      "targetVal": 1,
       "roastTitle": "Viral Photographer"
     },
     {
@@ -5756,7 +5816,7 @@
       "desc": "Push the denial counter past 4.99 attempts",
       "badgeIcon": "clock",
       "conditionType": "max_attempts_single",
-      "targetVal": 12,
+      "targetVal": 14,
       "roastTitle": "Decimal Denialist"
     },
     {
@@ -5908,7 +5968,7 @@
       ],
       "clearLines": [
         "A stranger snaps a photo of the crowned mallard and breaks the internet overnight.",
-        "By dinner, a gilded invitation from a rogue museum curator slides under A-Qiang door."
+        "By dinner, a gilded invitation from a rogue museum curator slides under A-Qiang's door."
       ]
     },
     {
@@ -5945,7 +6005,7 @@
       "actLabel": "Bonus Act · Forbidden Archive",
       "title": "Twelve Cursed Blueprints",
       "introLines": [
-        "Hidden beneath the kitchen floor sit twelve unhinged blueprints scribbled during A-Qiang most sleep-deprived week.",
+        "Hidden beneath the kitchen floor sit twelve unhinged blueprints scribbled during A-Qiang's most sleep-deprived week.",
         "No cozy grace margins here. Only pure millimeter pride."
       ],
       "clearLines": [
@@ -5968,16 +6028,16 @@
       "code": "LOG-02",
       "triggerType": "bonk_duck_5",
       "title": "The Mallard Secret",
-      "triggerHint": "Bonk the Level 25 Mallard 5 times before crowning it",
+      "triggerHint": "Bonk the Stage 1 Mallard 5 times before crowning it",
       "diaryEntry": "Night 42: That duck remembers me. The evening I got fired, he waddled over and dropped half a baguette by my shoe. Today he wears the crown.",
       "rewardTitle": "Duck Confidant"
     },
     {
       "id": "sec_reverse_genius",
       "code": "LOG-03",
-      "triggerType": "clear_6_oneshot",
+      "triggerType": "clear_4_oneshot",
       "title": "The Art of Stepping Back",
-      "triggerHint": "Clear Level 6 Reverse Ladle in a single attempt",
+      "triggerHint": "Clear Stage 4 Reverse Ladle in a single attempt",
       "diaryEntry": "Night 63: Sometimes charging forward hits a wall. Tilt back half an inch and the right wooden spoon has been waiting underneath all along.",
       "rewardTitle": "Backslide Sage"
     },
@@ -6093,7 +6153,7 @@
       "The sausage is mildly dizzy, yet proud of you."
     ],
     "C": [
-      "Counter hit 4.99 tries, yet stubborness conquered gravity!",
+      "Counter hit 4.99 tries, yet stubbornness conquered gravity!",
       "Awarded three honorary stars for pure emotional grit.",
       "Gravity fought hard. Your refusal to quit fought harder."
     ]
@@ -6105,9 +6165,9 @@
       "stamp": "DISH DUTY x3 DAYS"
     },
     {
-      "id": "coffee",
-      "label": "Iced Americano Run",
-      "stamp": "ICED COFFEE RUN"
+      "id": "massage",
+      "label": "5-Min Shoulder Rub + Praise",
+      "stamp": "CHEF PRAISE & RUB"
     },
     {
       "id": "praise",
@@ -6143,32 +6203,32 @@
   "ONLINE_EMOTES": [
     {
       "id": "sizzle",
-      "icon": "🔥",
+      "icon": "flame",
       "label": "Easy!"
     },
     {
       "id": "sweat",
-      "icon": "💦",
+      "icon": "sweat",
       "label": "Shaky?"
     },
     {
       "id": "duck",
-      "icon": "🦆",
+      "icon": "duck",
       "label": "Quack?"
     },
     {
       "id": "caliper",
-      "icon": "📏",
+      "icon": "ruler",
       "label": "0.1mm!"
     },
     {
       "id": "clap",
-      "icon": "👏",
+      "icon": "clap",
       "label": "Clean!"
     },
     {
       "id": "charcoal",
-      "icon": "💨",
+      "icon": "wind",
       "label": "Burnt!"
     }
   ],
@@ -6183,7 +6243,7 @@
   "STRINGS": {
     "appTitle": "Sausage Zero Tolerance",
     "appShort": "Zero-Gap Sausage",
-    "tagline": "Hold to Cock · Release to Whip · Millimeter Precision",
+    "tagline": "Hold to Charge · Release to Whip · Millimeter Precision",
     "versionLabel": "Version",
     "menu": {
       "playBtn": "Fire Up Skillet",
@@ -6266,7 +6326,7 @@
       "rematchBtn": "Run It Back"
     },
     "collection": {
-      "title": "A-Qiang Pantry · Items & Skillets",
+      "title": "A-Qiang's Pantry · Items & Skillets",
       "itemsTab": "8 Playable Items",
       "pansTab": "4 Signature Pans",
       "equipped": "Equipped",
@@ -6283,7 +6343,7 @@
       "lockedHint": "Locked · Keep flipping to uncover"
     },
     "diary": {
-      "title": "A-Qiang Story & 6 Hidden Iceberg Logs",
+      "title": "A-Qiang's Story & 6 Hidden Iceberg Logs",
       "storyTab": "5-Act Story",
       "icebergTab": "6 Secret Logs",
       "lockedDiary": "Undiscovered · Clue: {hint}"
@@ -6311,7 +6371,7 @@
       "currentBadge": "Installed v{ver}"
     },
     "tutorials": [
-      "Hold anywhere to cock the skillet down, then release to whip your sausage skyward!",
+      "Hold anywhere to charge the skillet down, then release to whip your sausage skyward!",
       "Watch the heat! Tender drapes thin edges, Golden grips slick domes, Crispy spears brick gaps!",
       "Spotted a target under the handle? Tap gently to slide backward off the pan heel!"
     ],

@@ -481,22 +481,7 @@
     ctx.fillStyle = 'rgba(255,234,195,0.22)';
     ctx.fillRect(left, 56, right - left, 2.5);
 
-    /* Subtle warm kitchen hanging pendant lamp silhouette top-center */
-    ctx.strokeStyle = 'rgba(72,42,24,0.45)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(270, top);
-    ctx.lineTo(270, 26);
-    ctx.stroke();
-    ctx.fillStyle = '#3E2315';
-    ctx.beginPath();
-    ctx.moveTo(240, 42);
-    ctx.quadraticCurveTo(270, 18, 300, 42);
-    ctx.closePath();
-    ctx.fill();
-    drawGlowHalo(ctx, 270, 48, 170, 'rgba(255,226,156,0.34)', 'rgba(255,190,104,0.10)', false);
-
-    /* Desktop wide studio wings: wooden kitchen shelves, copper pots, warm alley window */
+    /* Desktop wide studio wings: wooden kitchen shelves, 2.5D copper pans, warm alley window */
     if (isDesktop && left < -40) {
       drawKitchenWingProps(ctx, left, -16, true);
       drawKitchenWingProps(ctx, WORLD_W + 16, right, false);
@@ -529,23 +514,107 @@
         ctx.fillStyle = 'rgba(255,255,255,0.26)';
         ctx.fillRect(jx + 3, sy - 30, 4, 24);
       }
-      /* Hanging rail + copper saucepan */
-      ctx.fillStyle = '#3C261A';
-      ctx.fillRect(x0 + 18, 250, w - 34, 5);
-      ctx.strokeStyle = '#C97A42';
-      ctx.lineWidth = 4;
+      /* Brushed wrought-iron hanging utensil rail with brass wall brackets & S-hooks */
+      var railY = 250;
+      ctx.fillStyle = '#2B1B12';
+      roundRectPath(ctx, x0 + 16, railY, w - 30, 6, 3);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,225,180,0.26)';
+      ctx.fillRect(x0 + 18, railY + 1, w - 34, 1.5);
+      /* Wall mounting brass collars */
+      ctx.fillStyle = '#D9A84C';
+      roundRectPath(ctx, x0 + 20, railY - 3, 7, 12, 2);
+      ctx.fill();
+      roundRectPath(ctx, x1 - 24, railY - 3, 7, 12, 2);
+      ctx.fill();
+
+      /* 2.5D Hammered Rose-Gold Copper Skillet hanging on brass S-hook */
+      var panCx = (w > 110) ? (cx - 18) : cx;
+      var panCy = 320;
+      var panR = Math.min(28, w * 0.24);
+      /* Soft cast shadow on kitchen wall */
+      drawSoftShadow(ctx, panCx + 4, panCy + 6, panR * 1.05, panR * 1.05, 0.24);
+      /* Brass S-hook */
+      ctx.strokeStyle = '#E5B85C';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(cx, 255);
-      ctx.lineTo(cx, 286);
+      ctx.arc(panCx, railY + 7, 4.5, PI * 0.8, TAU * 0.95);
       ctx.stroke();
-      ctx.fillStyle = '#B86532';
-      ctx.beginPath();
-      ctx.arc(cx, 312, 26, 0, TAU);
+      /* Riveted brass skillet handle with hanging eyelet */
+      var hGrad = ctx.createLinearGradient(panCx - 4, railY + 10, panCx + 4, panCy - panR + 4);
+      hGrad.addColorStop(0, '#FFE494');
+      hGrad.addColorStop(0.5, '#C98E32');
+      hGrad.addColorStop(1, '#7D4E16');
+      ctx.fillStyle = hGrad;
+      ctx.strokeStyle = '#2D160A';
+      ctx.lineWidth = 1.8;
+      roundRectPath(ctx, panCx - 4, railY + 11, 8, (panCy - panR) - (railY + 8), 3);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255,222,175,0.34)';
+      ctx.stroke();
+      ctx.fillStyle = '#E6B985';
       ctx.beginPath();
-      ctx.arc(cx - 7, 305, 11, 0, TAU);
+      ctx.arc(panCx, railY + 16, 2.1, 0, TAU);
       ctx.fill();
+      /* Outer 2.5D beveled copper rim */
+      var outerCop = ctx.createRadialGradient(panCx - panR * 0.35, panCy - panR * 0.35, 3, panCx, panCy, panR * 1.15);
+      outerCop.addColorStop(0, '#FFD2A6');
+      outerCop.addColorStop(0.45, '#D4763E');
+      outerCop.addColorStop(0.85, '#9C441E');
+      outerCop.addColorStop(1, '#5C220D');
+      ctx.fillStyle = outerCop;
+      ctx.strokeStyle = '#2B1309';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(panCx, panCy, panR, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      /* Recessed inner copper bowl shadow + metallic sheen */
+      var innerCop = ctx.createRadialGradient(panCx + panR * 0.22, panCy + panR * 0.25, 2, panCx, panCy, panR * 0.82);
+      innerCop.addColorStop(0, '#E38B52');
+      innerCop.addColorStop(0.65, '#A84E24');
+      innerCop.addColorStop(1, '#662810');
+      ctx.fillStyle = innerCop;
+      ctx.beginPath();
+      ctx.arc(panCx, panCy, panR * 0.78, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,232,196,0.48)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(panCx, panCy, panR * 0.86, PI * 1.05, PI * 1.65);
+      ctx.stroke();
+      /* Specular copper glint */
+      ctx.fillStyle = 'rgba(255,246,225,0.42)';
+      ctx.beginPath();
+      ctx.ellipse(panCx - panR * 0.28, panCy - panR * 0.28, panR * 0.26, panR * 0.14, -0.65, 0, TAU);
+      ctx.fill();
+      /* Two tiny handle rivets on pan rim */
+      ctx.fillStyle = '#F2C96B';
+      ctx.beginPath();
+      ctx.arc(panCx - 3, panCy - panR + 4, 1.8, 0, TAU);
+      ctx.arc(panCx + 3, panCy - panR + 4, 1.8, 0, TAU);
+      ctx.fill();
+
+      /* Companion hanging brass soup ladle when wing is wide enough */
+      if (w > 110) {
+        var lx = cx + 28;
+        ctx.strokeStyle = '#E5B85C';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(lx, railY + 6);
+        ctx.lineTo(lx, 312);
+        ctx.stroke();
+        var lGrad = ctx.createRadialGradient(lx - 4, 318, 2, lx, 322, 13);
+        lGrad.addColorStop(0, '#FFF0B0');
+        lGrad.addColorStop(0.6, '#CFA042');
+        lGrad.addColorStop(1, '#7D5416');
+        ctx.fillStyle = lGrad;
+        ctx.strokeStyle = '#2B160A';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(lx, 322, 12, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
     } else {
       /* Right wing: late-night warm alley kitchen window + soft bokeh lanterns */
       var wx = x0 + 18;
@@ -758,20 +827,138 @@
     }
 
     if (isDesktop && left < -45) {
-      /* Ornate framed culinary art paintings in desktop wings */
-      drawMiniGalleryFrame(ctx, left + 22, 132, Math.min(96, (-left) - 42), 124);
-      drawMiniGalleryFrame(ctx, WORLD_W + 24, 132, Math.min(96, (right - WORLD_W) - 42), 124);
+      /* Ornate framed culinary gallery masterpieces in desktop wings */
+      drawMiniGalleryFrame(ctx, left + 22, 132, Math.min(102, (-left) - 40), 130, 0);
+      drawMiniGalleryFrame(ctx, WORLD_W + 22, 132, Math.min(102, (right - WORLD_W) - 40), 130, 1);
     }
   }
 
-  function drawMiniGalleryFrame(ctx, x, y, w, h) {
-    if (w < 38) return;
-    ctx.fillStyle = '#C99C44';
+  function drawMiniGalleryFrame(ctx, x, y, w, h, variant) {
+    if (w < 42) return;
+    /* Cast gallery wall shadow */
+    drawSoftShadow(ctx, x + w * 0.5 + 3, y + h + 5, w * 0.48, 7, 0.34);
+    /* Double-beveled baroque gilded frame */
+    var fg = ctx.createLinearGradient(x, y, x + w, y + h);
+    fg.addColorStop(0, '#FFF1AA');
+    fg.addColorStop(0.35, '#D9A63C');
+    fg.addColorStop(0.75, '#9E6E1A');
+    fg.addColorStop(1, '#5E3D0B');
+    ctx.fillStyle = fg;
+    ctx.strokeStyle = '#2E1A06';
+    ctx.lineWidth = 2.2;
     roundRectPath(ctx, x, y, w, h, 4);
     ctx.fill();
-    ctx.fillStyle = '#2B181E';
-    ctx.fillRect(x + 8, y + 8, w - 16, h - 16);
-    drawGlowHalo(ctx, x + w * 0.5, y + h * 0.45, w * 0.4, 'rgba(255,212,132,0.35)', 'rgba(180,100,50,0.08)', false);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,248,210,0.68)';
+    ctx.lineWidth = 1.4;
+    roundRectPath(ctx, x + 4.5, y + 4.5, w - 9, h - 9, 2);
+    ctx.stroke();
+
+    var ix = x + 9;
+    var iy = y + 9;
+    var iw = w - 18;
+    var ih = h - 18;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ix, iy, iw, ih);
+    ctx.clip();
+
+    if (variant === 0) {
+      /* Miniature Sausage Mona Lisa: Tuscany twilight sky + veiled Renaissance silhouette + golden sausage crown */
+      var sky = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+      sky.addColorStop(0, '#627E7A');
+      sky.addColorStop(0.55, '#4A4935');
+      sky.addColorStop(1, '#221812');
+      ctx.fillStyle = sky;
+      ctx.fillRect(ix, iy, iw, ih);
+      /* Distant rolling hills */
+      ctx.fillStyle = '#3B4A3A';
+      ctx.beginPath();
+      ctx.moveTo(ix, iy + ih * 0.66);
+      ctx.quadraticCurveTo(ix + iw * 0.5, iy + ih * 0.50, ix + iw, iy + ih * 0.68);
+      ctx.lineTo(ix + iw, iy + ih);
+      ctx.lineTo(ix, iy + ih);
+      ctx.closePath();
+      ctx.fill();
+      /* Veiled portrait silhouette */
+      var mx = ix + iw * 0.5;
+      ctx.fillStyle = '#1E1410';
+      ctx.beginPath();
+      ctx.moveTo(mx - iw * 0.34, iy + ih);
+      ctx.bezierCurveTo(mx - iw * 0.32, iy + ih * 0.38, mx - iw * 0.22, iy + ih * 0.24, mx, iy + ih * 0.24);
+      ctx.bezierCurveTo(mx + iw * 0.22, iy + ih * 0.24, mx + iw * 0.32, iy + ih * 0.38, mx + iw * 0.34, iy + ih);
+      ctx.closePath();
+      ctx.fill();
+      /* Renaissance portrait face */
+      ctx.fillStyle = '#E8C49A';
+      ctx.beginPath();
+      ctx.ellipse(mx, iy + ih * 0.44, iw * 0.16, ih * 0.14, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#2B1810';
+      ctx.beginPath();
+      ctx.arc(mx - iw * 0.06, iy + ih * 0.42, 1.8, 0, TAU);
+      ctx.arc(mx + iw * 0.06, iy + ih * 0.42, 1.8, 0, TAU);
+      ctx.fill();
+      /* Miniature grilled sausage resting serenely atop Mona's head! */
+      ctx.strokeStyle = '#3B180C';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(mx - iw * 0.24, iy + ih * 0.23);
+      ctx.quadraticCurveTo(mx, iy + ih * 0.18, mx + iw * 0.24, iy + ih * 0.23);
+      ctx.stroke();
+      ctx.strokeStyle = '#D96432';
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+    } else {
+      /* Miniature Crowned Mallard & Golden Charger Still-Life */
+      var bg2 = ctx.createRadialGradient(ix + iw * 0.5, iy + ih * 0.4, 4, ix + iw * 0.5, iy + ih * 0.5, iw * 0.85);
+      bg2.addColorStop(0, '#592832');
+      bg2.addColorStop(1, '#1C0A0F');
+      ctx.fillStyle = bg2;
+      ctx.fillRect(ix, iy, iw, ih);
+      var dx = ix + iw * 0.5;
+      /* Gilded charger plate pedestal */
+      ctx.fillStyle = '#DFB048';
+      ctx.beginPath();
+      ctx.ellipse(dx, iy + ih * 0.80, iw * 0.34, 7, 0, 0, TAU);
+      ctx.fill();
+      /* Miniature emerald Mallard bust */
+      ctx.fillStyle = '#7E4226';
+      ctx.beginPath();
+      ctx.ellipse(dx, iy + ih * 0.72, iw * 0.24, ih * 0.11, 0, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#FAF5EC';
+      ctx.fillRect(dx - iw * 0.13, iy + ih * 0.60, iw * 0.26, 4);
+      ctx.fillStyle = '#1B8564';
+      ctx.beginPath();
+      ctx.arc(dx, iy + ih * 0.47, iw * 0.19, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = '#F7C638';
+      ctx.beginPath();
+      ctx.ellipse(dx - iw * 0.22, iy + ih * 0.48, iw * 0.12, 4.5, 0, 0, TAU);
+      ctx.fill();
+      /* Miniature golden sausage balanced on duck head */
+      ctx.strokeStyle = '#3B180C';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(dx - iw * 0.24, iy + ih * 0.27);
+      ctx.quadraticCurveTo(dx, iy + ih * 0.31, dx + iw * 0.24, iy + ih * 0.27);
+      ctx.stroke();
+      ctx.strokeStyle = '#E07234';
+      ctx.lineWidth = 5.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* Miniature museum brass title placard mounted cleanly under frame */
+    ctx.fillStyle = '#D4A542';
+    ctx.strokeStyle = '#3B2408';
+    ctx.lineWidth = 1.2;
+    roundRectPath(ctx, x + w * 0.26, y + h + 6, w * 0.48, 10, 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   function drawCh5Backdrop(ctx, left, right, top, bot, isDesktop) {
@@ -1116,8 +1303,8 @@
       return;
     }
 
-    /* Bespoke natural bases/pedestals for supporting obstacle boxes beneath living characters */
-    if (!art && role === 'obstacle' && type === 'box' && drawLivingSupportBase(ctx, col, levelArtType, time)) {
+    /* Bespoke natural bases/pedestals & museum shields for supporting obstacle boxes */
+    if (!art && role === 'obstacle' && type === 'box' && drawLivingSupportBase(ctx, col, levelArtType, time, hint.chapter)) {
       ctx.restore();
       return;
     }
@@ -1127,7 +1314,7 @@
     ctx.restore();
   }
 
-  function drawLivingSupportBase(ctx, col, levelArtType, time) {
+  function drawLivingSupportBase(ctx, col, levelArtType, time, chapter) {
     var w = col.w || 100;
     var h = col.h || 40;
     if (levelArtType === 'mallard_duck') {
@@ -1135,7 +1322,6 @@
       var baseY = h * 0.42;
       var rip = Math.sin(time * 2.6) * 3;
       drawSoftShadow(ctx, -4, baseY + 10, w * 0.62, 10, 0.24);
-      /* Shimmering pond water ellipse */
       var wg = ctx.createRadialGradient(0, baseY + 4, 8, 0, baseY + 4, w * 0.72);
       wg.addColorStop(0, 'rgba(92,188,182,0.52)');
       wg.addColorStop(0.65, 'rgba(56,144,148,0.34)');
@@ -1144,13 +1330,11 @@
       ctx.beginPath();
       ctx.ellipse(-6, baseY + 4, w * 0.72 + rip, 15, 0, 0, TAU);
       ctx.fill();
-      /* Crisp concentric sunlit water ripple rings */
       ctx.strokeStyle = 'rgba(235,252,248,0.52)';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.ellipse(-6, baseY + 4, w * 0.56 + rip * 0.7, 9.5, 0, 0.1 * PI, 0.9 * PI);
       ctx.stroke();
-      /* Floating green lily pad peeking gracefully beside the duck */
       ctx.fillStyle = '#4B9452';
       ctx.strokeStyle = '#1E3F22';
       ctx.lineWidth = 2.0;
@@ -1163,7 +1347,6 @@
       return true;
     }
     if (levelArtType === 'hell_duck_seesaw') {
-      /* Sleek charred-oak & burnished brass precision seesaw plank */
       var sw = Math.max(w, 120);
       var sh = Math.min(h, 16);
       var sg = ctx.createLinearGradient(0, -sh * 0.5, 0, sh * 0.5);
@@ -1184,7 +1367,6 @@
       return true;
     }
     if (levelArtType === 'bald_boss') {
-      /* Carved walnut executive office desk with brushed brass nameplate */
       drawSoftShadow(ctx, 0, h * 0.5 + 6, w * 0.54, 8, 0.30);
       var dg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
       dg.addColorStop(0, '#9E6B42');
@@ -1196,12 +1378,10 @@
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
       ctx.fill();
       ctx.stroke();
-      /* Top walnut desk overhang lip */
       ctx.fillStyle = '#B87E4E';
       roundRectPath(ctx, -w * 0.54, -h * 0.5 - 3, w * 1.08, 10, 3);
       ctx.fill();
       ctx.stroke();
-      /* Brushed brass desk nameplate */
       var npw = Math.min(54, w * 0.52);
       var npg = ctx.createLinearGradient(-npw * 0.5, 0, npw * 0.5, 0);
       npg.addColorStop(0, '#F5D680');
@@ -1215,41 +1395,101 @@
       ctx.stroke();
       return true;
     }
-    if (levelArtType === 'thinker_brow' || levelArtType === 'venus_shoulder') {
-      /* Fluted neoclassical gallery marble plinth pedestal with brass plaque */
-      drawSoftShadow(ctx, 0, h * 0.5 + 6, w * 0.54, 8, 0.32);
+    /* Chapter 4 Rogue Louvre Patrol Shields (ornate riveted brass-and-crimson-velvet museum shields!) */
+    if (chapter === 4 && w <= 36 && h <= 36) {
+      drawSoftShadow(ctx, 0, h * 0.5 + 4, w * 0.52, 5, 0.30);
+      var bg = ctx.createLinearGradient(-w * 0.5, -h * 0.5, w * 0.5, h * 0.5);
+      bg.addColorStop(0, '#FFF1AA');
+      bg.addColorStop(0.45, '#D9A53A');
+      bg.addColorStop(1, '#7D5312');
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = '#331D05';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 7);
+      ctx.fill();
+      ctx.stroke();
+      /* Burgundy tufted velvet inset */
+      ctx.fillStyle = '#7A1A28';
+      roundRectPath(ctx, -w * 0.34, -h * 0.34, w * 0.68, h * 0.68, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#F5D57A';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      /* Embossed golden diamond crest & 4 corner rivets */
+      ctx.fillStyle = '#FFE488';
+      ctx.beginPath();
+      ctx.moveTo(0, -5);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-5, 0);
+      ctx.closePath();
+      ctx.fill();
+      var rv = Math.max(3, w * 0.38);
+      ctx.fillStyle = '#4A2B08';
+      ctx.beginPath();
+      ctx.arc(-rv, -rv, 1.5, 0, TAU);
+      ctx.arc(rv, -rv, 1.5, 0, TAU);
+      ctx.arc(-rv, rv, 1.5, 0, TAU);
+      ctx.arc(rv, rv, 1.5, 0, TAU);
+      ctx.fill();
+      return true;
+    }
+    /* Classical fluted Corinthian marble column pedestal with stepped base moldings (Ch4 Louvre pedestals) */
+    if (levelArtType === 'thinker_brow' || levelArtType === 'venus_shoulder' ||
+        (chapter === 4 && h >= 40 && w >= 42)) {
+      drawSoftShadow(ctx, 0, h * 0.5 + 6, w * 0.62, 9, 0.34);
       var mg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
-      mg.addColorStop(0, '#BDB3A1');
-      mg.addColorStop(0.32, '#F6F1E7');
-      mg.addColorStop(0.75, '#DCD3C3');
-      mg.addColorStop(1, '#9E9484');
+      mg.addColorStop(0, '#B5AA97');
+      mg.addColorStop(0.28, '#FAF5EC');
+      mg.addColorStop(0.72, '#DCD3C3');
+      mg.addColorStop(1, '#948A79');
       ctx.fillStyle = mg;
       ctx.strokeStyle = '#3A2E24';
       ctx.lineWidth = 2.4;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
+      roundRectPath(ctx, -w * 0.48, -h * 0.5, w * 0.96, h, 3);
       ctx.fill();
       ctx.stroke();
-      /* Capital slab */
-      roundRectPath(ctx, -w * 0.56, -h * 0.5 - 4, w * 1.12, 9, 2);
+      /* Sculpted stepped classical capital slab & neck molding */
+      roundRectPath(ctx, -w * 0.58, -h * 0.5 - 5, w * 1.16, 10, 2);
       ctx.fill();
       ctx.stroke();
-      /* Fluted grooves */
-      ctx.strokeStyle = 'rgba(110,98,82,0.28)';
-      ctx.lineWidth = 1.6;
+      roundRectPath(ctx, -w * 0.52, -h * 0.5 + 5, w * 1.04, 5, 2);
+      ctx.fill();
+      ctx.stroke();
+      /* Stepped plinth base moldings at bottom */
+      roundRectPath(ctx, -w * 0.54, h * 0.5 - 12, w * 1.08, 6, 2);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, -w * 0.60, h * 0.5 - 6, w * 1.20, 9, 2);
+      ctx.fill();
+      ctx.stroke();
+      /* Deep fluted Corinthian column channels */
+      ctx.strokeStyle = 'rgba(104,92,76,0.34)';
+      ctx.lineWidth = 2.0;
       for (var fl = 1; fl <= 4; fl++) {
-        var fx = -w * 0.5 + (w / 5) * fl;
+        var fx = -w * 0.46 + (w * 0.92 / 5) * fl;
         ctx.beginPath();
-        ctx.moveTo(fx, -h * 0.5 + 8);
-        ctx.lineTo(fx, h * 0.5 - 4);
+        ctx.moveTo(fx, -h * 0.5 + 13);
+        ctx.lineTo(fx, h * 0.5 - 15);
         ctx.stroke();
       }
-      /* Brass gallery plaque */
-      ctx.fillStyle = '#E0B14A';
-      roundRectPath(ctx, -w * 0.26, -5, w * 0.52, 12, 2);
+      /* Riveted brushed-brass gallery plaque */
+      var bpW = Math.min(w * 0.62, 50);
+      var bpG = ctx.createLinearGradient(-bpW * 0.5, -8, bpW * 0.5, 8);
+      bpG.addColorStop(0, '#F7DD8F');
+      bpG.addColorStop(0.5, '#D9A53A');
+      bpG.addColorStop(1, '#8C5F15');
+      ctx.fillStyle = bpG;
+      roundRectPath(ctx, -bpW * 0.5, -8, bpW, 16, 2.5);
       ctx.fill();
       ctx.strokeStyle = '#3B2408';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
+      ctx.fillStyle = '#4A2B08';
+      ctx.beginPath();
+      ctx.arc(-bpW * 0.40, 0, 1.4, 0, TAU);
+      ctx.arc(bpW * 0.40, 0, 1.4, 0, TAU);
+      ctx.fill();
       return true;
     }
     return false;
@@ -2085,15 +2325,25 @@
     ctx.moveTo(rw * 0.36, rh + 29);
     ctx.quadraticCurveTo(rw * 0.64, rh + 28, rw * 0.88, rh + 22);
     ctx.stroke();
-    /* Scalloped chestnut chest feather texture */
-    ctx.strokeStyle = 'rgba(255,212,175,0.22)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(-rw * 0.42, rh + 24, 10, 0.2 * PI, 0.85 * PI);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(-rw * 0.24, rh + 32, 10, 0.2 * PI, 0.85 * PI);
-    ctx.stroke();
+    /* Layered scalloped chestnut breast feathers (hand-painted overlapping rows) */
+    ctx.strokeStyle = 'rgba(255,216,178,0.28)';
+    ctx.lineWidth = 1.7;
+    var fRows = [
+      [-rw * 0.58, rh + 19], [-rw * 0.36, rh + 22], [-rw * 0.14, rh + 24],
+      [-rw * 0.46, rh + 31], [-rw * 0.22, rh + 34], [0, rh + 36]
+    ];
+    for (var fr = 0; fr < fRows.length; fr++) {
+      ctx.beginPath();
+      ctx.arc(fRows[fr][0], fRows[fr][1], 9, 0.18 * PI, 0.86 * PI);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(58,24,10,0.22)';
+    ctx.lineWidth = 1.4;
+    for (var fr2 = 0; fr2 < fRows.length; fr2++) {
+      ctx.beginPath();
+      ctx.arc(fRows[fr2][0], fRows[fr2][1] + 2, 9, 0.22 * PI, 0.82 * PI);
+      ctx.stroke();
+    }
     ctx.restore();
 
     /* Organic S-curved emerald neck & sculpted curved white collar ring */
@@ -4905,7 +5155,7 @@
 
   /* ---------------- Stovetop Halo, 4 Detailed Pans, Charge Arc & Chopsticks ---------------- */
 
-  function drawStoveAndPan(ctx, pan, heat, time, panIdOverride, burnWarning) {
+  function drawStoveAndPan(ctx, pan, heat, time, panIdOverride, burnWarning, gravityScale) {
     var px = (pan && pan.x !== undefined) ? pan.x : ((pan && pan.pivotX !== undefined) ? pan.pivotX : DEFAULT_PAN_X);
     var py = (pan && pan.y !== undefined) ? pan.y : ((pan && pan.pivotY !== undefined) ? pan.pivotY : DEFAULT_PAN_Y);
     var ang = (pan && pan.angle !== undefined) ? pan.angle : 0;
@@ -4913,37 +5163,92 @@
     var panId = panIdOverride || (pan && pan.profile && pan.profile.id) || (pan && (pan.id || pan.type)) || 'iron';
     var charge = clamp((pan && (pan.charge !== undefined ? pan.charge : pan.power)) || 0, 0, 1);
     var glowStrength = clamp((pan && pan.glow !== undefined ? pan.glow : 0.35) + (heat || 0) * 0.65, 0.25, 1.0);
+    var grav = (gravityScale && gravityScale > 0) ? gravityScale : 1.0;
 
-    /* Glowing stovetop burner halo right beneath pan bowl */
-    var burnerX = px + 68;
-    var burnerY = py + 28;
-    var pulse = 0.88 + 0.12 * Math.sin(time * (burnWarning ? 18 : 7.5));
+    /* Grounded Cast-Iron Stove Burner Grate + Multi-Ring Soft Stovetop Underglow */
+    var burnerX = px + 70;
+    var burnerY = py + 31;
+    var pulse = 0.90 + 0.10 * Math.sin(time * (burnWarning ? 18 : 7.5));
+
+    /* Soft grounded base contact shadow beneath stove grate */
+    drawSoftShadow(ctx, burnerX, burnerY + 7, 56, 13, 0.34);
+
+    /* Multi-ring warm radiant stovetop underglow */
     if (panId === 'maglev') {
-      drawGlowHalo(ctx, burnerX, burnerY, 64 * pulse, 'rgba(92,226,255,' + (0.42 * glowStrength).toFixed(3) + ')', 'rgba(54,132,255,0.08)', true);
+      drawGlowHalo(ctx, burnerX, burnerY, 70 * pulse, 'rgba(92,226,255,' + (0.44 * glowStrength).toFixed(3) + ')', 'rgba(46,126,255,0.08)', true);
+      drawGlowHalo(ctx, burnerX, burnerY + 2, 36 * pulse, 'rgba(190,248,255,' + (0.50 * glowStrength).toFixed(3) + ')', 'rgba(80,210,255,0.08)', true);
     } else if (burnWarning) {
-      drawGlowHalo(ctx, burnerX, burnerY, 80 * pulse, 'rgba(255,68,28,0.68)', 'rgba(255,40,12,0.16)', true);
+      drawGlowHalo(ctx, burnerX, burnerY, 84 * pulse, 'rgba(255,68,28,0.68)', 'rgba(255,36,12,0.16)', true);
+      drawGlowHalo(ctx, burnerX, burnerY + 2, 42 * pulse, 'rgba(255,198,92,0.58)', 'rgba(255,80,24,0.14)', true);
     } else {
-      drawGlowHalo(ctx, burnerX, burnerY, 68 * pulse, 'rgba(255,134,48,' + (0.48 * glowStrength).toFixed(3) + ')', 'rgba(255,74,24,0.10)', true);
+      drawGlowHalo(ctx, burnerX, burnerY, 74 * pulse, 'rgba(255,134,46,' + (0.46 * glowStrength).toFixed(3) + ')', 'rgba(255,68,20,0.09)', true);
+      drawGlowHalo(ctx, burnerX, burnerY + 2, 38 * pulse, 'rgba(255,214,116,' + (0.42 * glowStrength).toFixed(3) + ')', 'rgba(255,120,38,0.10)', true);
     }
 
-    /* Subtle burner grate ring */
+    /* Grounded Cast-Iron Spider Burner Grate (solid matte charcoal rings + 6 beveled prongs) */
     ctx.save();
-    ctx.strokeStyle = panId === 'maglev' ? 'rgba(110,224,255,0.45)' : 'rgba(255,148,68,0.42)';
-    ctx.lineWidth = 3;
+    ctx.translate(burnerX, burnerY + 4);
+    /* Outer heavy cast-iron drip pan base */
+    ctx.fillStyle = (panId === 'maglev') ? '#1D2940' : '#251D1A';
+    ctx.strokeStyle = '#120D0B';
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.ellipse(burnerX, burnerY + 6, 46, 9, 0, 0, TAU);
+    ctx.ellipse(0, 2, 50, 11.5, 0, 0, TAU);
+    ctx.fill();
     ctx.stroke();
+
+    /* Inner glowing gas/ember flame ring */
+    ctx.fillStyle = (panId === 'maglev')
+      ? 'rgba(110,234,255,' + (0.42 + 0.30 * glowStrength).toFixed(3) + ')'
+      : 'rgba(255,138,44,' + (0.38 + 0.38 * glowStrength).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.ellipse(0, 0.5, 32, 6.8, 0, 0, TAU);
+    ctx.fill();
+
+    /* Center cast-iron burner cap */
+    ctx.fillStyle = '#332C2A';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 3.8, 0, 0, TAU);
+    ctx.fill();
+    ctx.strokeStyle = '#161110';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    /* 6 Grounded Radial Cast-Iron Grate Prongs supporting the skillet */
+    ctx.strokeStyle = '#1B1615';
+    ctx.lineWidth = 4.2;
+    ctx.lineCap = 'round';
+    for (var gi = 0; gi < 6; gi++) {
+      var ga = (gi / 6) * TAU + 0.25;
+      var ix = Math.cos(ga) * 14;
+      var iy = Math.sin(ga) * 3.4;
+      var ox = Math.cos(ga) * 48;
+      var oy = Math.sin(ga) * 10.5;
+      ctx.beginPath();
+      ctx.moveTo(ix, iy - 1);
+      ctx.lineTo(ox, oy + 1);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,214,172,0.22)';
+    ctx.lineWidth = 1.2;
+    for (var gi2 = 0; gi2 < 6; gi2++) {
+      var ga2 = (gi2 / 6) * TAU + 0.25;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ga2) * 16, Math.sin(ga2) * 3.8 - 2);
+      ctx.lineTo(Math.cos(ga2) * 44, Math.sin(ga2) * 9.5);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    /* Visual Spring-Cocking Power Arc when holding/charging! */
+    /* Hold-Charge Power Arc + 65-75% Ballistic Flight Trajectory Preview Dots */
     if (charge > 0.03) {
       ctx.save();
       ctx.translate(px, py);
       var arcR = len + 18;
       var startA = 0.22;
       var sweep = charge * 1.15;
-      ctx.strokeStyle = 'rgba(42,20,10,0.28)';
-      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(42,20,10,0.26)';
+      ctx.lineWidth = 6.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(0, 0, arcR, startA - 1.15, startA);
@@ -4954,14 +5259,44 @@
       cg.addColorStop(0.5, '#FFB833');
       cg.addColorStop(1, '#FFE680');
       ctx.strokeStyle = cg;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4.6;
       ctx.beginPath();
       ctx.arc(0, 0, arcR, startA - sweep, startA);
       ctx.stroke();
 
-      /* Glowing indicator tip */
       var tipA = startA - sweep;
       drawGlowHalo(ctx, Math.cos(tipA) * arcR, Math.sin(tipA) * arcR, 12, 'rgba(255,232,140,0.85)', 'rgba(255,120,40,0.12)', true);
+      ctx.restore();
+
+      /* Tapering ballistic trajectory preview (~70% of expected arc so players read launch force intuitively) */
+      var boost = (pan && pan.profile && pan.profile.launchBoost) ? pan.profile.launchBoost : 1.0;
+      var launchX = px + 68;
+      var launchY = py - 14;
+      var vx0 = (168 + charge * 250) * boost;
+      var vy0 = -(310 + charge * 395) * boost;
+      var gAcc = 960 * grav;
+      var totalPreviewT = clamp(((-vy0) / gAcc) * 1.38, 0.34, 1.08);
+      var dotCount = 13;
+      ctx.save();
+      for (var di = 1; di <= dotCount; di++) {
+        var frac = di / dotCount;
+        var dtStep = frac * totalPreviewT;
+        var bx = launchX + vx0 * dtStep;
+        var by = launchY + vy0 * dtStep + 0.5 * gAcc * dtStep * dtStep;
+        if (bx > WORLD_W + 24 || by > WORLD_H + 10) break;
+        var alpha = (1 - frac * 0.78) * clamp(charge * 2.4, 0.25, 0.92);
+        var rad = lerp(4.6, 1.8, frac);
+        ctx.fillStyle = 'rgba(42,18,8,' + (alpha * 0.55).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(bx, by + 1, rad + 1.2, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = mixRgb([255, 240, 176], [255, 134, 48], clamp(charge * 0.7 + frac * 0.3, 0, 1));
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(bx, by, rad, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       ctx.restore();
     }
 
@@ -6073,12 +6408,52 @@
     cone.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = cone;
     ctx.beginPath();
-    ctx.moveTo(spotTargetX - 42, -30);
-    ctx.lineTo(spotTargetX + 42, -30);
+    ctx.moveTo(spotTargetX - 38, 36);
+    ctx.lineTo(spotTargetX + 38, 36);
     ctx.lineTo(spotTargetX + 148, WORLD_H);
     ctx.lineTo(spotTargetX - 148, WORLD_H);
     ctx.closePath();
     ctx.fill();
+
+    /* Ch1 Pendant Lamp Fixture anchored live at spotTargetX (fades out cleanly during Victory Ceremony / Posters!) */
+    var liveWinProg = (uiState && uiState.victoryProgress !== undefined)
+      ? uiState.victoryProgress
+      : (this.victoryActive ? clamp(this.victoryTimer / 1.15, 0, 1) : 0);
+    if (this.chapter === 1 && !(uiState && (uiState.hideCeilingLamp || uiState.hidePanAndChopsticks)) && liveWinProg < 0.92) {
+      var lampAlpha = clamp(1 - liveWinProg * 1.4, 0, 1);
+      var lampTop = (vp.visibleWorldRect && vp.visibleWorldRect.top !== undefined) ? (vp.visibleWorldRect.top - 10) : -280;
+      ctx.save();
+      ctx.globalAlpha = lampAlpha;
+      ctx.strokeStyle = '#3B2214';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(spotTargetX, lampTop);
+      ctx.lineTo(spotTargetX, 24);
+      ctx.stroke();
+      /* Warm glowing bulb tucked under brass-trimmed matte-espresso dome shade */
+      drawGlowHalo(ctx, spotTargetX, 42, 62, 'rgba(255,234,168,0.44)', 'rgba(255,190,104,0.08)', true);
+      ctx.fillStyle = '#FFF5D0';
+      ctx.beginPath();
+      ctx.arc(spotTargetX, 42, 7.5, 0, TAU);
+      ctx.fill();
+      var shadeG = ctx.createLinearGradient(spotTargetX - 34, 22, spotTargetX + 34, 42);
+      shadeG.addColorStop(0, '#5E3924');
+      shadeG.addColorStop(0.5, '#3D2215');
+      shadeG.addColorStop(1, '#24130B');
+      ctx.fillStyle = shadeG;
+      ctx.strokeStyle = '#1C0E08';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(spotTargetX - 34, 42);
+      ctx.quadraticCurveTo(spotTargetX, 16, spotTargetX + 34, 42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#E0AF4B';
+      roundRectPath(ctx, spotTargetX - 7, 19, 14, 7, 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     for (var mi = 0; mi < this.motes.length; mi++) {
       var mt = this.motes[mi];
@@ -6137,7 +6512,8 @@
         var isTopPad = (faceColliderIdx >= 0 && ci !== faceColliderIdx && col.role === 'target' && col.type === 'box' && (col.h || 24) <= 24);
         drawColliderProp(ctx, col, artType, this.time, this.emotion, this._lastItemCenter, isPrimary, {
           isFaceCollider: isFaceCol,
-          isTopPadForFace: isTopPad
+          isTopPadForFace: isTopPad,
+          chapter: this.chapter
         });
       }
     }
@@ -6156,8 +6532,11 @@
       drawGreaseMarks(ctx, snapshot.greaseMarks);
     }
 
-    /* 7. Stovetop Heat Halo + 4 Detailed Pans + Charge Arc */
-    drawStoveAndPan(ctx, pan, heat, this.time, snapshot && snapshot.panId, snapshot && snapshot.burnWarning);
+    /* 7. Stovetop Heat Halo + Grounded Cast-Iron Grate + 4 Detailed Pans + Trajectory Arc */
+    var hidePan = !!(uiState && uiState.hidePanAndChopsticks);
+    if (!hidePan) {
+      drawStoveAndPan(ctx, pan, heat, this.time, snapshot && snapshot.panId, snapshot && snapshot.burnWarning, levelDef && levelDef.gravityScale);
+    }
 
     /* 8. Mouth-Watering Soft-Body Item (All 8 Items + Real-Time Heat) */
     var itemHidden = !!(snapshot && (snapshot.isDead || snapshot.isBurnt || snapshot.state === 'burnt' || snapshot.state === 'respawning'));
@@ -6166,18 +6545,20 @@
     }
 
     /* 9. Animated Wooden Chopsticks on Drop / Respawn */
-    if (snapshot && snapshot.chopsticks) {
-      if (snapshot.chopsticks.visible !== false) {
-        drawWoodenChopsticks(ctx, snapshot.chopsticks.x, snapshot.chopsticks.y, snapshot.chopsticks.open || 0, snapshot.chopsticks.alpha !== undefined ? snapshot.chopsticks.alpha : 1);
+    if (!hidePan) {
+      if (snapshot && snapshot.chopsticks) {
+        if (snapshot.chopsticks.visible !== false) {
+          drawWoodenChopsticks(ctx, snapshot.chopsticks.x, snapshot.chopsticks.y, snapshot.chopsticks.open || 0, snapshot.chopsticks.alpha !== undefined ? snapshot.chopsticks.alpha : 1);
+        }
+      } else if (this.chopsticks.active) {
+        var cp = 1 - (this.chopsticks.timer / this.chopsticks.duration);
+        var dropX = (pan.x !== undefined ? pan.x : DEFAULT_PAN_X) + 64;
+        var dropY = (pan.y !== undefined ? pan.y : DEFAULT_PAN_Y) - 118;
+        var openAmt = clamp((cp - 0.18) * 2.2, 0, 1);
+        var riseY = (cp > 0.55) ? ((cp - 0.55) / 0.45) * 95 : 0;
+        var cAlpha = (cp > 0.6) ? (1 - (cp - 0.6) / 0.4) : 1;
+        drawWoodenChopsticks(ctx, dropX, dropY - riseY, openAmt, cAlpha);
       }
-    } else if (this.chopsticks.active) {
-      var cp = 1 - (this.chopsticks.timer / this.chopsticks.duration);
-      var dropX = (pan.x !== undefined ? pan.x : DEFAULT_PAN_X) + 64;
-      var dropY = (pan.y !== undefined ? pan.y : DEFAULT_PAN_Y) - 118;
-      var openAmt = clamp((cp - 0.18) * 2.2, 0, 1);
-      var riseY = (cp > 0.55) ? ((cp - 0.55) / 0.45) * 95 : 0;
-      var cAlpha = (cp > 0.6) ? (1 - (cp - 0.6) / 0.4) : 1;
-      drawWoodenChopsticks(ctx, dropX, dropY - riseY, openAmt, cAlpha);
     }
 
     /* 10. Settle Progress Precision Lock Ring */
@@ -6391,29 +6772,47 @@
     ctx.clip();
 
     var nodes = extractNodes(snapshot);
+    var pCols = (snapshot && snapshot.colliders) || (m.levelDef && m.levelDef.colliders) || [];
     var focusX = WORLD_W * 0.5;
     var focusY = WORLD_H * 0.5;
+    var tgtX = null;
+    var tgtY = null;
+    for (var ti = 0; ti < pCols.length; ti++) {
+      if (pCols[ti] && pCols[ti].role === 'target') {
+        tgtX = pCols[ti].x || 330;
+        tgtY = pCols[ti].y || 300;
+        break;
+      }
+    }
     if (nodes && nodes.length) {
       var midN = nodes[Math.floor(nodes.length * 0.5)];
-      focusX = clamp(midN.x, 125, WORLD_W - 125);
-      focusY = clamp(midN.y, 125, WORLD_H - 125);
+      if (tgtX !== null && Math.abs(midN.x - tgtX) < 160) {
+        focusX = clamp(midN.x * 0.6 + tgtX * 0.4, 90, WORLD_W - 70);
+        focusY = clamp(midN.y * 0.55 + tgtY * 0.45, 95, WORLD_H - 95);
+      } else {
+        focusX = clamp(midN.x, 90, WORLD_W - 70);
+        focusY = clamp(midN.y, 95, WORLD_H - 95);
+      }
+    } else if (tgtX !== null) {
+      focusX = clamp(tgtX, 90, WORLD_W - 70);
+      focusY = clamp(tgtY, 95, WORLD_H - 95);
     }
 
-    var sceneVp = computeViewport(winW, winH, {}, isLandscape);
-    /* Rebase viewport offsets into poster coordinates */
+    /* Rebase viewport offsets into poster window coordinates */
+    var pScale = Math.max(winW / WORLD_W, winH / WORLD_H) * 1.04;
     var posterVp = {
       canvasW: winW,
       canvasH: winH,
       dpr: 1,
-      scale: Math.max(winW / WORLD_W, winH / WORLD_H) * 1.02,
-      offsetX: winX + (winW - WORLD_W * Math.max(winW / WORLD_W, winH / WORLD_H) * 1.02) * 0.5,
-      offsetY: winY + (winH - WORLD_H * Math.max(winW / WORLD_W, winH / WORLD_H) * 1.02) * 0.5,
+      scale: pScale,
+      offsetX: winX + (winW - WORLD_W * pScale) * 0.5,
+      offsetY: winY + (winH - WORLD_H * pScale) * 0.5,
       worldW: WORLD_W,
       worldH: WORLD_H,
       isDesktop: false,
       safeTop: 0,
       safeBottom: 0,
-      visibleWorldRect: { left: -120, right: WORLD_W + 120, top: -120, bottom: WORLD_H + 120 }
+      visibleWorldRect: { left: -160, right: WORLD_W + 160, top: -160, bottom: WORLD_H + 160 }
     };
 
     var savedWin = this.victoryActive;
@@ -6421,28 +6820,34 @@
     var savedCx = this.camX;
     var savedCy = this.camY;
     this.victoryActive = false;
-    this.camZoom = 1.32;
+    this.camZoom = 1.44;
     this.camX = focusX;
     this.camY = focusY;
-    this._drawSceneToContext(ctx, posterVp, snapshot, m.levelDef || {}, { lang: lang, victoryProgress: 0 }, true);
+    this._drawSceneToContext(ctx, posterVp, snapshot, m.levelDef || {}, {
+      lang: lang,
+      victoryProgress: 0,
+      hidePanAndChopsticks: true,
+      hideCeilingLamp: true
+    }, true);
     this.victoryActive = savedWin;
     this.camZoom = savedZoom;
     this.camX = savedCx;
     this.camY = savedCy;
 
-    /* Dramatic overhead museum spotlight cone inside frame */
+    /* Dramatic overhead museum spotlight cone emerging smoothly from top inner mat edge */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    var coneG = ctx.createLinearGradient(winX + winW * 0.5, winY, winX + winW * 0.5, winY + winH);
-    coneG.addColorStop(0, 'rgba(255,236,170,0.34)');
-    coneG.addColorStop(0.65, 'rgba(255,204,108,0.12)');
+    drawGlowHalo(ctx, winX + winW * 0.5, winY - 8, winW * 0.36, 'rgba(255,238,176,0.34)', 'rgba(255,204,108,0.06)', true);
+    var coneG = ctx.createLinearGradient(winX + winW * 0.5, winY - 10, winX + winW * 0.5, winY + winH);
+    coneG.addColorStop(0, 'rgba(255,238,176,0.34)');
+    coneG.addColorStop(0.62, 'rgba(255,204,108,0.12)');
     coneG.addColorStop(1, 'rgba(255,190,90,0)');
     ctx.fillStyle = coneG;
     ctx.beginPath();
-    ctx.moveTo(winX + winW * 0.36, winY);
-    ctx.lineTo(winX + winW * 0.64, winY);
-    ctx.lineTo(winX + winW * 0.92, winY + winH);
-    ctx.lineTo(winX + winW * 0.08, winY + winH);
+    ctx.moveTo(winX + winW * 0.34, winY - 12);
+    ctx.lineTo(winX + winW * 0.66, winY - 12);
+    ctx.lineTo(winX + winW * 0.94, winY + winH);
+    ctx.lineTo(winX + winW * 0.06, winY + winH);
     ctx.closePath();
     ctx.fill();
     ctx.restore();
