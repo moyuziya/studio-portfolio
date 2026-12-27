@@ -3,7 +3,7 @@
 
   var STORAGE_KEY = "yumo_hub_lang_manual";
   var SUPPORTED = ["zh-Hans", "en", "ko", "ja", "zh-Hant"];
-  var PLAY_ORIGIN = "https://moyuziya.github.io/play/";
+  var PLAY_ORIGIN = "../play/";
 
   var I18N = {
     "zh-Hans": {
@@ -367,7 +367,7 @@
 
   function propagateLangLinks() {
     var q = "?lang=" + encodeURIComponent(currentLang);
-    document.querySelectorAll('a[data-base-href], a[href="../"], a[href="../solutions/"]').forEach(function (a) {
+    document.querySelectorAll('a[data-base-href], a[href="../"], a[href="../play/"], a[href="../solutions/"]').forEach(function (a) {
       var base = a.getAttribute("data-base-href") || (a.getAttribute("href") || "").split("?")[0];
       if (!base) return;
       a.setAttribute("data-base-href", base);

@@ -1154,7 +1154,7 @@
     "zh-Hans": {
       nav_studio: "总览",
       nav_works: "游戏与作品",
-      nav_playables: "互动游乐场 ↗",
+      nav_playables: "互动游乐场",
       nav_solutions: "企业 AI 转型",
       nav_contact: "合作联络",
       hero_eyebrow: "独立创作者与工作室 · Steam & iOS 游戏 · 苹果应用 · 企业级 AI 原生转型",
@@ -1202,7 +1202,7 @@
     "en": {
       nav_studio: "Overview",
       nav_works: "Games & Apps",
-      nav_playables: "Playables ↗",
+      nav_playables: "Playables",
       nav_solutions: "Enterprise AI",
       nav_contact: "Contact",
       hero_eyebrow: "Independent Creator & Studio · Games · Apple Apps · Enterprise AI-Native Transformation",
@@ -1250,7 +1250,7 @@
     "ko": {
       nav_studio: "종합 소개",
       nav_works: "게임 & 앱",
-      nav_playables: "미니게임 ↗",
+      nav_playables: "미니게임",
       nav_solutions: "기업 AI 전환",
       nav_contact: "문의",
       hero_eyebrow: "독립 창작 스튜디오 · 게임 · 애플 네이티브 앱 · 기업급 AI 네이티브 전환",
@@ -1298,7 +1298,7 @@
     "ja": {
       nav_studio: "総合トップ",
       nav_works: "ゲーム＆アプリ",
-      nav_playables: "ミニゲーム ↗",
+      nav_playables: "ミニゲーム",
       nav_solutions: "企業AI変革",
       nav_contact: "連絡先",
       hero_eyebrow: "独立クリエイター＆スタジオ · ゲーム · Appleアプリ · 企業向けAIネイティブ変革",
@@ -1346,7 +1346,7 @@
     "zh-Hant": {
       nav_studio: "總覽",
       nav_works: "遊戲與作品",
-      nav_playables: "互動遊樂場 ↗",
+      nav_playables: "互動遊樂場",
       nav_solutions: "企業 AI 轉型",
       nav_contact: "合作聯絡",
       hero_eyebrow: "獨立創作者與工作室 · Steam & iOS 遊戲 · 蘋果應用 · 企業級 AI 原生轉型",
@@ -1602,7 +1602,7 @@
     // Preserve explicit ?lang= query across internal ./works/ and ./solutions/ links
     var hasExplicitQuery = false;
     try { hasExplicitQuery = Boolean(normalizeLang(new URLSearchParams(window.location.search).get("lang"))); } catch (_) {}
-    document.querySelectorAll('a[href^="./solutions/"], a[href^="./works/"]').forEach(function (a) {
+    document.querySelectorAll('a[href^="./solutions/"], a[href^="./works/"], a[href^="./play/"]').forEach(function (a) {
       var baseHref = a.getAttribute("data-base-href");
       if (!baseHref) {
         baseHref = a.getAttribute("href");
@@ -1896,7 +1896,7 @@
     }
   }
 
-  var PLAY_ORIGIN = "https://moyuziya.github.io/play/";
+  var PLAY_ORIGIN = "./play/";
   var FALLBACK_PLAYABLES = [
   {
     "slug": "20261226-life-simulator",

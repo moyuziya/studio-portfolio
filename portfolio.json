@@ -432,8 +432,8 @@
       "order": 5,
       "kind": "game",
       "status": "live",
-      "official_site_url": "https://moyuziya.github.io/play/",
-      "press_kit_url": "https://moyuziya.github.io/play/press/",
+      "official_site_url": "https://moyuziya.github.io/studio-portfolio/play/",
+      "press_kit_url": "https://moyuziya.github.io/studio-portfolio/play/press/",
       "accent": "#e88838",
       "media": {
         "icon": "assets/yumo-playables-icon.webp",
@@ -441,10 +441,7 @@
         "scene_preview": "assets/yumo-playables-banner.webp"
       },
       "platforms": {
-        "web": {
-          "status": "live",
-          "url": "https://moyuziya.github.io/play/"
-        }
+        "web": "https://moyuziya.github.io/studio-portfolio/play/"
       },
       "locales": {
         "zh-Hans": {
