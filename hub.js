@@ -1148,6 +1148,257 @@
   };
 
   var currentLang = "en";
+
+  // Hub-and-Spoke (总分结构) 5-language portal & navigation extensions
+  var HUB_SPOKE_I18N = {
+    "zh-Hans": {
+      nav_studio: "总览",
+      nav_works: "游戏与作品",
+      nav_playables: "互动游乐场 ↗",
+      nav_solutions: "企业 AI 转型",
+      nav_contact: "合作联络",
+      hero_eyebrow: "独立创作者与工作室 · Steam & iOS 游戏 · 苹果应用 · 企业级 AI 原生转型",
+      hero_lead: "这里是墨羽AI工作室的个人总站——先快速认识我们是谁、守什么标准；想玩自研游戏与苹果应用，或考察企业级 AI 原生重构真实案例，点击下方直接进入专属独立专题页。",
+      cta_explore_works: "进入游戏与作品专题页",
+      cta_solutions: "进入企业 AI 转型专题页",
+      stat_works_lbl: "旗舰原创作品与工具",
+      stat_playables_lbl: "零下载互动小游戏",
+      stat_cases_lbl: "企业级重构系统",
+      portals_eyebrow: "EXPLORE BY TRACK · 三大独立板块直达",
+      portals_title: "按你的目的，直接进入专属专题页",
+      portals_sub: "总站只做清爽整体介绍，游戏玩家、小游戏体验者与企业转型客户各自拥有独立、无干扰的专题空间。",
+      pt1_badge: "板块 01 · 游戏与独立应用",
+      pt1_pill: "Steam · iOS · macOS",
+      pt1_kicker: "ORIGINAL WORLDS & APPLE-NATIVE CRAFT",
+      pt1_title: "原创独立游戏 & 苹果原生应用",
+      pt1_desc: "涵盖 1897 油画卡牌生存、深夜假外卖剧场、克制反冲动消费记账、哥特潜行喜剧与开源 macOS AI 伴侣——坚持手工视觉、零广告零抽卡。",
+      pt1_c1: "堆叠传说",
+      pt1_c2: "外卖呢",
+      pt1_c3: "值得么",
+      pt1_c4: "扒手奶爸",
+      pt1_cta: "进入游戏与作品专题页",
+      pt2_badge: "板块 02 · 每日互动小游戏",
+      pt2_kicker: "ZERO DOWNLOAD · 点开即玩",
+      pt2_title: "每日互动小游戏游乐场",
+      pt2_desc: "无需下载、1 秒开玩的纯前端互动神作：带真实物理声效、面对面/在线双人对战与热敏战绩小票，同步上架 B站、小红书、抖音与网页游乐场。",
+      pt2_c1: "逆天改命",
+      pt2_c2: "技能五子棋 1v1",
+      pt2_c3: "无字母盲打",
+      pt2_c4: "一刀分一半",
+      pt2_cta: "进入互动游乐场试玩",
+      pt3_badge: "板块 03 · 企业级 AI 原生转型",
+      pt3_pill: "6 套真实落地系统",
+      pt3_kicker: "FULL ARCHITECTURE REFACTORING & ROI",
+      pt3_title: "企业级 AI 原生转型与系统重构",
+      pt3_desc: "从底层流程、硬规则防线、多智能体协同到数字员工治理台整体重构：内含 6 套脱敏真实暗黑界面大图、四维量化成果与 1 分钟需求生成。",
+      pt3_c1: "成本降 50–85%+",
+      pt3_c2: "提速 5×–30×",
+      pt3_c3: "100% 全量预审",
+      pt3_c4: "源码完全自主",
+      pt3_cta: "进入企业 AI 转型专题页",
+      plate_cn_sub: "独立游戏 · 苹果原生应用 · 互动小游戏 · 企业级 AI 原生重构",
+      manifesto_p2: "我们特意把个人官网整理成清晰的总分结构：在这里先了解我们的创作理念与硬标准，再按需一键跳转到「游戏与原创作品页」「互动游乐场」或「企业 AI 转型专题页」。"
+    },
+    "en": {
+      nav_studio: "Overview",
+      nav_works: "Games & Apps",
+      nav_playables: "Playables ↗",
+      nav_solutions: "Enterprise AI",
+      nav_contact: "Contact",
+      hero_eyebrow: "Independent Creator & Studio · Games · Apple Apps · Enterprise AI-Native Transformation",
+      hero_lead: "Welcome to YU MO AI LAB. This hub introduces who we are and how we craft—jump directly into our dedicated Games & Apps gallery, Instant Playables Arcade, or Enterprise AI Transformation showcase below.",
+      cta_explore_works: "Enter Games & Apps Page",
+      cta_solutions: "Enter Enterprise AI Page",
+      stat_works_lbl: "Original Titles & Tools",
+      stat_playables_lbl: "Instant Playable Games",
+      stat_cases_lbl: "Enterprise AI Systems",
+      portals_eyebrow: "EXPLORE BY TRACK · DEDICATED DESTINATIONS",
+      portals_title: "Choose Your Destination — Zero Clutter, Dedicated Pages.",
+      portals_sub: "Our studio home stays focused on the big picture; players, casual mini-game fans, and enterprise leaders each step into their own dedicated space.",
+      pt1_badge: "TRACK 01 · GAMES & APPS",
+      pt1_pill: "Steam · iOS · macOS",
+      pt1_kicker: "ORIGINAL WORLDS & APPLE-NATIVE CRAFT",
+      pt1_title: "Original Indie Games & Apple-Native Apps",
+      pt1_desc: "Hand-painted frontier card builders, cozy midnight takeout theater, calm anti-impulse trackers, gothic stealth comedy, and open-source macOS AI tools—zero ads, zero gacha.",
+      pt1_c1: "Stacking Legends",
+      pt1_c2: "Takeout Odyssey",
+      pt1_c3: "Worthii",
+      pt1_c4: "Pickpocket Papa",
+      pt1_cta: "Enter Games & Apps Page",
+      pt2_badge: "TRACK 02 · INSTANT PLAYABLES",
+      pt2_kicker: "ZERO DOWNLOAD · PLAY IN 1 SECOND",
+      pt2_title: "Daily Instant Mini-Game Arcade",
+      pt2_desc: "Free browser & social platform mini-games with procedural Web Audio, 2P battles, and shareable score receipts—live on Bilibili, RedNote, Douyin & Web.",
+      pt2_c1: "Defy Fate Dynasty",
+      pt2_c2: "Arcane Gomoku 1v1",
+      pt2_c3: "Blind Keycaps",
+      pt2_c4: "50/50 Cut",
+      pt2_cta: "Enter Playables Arcade",
+      pt3_badge: "TRACK 03 · ENTERPRISE AI",
+      pt3_pill: "6 Deployed Systems",
+      pt3_kicker: "FULL ARCHITECTURE REFACTORING & ROI",
+      pt3_title: "Enterprise AI-Native Transformation",
+      pt3_desc: "End-to-end AI-native business refactoring across HR, supply chain, legal/finance auditing, retail ops, and digital-employee governance—with NDA-redacted live UI captures.",
+      pt3_c1: "Cost -50–85%+",
+      pt3_c2: "5×–30× Faster",
+      pt3_c3: "100% Pre-Audit",
+      pt3_c4: "100% Ownable Code",
+      pt3_cta: "Enter Enterprise AI Page",
+      plate_cn_sub: "Indie Games · Apple-Native Apps · Playables · Enterprise AI Refactoring",
+      manifesto_p2: "We organize our studio site as a clean hub-and-spoke portal: learn our craft here, then jump directly into dedicated pages for our games & apps or enterprise AI transformation work."
+    },
+    "ko": {
+      nav_studio: "종합 소개",
+      nav_works: "게임 & 앱",
+      nav_playables: "미니게임 ↗",
+      nav_solutions: "기업 AI 전환",
+      nav_contact: "문의",
+      hero_eyebrow: "독립 창작 스튜디오 · 게임 · 애플 네이티브 앱 · 기업급 AI 네이티브 전환",
+      hero_lead: "YU MO AI LAB 공식 허브입니다. 스튜디오의 철학을 먼저 확인하시고, 게임·앱 전용 페이지, 즉석 미니게임 아케이드, 또는 기업 AI 전환 사례 페이지로 바로 이동하세요.",
+      cta_explore_works: "게임 & 앱 페이지 보기",
+      cta_solutions: "기업 AI 전환 페이지 보기",
+      stat_works_lbl: "대표 오리지널 작품",
+      stat_playables_lbl: "즉석 무료 미니게임",
+      stat_cases_lbl: "기업 AI 구축 시스템",
+      portals_eyebrow: "EXPLORE BY TRACK · 3대 전용 페이지 바로가기",
+      portals_title: "목적에 맞는 전용 페이지로 바로 이동하세요",
+      portals_sub: "메인 홈은 스튜디오 전체 소개에 집중하고, 게임·미니게임·기업 AI 전환은 각각의 독립 페이지에서 깊이 있게 소개합니다.",
+      pt1_badge: "트랙 01 · 게임 & 앱",
+      pt1_pill: "Steam · iOS · macOS",
+      pt1_kicker: "ORIGINAL WORLDS & APPLE-NATIVE CRAFT",
+      pt1_title: "오리지널 인디 게임 & 애플 네이티브 앱",
+      pt1_desc: "유화 카드 생존 게임, 심야 힐링 가짜 배달 극장, 충동소비 억제 가계부, 오픈소스 macOS 도구까지 광고·뽑기 없이 정성껏 만듭니다.",
+      pt1_c1: "스태킹 레전드",
+      pt1_c2: "테이크아웃 오디세이",
+      pt1_c3: "Worthii",
+      pt1_c4: "소매치기 파파",
+      pt1_cta: "게임 & 앱 페이지 열기",
+      pt2_badge: "트랙 02 · 즉석 미니게임",
+      pt2_kicker: "ZERO DOWNLOAD · 1초 만에 플레이",
+      pt2_title: "매일 즐기는 무료 미니게임 아케이드",
+      pt2_desc: "설치 없이 1초 만에 즐기는 HTML5 인터랙티브 미니게임. 실시간 사운드와 2인 대전, 영수증 결과 공유까지 무료로 체험하세요.",
+      pt2_c1: "운명 뽑기 인생",
+      pt2_c2: "스킬 오목 1v1",
+      pt2_c3: "무각인 블라인드 타자",
+      pt2_c4: "칼각 50:50",
+      pt2_cta: "미니게임 아케이드 열기",
+      pt3_badge: "트랙 03 · 기업 AI 네이티브 전환",
+      pt3_pill: "6개 실전 시스템",
+      pt3_kicker: "FULL ARCHITECTURE REFACTORING & ROI",
+      pt3_title: "기업급 AI 네이티브 전면 전환·재구축",
+      pt3_desc: "채용·물류·법무/재무 감사·리테일 운영·디지털 직원 거버넌스까지 NDA 마스킹 실화면 6종과 4차원 ROI 성과를 전용 페이지에서 확인하세요.",
+      pt3_c1: "비용 50–85%+ 절감",
+      pt3_c2: "처리 5×–30× 가속",
+      pt3_c3: "100% 사전 감사",
+      pt3_c4: "소스코드 완전 소유",
+      pt3_cta: "기업 AI 전환 페이지 열기",
+      plate_cn_sub: "인디 게임 · 애플 앱 · 미니게임 · 기업급 AI 네이티브 전환",
+      manifesto_p2: "홈페이지는 스튜디오 전체 소개에 집중하고, 게임과 기업 AI 전환 사례는 각 독립 페이지로 깔끔하게 분리했습니다."
+    },
+    "ja": {
+      nav_studio: "総合トップ",
+      nav_works: "ゲーム＆アプリ",
+      nav_playables: "ミニゲーム ↗",
+      nav_solutions: "企業AI変革",
+      nav_contact: "連絡先",
+      hero_eyebrow: "独立クリエイター＆スタジオ · ゲーム · Appleアプリ · 企業向けAIネイティブ変革",
+      hero_lead: "YU MO AI LAB の総合ハブへようこそ。スタジオ全体の紹介をご覧いただいた後、自社ゲーム＆アプリ一覧、無料ミニゲーム広場、または企業AI変革ページへ直接お進みいただけます。",
+      cta_explore_works: "ゲーム＆アプリ一覧へ",
+      cta_solutions: "企業AI変革ページへ",
+      stat_works_lbl: "オリジナル作品・ツール",
+      stat_playables_lbl: "即遊べるミニゲーム",
+      stat_cases_lbl: "企業AI刷新システム",
+      portals_eyebrow: "EXPLORE BY TRACK · 3つの専用ページへ直行",
+      portals_title: "目的に合わせて、専用ページへ直接アクセス",
+      portals_sub: "トップページはスタジオ全体の紹介に特化。ゲーム作品・ミニゲーム・企業AI変革はそれぞれ独立ページで詳しくご覧いただけます。",
+      pt1_badge: "TRACK 01 · ゲーム＆アプリ",
+      pt1_pill: "Steam · iOS · macOS",
+      pt1_kicker: "ORIGINAL WORLDS & APPLE-NATIVE CRAFT",
+      pt1_title: "オリジナルゲーム＆Appleネイティブアプリ",
+      pt1_desc: "油彩カード開拓サバイバル、深夜のごっこデリバリー劇場、衝動買いを抑える静かな家計簿、macOSオープンソースツールまで広告・ガチャなしで制作。",
+      pt1_c1: "スタッキング・レジェンズ",
+      pt1_c2: "テイクアウト・オデッセイ",
+      pt1_c3: "Worthii",
+      pt1_c4: "ピックポケット・パパ",
+      pt1_cta: "ゲーム＆アプリページへ",
+      pt2_badge: "TRACK 02 · 即遊べるミニゲーム",
+      pt2_kicker: "ZERO DOWNLOAD · 1秒でスタート",
+      pt2_title: "毎日遊べるブラウザ・ミニゲーム広場",
+      pt2_desc: "ダウンロード不要のHTML5ミニゲーム集。心地よい音響と2人対戦、シェアしたくなる結果レシートを無料で体験できます。",
+      pt2_c1: "運命ドロー人生",
+      pt2_c2: "スキル五目並べ",
+      pt2_c3: "無刻印ブラインド打鍵",
+      pt2_c4: "ぴったり50/50カット",
+      pt2_cta: "ミニゲーム広場へ",
+      pt3_badge: "TRACK 03 · 企業向けAIネイティブ変革",
+      pt3_pill: "6つの実稼働システム",
+      pt3_kicker: "FULL ARCHITECTURE REFACTORING & ROI",
+      pt3_title: "企業規模のAIネイティブ業務刷新",
+      pt3_desc: "採用・物流配車・法務財務監査・店舗運営・デジタル社員統制まで、機密保護済みの実画面6事例と定量ROIを専用ページで公開中。",
+      pt3_c1: "コスト 50–85%+ 削減",
+      pt3_c2: "処理 5×–30× 高速化",
+      pt3_c3: "100% 事前監査",
+      pt3_c4: "ソースコード完全帰属",
+      pt3_cta: "企業AI変革ページへ",
+      plate_cn_sub: "インディゲーム · Appleアプリ · ミニゲーム · 企業AIネイティブ変革",
+      manifesto_p2: "トップはスタジオ全体の紹介に絞り、ゲーム作品と企業AI変革はそれぞれの専用ページへわかりやすく分離しています。"
+    },
+    "zh-Hant": {
+      nav_studio: "總覽",
+      nav_works: "遊戲與作品",
+      nav_playables: "互動遊樂場 ↗",
+      nav_solutions: "企業 AI 轉型",
+      nav_contact: "合作聯絡",
+      hero_eyebrow: "獨立創作者與工作室 · Steam & iOS 遊戲 · 蘋果應用 · 企業級 AI 原生轉型",
+      hero_lead: "這裡是墨羽AI工作室的個人總站——先快速認識我們是誰、守什麼標準；想玩自研遊戲與蘋果應用，或考察企業級 AI 原生重構真實案例，點擊下方直接進入專屬獨立專題頁。",
+      cta_explore_works: "進入遊戲與作品專題頁",
+      cta_solutions: "進入企業 AI 轉型專題頁",
+      stat_works_lbl: "旗艦原創作品與工具",
+      stat_playables_lbl: "免下載互動小遊戲",
+      stat_cases_lbl: "企業級重構系統",
+      portals_eyebrow: "EXPLORE BY TRACK · 三大獨立板塊直達",
+      portals_title: "按你的目的，直接進入專屬專題頁",
+      portals_sub: "總站只做清爽整體介紹，遊戲玩家、小遊戲體驗者與企業轉型客戶各自擁有獨立、無干擾的專題空間。",
+      pt1_badge: "板塊 01 · 遊戲與獨立應用",
+      pt1_pill: "Steam · iOS · macOS",
+      pt1_kicker: "ORIGINAL WORLDS & APPLE-NATIVE CRAFT",
+      pt1_title: "原創獨立遊戲 & 蘋果原生應用",
+      pt1_desc: "涵蓋 1897 油畫卡牌生存、深夜假外送劇場、克制反衝動消費記帳、哥德潛行喜劇與開源 macOS AI 伴侶——堅持手工視覺、零廣告零抽卡。",
+      pt1_c1: "堆疊傳說",
+      pt1_c2: "外賣呢",
+      pt1_c3: "值得麼",
+      pt1_c4: "扒手奶爸",
+      pt1_cta: "進入遊戲與作品專題頁",
+      pt2_badge: "板塊 02 · 每日互動小遊戲",
+      pt2_kicker: "ZERO DOWNLOAD · 點開即玩",
+      pt2_title: "每日互動小遊戲遊樂場",
+      pt2_desc: "免下載、1 秒開玩的純前端互動神作：帶真實物理音效、雙人對戰與熱敏戰績小票，全平台免費開玩。",
+      pt2_c1: "逆天改命",
+      pt2_c2: "技能五子棋 1v1",
+      pt2_c3: "無字母盲打",
+      pt2_c4: "一刀分一半",
+      pt2_cta: "進入互動遊樂場試玩",
+      pt3_badge: "板塊 03 · 企業級 AI 原生轉型",
+      pt3_pill: "6 套真實落地系統",
+      pt3_kicker: "FULL ARCHITECTURE REFACTORING & ROI",
+      pt3_title: "企業級 AI 原生轉型與系統重構",
+      pt3_desc: "從底層流程、硬規則防線、多智能體協同到數位員工治理台整體重構：內含 6 套脫敏真實暗黑介面大圖與四維量化成果。",
+      pt3_c1: "成本降 50–85%+",
+      pt3_c2: "提速 5×–30×",
+      pt3_c3: "100% 全量預審",
+      pt3_c4: "源碼完全自主",
+      pt3_cta: "進入企業 AI 轉型專題頁",
+      plate_cn_sub: "獨立遊戲 · 蘋果原生應用 · 互動小遊戲 · 企業級 AI 原生重構",
+      manifesto_p2: "我們特意把個人官網整理成清晰的總分結構：先在此了解我們的創作理念，再按需一鍵跳轉至遊戲專題頁、互動遊樂場或企業 AI 轉型專題頁。"
+    }
+  };
+  Object.keys(HUB_SPOKE_I18N).forEach(function (lk) {
+    if (I18N[lk]) {
+      Object.keys(HUB_SPOKE_I18N[lk]).forEach(function (k) {
+        I18N[lk][k] = HUB_SPOKE_I18N[lk][k];
+      });
+    }
+  });
   var bgm = null;
   var currentTrack = 0;
   var isPlaying = false;
@@ -1348,10 +1599,10 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
-    // Preserve explicit ?lang= query across internal ./solutions/ links
+    // Preserve explicit ?lang= query across internal ./works/ and ./solutions/ links
     var hasExplicitQuery = false;
     try { hasExplicitQuery = Boolean(normalizeLang(new URLSearchParams(window.location.search).get("lang"))); } catch (_) {}
-    document.querySelectorAll('a[href^="./solutions/"]').forEach(function (a) {
+    document.querySelectorAll('a[href^="./solutions/"], a[href^="./works/"]').forEach(function (a) {
       var baseHref = a.getAttribute("data-base-href");
       if (!baseHref) {
         baseHref = a.getAttribute("href");
@@ -1633,10 +1884,12 @@
         .then(function (json) {
           if (!json || !Array.isArray(json.works)) return;
           var games = 0, apps = 0;
-          json.works.forEach(function (w) {
+          var flagship = json.works.filter(function (w) { return w.slug !== "yumo-playables"; });
+          flagship.forEach(function (w) {
             if (w.kind === "app") apps++; else games++;
           });
-          worksMeta = { total: json.works.length, games: games, apps: apps };
+          // Flagship games/apps + open-source Gemini Composer HUD (kept distinct from the Playables counter)
+          worksMeta = { total: flagship.length + 1, games: games, apps: apps };
           updateDynamicCounts();
         })
         .catch(function () {});
@@ -1760,8 +2013,6 @@
   }
 
   function renderLivePlayables() {
-    var grid = document.getElementById("live-playables-grid");
-    if (!grid) return;
     var d = dict();
     var useCn = currentLang === "zh-Hans" || currentLang === "zh-Hant";
     var list = (Array.isArray(livePlayables) && livePlayables.length) ? livePlayables : FALLBACK_PLAYABLES;
@@ -1769,6 +2020,10 @@
     var countEl = document.getElementById("playables-live-count");
     if (countEl && d.play_live_count) {
       countEl.textContent = d.play_live_count.replace("{n}", String(list.length));
+    }
+    var statPlayEl = document.getElementById("stat-playables-count");
+    if (statPlayEl) {
+      statPlayEl.textContent = String(list.length);
     }
 
     var latest = list[0];
@@ -1786,6 +2041,9 @@
         featBtn.textContent = "Play Latest: " + latestTitle;
       }
     }
+
+    var grid = document.getElementById("live-playables-grid");
+    if (!grid) return;
 
     grid.innerHTML = "";
     list.slice(0, 12).forEach(function (g) {

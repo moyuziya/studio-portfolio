@@ -995,7 +995,7 @@
 }
 
 @media (max-width: 1080px) {
-  .sol-back-pill { display: inline-flex; }
+  .sol-back-pill { display: none; }
 }
 
 @media (max-width: 720px) {

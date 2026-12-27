@@ -12,7 +12,9 @@
       page_title: "企业级 AI 原生转型与实景案例 — 墨羽AI工作室 · YU MO AI LAB",
       seal_title: "墨羽随形草书印",
       nav_home: "← 返回工作室主页",
-      nav_home_short: "← 工作室主页",
+      nav_home_short: "← 总览",
+      nav_works: "游戏与作品",
+      nav_playables: "互动游乐场 ↗",
       nav_framework: "转型框架",
       nav_cases: "实景与成效",
       nav_engagement: "合作方式",
@@ -262,7 +264,9 @@
       page_title: "Enterprise AI-Native Transformation & Real UI Showcase — YU MO AI LAB · 墨羽AI工作室",
       seal_title: "YU MO Ink Seal",
       nav_home: "← Studio Home",
-      nav_home_short: "← Home",
+      nav_home_short: "← Overview",
+      nav_works: "Games & Apps",
+      nav_playables: "Playables ↗",
       nav_framework: "Framework",
       nav_cases: "UI & ROI Cases",
       nav_engagement: "Engagement",
@@ -512,7 +516,9 @@
       page_title: "기업급 AI 네이티브 전환 & 실화면 성과 — YU MO AI LAB · 모우 AI 스튜디오",
       seal_title: "모우 스튜디오 낙관 인장",
       nav_home: "← 스튜디오 홈",
-      nav_home_short: "← 홈으로",
+      nav_home_short: "← 홈",
+      nav_works: "게임 & 앱",
+      nav_playables: "미니게임 ↗",
       nav_framework: "전환 프레임워크",
       nav_cases: "실화면 & 성과",
       nav_engagement: "협업 방식",
@@ -762,7 +768,9 @@
       page_title: "企業AIネイティブ変革＆実画面成果 — YU MO AI LAB · 墨羽AIスタジオ",
       seal_title: "墨羽スタジオ落款印",
       nav_home: "← スタジオTOP",
-      nav_home_short: "← TOPへ",
+      nav_home_short: "← TOP",
+      nav_works: "ゲーム＆アプリ",
+      nav_playables: "ミニゲーム ↗",
       nav_framework: "変革フレーム",
       nav_cases: "実画面＆成果",
       nav_engagement: "依頼プラン",
@@ -1012,7 +1020,9 @@
       page_title: "企業級 AI 原生轉型與實景案例 — 墨羽AI工作室 · YU MO AI LAB",
       seal_title: "墨羽隨形草書印",
       nav_home: "← 返回工作室首頁",
-      nav_home_short: "← 工作室首頁",
+      nav_home_short: "← 總覽",
+      nav_works: "遊戲與作品",
+      nav_playables: "互動遊樂場 ↗",
       nav_framework: "轉型框架",
       nav_cases: "實景與成效",
       nav_engagement: "合作方式",
@@ -1568,7 +1578,7 @@
     // Preserve explicit ?lang= query on home navigation links
     var hasExplicitQuery = false;
     try { hasExplicitQuery = Boolean(normalizeLang(new URLSearchParams(window.location.search).get("lang"))); } catch (_) {}
-    document.querySelectorAll('a.hub-brand, a.sol-back-pill, a[data-sol-i18n="nav_home"], .footer-links a[data-sol-i18n="nav_home_short"]').forEach(function (a) {
+    document.querySelectorAll('a.hub-brand, a.sol-back-pill, a[data-sol-i18n="nav_home"], a[data-sol-i18n="nav_home_short"], a[data-sol-i18n="nav_works"]').forEach(function (a) {
       var baseHref = a.getAttribute("data-base-href");
       if (!baseHref) {
         baseHref = a.getAttribute("href");

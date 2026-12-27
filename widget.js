@@ -239,12 +239,20 @@
   function getStoreCta(work, lang, ui) {
     var ios = work.channels && work.channels.ios;
     var steam = work.channels && work.channels.steam;
+    var web = (work.channels && work.channels.web) || (work.platforms && work.platforms.web);
     if (ios && ios.status === "live") {
       var href = (lang === "zh-Hans" && ios.cn_url) ? ios.cn_url : ios.global_url;
       return { kind: "live", label: ui.appStore, href: href };
     }
     if (steam && steam.status === "live" && steam.url) {
       return { kind: "live", label: ui.steamLive, href: steam.url };
+    }
+    if (web && (web.status === "live" || typeof web === "string" || web.url)) {
+      var webHref = typeof web === "string" ? web : (web.url || work.official_site_url);
+      if (webHref) {
+        var webLbl = (lang === "zh-Hans" || lang === "zh-Hant") ? (lang === "zh-Hant" ? "網頁免費玩" : "网页免费玩") : (lang === "ja" ? "Webで遊ぶ" : (lang === "ko" ? "웹 무료 플레이" : "Play on Web"));
+        return { kind: "live", label: webLbl, href: webHref };
+      }
     }
     var note = (ios && ios.note && pickLocaleText(ios.note, lang)) ||
                (steam && steam.note && pickLocaleText(steam.note, lang)) ||

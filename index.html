@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>墨羽AI工作室 · YU MO AI LAB — Steam &amp; iOS Games, Apple Apps &amp; Enterprise AI-Native Transformation</title>
-  <meta name="description" content="YU MO AI LAB (墨羽AI工作室) — Original Steam &amp; iOS indie games, Apple-native apps, and full enterprise AI-native transformation &amp; system refactoring." />
+  <title>墨羽AI工作室 · YU MO AI LAB — Original Games, Apple Apps &amp; Enterprise AI-Native Transformation</title>
+  <meta name="description" content="YU MO AI LAB (墨羽AI工作室) — Independent creator &amp; studio hub for Steam/iOS games, Apple-native apps, daily instant playables, and full enterprise AI-native transformation." />
   <meta name="theme-color" content="#051117" />
   <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/brand/favicon.png" />
   <link rel="canonical" href="https://moyuziya.github.io/studio-portfolio/" />
   <meta property="og:title" content="墨羽AI工作室 · YU MO AI LAB" />
-  <meta property="og:description" content="Small Experiments. Real Builds. Handcrafted Steam &amp; iOS indie games, Apple-native tools, and custom enterprise AI systems." />
+  <meta property="og:description" content="Small Experiments. Real Builds. Explore original Steam &amp; iOS games, daily playables, and enterprise AI-native transformations." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://moyuziya.github.io/studio-portfolio/" />
   <meta property="og:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="墨羽AI工作室 · YU MO AI LAB" />
-  <meta name="twitter:description" content="Small Experiments. Real Builds. Steam &amp; iOS games, Apple-native apps, and custom AI engineering." />
+  <meta name="twitter:description" content="Small Experiments. Real Builds. Steam &amp; iOS games, Apple-native apps, and enterprise AI-native engineering." />
   <meta name="twitter:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
   <script type="application/ld+json">
   {
@@ -32,9 +32,8 @@
     "knowsAbout": [
       "Steam and iOS Indie Game Development",
       "Apple-Native Swift and SwiftUI Applications",
-      "Enterprise AI Agents and Workflow Automation",
-      "Full-Stack Business Systems and Executive Telemetry Dashboards",
-      "Multilingual Product Websites and Growth Engineering"
+      "HTML5 Instant Playable Micro-Games",
+      "Enterprise AI-Native Transformation and System Refactoring"
     ],
     "sameAs": [
       "https://www.youtube.com/channel/UC5tWTm619l36cYNG2BTCDPg",
@@ -53,7 +52,7 @@
 <body>
   <canvas id="atelier-canvas" aria-hidden="true"></canvas>
 
-  <!-- Sticky Luxury Header -->
+  <!-- Sticky Hub-and-Spoke Header -->
   <header class="hub-header" id="top">
     <div class="hub-header-inner">
       <a class="hub-brand" href="#top" aria-label="墨羽AI工作室 · YU MO AI LAB">
@@ -72,16 +71,13 @@
       </a>
 
       <nav class="hub-nav" aria-label="Primary Navigation">
-        <a href="#studio-story" data-i18n="nav_studio">Studio</a>
-        <a href="#capabilities" data-i18n="nav_capabilities">Capabilities</a>
-        <a href="#works" data-i18n="nav_works">Works</a>
-        <a href="#playables" data-i18n="nav_playables">Playables</a>
-        <a href="#solutions" data-i18n="nav_solutions">AI Transformation</a>
+        <a href="#top" class="is-current" data-i18n="nav_studio">Overview</a>
+        <a href="./works/" data-i18n="nav_works" data-sfx="click">Games &amp; Apps</a>
+        <a href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" data-i18n="nav_playables" data-sfx="click">Playables ↗</a>
+        <a href="./solutions/" data-i18n="nav_solutions" data-sfx="click">Enterprise AI</a>
         <a href="#soundscape" data-i18n="nav_audio">OST</a>
-        <a href="./solutions/#inquiry" class="hub-nav-cta" data-i18n="nav_hire" data-sfx="click">Transform</a>
+        <a href="#channels" data-i18n="nav_contact">Contact</a>
       </nav>
-
-      <a href="./solutions/" class="hub-mobile-sol-pill" data-i18n="nav_solutions" data-sfx="click">AI Transformation</a>
 
       <div class="hub-controls">
         <div class="hub-audio-cluster">
@@ -105,11 +101,18 @@
           <button class="hub-lang-btn" type="button" data-hub-lang="zh-Hant">繁中</button>
         </div>
       </div>
+
+      <!-- Clean Mobile Spoke Quick-Jump Strip -->
+      <div class="hub-mobile-spokes" aria-label="Quick Spoke Navigation">
+        <a href="./works/" data-i18n="nav_works" data-sfx="click">Games &amp; Apps</a>
+        <a href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" data-i18n="nav_playables" data-sfx="click">Playables ↗</a>
+        <a href="./solutions/" class="is-emerald" data-i18n="nav_solutions" data-sfx="click">Enterprise AI</a>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- ACT 1: CINEMATIC ATELIER HERO -->
+    <!-- ACT 1: CINEMATIC ATELIER HERO (HUB OVERVIEW) -->
     <section class="hero-stage">
       <div class="hero-bg-layer" aria-hidden="true">
         <img class="hero-bg-img" src="./assets/brand/studio-hero-atelier-bg.webp" alt="" loading="eager" decoding="sync" fetchpriority="high" />
@@ -118,9 +121,8 @@
       </div>
 
       <div class="hero-inner">
-        <div class="hero-eyebrow-pill" data-i18n="hero_eyebrow">Steam &amp; iOS Games · Apple-Native Apps · Enterprise AI-Native Transformation</div>
+        <div class="hero-eyebrow-pill" data-i18n="hero_eyebrow">Independent Creator &amp; Studio · Games · Apple Apps · Enterprise AI-Native Transformation</div>
 
-        <!-- 3D Interactive Brand Medallion + Bilingual Chinese & English Studio Logos -->
         <div class="brand-monument" id="brand-monument">
           <button type="button" class="emblem-stage" id="emblem-trigger" aria-label="Trigger Atelier Chime & Spark">
             <span class="emblem-ring emblem-ring-outer" aria-hidden="true"></span>
@@ -155,16 +157,16 @@
 
         <h1 class="hero-headline" data-i18n="hero_headline">Original Steam &amp; iOS Worlds — Plus Full Enterprise AI-Native Transformation.</h1>
         <p class="hero-lead" data-i18n="hero_lead">
-          YU MO AI LAB refuses to stay boxed into one lane: we craft original Steam &amp; iOS indie games and Apple-native tools, and lead full enterprise AI-native transformations—refactoring core business workflows, deterministic risk guardrails, multi-agent systems, and digital-employee governance end to end.
+          Welcome to YU MO AI LAB. This hub introduces who we are and how we build—step directly into our dedicated Games &amp; Apps gallery, Instant Playables Arcade, or Enterprise AI-Native Transformation showcase below.
         </p>
 
         <div class="hero-actions">
-          <a href="#works" class="btn-gold" data-sfx="click">
-            <span data-i18n="cta_explore_works">Explore Original Works</span>
+          <a href="./works/" class="btn-gold" data-sfx="click">
+            <span data-i18n="cta_explore_works">Enter Games &amp; Apps Showcase</span>
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
           </a>
           <a href="./solutions/" class="btn-emerald" data-sfx="click">
-            <span data-i18n="cta_solutions">AI Transformation Cases &amp; ROI</span>
+            <span data-i18n="cta_solutions">Enter Enterprise AI Transformation</span>
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14L14 6M8 6h6v6"/></svg>
           </a>
           <button type="button" class="btn-obsidian btn-audio-hero" id="hero-audio-cta">
@@ -175,16 +177,16 @@
 
         <div class="hero-telemetry">
           <div class="tele-card">
-            <span class="tele-val" id="stat-works-count">4</span>
-            <span class="tele-lbl" data-i18n="stat_works_lbl">Original Titles</span>
+            <span class="tele-val" id="stat-works-count">5</span>
+            <span class="tele-lbl" data-i18n="stat_works_lbl">Original Titles &amp; Tools</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-val" id="stat-playables-count">7</span>
+            <span class="tele-lbl" data-i18n="stat_playables_lbl">Instant Playable Games</span>
           </div>
           <div class="tele-card">
             <span class="tele-val">6</span>
-            <span class="tele-lbl" data-i18n="stat_cases_lbl">AI Transformation Domains</span>
-          </div>
-          <div class="tele-card" data-i18n-title="cb_nda" title="Anonymized real-deployment benchmark range">
-            <span class="tele-val">50–85%+*</span>
-            <span class="tele-lbl" data-i18n="stat_platforms_lbl">Benchmark Cost Cut*</span>
+            <span class="tele-lbl" data-i18n="stat_cases_lbl">Enterprise AI Systems</span>
           </div>
           <div class="tele-card">
             <span class="tele-val">5</span>
@@ -193,19 +195,122 @@
         </div>
       </div>
 
-      <a href="#studio-story" class="scroll-cue" aria-label="Scroll to Studio Story">
+      <a href="#portals" class="scroll-cue" aria-label="Explore Dedicated Showcases">
         <span class="scroll-cue-line"></span>
       </a>
     </section>
 
-    <!-- ACT 2: STUDIO PROFILE & BILINGUAL BRAND IDENTITY -->
+    <!-- ACT 2: CORE HUB-TO-SPOKE GATEWAY PORTALS (总 → 分 核心入口) -->
+    <section class="portals-section" id="portals">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="section-eyebrow" data-i18n="portals_eyebrow">EXPLORE BY TRACK · 三大独立板块直达</p>
+          <h2 class="section-title" data-i18n="portals_title">Choose Your Destination — Zero Clutter, Dedicated Pages.</h2>
+          <p class="section-sub" data-i18n="portals_sub">
+            Whether you are here to play handcrafted games, try zero-download mini-games, or explore full enterprise AI-native system refactoring, each track lives in its own focused space.
+          </p>
+        </div>
+
+        <div class="portal-grid">
+          <!-- Spoke 01: Original Games & Apple Apps -->
+          <article class="portal-card tilt-card reveal">
+            <a class="portal-visual" href="./works/" data-sfx="click" aria-label="Open Original Games & Apps Showcase">
+              <img src="./assets/stacking-legends-banner.webp" alt="Stacking Legends & Original Studio Works" width="1200" height="750" loading="eager" decoding="sync" />
+              <div class="portal-visual-veil" aria-hidden="true"></div>
+              <span class="portal-badge" data-i18n="pt1_badge">TRACK 01 · GAMES &amp; APPS</span>
+              <span class="portal-live-pill" data-i18n="pt1_pill">Steam · iOS · macOS</span>
+            </a>
+            <div class="portal-body">
+              <span class="portal-kicker" data-i18n="pt1_kicker">ORIGINAL WORLDS &amp; APPLE-NATIVE CRAFT</span>
+              <h3 data-i18n="pt1_title">Original Indie Games &amp; Apple-Native Apps</h3>
+              <p data-i18n="pt1_desc">
+                Hand-painted frontier card builders, cozy midnight takeout theater, calm anti-impulse trackers, gothic stealth comedy, and open-source macOS AI companions—zero ads, zero gacha.
+              </p>
+              <div class="portal-chips">
+                <span class="portal-chip portal-chip--gold" data-i18n="pt1_c1">Stacking Legends</span>
+                <span class="portal-chip" data-i18n="pt1_c2">Takeout Odyssey</span>
+                <span class="portal-chip" data-i18n="pt1_c3">Worthii</span>
+                <span class="portal-chip" data-i18n="pt1_c4">Pickpocket Papa</span>
+              </div>
+              <div class="portal-actions">
+                <a href="./works/" class="btn-gold" data-sfx="click">
+                  <span data-i18n="pt1_cta">Enter Games &amp; Apps Page</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Spoke 02: Daily Instant Playables Arcade -->
+          <article class="portal-card tilt-card reveal">
+            <a class="portal-visual" href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" data-sfx="click" aria-label="Open Daily Instant Playables Arcade">
+              <img id="play-visual-img" src="./assets/yumo-playables-banner.webp" alt="YU MO Playables Instant Mini-Game Arcade" width="1200" height="750" loading="eager" decoding="sync" />
+              <div class="portal-visual-veil" aria-hidden="true"></div>
+              <span class="portal-badge" data-i18n="pt2_badge">TRACK 02 · INSTANT PLAYABLES</span>
+              <span class="portal-live-pill" id="playables-live-count">7 Playables Live</span>
+            </a>
+            <div class="portal-body">
+              <span class="portal-kicker" data-i18n="pt2_kicker">ZERO DOWNLOAD · PLAY IN 1 SECOND</span>
+              <h3 data-i18n="pt2_title">Daily Instant Mini-Game Arcade</h3>
+              <p data-i18n="pt2_desc">
+                Free browser &amp; social platform mini-games with procedural Web Audio, face-to-face 2P battles, and shareable score receipts—live on Bilibili, RedNote, Douyin &amp; Web.
+              </p>
+              <div class="portal-chips">
+                <span class="portal-chip portal-chip--gold" data-i18n="pt2_c1">Defy Fate Dynasty</span>
+                <span class="portal-chip" data-i18n="pt2_c2">Arcane Gomoku 1v1</span>
+                <span class="portal-chip" data-i18n="pt2_c3">Blind Keycaps</span>
+                <span class="portal-chip" data-i18n="pt2_c4">50/50 Cut</span>
+              </div>
+              <div class="portal-actions">
+                <a href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" class="btn-gold" data-sfx="click">
+                  <span data-i18n="pt2_cta">Enter Playables Arcade</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14L14 6M8 6h6v6"/></svg>
+                </a>
+                <a id="play-cta-featured" href="https://moyuziya.github.io/play/play/20261226-life-simulator-en/index.html" target="_blank" rel="noopener noreferrer" class="btn-obsidian" data-sfx="click">Play Latest: Defy Fate: 3 Draws to Legend</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Spoke 03: Enterprise AI-Native Transformation -->
+          <article class="portal-card portal-card--emerald tilt-card reveal">
+            <a class="portal-visual" href="./solutions/" data-sfx="click" aria-label="Open Enterprise AI-Native Transformation Showcase">
+              <img src="./assets/cases/case-02-tower.webp?v=4" alt="Enterprise AI-Native Transformation Command Tower NDA-Redacted UI" width="1440" height="860" loading="eager" decoding="sync" />
+              <div class="portal-visual-veil" aria-hidden="true"></div>
+              <span class="portal-badge" data-i18n="pt3_badge">TRACK 03 · ENTERPRISE AI</span>
+              <span class="portal-live-pill" data-i18n="pt3_pill">6 Deployed Systems</span>
+            </a>
+            <div class="portal-body">
+              <span class="portal-kicker" data-i18n="pt3_kicker">FULL ARCHITECTURE REFACTORING &amp; ROI</span>
+              <h3 data-i18n="pt3_title">Enterprise AI-Native Transformation</h3>
+              <p data-i18n="pt3_desc">
+                End-to-end AI-native business refactoring across HR recruiting, supply-chain dispatch, legal/finance auditing, retail ops, and digital-employee governance—with NDA-redacted live UI captures.
+              </p>
+              <div class="portal-chips">
+                <span class="portal-chip portal-chip--teal" data-i18n="pt3_c1">Cost -50–85%+</span>
+                <span class="portal-chip portal-chip--teal" data-i18n="pt3_c2">5×–30× Faster</span>
+                <span class="portal-chip" data-i18n="pt3_c3">100% Pre-Audit</span>
+                <span class="portal-chip" data-i18n="pt3_c4">100% Ownable Code</span>
+              </div>
+              <div class="portal-actions">
+                <a href="./solutions/" class="btn-emerald" data-sfx="click">
+                  <span data-i18n="pt3_cta">Enter Enterprise AI Page</span>
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 3: ABOUT THE CREATOR & STUDIO (整体介绍) -->
     <section class="studio-section" id="studio-story">
       <div class="container">
         <div class="section-head reveal">
-          <p class="section-eyebrow" data-i18n="story_eyebrow">ABOUT THE STUDIO · 墨羽AI工作室</p>
-          <h2 class="section-title" data-i18n="story_title">Not Just Games — A Full-Spectrum Creative &amp; AI Engineering Atelier.</h2>
+          <p class="section-eyebrow" data-i18n="story_eyebrow">ABOUT THE STUDIO · 关于墨羽AI工作室</p>
+          <h2 class="section-title" data-i18n="story_title">Small Experiments. Real Builds. Built End to End.</h2>
           <p class="section-sub" data-i18n="story_sub">
-            We build our own Steam &amp; iOS games and Apple-native tools, while partnering with ambitious teams to design and ship production AI systems, operational cockpits, and custom software.
+            We combine indie-game interaction craft with production-grade enterprise AI architecture—turning ambitious ideas into tactile consumer worlds and measurable enterprise systems.
           </p>
         </div>
 
@@ -215,16 +320,16 @@
             <div class="plate-badge" data-i18n="plate_cn_badge">中文官方品牌标识 · CHINESE IDENTITY</div>
             <div class="plate-cn-body">
               <div class="plate-cn-emblem">
-                <img src="./assets/brand/studio-ym-emblem.webp" data-i18n-alt="emblem_alt" alt="YU MO AI LAB Emblem" width="84" height="84" loading="lazy" />
+                <img src="./assets/brand/studio-ym-emblem.webp" data-i18n-alt="emblem_alt" alt="YU MO AI LAB Emblem" width="84" height="84" loading="eager" />
               </div>
               <div class="plate-cn-copy">
                 <div class="plate-cn-title-wrap">
                   <span class="plate-cn-name">墨羽AI工作室</span>
                   <span class="plate-cn-stamp" data-i18n-title="seal_title" title="YU MO Studio Seal">
-                    <img src="./assets/brand/moyu-seal.webp" data-i18n-alt="seal_title" alt="YU MO Studio Seal" width="34" height="42" loading="lazy" decoding="async" />
+                    <img src="./assets/brand/moyu-seal.webp" data-i18n-alt="seal_title" alt="YU MO Studio Seal" width="34" height="42" loading="eager" decoding="async" />
                   </span>
                 </div>
-                <p class="plate-cn-sub" data-i18n="plate_cn_motto">Steam &amp; iOS Games × Apple-Native Apps × Custom AI Systems</p>
+                <p class="plate-cn-sub" data-i18n="plate_cn_sub">独立游戏 · 苹果原生应用 · 互动小游戏 · 企业级 AI 原生重构</p>
               </div>
             </div>
             <div class="plate-specs">
@@ -238,10 +343,10 @@
           <!-- Row 1 Right: Studio Origin & Vision -->
           <div class="manifesto-box tilt-card reveal">
             <p class="manifesto-p" data-i18n="story_p1">
-              YU MO AI LAB (墨羽AI工作室) was born from a heartfelt belief: AI gives wings to creative dreams, empowering an independent studio to turn bold ideas into soulful, reliable products worth sharing with people everywhere.
+              YU MO AI LAB (墨羽AI工作室) is an independent creative &amp; AI engineering studio. One team handles the full arc—art direction, original audio, 5-language native writing, Swift/Godot/Web engineering, and deterministic enterprise AI refactoring.
             </p>
-            <p class="manifesto-p" data-i18n="story_p2">
-              We refuse to box ourselves into a single lane. From Steam &amp; iOS indie games and Apple-native utilities to enterprise multi-agent AI workflows and bespoke web systems, we combine art direction, sound craft, and battle-tested full-stack engineering—both for our own catalog and for select client commissions.
+            <p class="manifesto-p" data-i18n="manifesto_p2">
+              We organize our studio site as a clean hub-and-spoke portal: learn our craft here, then jump directly into dedicated pages for our games &amp; apps or enterprise AI transformation work.
             </p>
           </div>
 
@@ -252,11 +357,11 @@
               <img src="./assets/brand/studio-banner-platform.webp" alt="YU MO AI LAB — Small Experiments. Real Builds." loading="eager" />
             </div>
             <figcaption class="plate-caption" data-i18n="plate_en_caption">
-              The signature brushed-gold &amp; deep-teal sculptural YM ribbon—our studio emblem across Steam &amp; iOS titles, Apple tools, and custom engineering deliveries.
+              The signature brushed-gold &amp; deep-teal sculptural YM ribbon—our studio emblem across Steam &amp; iOS titles, Apple tools, and enterprise engineering deliveries.
             </figcaption>
           </figure>
 
-          <!-- Row 2 Right: Four Full-Spectrum Studio Tracks -->
+          <!-- Row 2 Right: Core Studio Tracks -->
           <div class="tracks-list reveal">
             <article class="track-item tilt-card">
               <div class="track-num">01</div>
@@ -269,24 +374,16 @@
             <article class="track-item tilt-card">
               <div class="track-num">02</div>
               <div class="track-copy">
-                <h3 data-i18n="track_apps_h">Apple-Native Apps &amp; macOS Tools</h3>
-                <p data-i18n="track_apps_p">Engineered in Swift &amp; SwiftUI for iPhone, iPad, and macOS—from serene mindful-spending companions to lightweight desktop AI companion overlays with zero tracking.</p>
+                <h3 data-i18n="track_apps_h">Apple-Native Apps &amp; Instant Playables</h3>
+                <p data-i18n="track_apps_p">Engineered in Swift &amp; SwiftUI for iPhone, iPad, and macOS alongside daily zero-download interactive mini-games across major social platforms.</p>
               </div>
             </article>
 
             <article class="track-item tilt-card track-item-accent">
               <div class="track-num">03</div>
               <div class="track-copy">
-                <h3 data-i18n="track_ai_h">Enterprise AI &amp; Custom Project Delivery</h3>
-                <p data-i18n="track_ai_p">Open for select commercial commissions: multi-agent AI operations, automated compliance &amp; expense auditing, real-time KPI cockpits, and end-to-end custom software built for real business ROI.</p>
-              </div>
-            </article>
-
-            <article class="track-item tilt-card">
-              <div class="track-num">04</div>
-              <div class="track-copy">
-                <h3 data-i18n="track_lab_h">5-Locale Brand Craft &amp; Open Lab</h3>
-                <p data-i18n="track_lab_p">Museum-grade multilingual product websites, first-party analytics, open-source tooling, and transparent build logs shared across YouTube, Bilibili, RedNote, TikTok, and GitHub.</p>
+                <h3 data-i18n="track_ai_h">Enterprise AI-Native Transformation</h3>
+                <p data-i18n="track_ai_p">Rule-first deterministic guardrails, multi-agent business systems, live BI cockpits, and digital-employee governance with 100% ownable source code.</p>
               </div>
             </article>
           </div>
@@ -294,451 +391,65 @@
       </div>
     </section>
 
-    <!-- ACT 2.5: FULL CAPABILITY PANORAMA -->
-    <section class="panorama-section" id="capabilities">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="section-eyebrow" data-i18n="pano_eyebrow">FULL CAPABILITY PANORAMA · 工作室能力全图景</p>
-          <h2 class="section-title" data-i18n="pano_title">Everything We Can Design, Architect, and Ship.</h2>
-          <p class="section-sub" data-i18n="pano_sub">
-            One cohesive studio combining interactive entertainment craft with real-world enterprise AI engineering—so creative products feel effortless and business systems actually get used every day.
-          </p>
-        </div>
-
-        <div class="pano-grid">
-          <article class="pano-card tilt-card reveal">
-            <div class="pano-card-top">
-              <span class="pano-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="6" width="22" height="16" rx="4"/>
-                  <path d="M9 11v6M6 14h6M18 12.5h.01M20.5 15h.01"/>
-                </svg>
-              </span>
-              <span class="pano-tag" data-i18n="cap1_tag">Steam · iOS · Godot 4</span>
-            </div>
-            <h3 data-i18n="cap1_h">Cross-Platform Indie Games</h3>
-            <p data-i18n="cap1_p">End-to-end game direction from core compulsion loops and bespoke 2D/2.5D art pipelines to original soundtracks, dual touch/controller ergonomics, App Store &amp; Steamworks release.</p>
-            <ul class="pano-bullets">
-              <li data-i18n="cap1_b1">Godot 4 &amp; Native iOS / Steam PC · Mac · Deck</li>
-              <li data-i18n="cap1_b2">Hand-crafted visual worlds, shaders &amp; audio engines</li>
-              <li data-i18n="cap1_b3">Demo-to-Full conversion &amp; 5-locale store launch</li>
-            </ul>
-          </article>
-
-          <article class="pano-card tilt-card reveal">
-            <div class="pano-card-top">
-              <span class="pano-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4" y="4" width="13" height="20" rx="3"/>
-                  <path d="M9 20h3"/>
-                  <rect x="15" y="10" width="9" height="14" rx="2.2"/>
-                  <path d="M18.5 21h2"/>
-                </svg>
-              </span>
-              <span class="pano-tag" data-i18n="cap2_tag">iOS · iPadOS · macOS</span>
-            </div>
-            <h3 data-i18n="cap2_h">Apple Ecosystem &amp; Desktop Tools</h3>
-            <p data-i18n="cap2_p">Fast, local-first Apple apps and macOS developer/AI overlays with tactile micro-interactions, StoreKit 2 monetization, private CloudKit sync, and Live Activities.</p>
-            <ul class="pano-bullets">
-              <li data-i18n="cap2_b1">Swift / SwiftUI native iPhone, iPad &amp; macOS apps</li>
-              <li data-i18n="cap2_b2">Dynamic Island, Widgets &amp; floating macOS HUDs</li>
-              <li data-i18n="cap2_b3">Zero-tracking privacy architecture &amp; StoreKit 2</li>
-            </ul>
-          </article>
-
-          <article class="pano-card tilt-card pano-card-featured reveal">
-            <div class="pano-card-top">
-              <span class="pano-icon pano-icon-emerald" aria-hidden="true">
-                <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="14" cy="14" r="3.5"/>
-                  <circle cx="5.5" cy="7.5" r="2.2"/>
-                  <circle cx="22.5" cy="7.5" r="2.2"/>
-                  <circle cx="5.5" cy="20.5" r="2.2"/>
-                  <circle cx="22.5" cy="20.5" r="2.2"/>
-                  <path d="M7.5 8.8l3.5 2.8M20.5 8.8l-3.5 2.8M7.5 19.2l3.5-2.8M20.5 19.2l-3.5-2.8"/>
-                </svg>
-              </span>
-              <span class="pano-tag pano-tag-emerald" data-i18n="cap3_tag">Core Practice · Enterprise AI Refactor</span>
-            </div>
-            <h3 data-i18n="cap3_h">Enterprise AI-Native Transformation &amp; System Refactoring</h3>
-            <p data-i18n="cap3_p">Production-proven multi-agent automation and full-stack business portals: recruiting OS, fulfillment dispatch towers, AI compliance/expense auditing, and executive KPI cockpits.</p>
-            <ul class="pano-bullets">
-              <li data-i18n="cap3_b1">Multi-role AI agents, deterministic guardrails &amp; audit logs</li>
-              <li data-i18n="cap3_b2">IM workspace bots, ERP / BI / approval API integration</li>
-              <li data-i18n="cap3_b3">Executive dashboards, OKR tracking &amp; automated briefings</li>
-            </ul>
-          </article>
-
-          <article class="pano-card tilt-card reveal">
-            <div class="pano-card-top">
-              <span class="pano-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="14" cy="14" r="10"/>
-                  <path d="M4.5 14h19M14 4a15 15 0 0 1 0 20M14 4a15 15 0 0 0 0 20"/>
-                </svg>
-              </span>
-              <span class="pano-tag" data-i18n="cap4_tag">WEB · 5-LOCALE · GROWTH</span>
-            </div>
-            <h3 data-i18n="cap4_h">Flagship Websites &amp; Growth Engines</h3>
-            <p data-i18n="cap4_p">Editorial-grade 5-language product websites, interactive showcases, cookie-free Cloudflare Worker + D1 telemetry, and automated multi-platform growth hubs.</p>
-            <ul class="pano-bullets">
-              <li data-i18n="cap4_b1">5 native locales (CN / EN / KO / JA / TW) with zero MT</li>
-              <li data-i18n="cap4_b2">Interactive motion, audio lounges &amp; dual-end UX</li>
-              <li data-i18n="cap4_b3">First-party analytics &amp; conversion attribution systems</li>
-            </ul>
-          </article>
-        </div>
-
-        <!-- Delivery Cadence Strip -->
-        <div class="delivery-strip reveal">
-          <div class="delivery-step">
-            <span class="ds-num">01</span>
-            <div>
-              <strong data-i18n="ds1_h">Scope &amp; Rapid Proof</strong>
-              <small data-i18n="ds1_p">Map real bottlenecks and prove core flow fast</small>
-            </div>
-          </div>
-          <div class="delivery-step">
-            <span class="ds-num">02</span>
-            <div>
-              <strong data-i18n="ds2_h">Design &amp; Architecture</strong>
-              <small data-i18n="ds2_p">Cohesive UI, clean data contracts &amp; safety gates</small>
-            </div>
-          </div>
-          <div class="delivery-step">
-            <span class="ds-num">03</span>
-            <div>
-              <strong data-i18n="ds3_h">Real-World Hardening</strong>
-              <small data-i18n="ds3_p">Device &amp; edge-case verification before launch</small>
-            </div>
-          </div>
-          <div class="delivery-step">
-            <span class="ds-num">04</span>
-            <div>
-              <strong data-i18n="ds4_h">Clean Handover</strong>
-              <small data-i18n="ds4_p">Ownable source, runbooks &amp; ongoing evolution</small>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT 3: SIX ATELIER CRAFT PILLARS -->
+    <!-- ACT 4: SIX CRAFT PILLARS -->
     <section class="craft-section" id="craft">
       <div class="container">
         <div class="section-head reveal">
-          <p class="section-eyebrow" data-i18n="craft_eyebrow">ATELIER DISCIPLINE · 工坊创作铁律</p>
-          <h2 class="section-title" data-i18n="craft_title">Six Standards Behind Every Release</h2>
+          <p class="section-eyebrow" data-i18n="craft_eyebrow">ATELIER DISCIPLINE · 工坊六大创作准则</p>
+          <h2 class="section-title" data-i18n="craft_title">Hard Standards Behind Every Game, App &amp; System</h2>
           <p class="section-sub" data-i18n="craft_sub">
-            Whether a 341-card frontier world, a 3-second hourglass utility, or a multi-agent business platform, every build clears the exact same craft floor.
+            Whether shipping a 341-card oil-painted survival game or refactoring live enterprise operations, every build clears the exact same quality floor.
           </p>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
             </span>
-            <h3 data-i18n="p1_h">Bespoke Craft, Zero Slop</h3>
-            <p data-i18n="p1_p">No stock icons, no Emoji UI, no recycled templates. Every game, app, and business console gets an unmistakable visual system engineered for clarity.</p>
+            <h3 data-i18n="p1_h">Handcrafted Visual Cohesion</h3>
+            <p data-i18n="p1_p">Zero generic templates, Emoji crutches, or cheap plastic renders. Every product and cockpit earns a distinct, unified visual identity.</p>
           </article>
 
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M21 12h-3"/></svg>
             </span>
-            <h3 data-i18n="p2_h">Living Soundscapes &amp; Tactile Feel</h3>
-            <p data-i18n="p2_p">Original multi-track scores, circadian Lo-Fi radio, vinyl crackle, and micro-haptic audio cues give every tap genuine physical weight.</p>
+            <h3 data-i18n="p2_h">Living Audio &amp; Tactile Feel</h3>
+            <p data-i18n="p2_p">Original multi-track soundscapes, physical audio foley, and crisp micro-interactions give every action unmistakable feedback.</p>
           </article>
 
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
             </span>
-            <h3 data-i18n="p3_h">Five Authored Languages</h3>
-            <p data-i18n="p3_p">Simplified Chinese, English, Korean, Japanese, and Traditional Chinese are each written natively—natural, lively, and zero machine translation.</p>
+            <h3 data-i18n="p3_h">Five Native Authored Locales</h3>
+            <p data-i18n="p3_p">English, Simplified Chinese, Korean, Japanese, and Traditional Chinese—written natively for each culture, zero robotic translation.</p>
           </article>
 
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.6"/><path d="M6 18h5"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="13" height="10" rx="2"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M6 18h5"/></svg>
             </span>
-            <h3 data-i18n="p4_h">True Dual-Platform Ergonomics</h3>
-            <p data-i18n="p4_p">Phone touch arcs, Dynamic Island safe areas, and desktop mouse/controller HUDs are crafted separately—never lazily stretched across screens.</p>
+            <h3 data-i18n="p4_h">True Dual-End Ergonomics</h3>
+            <p data-i18n="p4_p">Phone thumb zones, Dynamic Island safe areas, and desktop mouse/keyboard layouts are crafted independently—never lazy stretching.</p>
           </article>
 
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4.8-3 7.8-7 9-4-1.2-7-4.2-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
             </span>
-            <h3 data-i18n="p5_h">Verifiable Reliability &amp; Ethics</h3>
-            <p data-i18n="p5_p">Zero ads and zero gacha in consumer products; deterministic guardrails, strict confidentiality, and auditable delivery in every commercial build.</p>
+            <h3 data-i18n="p5_h">Restraint, Guardrails &amp; NDA Trust</h3>
+            <p data-i18n="p5_p">Zero-ad consumer restraint paired with deterministic enterprise risk rules, strict NDA protection, and fully auditable source delivery.</p>
           </article>
 
           <article class="pillar-card tilt-card reveal">
             <span class="pillar-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="4"/></svg>
             </span>
-            <h3 data-i18n="p6_h">Living Portfolio Sync</h3>
-            <p data-i18n="p6_p">Every launch joins our central portfolio registry once and propagates live across every studio website—always accurate, always up to date.</p>
+            <h3 data-i18n="p6_h">Real Telemetry &amp; Continuous Polish</h3>
+            <p data-i18n="p6_p">Cookie-free edge analytics, real device verification, and live cross-site feeds keep every release accurate and improving.</p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ACT 4: DYNAMIC LIVE STUDIO PORTFOLIO MATRIX -->
-    <section class="works-section" id="works">
-      <div class="works-intro container reveal">
-        <div class="works-intro-bar">
-          <div>
-            <p class="section-eyebrow" data-i18n="works_kicker">LIVE STUDIO CATALOG · 墨羽原创作品陈列馆</p>
-            <h2 class="section-title" data-i18n="works_heading">Worlds Crafted Inside Our Atelier</h2>
-          </div>
-          <div class="works-counts" id="works-summary-pills">
-            <span class="summary-pill"><i class="pill-dot"></i><span data-i18n="works_pill_games">2 Indie Games</span></span>
-            <span class="summary-pill"><i class="pill-dot pill-dot-emerald"></i><span data-i18n="works_pill_apps">2 Apple-Native Apps</span></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Central Dynamic Dual-Row Counter-Scrolling Marquee Widget -->
-      <div id="studio-portfolio" data-studio-portfolio data-current-slug="" data-theme="yumo-atelier" data-compact-header="true" data-fallback="./portfolio.json"></div>
-    </section>
-
-    <!-- ACT 4.2: DAILY PLAYABLES ARCADE SHOWCASE -->
-    <section class="playables-section" id="playables">
-      <div class="container">
-        <div class="playables-card reveal">
-          <div class="playables-copy">
-            <p class="section-eyebrow" data-i18n="play_eyebrow">DAILY INSTANT PLAYABLES · 每日互动小游戏游乐场</p>
-            <h2 class="section-title" data-i18n="play_title">Free 60-Second Micro-Games — Play Instantly in Your Browser</h2>
-            <p class="playables-desc" data-i18n="play_desc">
-              Every day we craft original zero-download HTML5 interactive mini-games for Douyin, Xiaohongshu, Bilibili, TikTok &amp; Web — packed with procedural Web Audio, seasonal holiday editions, and shareable score receipts.
-            </p>
-            <div class="playables-tags">
-              <span class="summary-pill"><i class="pill-dot"></i><span data-i18n="play_tag1">Zero Downloads · Instant Play</span></span>
-              <span class="summary-pill"><i class="pill-dot pill-dot-emerald"></i><span data-i18n="play_tag2">New Drops Daily · Seasonal Pools</span></span>
-            </div>
-            <div class="playables-actions">
-              <a href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" class="btn-gold" data-sfx="click">
-                <span data-i18n="play_cta_primary">Enter Playables Arcade</span>
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
-              </a>
-              <a id="play-cta-featured" href="https://moyuziya.github.io/play/play/20261226-life-simulator-en/index.html" target="_blank" rel="noopener noreferrer" class="btn-obsidian" data-sfx="click" data-i18n="play_cta_featured">Play Latest: Defy Fate: 3 Draws to Legend</a>
-            </div>
-          </div>
-          <a id="play-visual-link" href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" class="playables-visual" aria-label="Open YU MO Playables Arcade">
-            <img id="play-visual-img" src="./assets/yumo-playables-banner.webp" alt="YU MO Playables Arcade" loading="lazy" decoding="async" />
-          </a>
-        </div>
-
-        <!-- Live Auto-Synced Playable Micro-Games Strip (syncs directly with moyuziya.github.io/play) -->
-        <div class="playables-live-head reveal">
-          <span class="playables-live-label" data-i18n="play_live_heading">LIVE INSTANT PLAYABLES · 点开即玩</span>
-          <span class="playables-live-count" id="playables-live-count">7 Playables Live</span>
-        </div>
-        <div class="playables-live-grid reveal" id="live-playables-grid"></div>
-      </div>
-    </section>
-
-    <!-- ACT 4.5: ENTERPRISE AI-NATIVE TRANSFORMATION SHOWCASE -->
-    <section class="solutions-section" id="solutions">
-      <div class="container">
-        <div class="solutions-head reveal">
-          <div>
-            <p class="section-eyebrow" data-i18n="sol_eyebrow">ENTERPRISE AI-NATIVE TRANSFORMATION · 企业级 AI 原生转型与系统重构</p>
-            <h2 class="section-title" data-i18n="sol_title">Full Enterprise AI-Native Transformation — Real Systems, Real Outcomes.</h2>
-            <p class="section-sub" data-i18n="sol_sub">
-              Beyond our own Steam/iOS games and Apple apps, we lead complete enterprise AI-native transformations and workflow refactoring—spanning HR recruiting, legal &amp; finance risk auditing, supply chain dispatch, partner retail ops, and digital-employee governance. Every live interface capture below is NDA-redacted.
-            </p>
-          </div>
-          <a href="./solutions/" class="btn-gold solutions-head-btn" data-sfx="click">
-            <span data-i18n="sol_view_all">Inspect All 6 Cases &amp; ROI</span>
-            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg>
-          </a>
-        </div>
-
-        <!-- Enterprise Transformation Multi-Dimensional Impact Strip -->
-        <div class="impact-ribbon reveal">
-          <div class="impact-cell">
-            <span class="impact-kicker" data-i18n="imp1_k">Cost Reduction</span>
-            <strong class="impact-val" data-i18n="imp1_v">50%–85%+</strong>
-            <small data-i18n="imp1_s">Replace bloated SaaS + rule-first zero-token filtering + free manual hours</small>
-          </div>
-          <div class="impact-cell">
-            <span class="impact-kicker" data-i18n="imp2_k">Cycle Compression</span>
-            <strong class="impact-val" data-i18n="imp2_v">5×–30×</strong>
-            <small data-i18n="imp2_s">Compress audits, shift settlements &amp; reviews from days to minutes</small>
-          </div>
-          <div class="impact-cell">
-            <span class="impact-kicker" data-i18n="imp3_k">Accuracy &amp; Loss Control</span>
-            <strong class="impact-val" data-i18n="imp3_v">100% Pre-Audit</strong>
-            <small data-i18n="imp3_s">Upgrade 10% sampling to 100% rule + AI gating against leaks &amp; over-budget claims</small>
-          </div>
-          <div class="impact-cell">
-            <span class="impact-kicker" data-i18n="imp4_k">Governance &amp; Ownership</span>
-            <strong class="impact-val" data-i18n="imp4_v">100% Ownable</strong>
-            <small data-i18n="imp4_s">Role-scoped digital employees, kill-switches, full audit trails &amp; source code</small>
-          </div>
-        </div>
-
-        <div class="solutions-grid">
-          <!-- Case 1: AI-Native Recruiting OS -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-recruit" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-01-recruit.webp?v=4" data-i18n-alt="c1_img_alt" alt="AI-Native Recruiting Operating System NDA-redacted interface" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c1_badge">CASE 01</span>
-              <span class="case-nda-pill" data-i18n="shot_nda_badge">NDA-Redacted UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c1_sector">Talent &amp; HR Refactor · Multi-Branch</span>
-              <h3 data-i18n="c1_h">AI-Native Recruiting Operating System</h3>
-              <p data-i18n="c1_p">Unifies multi-store requisitions, rule-first AI screening, async interviews, and real-time funnel telemetry into one high-velocity hiring OS.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c1_m1">Cost -82%+</span>
-                <span class="cm-chip cm-teal" data-i18n="c1_m2">24d → 9.4d Hire</span>
-                <span class="cm-chip" data-i18n="c1_m3">-78% Manual Ops</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c1_pill">AI Screening · Funnel Cockpit</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Case 2: Warehouse Dispatch & Value Tower -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-tower" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-02-tower.webp?v=4" data-i18n-alt="c2_img_alt" alt="Multi-Role Dispatch and Value Accounting Command Tower NDA-redacted interface" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c2_badge">CASE 02</span>
-              <span class="case-nda-pill" data-i18n="shot_nda_badge">NDA-Redacted UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c2_sector">Supply Chain Refactor · Central Hub</span>
-              <h3 data-i18n="c2_h">Multi-Role Dispatch &amp; Value Accounting Tower</h3>
-              <p data-i18n="c2_p">Dynamic task routing across 6 fulfillment roles with 35-minute early SLA alerts and T+0 transparent workload-to-payout settlement ledgers.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c2_m1">3d → 5m Tally</span>
-                <span class="cm-chip cm-teal" data-i18n="c2_m2">98.4% On-Time</span>
-                <span class="cm-chip" data-i18n="c2_m3">&lt;0.1% Error Rate</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c2_pill">Smart Dispatch · Value Ledger</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Case 3: Legal Contract & Finance Compliance Audit -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-audit" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-03-audit.webp?v=4" data-i18n-alt="c3_img_alt" alt="Legal Contract and Finance Approval AI Risk Audit Hub NDA-redacted interface" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c3_badge">CASE 03</span>
-              <span class="case-nda-pill" data-i18n="shot_nda_badge">NDA-Redacted UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c3_sector">Legal &amp; Finance Risk Refactor</span>
-              <h3 data-i18n="c3_h">Legal Contract, Expense &amp; Approval AI Guard</h3>
-              <p data-i18n="c3_p">Pairs redline contract risk scanning, payment-vs-contract cross-checks, mileage audits, and hard budget-pool ceilings before human sign-off.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c3_m1">14s Pre-Audit</span>
-                <span class="cm-chip cm-teal" data-i18n="c3_m2">100% Pre-Audit</span>
-                <span class="cm-chip" data-i18n="c3_m3">Hard Quota Lock</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c3_pill">Redline Audit · Quota Guard</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Case 4: Partner Merchant AI Co-Pilot -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-merchant" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-04-store.webp?v=4" data-i18n-alt="c4_img_alt" alt="Partner Store AI Co-Pilot and Smart Replenishment Platform NDA-redacted interface" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c4_badge">CASE 04</span>
-              <span class="case-nda-pill" data-i18n="shot_nda_badge">NDA-Redacted UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c4_sector">Retail &amp; Channel Ops Refactor</span>
-              <h3 data-i18n="c4_h">Partner Store AI Co-Pilot &amp; Smart Ordering</h3>
-              <p data-i18n="c4_p">Turns daily store sales and inventory signals into guided replenishment drafts, compliance patrol alerts, and automated partner briefings.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c4_m1">3.2× Store Capacity</span>
-                <span class="cm-chip cm-teal" data-i18n="c4_m2">-46% Stockouts</span>
-                <span class="cm-chip" data-i18n="c4_m3">2h → 30s Briefs</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c4_pill">Assisted Ordering · Store Pulse</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Case 5: Digital-Employee Governance & Executive OKR Cockpit -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-cockpit" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-05-governance.webp?v=4" data-i18n-alt="c5_img_alt" alt="Enterprise Digital-Employee Governance and Panoramic OKR Cockpit NDA-redacted interface" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c5_badge">CASE 05</span>
-              <span class="case-nda-pill" data-i18n="shot_nda_badge">NDA-Redacted UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c5_sector">AI Governance &amp; Executive War Room</span>
-              <h3 data-i18n="c5_h">Digital-Employee Governance &amp; Live OKR Cockpit</h3>
-              <p data-i18n="c5_p">Unifies role-scoped digital-employee onboarding, kill-switch monitoring, panoramic goal trees, and live BI reviews into one executive war room.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c5_m1">-85% Prep Time</span>
-                <span class="cm-chip cm-teal" data-i18n="c5_m2">RBAC + Kill-Switch</span>
-                <span class="cm-chip" data-i18n="c5_m3">0 Unauth Writes</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c5_pill">Agent Governance · BI Sync</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-
-          <!-- Case 6: Autonomous Growth Hub & macOS Companion -->
-          <a class="case-card tilt-card reveal" href="./solutions/#case-growth" data-sfx="click">
-            <div class="case-visual">
-              <img src="./assets/cases/case-06-growth.webp?v=4" data-i18n-alt="c6_img_alt" alt="Autonomous Growth Command Center and Native macOS AI HUD real capture" width="1440" height="860" loading="lazy" decoding="async" />
-              <div class="case-visual-veil" aria-hidden="true"></div>
-              <span class="case-index" data-i18n="c6_badge">CASE 06</span>
-              <span class="case-nda-pill case-nda-live" data-i18n="shot_live_badge">Live Running UI</span>
-            </div>
-            <div class="case-body">
-              <span class="case-sector" data-i18n="c6_sector">Growth Automation &amp; Desktop AI</span>
-              <h3 data-i18n="c6_h">Autonomous Growth Hub &amp; macOS AI HUD</h3>
-              <p data-i18n="c6_p">Cookie-free Cloudflare edge telemetry, 18-platform compliance guardrails, and native macOS floating AI companions open-sourced on GitHub.</p>
-              <div class="case-metrics">
-                <span class="cm-chip cm-gold" data-i18n="c6_m1">~$0 Cloud Ops</span>
-                <span class="cm-chip cm-teal" data-i18n="c6_m2">18-Platform Guard</span>
-                <span class="cm-chip" data-i18n="c6_m3">Open Source</span>
-              </div>
-              <div class="case-foot">
-                <span class="case-pill" data-i18n="c6_pill">Edge Analytics · Native HUD</span>
-                <span class="case-arrow" data-i18n="case_detail">Inspect UI &amp; ROI →</span>
-              </div>
-            </div>
-          </a>
-        </div>
-
-        <!-- NDA Note + Commercial Commission CTA Bar -->
-        <div class="commission-banner reveal">
-          <div class="cb-copy">
-            <span class="cb-badge" data-i18n="cb_badge">Enterprise AI-Native Transformation · Commissions Open</span>
-            <h3 data-i18n="cb_title">Ready for full enterprise AI-native refactoring, a live cockpit, Apple app, or Steam/iOS build?</h3>
-            <p data-i18n="cb_nda">Strict NDA protection by default: all enterprise screens are client-redacted architectural UI captures with selective privacy blurring; *outcome ranges reflect anonymized real-deployment benchmarks.</p>
-          </div>
-          <div class="cb-actions">
-            <a href="./solutions/#inquiry" class="btn-gold" data-sfx="click" data-i18n="cb_cta_primary">Start a Project Brief</a>
-            <a href="./solutions/" class="btn-obsidian" data-sfx="click" data-i18n="cb_cta_secondary">Browse Full Solutions Page</a>
-          </div>
         </div>
       </div>
     </section>
@@ -809,7 +520,7 @@
           <p class="section-eyebrow" data-i18n="ch_eyebrow">OFFICIAL CHANNELS &amp; COMMISSIONS · 官方频道与合作联络</p>
           <h2 class="section-title" data-i18n="ch_title">Follow Our Works. Commission Your Next Build.</h2>
           <p class="section-sub" data-i18n="ch_sub">
-            Watch real devlogs and build studies across our channels—or write directly for custom AI/software projects, press kits, Offer Codes, and Steam keys.
+            Watch real devlogs across our official channels—or write directly for enterprise AI transformation, press kits, Offer Codes, and Steam keys.
           </p>
         </div>
 
@@ -853,14 +564,14 @@
           <a class="channel-card tilt-card reveal" href="mailto:moyuziya@163.com?subject=YU%20MO%20AI%20LAB%20%2F%20Project%20%26%20Studio%20Inquiry" data-sfx="click">
             <span class="ch-tag" data-i18n="ch_mail_tag">Commissions, Press &amp; Direct Email</span>
             <strong>moyuziya@163.com</strong>
-            <span class="ch-desc" data-i18n="ch_mail">Custom AI &amp; software projects, press kits, Offer Codes &amp; Steam keys</span>
+            <span class="ch-desc" data-i18n="ch_mail">Enterprise AI transformation, press kits, Offer Codes &amp; Steam keys</span>
           </a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Signature Footer -->
+  <!-- Signature Hub-and-Spoke Footer -->
   <footer class="hub-footer">
     <div class="container">
       <div class="footer-top">
@@ -875,26 +586,26 @@
               <span class="footer-brand-sep" aria-hidden="true">·</span>
               <span>YU MO AI LAB</span>
             </div>
-            <p class="footer-brand-motto" data-i18n="footer_motto">Small Experiments. Real Builds. Steam &amp; iOS Games, Apple-Native Apps &amp; Custom AI Engineering.</p>
+            <p class="footer-brand-motto" data-i18n="footer_motto">Small Experiments. Real Builds. Steam &amp; iOS Games, Apple-Native Apps &amp; Enterprise AI Engineering.</p>
           </div>
         </div>
 
         <div class="footer-links">
-          <a href="./solutions/" data-i18n="footer_solutions">Solutions &amp; Cases</a>
+          <a href="./works/" data-i18n="nav_works">Games &amp; Apps</a>
+          <a href="https://moyuziya.github.io/play/" target="_blank" rel="noopener noreferrer" data-i18n="nav_playables">Playables ↗</a>
+          <a href="./solutions/" data-i18n="nav_solutions">Enterprise AI</a>
           <a href="https://moyuziya.github.io/stacking-legends/" target="_blank" rel="noopener noreferrer">Stacking Legends</a>
           <a href="https://moyuziya.github.io/takeout-odyssey/" target="_blank" rel="noopener noreferrer">Takeout Odyssey</a>
           <a href="https://moyuziya.github.io/worthii-legal/" target="_blank" rel="noopener noreferrer">Worthii</a>
-          <a href="https://moyuziya.github.io/pickpocket-papa/" target="_blank" rel="noopener noreferrer">Pickpocket Papa</a>
-          <a href="https://github.com/moyuziya/gemini-composer-hud" target="_blank" rel="noopener noreferrer">Composer HUD</a>
         </div>
       </div>
 
       <div class="footer-bottom">
         <p class="footer-copy">© 2026 墨羽AI工作室 · YU MO AI LAB (Moyuziya Studio). <span data-i18n="footer_rights">All works independently crafted.</span></p>
         <div class="footer-feeds">
-          <a href="./solutions/"><span data-i18n="ft_feed_sol">Solutions</span> · <code>/solutions/</code></a>
+          <a href="./works/"><span data-i18n="nav_works">Games &amp; Apps</span> · <code>/works/</code></a>
+          <a href="./solutions/"><span data-i18n="ft_feed_sol">Enterprise AI</span> · <code>/solutions/</code></a>
           <a href="./portfolio.json" target="_blank" rel="noopener noreferrer"><span data-i18n="ft_feed_json">Live Feed</span> · <code>portfolio.json</code></a>
-          <a href="./widget.js" target="_blank" rel="noopener noreferrer"><span data-i18n="ft_feed_widget">Dynamic Marquee</span> · <code>widget.js</code></a>
         </div>
       </div>
     </div>
@@ -903,6 +614,5 @@
   <div class="toast" id="hub-toast" role="status" aria-live="polite"></div>
 
   <script src="./hub.js" defer></script>
-  <script src="./widget.js" defer></script>
 </body>
 </html>
