@@ -220,6 +220,21 @@
 
   var FALLBACK_PLAYABLES = [
   {
+    "slug": "20261227-demon-fish-cleaver",
+    "date": "2026-12-27",
+    "slot": "20:00",
+    "title_cn": "这鱼成精了：深夜刀客",
+    "title_en": "Cleaver vs. Demon Fish",
+    "hook_cn": "真 3D 老樟木案板实时剁刀痕防滑 + 七彩鱼穿红裙戴小红花跳舞嘲讽！砍糙菜板、切菜装无视、静刃装睡诱敌、八味配菜爆香控场，劈中即进 5 至 7 秒狂切 3D 鱼片奖励时间！含 12 关故事双结局与后院玻璃缸、36 秘籍无尽肉鸽、每日全服同题与非对称 1v1 厨师 vs 魔鱼！",
+    "hook_en": "Real 3D camphor-wood board with live friction gouges meets a disco-dancing rainbow fish in a crimson skirt! Carve rough grooves, fake sleep to ambush, trigger 8-flavor kitchen traps, and unleash 5-7s 3D Fever Slicing! Includes 12 dual-ending Story stages, Backyard Tank, 36-perk Roguelike, Daily Worldwide Sync, and Asymmetric 1v1 Chef vs. Fish!",
+    "tag_cn": "3D动作喜剧·12魔鱼8味刀法",
+    "tag_en": "3D Comedy · 12 Demon Fish",
+    "cover": "./assets/demon-fish-cleaver-cover.webp",
+    "gradient": "linear-gradient(135deg,#9a4218,#1d1410)",
+    "url_cn": "./play/20261227-demon-fish-cleaver-cn/index.html",
+    "url_en": "./play/20261227-demon-fish-cleaver-en/index.html"
+  },
+  {
     "slug": "20261227-zero-gap-sausage",
     "date": "2026-12-27",
     "slot": "20:00",
