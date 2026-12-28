@@ -630,7 +630,7 @@
       resume: 'Resume',
       soundOn: 'Audio On',
       soundOff: 'Muted',
-      versionLabel: 'Build v1.2.0',
+      versionLabel: 'Build v1.3.0',
       checkUpdate: 'Check Updates',
       dailyStreakLabel: 'Streak',
       RARITY_LABELS: {
@@ -828,15 +828,43 @@
       footerNote: 'Tap to Chop · 12 Demon Fish & 8-Flavor Chaos',
       saveHint: 'Hold or screenshot this 3:4 Midnight Scorecard to flex your rank'
     },
+    COMPARE: {
+      beatHeadline: 'Outsliced {pct}% of Players!',
+      topBadge: 'TOP {top}%',
+      tamedRare: 'Only {top}% spared & tamed this fish',
+      pbNew: 'NEW PB +{diff} pts',
+      pbFirst: 'First Clear Recorded!',
+      pbUp: '+{diff} pts over last run',
+      pbClose: '{diff} pts shy of your PB',
+      vsAvgWin: '{ratio}x Global Avg (+{diff})',
+      vsAvgLose: '{diff} pts below global avg',
+      kitchenFlex: '{cps} chops/s ({ratio}x chef pace) · {dishes} full platters',
+      tamedFlex: 'Zero-harm peaceful tame · Ultra-rare ending',
+      nextGap: '+{gap} pts to crack Top {nextTop}%!',
+      rulerAvg: 'Avg 50%',
+      ruler3Star: '3★ 86%',
+      rulerTop: 'Top 1%',
+      hpLabel: 'HP',
+      shareFlex: 'Flex Scorecard'
+    },
+    PERF_TIERS: {
+      tamed_rare: { title: 'Rare Fish Whisperer', tag: 'Spared the blade and won a heart' },
+      legend_1: { title: 'Phantom Blade Emperor', tag: 'Top 1% lightning wrists on the alley board' },
+      god_5: { title: 'Midnight Street Cleaver God', tag: 'Left almost every night-stall chef in the dust' },
+      master_15: { title: 'Alleyway Fast-Blade Master', tag: 'Razor rhythm sitting high in the elite bracket' },
+      pro_35: { title: 'Seasoned Night-Stall Chef', tag: 'Solid steel; push one notch faster for Top 15%' },
+      rookie_60: { title: 'Rising Stall Apprentice', tag: 'Cleared the global median; try a Dance Break x2' },
+      novice: { title: 'Outplayed by a Fish', tag: 'Most players sliced faster; run it back now!' }
+    },
     VERSION_MODAL: {
-      version: '1.2.0',
-      title: 'Midnight Stall Release Notes v1.2.0',
+      version: '1.3.0',
+      title: 'Midnight Stall Release Notes v1.3.0',
       notes: [
-        'Raised 3-Star score mastery thresholds across all 12 stages (2,600 pts on Stage 1 up to 7,000 pts on Stage 12) and closed free-star loopholes',
-        'Rebuilt 3D Backyard Glass Aquarium with riverbed stones, driftwood, coral, glowing lantern, swaying kelp, bubbles, and interactive scallion feeding',
-        'Added lush diced emerald scallion confetti on the cutting board plus upfront 3-Star targets and Fish Taming guides'
+        'Added live global percentile ranking (Beat XX.X% of Players!), visual rank ruler, PB vs. global-average contrast cards, and upgraded flex posters',
+        'Escalated 12-stage difficulty curve with multi-phase 2-HP and 3-HP boss fishes from Stage 6 onward, sharper dodges, and phase-break counter surges',
+        'Complete with raised 3-Star score mastery bars, rebuilt Backyard Aquarium, and lush scallion confetti'
       ],
-      upToDate: 'You are on the latest v1.2.0 build (100% playable offline)',
+      upToDate: 'You are on the latest v1.3.0 build (100% playable offline)',
       offlineSafeNote: 'Tuned for both portrait phones and widescreen desktops with auto-save'
     },
     FISHES: FISHES,

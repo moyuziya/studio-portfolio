@@ -207,11 +207,11 @@
     ctx.fillStyle = '#f2bc52';
     ctx.fillText(subTag, W * 0.5, 166);
 
-    /* Live 3D Board Snapshot Window */
+    /* Live 3D Board Snapshot Window (compact slightly to showcase giant Percentile Flex Bar!) */
     var imgX = 72;
-    var imgY = 208;
+    var imgY = 200;
     var imgW = W - 144;
-    var imgH = 490;
+    var imgH = 420;
     ctx.save();
     roundRect(ctx, imgX, imgY, imgW, imgH, 20);
     ctx.clip();
@@ -241,77 +241,121 @@
       ctx.fillStyle = ph;
       ctx.fillRect(imgX, imgY, imgW, imgH);
     }
-    /* Subtle top edge vignette so seal stamp pops cleanly without obscuring fish face */
-    var vigTop = ctx.createLinearGradient(0, imgY, 0, imgY + 90);
+    var vigTop = ctx.createLinearGradient(0, imgY, 0, imgY + 84);
     vigTop.addColorStop(0, 'rgba(18,9,5,0.42)');
     vigTop.addColorStop(1, 'rgba(18,9,5,0)');
     ctx.fillStyle = vigTop;
-    ctx.fillRect(imgX, imgY, imgW, 90);
-    /* Bottom warm vignette inside snapshot */
-    var vig = ctx.createLinearGradient(0, imgY + imgH - 140, 0, imgY + imgH);
+    ctx.fillRect(imgX, imgY, imgW, 84);
+    var vig = ctx.createLinearGradient(0, imgY + imgH - 130, 0, imgY + imgH);
     vig.addColorStop(0, 'rgba(18,9,5,0)');
-    vig.addColorStop(1, 'rgba(18,9,5,0.86)');
+    vig.addColorStop(1, 'rgba(18,9,5,0.88)');
     ctx.fillStyle = vig;
-    ctx.fillRect(imgX, imgY + imgH - 140, imgW, 140);
+    ctx.fillRect(imgX, imgY + imgH - 130, imgW, 130);
     ctx.restore();
 
-    /* Gold border around snapshot */
     roundRect(ctx, imgX, imgY, imgW, imgH, 20);
     ctx.strokeStyle = '#f2bc52';
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    /* Subject / Fish label inside snapshot lower-left */
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2bc52';
     ctx.font = '700 20px ' + fontFam;
-    ctx.fillText(pText.stageLabel || 'SUBJECT', imgX + 26, imgY + imgH - 72);
+    ctx.fillText(pText.stageLabel || 'SUBJECT', imgX + 26, imgY + imgH - 68);
     ctx.fillStyle = '#fff5e1';
     ctx.font = '900 32px ' + fontFam;
-    ctx.fillText(opts.stageLabel || summary.stageId || '-', imgX + 26, imgY + imgH - 36);
+    ctx.fillText(opts.stageLabel || summary.stageId || '-', imgX + 26, imgY + imgH - 32);
 
-    /* Score readout bottom-right inside snapshot */
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e8c88c';
     ctx.font = '700 20px ' + fontFam;
-    ctx.fillText((loc.HUD && loc.HUD.score) || 'SCORE', imgX + imgW - 26, imgY + imgH - 72);
+    ctx.fillText((loc.HUD && loc.HUD.score) || 'SCORE', imgX + imgW - 26, imgY + imgH - 68);
     ctx.fillStyle = '#ffda78';
     ctx.font = '900 38px ' + fontFam;
-    ctx.fillText(String(Math.round(summary.score || 0)), imgX + imgW - 26, imgY + imgH - 35);
+    ctx.fillText(String(Math.round(summary.score || 0)), imgX + imgW - 26, imgY + imgH - 32);
 
-    /* Cinnabar / Jade Seal Stamp overlapping top-right of snapshot */
+    /* Cinnabar / Jade Seal Stamp */
     ctx.save();
-    ctx.translate(imgX + imgW - 88, imgY + 80);
+    ctx.translate(imgX + imgW - 86, imgY + 78);
     ctx.rotate(-0.14);
-    roundRect(ctx, -64, -64, 128, 128, 16);
+    roundRect(ctx, -60, -60, 120, 120, 16);
     ctx.fillStyle = isTamed ? '#1f6f66' : '#b82e20';
     ctx.fill();
     ctx.strokeStyle = '#ffd98a';
     ctx.lineWidth = 4;
     ctx.stroke();
-    roundRect(ctx, -56, -56, 112, 112, 12);
+    roundRect(ctx, -52, -52, 104, 104, 12);
     ctx.strokeStyle = 'rgba(255,235,190,0.65)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff5df';
-    ctx.font = (String(verdict.rank).length > 2 ? '900 30px ' : '900 50px ') + fontFam;
+    ctx.font = (String(verdict.rank).length > 2 ? '900 28px ' : '900 48px ') + fontFam;
     ctx.fillText(String(verdict.rank || rankKey), 0, -10);
     ctx.font = '700 15px ' + fontFam;
     ctx.fillStyle = '#ffe5ab';
-    ctx.fillText(isTamed ? (pText.stampTamed || 'TAMED') : (pText.stampBlade || 'STAMP'), 0, 32);
+    ctx.fillText(isTamed ? (pText.stampTamed || 'TAMED') : (pText.stampBlade || 'STAMP'), 0, 30);
     ctx.restore();
 
+    /* Viral Percentile & Comparison Flex Banner (beatPct% + visual bar!) */
+    var perf = summary.perf || { beatPct: 0, topPct: 100, vsAvgRatio: 1.0, cps: 0, dishCount: 0, tierKey: 'novice' };
+    var cmp = loc.COMPARE || {};
+    var pTiers = loc.PERF_TIERS || {};
+    var tierObj = pTiers[perf.tierKey] || { title: verdict.title || rankKey };
+    var cInfo = opts.compareInfo || {};
+    var beatTxt = String(cmp.beatHeadline || 'Beat {pct}% of Players!').replace('{pct}', Number(perf.beatPct || 0).toFixed(1));
+    var topTxt = String(cmp.topBadge || 'TOP {top}%').replace('{top}', Number(perf.topPct || 100).toFixed(1));
+
+    var bnY = 638;
+    var bnH = 128;
+    roundRect(ctx, imgX, bnY, imgW, bnH, 18);
+    ctx.fillStyle = isTamed ? 'rgba(31,111,102,0.34)' : 'rgba(209,69,43,0.26)';
+    ctx.fill();
+    ctx.strokeStyle = isTamed ? '#7effd4' : '#f6ce6c';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isTamed ? '#8effda' : '#ffe27c';
+    ctx.font = '900 36px ' + fontFam;
+    ctx.fillText(beatTxt + '  ·  ' + topTxt, W * 0.5, bnY + 38);
+
+    /* Visual Percentile Ruler Bar inside Poster */
+    var rlX = imgX + 36;
+    var rlW = imgW - 72;
+    var rlY = bnY + 76;
+    roundRect(ctx, rlX, rlY, rlW, 14, 7);
+    var rGrad = ctx.createLinearGradient(rlX, rlY, rlX + rlW, rlY);
+    rGrad.addColorStop(0, 'rgba(180,130,90,0.45)');
+    rGrad.addColorStop(0.52, '#e2ad44');
+    rGrad.addColorStop(0.86, '#ef7832');
+    rGrad.addColorStop(1, '#ffe47c');
+    ctx.fillStyle = rGrad;
+    ctx.fill();
+    var pinX = rlX + rlW * (Math.max(3, Math.min(98, Number(perf.beatPct || 0))) / 100);
+    ctx.fillStyle = '#fff9e6';
+    ctx.beginPath();
+    ctx.arc(pinX, rlY + 7, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = isTamed ? '#1f8a74' : '#c9341e';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffeec8';
+    ctx.font = '700 18px ' + fontFam;
+    var subFlex = tierObj.title + (cInfo.isNewBest && cInfo.pbDelta > 0 ? ('  ·  ' + String(cmp.pbNew || 'NEW PB +{diff}').replace('{diff}', cInfo.pbDelta)) : '');
+    ctx.fillText(subFlex, W * 0.5, bnY + 111);
+
     /* 3-Column Metrics Strip */
-    var statY = 724;
-    var statH = 116;
+    var statY = 782;
+    var statH = 98;
     var gap = 18;
     var cardW = (imgW - gap * 2) / 3;
     var metrics = [
-      { label: pText.chopLabel || 'CHOPS', val: String(summary.chops || 0) },
-      { label: pText.sliceLabel || 'SLICES', val: String(summary.feverPieces || 0) },
-      { label: pText.tameLabel || 'TAMED', val: String(opts.tamedTotal || 0) + ' / 12' }
+      { label: pText.sliceLabel || 'SLICES', val: String(summary.feverPieces || 0) + (perf.dishCount ? (' (' + perf.dishCount + (loc.LANG === 'en' ? 'd)' : '盘)')) : '') },
+      { label: loc.LANG === 'en' ? 'SPEED' : '狂切手速', val: perf.cps > 0 ? (Number(perf.cps).toFixed(1) + (loc.LANG === 'en' ? '/s' : '刀/秒')) : (String(summary.chops || 0) + (loc.LANG === 'en' ? 'x' : '刀')) },
+      { label: loc.LANG === 'en' ? 'VS AVG' : '全网对比', val: isTamed ? (String(opts.tamedTotal || 0) + ' / 12') : (Number(perf.vsAvgRatio || 1).toFixed(1) + (loc.LANG === 'en' ? 'x' : '倍均值')) }
     ];
     var mi;
     for (mi = 0; mi < 3; mi++) {
@@ -325,16 +369,16 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e5cba0';
-      ctx.font = '700 19px ' + fontFam;
-      ctx.fillText(metrics[mi].label, mx + cardW * 0.5, statY + 34);
+      ctx.font = '700 18px ' + fontFam;
+      ctx.fillText(metrics[mi].label, mx + cardW * 0.5, statY + 28);
       ctx.fillStyle = '#fff3dc';
-      ctx.font = '900 38px ' + fontFam;
-      ctx.fillText(metrics[mi].val, mx + cardW * 0.5, statY + 78);
+      ctx.font = '900 30px ' + fontFam;
+      ctx.fillText(metrics[mi].val, mx + cardW * 0.5, statY + 68);
     }
 
     /* Fish Verdict Parchment Panel */
-    var vY = 868;
-    var vH = 200;
+    var vY = 898;
+    var vH = 176;
     roundRect(ctx, imgX, vY, imgW, vH, 18);
     var parch = ctx.createLinearGradient(0, vY, 0, vY + vH);
     parch.addColorStop(0, '#f8ebd0');
@@ -348,15 +392,15 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = isTamed ? '#1f6f66' : '#a82d1c';
     ctx.font = '800 20px ' + fontFam;
-    ctx.fillText(pText.verdictLabel || 'FISH VERDICT', imgX + 28, vY + 36);
+    ctx.fillText(pText.verdictLabel || 'FISH VERDICT', imgX + 28, vY + 34);
 
     ctx.fillStyle = '#2d160b';
-    ctx.font = '900 32px ' + fontFam;
-    ctx.fillText(String(verdict.title || rankKey), imgX + 28, vY + 76);
+    ctx.font = '900 30px ' + fontFam;
+    ctx.fillText(String(verdict.title || rankKey), imgX + 28, vY + 72);
 
     ctx.fillStyle = '#4e2c1a';
-    ctx.font = '700 23px ' + fontFam;
-    wrapText(ctx, String(verdict.roast || ''), imgX + 28, vY + 124, imgW - 56, 32, 2);
+    ctx.font = '700 22px ' + fontFam;
+    wrapText(ctx, String(verdict.roast || ''), imgX + 28, vY + 116, imgW - 56, 30, 2);
 
     /* Footer */
     ctx.textAlign = 'center';

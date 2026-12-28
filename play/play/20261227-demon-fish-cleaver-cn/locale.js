@@ -630,7 +630,7 @@
       resume: '继续',
       soundOn: '音效开',
       soundOff: '已静音',
-      versionLabel: '版本 v1.2.0',
+      versionLabel: '版本 v1.3.0',
       checkUpdate: '检查更新',
       dailyStreakLabel: '连签',
       RARITY_LABELS: {
@@ -828,15 +828,43 @@
       footerNote: '点案板即剁 · 十二魔鱼与八味邪道刀法',
       saveHint: '长按或截屏保存 3:4 深夜战报，晒出你的刀法段位'
     },
+    COMPARE: {
+      beatHeadline: '超越全网 {pct}% 网友',
+      topBadge: '全网前 {top}%',
+      tamedRare: '全网仅 {top}% 刀客真留刀收服',
+      pbNew: '破个人新高 +{diff}分',
+      pbFirst: '本关首斩立榜',
+      pbUp: '比上局多砍 +{diff}分',
+      pbClose: '离个人最高差 {diff}分',
+      vsAvgWin: '全网均值 {ratio} 倍（+{diff}分）',
+      vsAvgLose: '暂低于全网均值 {diff}分',
+      kitchenFlex: '手速 {cps} 刀/秒（老厨 {ratio} 倍）· 够摆 {dishes} 盘鱼',
+      tamedFlex: '零伤鱼身和平收服 · 全网极少见仁心结局',
+      nextGap: '再加 {gap} 分杀进全网前 {nextTop}%！',
+      rulerAvg: '均值50%',
+      ruler3Star: '3★86%',
+      rulerTop: '前1%',
+      hpLabel: '血量',
+      shareFlex: '晒排名战报'
+    },
+    PERF_TIERS: {
+      tamed_rare: { title: '仁心留刀大师', tag: '不挥一刀收服魔鱼，全网少见' },
+      legend_1: { title: '深夜无影刀王', tag: '全网顶尖手速，这条鱼连影都没看清' },
+      god_5: { title: '大排档镇街刀神', tag: '一刀入魂，甩开绝大多数深夜刀客' },
+      master_15: { title: '老巷快刀大师', tag: '刀法飞快，已站稳全网高分段位' },
+      pro_35: { title: '夜市熟手大厨', tag: '刀法稳健，再猛冲一波就能进前15%' },
+      rookie_60: { title: '菜场新手刀客', tag: '刚过全网中位线，试试断拍×2飙高分' },
+      novice: { title: '被鱼戏耍的新手', tag: '一半以上网友手速比你快，敢再来翻盘吗' }
+    },
     VERSION_MODAL: {
-      version: '1.2.0',
-      title: '深夜鱼摊版本手记 v1.2.0',
+      version: '1.3.0',
+      title: '深夜鱼摊版本手记 v1.3.0',
       notes: [
-        '3★ 高分门槛全面上调（第1关 2600分起至第12关 7000分），关闭低分拿3★漏洞，断拍×2狂切、锻造名刀与留刀收服更有挑战感',
-        '后院玻璃缸全新升级为水底河石沉木暖灯造景，点按钮或水面即可撒落嫩葱花引灵鱼抢食',
-        '案板切大葱铺开满板翠绿碎葱花，开局与选关页全程透明标明每关3★分数线与收服秘籍'
+        '新增全网超越百分比实时排名、全网段位进度条、个人新高与均值对比战报，砍完一键晒排名',
+        '12关难度层层拉升：第6关起解锁二段/三段多血条魔鱼、更快躲刀与破段反击，越往后越刺激',
+        '3★ 高分门槛与后院玻璃缸撒葱花全端齐备，和平收服与极速狂切双线皆可冲榜'
       ],
-      upToDate: '当前已是最新 v1.2.0 完整版（离线本地可随时畅玩）',
+      upToDate: '当前已是最新 v1.3.0 完整版（离线本地可随时畅玩）',
       offlineSafeNote: '本版本已完整适配手机竖屏与电脑横屏，进度自动保存'
     },
     FISHES: FISHES,

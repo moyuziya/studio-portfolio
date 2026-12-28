@@ -143,96 +143,96 @@
 
   var STAGE_DEFS = [
     {
-      id: 'silver_mackerel', stageNum: 1, baseSpeed: 134, dodgeReflex: 0.65, dodgeDist: 118, dodgeCooldown: 0.42,
-      oilyFactor: 0.14, curiosityRate: 1.2, tauntFreq: 0.22, specialMechanic: 'tutorial_agile',
+      id: 'silver_mackerel', stageNum: 1, baseSpeed: 152, dodgeReflex: 0.78, dodgeDist: 128, dodgeCooldown: 0.30, bossHp: 1,
+      oilyFactor: 0.16, curiosityRate: 1.2, tauntFreq: 0.24, specialMechanic: 'tutorial_agile',
       tameCondition: 'chop_veggies_or_gentle', tameGoal: 50, radius: 34, length: 132, defaultProp: null,
       initialIngredients: ['scallion', 'tomato', 'garlic', 'chili', 'salt'],
       colorTheme: { primary: '#4a7a9e', secondary: '#a4cce8', belly: '#f0f6fa', fin: '#6f9ab8', accent: '#ffd98a', iridescent: 0.72 },
       starTargets: { threeStarChops: 7, twoStarChops: 15, twoStarScore: 1400, threeStarScore: 2600 }
     },
     {
-      id: 'oily_loach', stageNum: 2, baseSpeed: 154, dodgeReflex: 0.88, dodgeDist: 132, dodgeCooldown: 0.16,
-      oilyFactor: 0.85, curiosityRate: 0.9, tauntFreq: 0.24, specialMechanic: 'oily_slip',
+      id: 'oily_loach', stageNum: 2, baseSpeed: 174, dodgeReflex: 0.89, dodgeDist: 142, dodgeCooldown: 0.16, bossHp: 1,
+      oilyFactor: 0.88, curiosityRate: 0.9, tauntFreq: 0.26, specialMechanic: 'oily_slip',
       tameCondition: 'lemon_clean_tame', tameGoal: 60, radius: 28, length: 146, defaultProp: null,
       initialIngredients: ['lemon', 'tomato', 'salt', 'scallion', 'garlic'],
       colorTheme: { primary: '#635238', secondary: '#8c764e', belly: '#d8cfa8', fin: '#4e412d', accent: '#c9e07a', iridescent: 0.35 },
       starTargets: { threeStarChops: 9, twoStarChops: 18, twoStarScore: 1600, threeStarScore: 2900 }
     },
     {
-      id: 'golden_carp', stageNum: 3, baseSpeed: 146, dodgeReflex: 0.90, dodgeDist: 126, dodgeCooldown: 0.16,
-      oilyFactor: 0.25, curiosityRate: 1.95, tauntFreq: 0.30, specialMechanic: 'curious_narcissist',
+      id: 'golden_carp', stageNum: 3, baseSpeed: 184, dodgeReflex: 0.91, dodgeDist: 144, dodgeCooldown: 0.15, bossHp: 1,
+      oilyFactor: 0.28, curiosityRate: 1.95, tauntFreq: 0.32, specialMechanic: 'curious_narcissist',
       tameCondition: 'feed_scallions', tameGoal: 65, radius: 37, length: 134, defaultProp: null,
       initialIngredients: ['scallion', 'tomato', 'scallion', 'garlic', 'soy_dish'],
       colorTheme: { primary: '#d99a26', secondary: '#f5cb5c', belly: '#fff2cc', fin: '#e87e25', accent: '#ffe794', iridescent: 0.82 },
       starTargets: { threeStarChops: 8, twoStarChops: 17, twoStarScore: 1800, threeStarScore: 3200 }
     },
     {
-      id: 'puffer_king', stageNum: 4, baseSpeed: 128, dodgeReflex: 0.88, dodgeDist: 108, dodgeCooldown: 0.18,
-      oilyFactor: 0.18, curiosityRate: 1.0, tauntFreq: 0.25, specialMechanic: 'puff_inflate',
+      id: 'puffer_king', stageNum: 4, baseSpeed: 176, dodgeReflex: 0.91, dodgeDist: 136, dodgeCooldown: 0.15, bossHp: 1,
+      oilyFactor: 0.20, curiosityRate: 1.0, tauntFreq: 0.28, specialMechanic: 'puff_inflate',
       tameCondition: 'sleep_peace', tameGoal: 70, radius: 40, length: 114, defaultProp: null,
       initialIngredients: ['garlic', 'tomato', 'garlic', 'scallion', 'ice'],
       colorTheme: { primary: '#9f8f6e', secondary: '#d8c598', belly: '#fbf4de', fin: '#c4ab74', accent: '#ff705c', iridescent: 0.28 },
       starTargets: { threeStarChops: 9, twoStarChops: 19, twoStarScore: 2000, threeStarScore: 3500 }
     },
     {
-      id: 'rainbow_dancer', stageNum: 5, baseSpeed: 158, dodgeReflex: 0.91, dodgeDist: 134, dodgeCooldown: 0.15,
-      oilyFactor: 0.30, curiosityRate: 1.2, tauntFreq: 0.72, specialMechanic: 'dance_taunt',
+      id: 'rainbow_dancer', stageNum: 5, baseSpeed: 196, dodgeReflex: 0.93, dodgeDist: 150, dodgeCooldown: 0.13, bossHp: 1,
+      oilyFactor: 0.32, curiosityRate: 1.2, tauntFreq: 0.72, specialMechanic: 'dance_taunt',
       tameCondition: 'watch_dance', tameGoal: 72, radius: 36, length: 138, defaultProp: 'flamenco',
       initialIngredients: ['chili', 'tomato', 'garlic', 'scallion', 'lemon'],
       colorTheme: { primary: '#df4a6a', secondary: '#3bc4d6', belly: '#ffe9b8', fin: '#f7b538', accent: '#ff3366', iridescent: 1.0 },
       starTargets: { threeStarChops: 9, twoStarChops: 19, twoStarScore: 2200, threeStarScore: 4000 }
     },
     {
-      id: 'leek_bass', stageNum: 6, baseSpeed: 164, dodgeReflex: 0.92, dodgeDist: 136, dodgeCooldown: 0.15,
-      oilyFactor: 0.22, curiosityRate: 0.95, tauntFreq: 0.32, specialMechanic: 'leek_parry',
+      id: 'leek_bass', stageNum: 6, baseSpeed: 208, dodgeReflex: 0.94, dodgeDist: 156, dodgeCooldown: 0.12, bossHp: 2,
+      oilyFactor: 0.25, curiosityRate: 0.95, tauntFreq: 0.34, specialMechanic: 'leek_parry',
       tameCondition: 'disarm_gentle', tameGoal: 75, radius: 35, length: 142, defaultProp: 'leek_sword',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'salt'],
       colorTheme: { primary: '#354f52', secondary: '#52796f', belly: '#cad2c5', fin: '#84a98c', accent: '#8be04e', iridescent: 0.45 },
       starTargets: { threeStarChops: 10, twoStarChops: 21, twoStarScore: 2400, threeStarScore: 4300 }
     },
     {
-      id: 'shadow_hairtail', stageNum: 7, baseSpeed: 174, dodgeReflex: 0.93, dodgeDist: 146, dodgeCooldown: 0.14,
-      oilyFactor: 0.40, curiosityRate: 0.85, tauntFreq: 0.35, specialMechanic: 'shadow_clones',
+      id: 'shadow_hairtail', stageNum: 7, baseSpeed: 224, dodgeReflex: 0.95, dodgeDist: 164, dodgeCooldown: 0.11, bossHp: 2,
+      oilyFactor: 0.44, curiosityRate: 0.85, tauntFreq: 0.38, specialMechanic: 'shadow_clones',
       tameCondition: 'expose_peace', tameGoal: 80, radius: 29, length: 158, defaultProp: 'sunglasses',
       initialIngredients: ['ginger', 'soy_dish', 'tomato', 'garlic', 'salt'],
       colorTheme: { primary: '#30394a', secondary: '#96acc7', belly: '#dce8f5', fin: '#5b6d8a', accent: '#00d9ff', iridescent: 0.95 },
       starTargets: { threeStarChops: 11, twoStarChops: 23, twoStarScore: 2600, threeStarScore: 4600 }
     },
     {
-      id: 'umbrella_grouper', stageNum: 8, baseSpeed: 148, dodgeReflex: 0.90, dodgeDist: 120, dodgeCooldown: 0.16,
-      oilyFactor: 0.35, curiosityRate: 0.95, tauntFreq: 0.34, specialMechanic: 'umbrella_splash',
+      id: 'umbrella_grouper', stageNum: 8, baseSpeed: 214, dodgeReflex: 0.94, dodgeDist: 158, dodgeCooldown: 0.11, bossHp: 2,
+      oilyFactor: 0.38, curiosityRate: 0.95, tauntFreq: 0.36, specialMechanic: 'umbrella_splash',
       tameCondition: 'share_rain_tame', tameGoal: 80, radius: 39, length: 136, defaultProp: 'umbrella',
       initialIngredients: ['ice', 'salt', 'chili', 'lemon', 'tomato'],
       colorTheme: { primary: '#6d4c41', secondary: '#a1887f', belly: '#efe4d4', fin: '#d87d56', accent: '#e55934', iridescent: 0.40 },
       starTargets: { threeStarChops: 11, twoStarChops: 23, twoStarScore: 2800, threeStarScore: 5000 }
     },
     {
-      id: 'pot_armor_mantis', stageNum: 9, baseSpeed: 168, dodgeReflex: 0.86, dodgeDist: 118, dodgeCooldown: 0.17,
-      oilyFactor: 0.16, curiosityRate: 0.85, tauntFreq: 0.30, specialMechanic: 'pot_armor',
+      id: 'pot_armor_mantis', stageNum: 9, baseSpeed: 228, dodgeReflex: 0.93, dodgeDist: 156, dodgeCooldown: 0.11, bossHp: 2,
+      oilyFactor: 0.20, curiosityRate: 0.85, tauntFreq: 0.34, specialMechanic: 'pot_armor',
       tameCondition: 'knock_shell_tame', tameGoal: 85, radius: 38, length: 138, defaultProp: 'pot_armor',
       initialIngredients: ['garlic', 'tomato', 'garlic', 'salt', 'chili'],
       colorTheme: { primary: '#495057', secondary: '#adb5bd', belly: '#f1f3f5', fin: '#d97706', accent: '#ff922b', iridescent: 0.55 },
       starTargets: { threeStarChops: 12, twoStarChops: 25, twoStarScore: 3000, threeStarScore: 5400 }
     },
     {
-      id: 'sichuan_koi', stageNum: 10, baseSpeed: 176, dodgeReflex: 0.93, dodgeDist: 142, dodgeCooldown: 0.14,
-      oilyFactor: 0.30, curiosityRate: 0.90, tauntFreq: 0.40, specialMechanic: 'chili_enrage',
+      id: 'sichuan_koi', stageNum: 10, baseSpeed: 242, dodgeReflex: 0.96, dodgeDist: 172, dodgeCooldown: 0.10, bossHp: 2,
+      oilyFactor: 0.34, curiosityRate: 0.90, tauntFreq: 0.44, specialMechanic: 'chili_enrage',
       tameCondition: 'cool_down_tame', tameGoal: 85, radius: 36, length: 140, defaultProp: null,
       initialIngredients: ['ice', 'tomato', 'ice', 'soy_dish', 'chili', 'lemon'],
       colorTheme: { primary: '#b5171e', secondary: '#f0542d', belly: '#ffe3b3', fin: '#ff9f1c', accent: '#ffd60a', iridescent: 0.78 },
       starTargets: { threeStarChops: 12, twoStarChops: 25, twoStarScore: 3300, threeStarScore: 5800 }
     },
     {
-      id: 'chameleon_mandarin', stageNum: 11, baseSpeed: 178, dodgeReflex: 0.94, dodgeDist: 140, dodgeCooldown: 0.14,
-      oilyFactor: 0.38, curiosityRate: 1.05, tauntFreq: 0.55, specialMechanic: 'role_shift',
+      id: 'chameleon_mandarin', stageNum: 11, baseSpeed: 252, dodgeReflex: 0.97, dodgeDist: 176, dodgeCooldown: 0.09, bossHp: 3,
+      oilyFactor: 0.42, curiosityRate: 1.05, tauntFreq: 0.58, specialMechanic: 'role_shift',
       tameCondition: 'applaud_roles', tameGoal: 90, radius: 37, length: 140, defaultProp: 'flamenco',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'chili', 'ice'],
       colorTheme: { primary: '#2d6a4f', secondary: '#e9c46a', belly: '#faf3dd', fin: '#9b5de5', accent: '#f15bb5', iridescent: 0.92 },
       starTargets: { threeStarChops: 13, twoStarChops: 27, twoStarScore: 3600, threeStarScore: 6200 }
     },
     {
-      id: 'destiny_koi', stageNum: 12, baseSpeed: 184, dodgeReflex: 0.94, dodgeDist: 148, dodgeCooldown: 0.13,
-      oilyFactor: 0.42, curiosityRate: 1.35, tauntFreq: 0.50, specialMechanic: 'destiny_finale',
+      id: 'destiny_koi', stageNum: 12, baseSpeed: 266, dodgeReflex: 0.98, dodgeDist: 184, dodgeCooldown: 0.085, bossHp: 3,
+      oilyFactor: 0.46, curiosityRate: 1.35, tauntFreq: 0.54, specialMechanic: 'destiny_finale',
       tameCondition: 'lantern_reunion', tameGoal: 95, radius: 40, length: 152, defaultProp: 'flamenco',
       initialIngredients: ['scallion', 'tomato', 'garlic', 'ginger', 'chili', 'lemon', 'ice'],
       colorTheme: { primary: '#c81d25', secondary: '#f4a261', belly: '#fff9eb', fin: '#ffbe0b', accent: '#fff3b0', iridescent: 1.0 },
@@ -847,19 +847,20 @@
         headLift: 0.2,
         radius: isCompanion ? def.radius * 0.86 : def.radius,
         length: isCompanion ? def.length * 0.86 : def.length,
-        baseSpeed: def.baseSpeed * (1 + (scale - 1) * 0.06),
-        dodgeReflex: clamp(def.dodgeReflex * state.mods.dodgeReflexMult * (1 + (scale - 1) * 0.02), 0.22, 0.96),
+        baseSpeed: def.baseSpeed * (1 + (scale - 1) * 0.08),
+        dodgeReflex: clamp(def.dodgeReflex * state.mods.dodgeReflexMult * (1 + (scale - 1) * 0.025), 0.24, 0.985),
         dodgeDist: def.dodgeDist,
-        dodgeCooldownMax: Math.max(0.11, def.dodgeCooldown / (1 + (scale - 1) * 0.02)),
+        dodgeCooldownMax: Math.max(0.075, def.dodgeCooldown / (1 + (scale - 1) * 0.03)),
         dodgeTimer: 0,
-        guaranteedFirstDodge: (!isCompanion && def.specialMechanic === 'tutorial_agile'),
+        guaranteedFirstDodge: (!isCompanion && (def.specialMechanic === 'tutorial_agile' || def.stageNum >= 4)),
         oilyFactor: oilyBase,
         oily: oilyBase > 0.40 ? 1.0 : 0.0,
         curiosityRate: def.curiosityRate * state.mods.curiosityMult,
         tauntFreq: clamp(tauntBase, 0.15, 0.95),
         specialMechanic: def.specialMechanic,
-        bossPhase: def.specialMechanic === 'destiny_finale' ? 1 : 0,
-        bossHp: def.specialMechanic === 'destiny_finale' ? 3 : 1,
+        bossPhase: (def.bossHp || 1) > 1 ? 1 : 0,
+        bossHp: isCompanion ? 1 : (def.bossHp || (def.specialMechanic === 'destiny_finale' ? 3 : 1)),
+        bossMaxHp: isCompanion ? 1 : (def.bossHp || (def.specialMechanic === 'destiny_finale' ? 3 : 1)),
         state: def.specialMechanic === 'pot_armor' ? 'armored' : 'swim',
         expression: 'smug',
         prop: def.defaultProp,
@@ -871,8 +872,8 @@
         roleShiftTimer: 3.4,
         roleIndex: 0,
         puffTimer: 0,
-        puffCooldown: 2.8,
-        armorHp: def.specialMechanic === 'pot_armor' ? 1 : 0,
+        puffCooldown: 2.3,
+        armorHp: def.specialMechanic === 'pot_armor' ? 2 : 0,
         leekIntact: def.specialMechanic === 'leek_parry',
         umbrellaIntact: def.specialMechanic === 'umbrella_splash',
         splashCooldown: 4.0,
@@ -1119,7 +1120,8 @@
     function triggerFever(hitX, hitY, hitAngle, interruptedDance) {
       var f = state.fish;
       var isSuper = !!interruptedDance;
-      var baseDur = (isSuper ? 7.0 : 5.0) + (state.dailyModifierId === 'mod_fever' ? 2.0 : 0);
+      var stageTighten = state.mode === 'story' ? clamp(state.stageIndex * 0.06, 0, 0.72) : 0;
+      var baseDur = (isSuper ? 7.0 : (5.0 - stageTighten)) + (state.dailyModifierId === 'mod_fever' ? 2.0 : 0);
       var dur = baseDur + state.mods.feverBonusSec + (state.cleaver.wasAmbush ? state.mods.ambushFeverBonus : 0);
       var scoreMult = (isSuper ? 2.0 : 1.0) *
                       knifeDef.feverMult *
@@ -1852,14 +1854,22 @@
 
       var bypassDef = state.cleaver.wasAmbush && state.mods.sleepIgnoreDefense > 0;
 
-      /* Stage 9 Pot-Lid Armor */
+      /* Stage 9 Pot-Lid Armor (multi-hit tough shell!) */
       if (f.armorHp > 0 && !bypassDef && f.stunTimer <= 0) {
         if (knifeDef.armorBreak || isSmash) {
-          f.armorHp = 0; f.hasProp = false; f.prop = null;
-          f.state = 'stunned'; f.stunTimer = 0.85 * state.mods.stunSecMult;
-          f.expression = 'panic'; f.vz = Math.max(f.vz, 190);
-          state.statsFlags.armorBroken = true;
-          state.tameTracker.shellKnocked = true;
+          f.armorHp--;
+          if (f.armorHp <= 0) {
+            f.hasProp = false; f.prop = null;
+            f.state = 'stunned'; f.stunTimer = 0.85 * state.mods.stunSecMult;
+            f.expression = 'panic'; f.vz = Math.max(f.vz, 210);
+            state.statsFlags.armorBroken = true;
+            state.tameTracker.shellKnocked = true;
+          } else {
+            f.vx = -Math.cos(f.angle) * 220;
+            f.vy = -Math.sin(f.angle) * 220;
+            f.vz = Math.max(f.vz, 195);
+            f.rollVel = 12.0;
+          }
           pushFx({ type: 'armor_clang', x: f.x, y: f.y, power: 1.3 });
           addShake(11, angle);
           return;
@@ -1909,27 +1919,48 @@
         state.statsFlags.umbrellaFlanked = true;
       }
 
-      /* Stage 12 Destiny Koi 3-Phase Finale! */
-      if (f.specialMechanic === 'destiny_finale' && f.bossHp > 1 && state.mode !== 'versus') {
+      /* Escalating Multi-Phase Boss HP (Stages 6–12 require 2–3 decisive hits unless tamed!) */
+      if (f.bossHp > 1 && state.mode !== 'versus') {
         f.bossHp--;
         state.hitstop = 0.065;
         addShake(12, angle);
-        state.score += 220;
-        f.vz = 260;
-        f.roll = 0.7;
-        if (f.bossHp === 2) {
-          f.bossPhase = 2;
-          f.prop = 'umbrella'; f.umbrellaIntact = true; f.hasProp = true;
-          washRoughness(f.x, f.y, 120, 0.35);
-          pushFx({ type: 'splash', x: f.x, y: f.y, power: 1.2 });
-          emitQuip('taunt', 2.0);
+        state.score += (f.specialMechanic === 'destiny_finale' ? 220 : 180);
+        f.vz = 275;
+        f.rollVel = (rng() < 0.5 ? -1 : 1) * 15.5;
+        f.pitch = -0.65;
+        f.headArch = 1.25;
+        f.tailArch = 1.30;
+        f.bossPhase = (f.bossMaxHp - f.bossHp) + 1;
+        f.justDodgedGuard = 0.22;
+        if (f.specialMechanic === 'destiny_finale') {
+          if (f.bossHp === 2) {
+            f.prop = 'umbrella'; f.umbrellaIntact = true; f.hasProp = true;
+            washRoughness(f.x, f.y, 120, 0.35);
+            pushFx({ type: 'splash', x: f.x, y: f.y, power: 1.2 });
+            emitQuip('taunt', 2.0);
+          } else {
+            f.prop = 'flamenco'; f.umbrellaIntact = false; f.hasProp = true;
+            f.state = 'taunt_dance'; f.danceTimer = 3.2; f.poseFreeze = 0.85;
+            spawnShadowClones(2);
+            pushFx({ type: 'taunt_horn', x: f.x, y: f.y, power: 1.2 });
+            emitQuip('taunt', 2.2);
+          }
         } else {
-          f.bossPhase = 3;
-          f.prop = 'flamenco'; f.umbrellaIntact = false; f.hasProp = true;
-          f.state = 'taunt_dance'; f.danceTimer = 3.2; f.poseFreeze = 0.85;
-          spawnShadowClones(2);
-          pushFx({ type: 'taunt_horn', x: f.x, y: f.y, power: 1.2 });
-          emitQuip('taunt', 2.2);
+          /* Mid/late stage counter-surge on phase break! */
+          var escAng = Math.atan2(f.y - y, f.x - x);
+          f.vx = Math.cos(escAng) * clamp(f.baseSpeed * 2.1, 340, 520);
+          f.vy = Math.sin(escAng) * clamp(f.baseSpeed * 2.1, 340, 520);
+          f.baseSpeed *= 1.09;
+          if (f.specialMechanic === 'shadow_clones' || f.specialMechanic === 'role_shift') {
+            spawnShadowClones(2);
+          } else if (f.specialMechanic === 'umbrella_splash' || f.specialMechanic === 'chili_enrage') {
+            washRoughness(f.x, f.y, 115, 0.30);
+          }
+          if (f.specialMechanic === 'role_shift' && f.bossHp === 1) {
+            f.prop = 'flamenco'; f.hasProp = true; f.state = 'taunt_dance'; f.danceTimer = 2.8;
+          }
+          pushFx({ type: 'armor_clang', x: f.x, y: f.y, power: 1.15 });
+          emitQuip('taunt', 1.9);
         }
         return;
       }
@@ -2903,6 +2934,82 @@
       return 'C';
     }
 
+    function computePerf(st) {
+      var s3 = (st && st.threeStarScore) || 2600;
+      var s2 = (st && st.twoStarScore) || 1400;
+      if (state.mode === 'roguelike' && state.wave > 1) {
+        var wScale = 1 + (state.wave - 1) * 0.25;
+        s2 = Math.round(s2 * wScale);
+        s3 = Math.round(s3 * wScale);
+      }
+      var score = Math.max(0, Math.round(state.score || 0));
+      var avgScore = Math.round(s2 * 0.96);
+      var ssScore = Math.max(4600, Math.round(s3 * 1.45));
+      var isTamed = state.phase === 'victory_tamed';
+      var beatPct = 0;
+
+      if (isTamed) {
+        var stageNum = stageDef.stageNum || 1;
+        beatPct = clamp(88.4 + stageNum * 0.85 - Math.min(4.0, Math.max(0, state.chops - 6) * 0.28), 84.0, 99.6);
+      } else if (score <= 0) {
+        beatPct = 0.0;
+      } else if (score < s2 * 0.55) {
+        beatPct = 4.0 + (score / Math.max(1, s2 * 0.55)) * 20.0;
+      } else if (score < s2) {
+        beatPct = 24.0 + ((score - s2 * 0.55) / Math.max(1, s2 * 0.45)) * 28.0;
+      } else if (score < s3) {
+        beatPct = 52.0 + ((score - s2) / Math.max(1, s3 - s2)) * 34.5;
+      } else if (score < ssScore) {
+        beatPct = 86.5 + ((score - s3) / Math.max(1, ssScore - s3)) * 10.3;
+      } else {
+        var extra = (score - ssScore) / Math.max(800, s3 * 0.9);
+        beatPct = 96.8 + 2.9 * (1 - Math.exp(-extra * 0.75));
+      }
+      beatPct = Math.round(clamp(beatPct, 0, 99.7) * 10) / 10;
+      var topPct = Math.max(0.3, Math.round((100 - beatPct) * 10) / 10);
+      var vsAvgDiff = score - avgScore;
+      var vsAvgRatio = avgScore > 0 ? Math.round((score / avgScore) * 10) / 10 : 1.0;
+
+      var nextTierScore = 0, nextTierPct = 0;
+      if (!isTamed && score > 0) {
+        if (score < s2) { nextTierScore = s2; nextTierPct = 52; }
+        else if (score < s3) { nextTierScore = s3; nextTierPct = 86; }
+        else if (score < ssScore) { nextTierScore = ssScore; nextTierPct = 97; }
+        else { nextTierScore = Math.round(ssScore * 1.35); nextTierPct = 99; }
+      }
+      var nextTierGap = nextTierScore > score ? (nextTierScore - score) : 0;
+
+      var feverDur = Math.max(1.2, (state.fever && state.fever.maxTimer) ? state.fever.maxTimer : 4.8);
+      var feverChops = (state.fever && state.fever.chops) ? state.fever.chops : 0;
+      var cps = feverChops > 0 ? Math.round((feverChops / feverDur) * 10) / 10 : 0;
+      var masterRatio = cps > 0 ? Math.round((cps / 3.4) * 10) / 10 : 0;
+      var dishCount = state.fever && state.fever.pieces > 0 ? Math.max(1, Math.round(state.fever.pieces / 6)) : 0;
+
+      var tierKey = 'novice';
+      if (isTamed) tierKey = 'tamed_rare';
+      else if (beatPct >= 99.0) tierKey = 'legend_1';
+      else if (beatPct >= 95.0) tierKey = 'god_5';
+      else if (beatPct >= 85.0) tierKey = 'master_15';
+      else if (beatPct >= 65.0) tierKey = 'pro_35';
+      else if (beatPct >= 40.0) tierKey = 'rookie_60';
+
+      return {
+        beatPct: beatPct,
+        topPct: topPct,
+        avgScore: avgScore,
+        vsAvgDiff: vsAvgDiff,
+        vsAvgRatio: vsAvgRatio,
+        nextTierScore: nextTierScore,
+        nextTierPct: nextTierPct,
+        nextTierGap: nextTierGap,
+        cps: cps,
+        masterRatio: masterRatio,
+        dishCount: dishCount,
+        tierKey: tierKey,
+        bossMaxHp: stageDef.bossHp || 1
+      };
+    }
+
     function getSummary() {
       var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 1400, threeStarScore: 2600 };
       var stars = 0;
@@ -2912,10 +3019,11 @@
         else if (state.score >= (st.twoStarScore || 1400)) stars = 2;
         else stars = 1;
       }
+      var perf = computePerf(st);
       return {
         mode: state.mode, phase: state.phase, stageIndex: state.stageIndex, stageId: state.stageId,
         wave: state.wave, boardId: state.boardId, knifeId: state.knifeId,
-        score: state.score, rank: getRank(), stars: stars, starTargets: st,
+        score: state.score, rank: getRank(), stars: stars, starTargets: st, perf: perf,
         chops: state.chops, vegChops: state.vegChops, gougeCount: state.gougeCount,
         feverChops: state.fever.chops, feverPieces: state.fever.pieces, isSuperFever: state.fever.isSuper,
         maxCombo: state.maxCombo, coins: state.coins, lastWaveReward: state.lastWaveReward,

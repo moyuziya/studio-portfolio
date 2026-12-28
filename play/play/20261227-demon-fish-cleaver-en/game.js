@@ -65,6 +65,8 @@
       coins: 120,
       clearedStages: {},
       tamedStages: {},
+      stageBestScore: {},
+      stageLastScore: {},
       unlockedKnives: ['iron_cleaver'],
       unlockedBoards: ['camphor_wood'],
       equippedKnife: 'iron_cleaver',
@@ -258,6 +260,7 @@
   var lastBankedWave = 0;
   var lastQuipId = -1;
   var lastPosterDataUrl = '';
+  var lastCompareInfo = null;
   var resultShownForPhase = '';
   var toastTimer = 0;
   var lastUserPointerTs = 0;
@@ -1015,6 +1018,28 @@
 
     absorbSummaryStats(summary);
 
+    if (!profile.stageBestScore) profile.stageBestScore = {};
+    if (!profile.stageLastScore) profile.stageLastScore = {};
+    var scoreKey = currentMode === 'story' ? stageDef.id : currentMode;
+    var curScoreRounded = Math.round(summary.score || 0);
+    var prevBest = Number(profile.stageBestScore[scoreKey] || 0);
+    var prevLast = Number(profile.stageLastScore[scoreKey] || 0);
+    var isFirstRec = prevBest <= 0 && curScoreRounded > 0;
+    var isNewBest = !isFirstRec && curScoreRounded > prevBest;
+    var compareInfo = {
+      prevBest: prevBest,
+      prevLast: prevLast,
+      isFirst: isFirstRec,
+      isNewBest: isNewBest,
+      pbDelta: curScoreRounded - prevBest,
+      lastDelta: prevLast > 0 ? (curScoreRounded - prevLast) : 0
+    };
+    if (!isDefeat && curScoreRounded > 0) {
+      if (curScoreRounded > prevBest) profile.stageBestScore[scoreKey] = curScoreRounded;
+      profile.stageLastScore[scoreKey] = curScoreRounded;
+    }
+    lastCompareInfo = compareInfo;
+
     if (currentMode === 'story' && !isDefeat) {
       var prevStars = profile.clearedStages[stageDef.id] || 0;
       if ((summary.stars || 1) > prevStars) profile.clearedStages[stageDef.id] = summary.stars || 1;
@@ -1077,6 +1102,7 @@
     return PST.render({
       snapshotCanvas: els.canvas,
       summary: summary,
+      compareInfo: lastCompareInfo,
       modeLabel: modeLoc,
       stageLabel: stageLoc.name || summary.stageId || '',
       tamedTotal: countTamed()
@@ -1089,6 +1115,11 @@
     var verdict = (LOC.POSTER_VERDICTS && LOC.POSTER_VERDICTS[rankKey]) || { rank: rankKey, title: rankKey, roast: '' };
     var btns = LOC.BUTTONS || {};
     var hud = LOC.HUD || {};
+    var cmp = LOC.COMPARE || {};
+    var pTiers = LOC.PERF_TIERS || {};
+    var perf = summary.perf || { beatPct: 0, topPct: 100, avgScore: 1350, vsAvgDiff: 0, vsAvgRatio: 1, nextTierGap: 0, nextTierPct: 86, cps: 0, masterRatio: 0, dishCount: 0, tierKey: 'novice' };
+    var tierObj = pTiers[perf.tierKey] || { title: verdict.title || rankKey, tag: verdict.roast || '' };
+    var cInfo = lastCompareInfo || { prevBest: 0, prevLast: 0, isFirst: true, isNewBest: false, pbDelta: 0, lastDelta: 0 };
     var starsHtml = '';
     var i;
     for (i = 1; i <= 3; i++) starsHtml += ICONS.star(24, i <= (summary.stars || 0));
@@ -1106,29 +1137,97 @@
 
     var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Rest your hand to check your haul — buttons appearing...' : '先收起手指看看成绩单，按钮马上浮现…');
 
-      var starRuleTxt = '';
-      var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { twoStarScore: 1400, threeStarScore: 2600 });
-      var reqScore = stT.threeStarScore || 2600;
-      var reqTwo = stT.twoStarScore || 1400;
-      if (currentMode !== 'versus' && rs.phase !== 'defeat') {
-        if (isTamed) {
-          starRuleTxt = (hud && hud.resultStarRuleDoneTamed) || '3★ Mastery! Tamed into Backyard Tank!';
-        } else if ((summary.stars || 0) >= 3) {
-          starRuleTxt = fmt((hud && hud.resultStarRuleDoneScore) || '3★ Mastery! {score}+ pts!', { score: reqScore, twoScore: reqTwo });
-        } else {
-          starRuleTxt = fmt((hud && hud.resultStarRuleNeed) || '3★ Goal: {score}+ pts ({diff} short) or Peaceful Tame', {
-            score: reqScore,
-            twoScore: reqTwo,
-            diff: Math.max(0, reqScore - Math.round(summary.score || 0))
-          });
-        }
+    var starRuleTxt = '';
+    var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { twoStarScore: 1400, threeStarScore: 2600 });
+    var reqScore = stT.threeStarScore || 2600;
+    var reqTwo = stT.twoStarScore || 1400;
+    if (currentMode !== 'versus' && rs.phase !== 'defeat') {
+      if (isTamed) {
+        starRuleTxt = (hud && hud.resultStarRuleDoneTamed) || '3★ Mastery! Tamed into Backyard Tank!';
+      } else if ((summary.stars || 0) >= 3) {
+        starRuleTxt = fmt((hud && hud.resultStarRuleDoneScore) || '3★ Mastery! {score}+ pts!', { score: reqScore, twoScore: reqTwo });
+      } else {
+        starRuleTxt = fmt((hud && hud.resultStarRuleNeed) || '3★ Goal: {score}+ pts ({diff} short) or Peaceful Tame', {
+          score: reqScore,
+          twoScore: reqTwo,
+          diff: Math.max(0, reqScore - Math.round(summary.score || 0))
+        });
+      }
+    }
+
+    /* Viral Percentile & Contrast Block (Beat XX.X% of Players + Visual Ruler + PB vs Avg vs Kitchen Flex) */
+    var rankBannerHtml = '';
+    if (currentMode !== 'versus' && rs.phase !== 'defeat') {
+      var beatStr = Number(perf.beatPct || 0).toFixed(1);
+      var topStr = Number(perf.topPct || 100).toFixed(1);
+      var pinLeft = Math.max(4, Math.min(97, Number(perf.beatPct || 0)));
+      var pbChipTxt = '';
+      var pbHot = false;
+      if (cInfo.isNewBest && cInfo.pbDelta > 0) {
+        pbChipTxt = fmt(cmp.pbNew || 'NEW PB +{diff}', { diff: cInfo.pbDelta });
+        pbHot = true;
+      } else if (cInfo.isFirst) {
+        pbChipTxt = cmp.pbFirst || 'First Clear!';
+        pbHot = true;
+      } else if (cInfo.lastDelta > 0) {
+        pbChipTxt = fmt(cmp.pbUp || '+{diff} vs last', { diff: cInfo.lastDelta });
+        pbHot = true;
+      } else if (cInfo.prevBest > Math.round(summary.score || 0)) {
+        pbChipTxt = fmt(cmp.pbClose || '{diff} shy of PB', { diff: cInfo.prevBest - Math.round(summary.score || 0) });
+      } else {
+        pbChipTxt = cmp.pbFirst || 'PB Matched';
       }
 
-      var html = '<div class="rs-head">' +
+      var avgChipTxt = perf.vsAvgDiff >= 0
+        ? fmt(cmp.vsAvgWin || '{ratio}x avg (+{diff})', { ratio: Number(perf.vsAvgRatio || 1).toFixed(1), diff: perf.vsAvgDiff })
+        : fmt(cmp.vsAvgLose || '{diff} below avg', { diff: Math.abs(perf.vsAvgDiff) });
+      var avgHot = perf.vsAvgDiff > 0;
+
+      var flexLine = isTamed
+        ? (cmp.tamedFlex || 'Zero-harm peaceful tame!')
+        : (perf.cps > 0
+            ? fmt(cmp.kitchenFlex || '{cps}/s ({ratio}x chef) · {dishes} platters', {
+                cps: Number(perf.cps).toFixed(1),
+                ratio: Number(perf.masterRatio || 1).toFixed(1),
+                dishes: perf.dishCount || 1
+              })
+            : (tierObj.tag || ''));
+
+      var nextHookHtml = (!isTamed && perf.nextTierGap > 0 && perf.nextTierPct > 0)
+        ? ('<div class="rs-next-hook">' + escHtml(fmt(cmp.nextGap || '+{gap} pts to Top {nextTop}%!', {
+            gap: perf.nextTierGap,
+            nextTop: Math.max(1, 100 - perf.nextTierPct)
+          })) + '</div>')
+        : '';
+
+      rankBannerHtml =
+        '<div class="rs-rank-banner' + (isTamed ? ' tamed' : '') + '">' +
+          '<div class="rs-beat-row">' +
+            '<span class="rs-beat-big">' + escHtml(fmt(cmp.beatHeadline || 'Beat {pct}% of Players!', { pct: beatStr })) + '</span>' +
+            '<span class="rs-top-pill">' + escHtml(fmt(cmp.topBadge || 'TOP {top}%', { top: topStr })) + '</span>' +
+          '</div>' +
+          '<div class="rs-tier-line">' + escHtml(tierObj.title + ' · ' + (isTamed ? fmt(cmp.tamedRare || 'Only {top}% tamed', { top: topStr }) : tierObj.tag)) + '</div>' +
+          '<div class="rs-ruler">' +
+            '<span class="rs-ruler-tick tick-mid" style="left:50%">' + escHtml(cmp.rulerAvg || '50%') + '</span>' +
+            '<span class="rs-ruler-tick tick-3star" style="left:82%">' + escHtml(cmp.ruler3Star || '86%') + '</span>' +
+            '<span class="rs-ruler-tick tick-top" style="right:0">' + escHtml(cmp.rulerTop || '1%') + '</span>' +
+            '<span class="rs-ruler-pin" style="left:' + pinLeft.toFixed(1) + '%"></span>' +
+          '</div>' +
+          '<div class="rs-compare-grid">' +
+            '<div class="rs-cmp-chip' + (pbHot ? ' hot' : '') + '">' + escHtml(pbChipTxt) + '</div>' +
+            '<div class="rs-cmp-chip' + (avgHot ? ' hot' : '') + '">' + escHtml(avgChipTxt) + '</div>' +
+            (flexLine ? ('<div class="rs-cmp-chip wide">' + escHtml(flexLine) + '</div>') : '') +
+          '</div>' +
+          nextHookHtml +
+        '</div>';
+    }
+
+    var html = '<div class="rs-head">' +
       '<div class="rs-kicker">' + escHtml(kicker + roundNote) + (reward > 0 ? (' · +' + reward) : '') + '</div>' +
       '<div class="rs-title">' + escHtml(titleText) + '</div>' +
       (currentMode !== 'versus' && rs.phase !== 'defeat' ? ('<div class="rs-stars">' + starsHtml + '</div>' + (starRuleTxt ? ('<div class="rs-star-rule">' + escHtml(starRuleTxt) + '</div>') : '')) : '') +
       '</div>' +
+      rankBannerHtml +
       '<div class="rs-stats">' +
         '<div class="rs-stat"><span>' + escHtml(hud.score || 'Score') + '</span><b>' + Math.round(summary.score || 0) + '</b></div>' +
         '<div class="rs-stat"><span>' + escHtml(hud.chops || 'Chops') + '</span><b>' + (summary.chops || 0) + '</b></div>' +
@@ -1149,7 +1248,7 @@
       html += '<button class="btn primary" type="button" data-res="ending">' + ICONS.lotus(16) + escHtml(countTamed() >= 12 ? LOC.ENDINGS.sanctuaryTrue.title : LOC.ENDINGS.bladeMaster.title) + '</button>';
     }
     html += '<button class="btn ghost" type="button" data-res="retry">' + ICONS.retry(16) + escHtml(btns.retry || 'Retry') + '</button>' +
-      '<button class="btn jade" type="button" data-res="poster">' + ICONS.poster(16) + escHtml(btns.sharePoster || btns.poster || 'Poster') + '</button>' +
+      '<button class="btn jade" type="button" data-res="poster">' + ICONS.poster(16) + escHtml(cmp.shareFlex || btns.sharePoster || btns.poster || 'Poster') + '</button>' +
       (isTamed ? ('<button class="btn ghost" type="button" data-res="sanctuary">' + ICONS.tank(16) + escHtml(btns.dockTank || btns.sanctuary || 'Tank') + '</button>') : '') +
       '</div>';
 
@@ -1218,7 +1317,19 @@
     var starTag = (currentMode === 'story' || currentMode === 'daily')
       ? (' / ' + (curScore >= req3 ? (hud.starReached || '★★★!') : fmt(hud.starTargetShort || '★★★{score}', { score: req3 })))
       : '';
-    els.hudStagePill.textContent = stageLabel;
+    var hpTag = '';
+    var hasMultiHp = !!(rs.fish && (rs.fish.bossMaxHp || 1) > 1 && rs.phase === 'playing');
+    if (hasMultiHp) {
+      if (currentMode === 'story') {
+        stageLabel = (IS_EN ? ('S' + ((rs.stageIndex || 0) + 1)) : ('第' + ((rs.stageIndex || 0) + 1) + '关')) + '·' + (fishLoc.name || '');
+      }
+      var curHp = Math.max(0, rs.fish.bossHp || 0);
+      var maxHp = rs.fish.bossMaxHp || 1;
+      var pips = '';
+      for (var hi = 0; hi < maxHp; hi++) pips += hi < curHp ? '◆' : '◇';
+      hpTag = ' ' + pips;
+    }
+    els.hudStagePill.textContent = stageLabel + hpTag;
     els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + curScore + starTag + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
 
     var inFever = !!(rs.fever && rs.fever.active && rs.phase === 'fever');
