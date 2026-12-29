@@ -531,7 +531,7 @@ body.feed-rail-safe .chip-btn {
 .btn-ghost,
 .btn-duel-entry {
   flex: 1 1 0;
-  height: 40px;
+  height: 44px;
   min-width: 0;
   padding: 0 4px;
   margin-right: 4px;
@@ -1697,9 +1697,9 @@ body.feed-rail-safe .sb-daily-dot { font-size: 9px; padding: 1.5px 4px; }
   .ready-vibe { display: none; }
   .ready-title { font-size: 16px; margin-bottom: 3px; }
   .daily-hook-bar { margin-bottom: 5px; padding: 4px 6px; font-size: 10px; }
-  .btn-gold { height: 38px; font-size: 12.5px; }
-  .ready-sub-actions { margin-top: 4px; }
-  .btn-ghost, .btn-duel-entry { height: 36px; font-size: 11px; }
+  .btn-gold { height: 44px; font-size: 12.5px; }
+  .ready-sub-actions { margin-top: 5px; }
+  .btn-ghost, .btn-duel-entry { height: 44px; font-size: 11px; }
   .receipt-card {
     padding: 9px 11px 9px 11px;
   }

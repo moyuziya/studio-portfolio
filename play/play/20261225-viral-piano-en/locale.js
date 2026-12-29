@@ -62,7 +62,7 @@
     coinFmt: function (n) { return 'Notes ' + n; },
     rankPillFmt: function (rk, st, maxSt) { return rk + ' · ' + st + '/' + maxSt + '★'; },
     dailyHookOpenFmt: function (st) {
-      return 'Daily Open (+90+) · ' + st + 'd Streak · 3d +180 / 7d +420';
+      return 'Daily Open (+90 Notes) · ' + st + 'd Streak · 3d +180 / 7d +420';
     },
     dailyHookDoneFmt: function (st) {
       var to3 = st < 3 ? (3 - st) : 0;

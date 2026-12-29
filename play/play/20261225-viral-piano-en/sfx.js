@@ -28,6 +28,7 @@
   var MAX_BG_VOICES = 28;
   var guideNotesPlayed = 0;
   var previewNotesPlayed = 0;
+  var previewReqId = 0;
   var primed = false;
   var hammerNoiseBuf = null;
   var snareNoiseBuf = null;
@@ -205,6 +206,7 @@
   }
 
   function cancelPending() {
+    previewReqId += 1;
     for (var i = 0; i < pendingTimers.length; i++) {
       clearTimeout(pendingTimers[i]);
     }
@@ -1450,49 +1452,74 @@
   }
 
   // Play the song's REAL opening chorus hook (~2 bars / 8 beats) with warm backing chords!
-  function playSongMelodyPreview(song, style, speedMult) {
-    var c = ensureCtx();
-    if (!c || !guideBus || c.state !== 'running' || !song || !song.melody || !song.melody.notes) return 0;
+  // allowUnlock=false (passive boot/switch): zero pre-gesture AudioContext instantiation!
+  // allowUnlock=true (explicit #btn-preview tap): unlocks & awaits async resume() cleanly on first tap!
+  function playSongMelodyPreview(song, style, speedMult, allowUnlock) {
+    if (muted || isDocHidden() || !song || !song.melody || !song.melody.notes) return 0;
+    var c = allowUnlock ? ensureCtx() : ctx;
+    if (!c || !guideBus) return 0;
+
     cancelPending();
     stopBackingVoices(false);
-    var bpm = (song.bpm || 92) * (speedMult || 1.0);
-    var beatSec = 60 / Math.max(50, Math.min(180, bpm));
-    var maxBeat = 8.0;
-    var notes = song.melody.notes;
-    var backing = song.backing || [];
-    var scheduled = 0;
+    var myReqId = previewReqId;
 
-    for (var bi = 0; bi < backing.length; bi++) {
-      var ch = backing[bi];
-      if (ch.beat >= maxBeat) break;
-      (function (chordObj) {
-        scheduleTimer(function () {
-          if (muted || isDocHidden()) return;
-          playPadChord(chordObj.notes, Math.min(3.0, (chordObj.dur || 4) * beatSec), 0.62, 0);
-        }, Math.round(chordObj.beat * beatSec * 1000));
-      })(ch);
-    }
+    function runPreview() {
+      if (muted || isDocHidden() || !ctx || ctx.state !== 'running' || previewReqId !== myReqId) return 0;
+      var bpm = (song.bpm || 92) * (speedMult || 1.0);
+      var beatSec = 60 / Math.max(50, Math.min(180, bpm));
+      var maxBeat = 8.0;
+      var notes = song.melody.notes;
+      var backing = song.backing || [];
+      var scheduled = 0;
 
-    for (var ni = 0; ni < notes.length; ni++) {
-      var n = notes[ni];
-      if (n.beat >= maxBeat) break;
-      scheduled += 1;
-      (function (noteObj) {
-        var delayMs = Math.round(noteObj.beat * beatSec * 1000);
-        var durS = Math.max(0.18, Math.min(2.2, (noteObj.dur || 0.5) * beatSec));
-        if (delayMs <= 4) {
-          playGuideMelodyNote(noteObj.midi, durS, style, 0.92, 0, false);
-          previewNotesPlayed += 1;
-        } else {
+      for (var bi = 0; bi < backing.length; bi++) {
+        var ch = backing[bi];
+        if (ch.beat >= maxBeat) break;
+        (function (chordObj) {
           scheduleTimer(function () {
-            if (muted || isDocHidden()) return;
+            if (muted || isDocHidden() || previewReqId !== myReqId) return;
+            playPadChord(chordObj.notes, Math.min(3.0, (chordObj.dur || 4) * beatSec), 0.62, 0);
+          }, Math.round(chordObj.beat * beatSec * 1000));
+        })(ch);
+      }
+
+      for (var ni = 0; ni < notes.length; ni++) {
+        var n = notes[ni];
+        if (n.beat >= maxBeat) break;
+        scheduled += 1;
+        (function (noteObj) {
+          var delayMs = Math.round(noteObj.beat * beatSec * 1000);
+          var durS = Math.max(0.18, Math.min(2.2, (noteObj.dur || 0.5) * beatSec));
+          if (delayMs <= 4) {
             playGuideMelodyNote(noteObj.midi, durS, style, 0.92, 0, false);
             previewNotesPlayed += 1;
-          }, delayMs);
-        }
-      })(n);
+          } else {
+            scheduleTimer(function () {
+              if (muted || isDocHidden() || previewReqId !== myReqId) return;
+              playGuideMelodyNote(noteObj.midi, durS, style, 0.92, 0, false);
+              previewNotesPlayed += 1;
+            }, delayMs);
+          }
+        })(n);
+      }
+      return scheduled;
     }
-    return scheduled;
+
+    if (c.state === 'running') {
+      return runPreview();
+    }
+    if (!allowUnlock) return 0;
+
+    try {
+      var rp = c.resume();
+      if (rp && typeof rp.then === 'function') {
+        rp.then(function () {
+          primeIosBuffer(c);
+          runPreview();
+        }, function () {});
+      }
+    } catch (e) {}
+    return 1;
   }
 
   function playHoldComplete(midi) {

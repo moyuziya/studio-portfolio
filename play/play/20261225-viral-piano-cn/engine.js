@@ -1292,8 +1292,9 @@
     } else {
       state.phase = 'ready';
       uiReady.classList.remove('is-hidden');
+      // Passive preview: never instantiates AudioContext before user gesture!
       if (SFX.playSongMelodyPreview && state.song) {
-        SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed());
+        SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed(), false);
       } else if (SFX.playSongPreview && state.song) {
         var previewChord = getActiveBackingChord(state.song, 0);
         SFX.playSongPreview(previewChord, resolveSongStyle(state.song));
@@ -1319,8 +1320,9 @@
     state.paused = false;
     state.resumeGrace = 0;
     state.introPlayed = {};
+    var perfLead = state.song.leadBeats || 4;
     if (keepMedley && state.song.introChords) {
-      var startRel = (state.song.leadBeats || 4) + state.songBeat;
+      var startRel = perfLead + state.songBeat;
       for (var ic = 0; ic < state.song.introChords.length; ic++) {
         if (state.song.introChords[ic].beat < startRel) state.introPlayed[ic] = true;
       }
@@ -1328,6 +1330,10 @@
     state.backingPlayed = {};
     state.guidePlayed = {};
     state.teaserPlayed = {};
+    // On shortened -2 beat Medley transitions, skip lead-in teaser so past notes never fire simultaneously at t=0!
+    if (state.songBeat > -(perfLead - 0.5)) {
+      for (var tiSkip = 0; tiSkip < state.notes.length; tiSkip++) state.teaserPlayed[tiSkip] = true;
+    }
     state.waitHintPlayed = {};
     state.guideNotesPlayed = 0;
     state.lastPulseBeat = -99;
@@ -1470,6 +1476,8 @@
     state.backingPlayed = {};
     state.guidePlayed = {};
     state.teaserPlayed = {};
+    // Shortened -2 beat Loop+ lap transition skips lead-in teaser (prevents simultaneous cluster blast!)
+    for (var tiLoop = 0; tiLoop < state.notes.length; tiLoop++) state.teaserPlayed[tiLoop] = true;
     state.waitHintPlayed = {};
     state.lastPulseBeat = -99;
     state.lastHalfBeat = Math.floor(state.songBeat * 2) - 1;
@@ -3313,14 +3321,18 @@
   if (tabSbBounties) tabSbBounties.addEventListener('click', function () { state.studioTab = 'bounties'; renderStudioModal(); });
 
   btnShuffle.addEventListener('click', function () { SFX.unlock(); shuffleSong(true); });
-  btnReadyShuffle.addEventListener('click', function () { SFX.unlock(); shuffleSong(false); });
+  btnReadyShuffle.addEventListener('click', function () {
+    shuffleSong(false);
+    if (SFX.playSongMelodyPreview && state.song) {
+      SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed(), true);
+    }
+  });
   btnStart.addEventListener('click', function () { startPerformance(false); });
   if (btnPreview) {
     btnPreview.addEventListener('click', function () {
-      SFX.unlock();
       if (SFX.playSongMelodyPreview && state.song) {
-        SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed());
-        showToast(LOC.previewToast || 'Playing melody preview...');
+        var res = SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed(), true);
+        if (res > 0) showToast(LOC.previewToast || 'Playing melody preview...');
       }
     });
   }
@@ -3330,7 +3342,10 @@
     btnGuide.addEventListener('click', function () {
       SFX.unlock();
       state.guideEnabled = !state.guideEnabled;
-      if (!state.guideEnabled && SFX.stopGuideVoices) SFX.stopGuideVoices(false);
+      if (!state.guideEnabled) {
+        if (state.phase === 'ready') SFX.cancelPending();
+        if (SFX.stopGuideVoices) SFX.stopGuideVoices(false);
+      }
       syncToolbarText();
     });
   }
@@ -4434,6 +4449,8 @@
 
   function openDuelModal(defaultTab) {
     if (!modalDuel) return;
+    SFX.cancelPending();
+    if (SFX.stopBackingVoices) SFX.stopBackingVoices(false);
     clearAllPressedKeys(false);
     duel.pickSongIdx = state.songIdx;
     duel.pickSpeedIdx = Math.max(1, Math.min(3, state.speedIdx || 1));
