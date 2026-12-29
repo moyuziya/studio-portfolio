@@ -26,7 +26,7 @@
       "index": 0,
       "code": "CH.1",
       "theme": "kitchen",
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "unlockStars": 0,
       "levelIds": [
         1,
@@ -51,7 +51,7 @@
       "index": 1,
       "code": "CH.2",
       "theme": "office",
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "unlockStars": 12,
       "levelIds": [
         13,
@@ -76,7 +76,7 @@
       "index": 2,
       "code": "CH.3",
       "theme": "menagerie",
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "unlockStars": 26,
       "levelIds": [
         25,
@@ -101,7 +101,7 @@
       "index": 3,
       "code": "CH.4",
       "theme": "louvre",
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "unlockStars": 42,
       "levelIds": [
         37,
@@ -151,7 +151,7 @@
       "index": 5,
       "code": "CH.Ω",
       "theme": "hell",
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "unlockStars": 75,
       "levelIds": [
         61,
@@ -188,7 +188,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 1,
       "difficulty": 1,
       "recommendedItem": "sausage",
@@ -214,7 +214,7 @@
             "ampX": 6,
             "ampY": 6,
             "ampAngle": 0.02,
-            "speed": 1.0,
+            "speed": 1,
             "phase": 0
           }
         },
@@ -231,7 +231,7 @@
             "ampX": 6,
             "ampY": 6,
             "ampAngle": 0.02,
-            "speed": 1.0,
+            "speed": 1,
             "phase": 0
           }
         },
@@ -276,7 +276,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 1,
       "recommendedItem": "sausage",
@@ -291,11 +291,11 @@
           "type": "box",
           "x": 342,
           "y": 286,
-          "w": 88,
+          "w": 98,
           "h": 18,
           "angle": -0.04,
           "role": "target",
-          "friction": 0.68,
+          "friction": 0.76,
           "restitution": 0.12
         },
         {
@@ -355,7 +355,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "sausage",
@@ -405,7 +405,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "sausage",
@@ -480,7 +480,7 @@
         "x": 74,
         "y": 266
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "bacon",
@@ -491,44 +491,44 @@
           "type": "box",
           "x": 248,
           "y": 258,
-          "w": 56,
+          "w": 66,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.62,
+          "friction": 0.74,
           "restitution": 0.14
         },
         {
           "type": "box",
           "x": 296,
           "y": 314,
-          "w": 56,
+          "w": 66,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.62,
+          "friction": 0.74,
           "restitution": 0.14
         },
         {
           "type": "box",
           "x": 344,
           "y": 370,
-          "w": 56,
+          "w": 66,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.62,
+          "friction": 0.74,
           "restitution": 0.14
         },
         {
           "type": "box",
           "x": 392,
           "y": 426,
-          "w": 60,
+          "w": 66,
           "h": 18,
           "angle": 0,
           "role": "target",
-          "friction": 0.65,
+          "friction": 0.74,
           "restitution": 0.12
         },
         {
@@ -572,7 +572,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 1,
       "difficulty": 1,
       "recommendedItem": "sausage",
@@ -631,7 +631,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 1,
       "difficulty": 1,
       "recommendedItem": "sausage",
@@ -656,7 +656,7 @@
           "x2": 340,
           "y2": 326,
           "r": 9,
-          "w": 78.0,
+          "w": 78,
           "h": 18,
           "angle": -0.3948,
           "role": "target",
@@ -670,7 +670,7 @@
           "x2": 416,
           "y2": 356,
           "r": 9,
-          "w": 78.0,
+          "w": 78,
           "h": 18,
           "angle": 0.3948,
           "role": "target",
@@ -718,7 +718,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "sausage",
@@ -799,7 +799,7 @@
         "x": 78,
         "y": 330
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -819,9 +819,9 @@
         },
         {
           "type": "box",
-          "x": 262,
+          "x": 282,
           "y": 336,
-          "w": 108,
+          "w": 100,
           "h": 12,
           "angle": 0,
           "role": "obstacle",
@@ -830,7 +830,7 @@
           "motion": {
             "kind": "rotate",
             "speed": 1.85,
-            "pivotX": 262,
+            "pivotX": 282,
             "pivotY": 336
           }
         }
@@ -875,7 +875,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -886,18 +886,18 @@
           "type": "box",
           "x": 348,
           "y": 306,
-          "w": 78,
+          "w": 90,
           "h": 14,
           "angle": 0,
           "role": "target",
-          "friction": 0.6,
+          "friction": 0.74,
           "restitution": 0.16
         },
         {
           "type": "capsule",
-          "x": 366,
+          "x": 382,
           "y": 302,
-          "x2": 398,
+          "x2": 412,
           "y2": 224,
           "r": 7,
           "w": 84.3,
@@ -948,7 +948,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "bacon",
@@ -959,11 +959,11 @@
           "type": "box",
           "x": 336,
           "y": 354,
-          "w": 26,
+          "w": 40,
           "h": 120,
           "angle": 0,
           "role": "target",
-          "friction": 0.88,
+          "friction": 0.96,
           "restitution": 0.06
         },
         {
@@ -1007,7 +1007,7 @@
         "x": 74,
         "y": 350
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -1077,7 +1077,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "sausage",
@@ -1138,7 +1138,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "mochi",
@@ -1153,9 +1153,9 @@
           "type": "circle",
           "x": 352,
           "y": 324,
-          "r": 48,
+          "r": 52,
           "role": "target",
-          "friction": 0.14,
+          "friction": 0.46,
           "restitution": 0.18
         },
         {
@@ -1199,7 +1199,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "mochi",
@@ -1269,7 +1269,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -1344,7 +1344,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -1357,8 +1357,8 @@
           "y": 246,
           "w": 96,
           "h": 226,
-          "gapY": 222,
-          "gapH": 38,
+          "gapY": 206,
+          "gapH": 48,
           "role": "target",
           "friction": 0.74,
           "restitution": 0.1,
@@ -1394,7 +1394,7 @@
         "x": 76,
         "y": 348
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -1469,7 +1469,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -1528,7 +1528,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "bacon",
@@ -1595,7 +1595,7 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -1665,51 +1665,51 @@
         "x": 78,
         "y": 318
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "latiao",
-      "recommendedHeat": "crispy",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
           "type": "box",
-          "x": 386,
-          "y": 294,
-          "w": 88,
-          "h": 12,
+          "x": 376,
+          "y": 302,
+          "w": 118,
+          "h": 14,
           "angle": 0,
           "role": "target",
-          "friction": 0.68,
-          "restitution": 0.1
+          "friction": 0.78,
+          "restitution": 0.06
         },
         {
           "type": "box",
-          "x": 432,
-          "y": 232,
+          "x": 438,
+          "y": 234,
           "w": 16,
-          "h": 150,
+          "h": 152,
           "angle": 0,
           "role": "obstacle",
-          "friction": 0.45,
-          "restitution": 0.22
+          "friction": 0.55,
+          "restitution": 0.14
         },
         {
           "type": "box",
-          "x": 342,
-          "y": 286,
+          "x": 318,
+          "y": 294,
           "w": 10,
-          "h": 22,
+          "h": 18,
           "angle": 0,
           "role": "obstacle",
-          "friction": 0.5,
-          "restitution": 0.18
+          "friction": 0.6,
+          "restitution": 0.12
         }
       ],
       "zones": [],
-      "trickHint": "借着右侧白板玻璃轻轻反弹，稳稳掉进下方窄笔槽，假装自己是红笔！",
+      "trickHint": "煎至金黄防滑，借右侧白板玻璃轻弹落进宽笔槽，假装自己是红笔！",
       "trickRule": {
-        "kind": "heat_crispy",
+        "kind": "heat_golden",
         "value": 1
       },
       "museumTitle": "《混入白板笔家族的卧底》",
@@ -1735,7 +1735,7 @@
         "x": 76,
         "y": 344
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "beefball",
@@ -1807,7 +1807,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "boss_pie",
@@ -1818,17 +1818,17 @@
           "type": "box",
           "x": 342,
           "y": 350,
-          "w": 26,
+          "w": 48,
           "h": 118,
           "angle": 0,
           "role": "target",
-          "friction": 0.88,
+          "friction": 0.96,
           "restitution": 0.06,
           "motion": {
             "kind": "linear",
-            "ampX": 40,
+            "ampX": 16,
             "ampY": 0,
-            "speed": 1.25,
+            "speed": 0.85,
             "phase": 0
           }
         },
@@ -1873,7 +1873,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "mochi",
@@ -1940,7 +1940,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 2,
       "recommendedItem": "sausage",
@@ -1999,7 +1999,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -2071,7 +2071,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -2086,39 +2086,39 @@
           "type": "box",
           "x": 324,
           "y": 348,
-          "w": 86,
+          "w": 128,
           "h": 18,
-          "angle": 0.04,
+          "angle": 0,
           "role": "target",
-          "friction": 0.68,
-          "restitution": 0.1
+          "friction": 0.74,
+          "restitution": 0.08
         },
         {
           "type": "box",
-          "x": 326,
-          "y": 294,
-          "w": 86,
+          "x": 332,
+          "y": 252,
+          "w": 88,
           "h": 18,
-          "angle": -0.08,
+          "angle": -0.12,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.22,
+          "restitution": 0.2,
           "motion": {
             "kind": "jaw",
-            "openAngle": -0.68,
-            "ampY": -34,
-            "period": 3.2,
+            "openAngle": -0.78,
+            "ampY": -46,
+            "period": 4.2,
             "phase": 0
           }
         },
         {
           "type": "circle",
-          "x": 388,
-          "y": 326,
-          "r": 48,
+          "x": 418,
+          "y": 324,
+          "r": 42,
           "role": "obstacle",
           "friction": 0.5,
-          "restitution": 0.18
+          "restitution": 0.16
         }
       ],
       "zones": [],
@@ -2150,7 +2150,7 @@
         "x": 78,
         "y": 330
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -2223,7 +2223,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -2292,7 +2292,7 @@
         "x": 76,
         "y": 344
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "beefball",
@@ -2374,7 +2374,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 3,
       "recommendedItem": "mochi",
@@ -2443,7 +2443,7 @@
         "x": 78,
         "y": 324
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -2454,20 +2454,20 @@
           "type": "arc_bowl",
           "x": 356,
           "y": 344,
-          "w": 110,
-          "h": 30,
+          "w": 120,
+          "h": 32,
           "r": 5.5,
           "thickness": 5.5,
           "angle": 0,
           "role": "target",
-          "friction": 0.66,
+          "friction": 0.74,
           "restitution": 0.12
         },
         {
           "type": "box",
           "x": 356,
-          "y": 290,
-          "w": 122,
+          "y": 248,
+          "w": 76,
           "h": 12,
           "angle": 0,
           "role": "obstacle",
@@ -2475,9 +2475,9 @@
           "restitution": 0.34,
           "motion": {
             "kind": "rotate",
-            "speed": 1.65,
+            "speed": 1.05,
             "pivotX": 356,
-            "pivotY": 320
+            "pivotY": 266
           }
         }
       ],
@@ -2510,22 +2510,22 @@
         "x": 74,
         "y": 338
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 4,
       "recommendedItem": "latiao",
       "recommendedHeat": "crispy",
       "facePos": {
         "x": 350,
-        "y": 296,
+        "y": 304,
         "r": 32
       },
       "colliders": [
         {
           "type": "box",
           "x": 350,
-          "y": 266,
-          "w": 132,
+          "y": 282,
+          "w": 136,
           "h": 16,
           "angle": 0,
           "role": "target",
@@ -2534,8 +2534,8 @@
         },
         {
           "type": "box",
-          "x": 262,
-          "y": 244,
+          "x": 256,
+          "y": 260,
           "w": 10,
           "h": 38,
           "angle": -0.22,
@@ -2545,8 +2545,8 @@
         },
         {
           "type": "box",
-          "x": 438,
-          "y": 244,
+          "x": 444,
+          "y": 260,
           "w": 10,
           "h": 38,
           "angle": 0.22,
@@ -2557,7 +2557,7 @@
         {
           "type": "box",
           "x": 350,
-          "y": 376,
+          "y": 392,
           "w": 38,
           "h": 198,
           "angle": 0,
@@ -2595,7 +2595,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -2677,7 +2677,7 @@
         "x": 78,
         "y": 324
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "bacon",
@@ -2697,7 +2697,7 @@
           "motion": {
             "kind": "seesaw",
             "maxAngle": 0.36,
-            "stiffness": 12.0,
+            "stiffness": 12,
             "damping": 3.8
           }
         },
@@ -2742,7 +2742,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "mochi",
@@ -2819,7 +2819,7 @@
         "x": 78,
         "y": 324
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -2891,7 +2891,7 @@
         "x": 76,
         "y": 336
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "bacon",
@@ -2954,7 +2954,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -3002,9 +3002,9 @@
       "signature": false,
       "pan": {
         "x": 76,
-        "y": 352
+        "y": 332
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -3014,38 +3014,38 @@
         {
           "type": "box",
           "x": 340,
-          "y": 214,
-          "w": 112,
+          "y": 248,
+          "w": 132,
           "h": 16,
           "angle": 0,
           "role": "target",
-          "friction": 0.64,
-          "restitution": 0.14,
+          "friction": 0.74,
+          "restitution": 0.08,
           "motion": {
             "kind": "oscillate",
-            "ampX": 54,
-            "ampY": 14,
-            "ampAngle": 0.14,
-            "speed": 1.45,
+            "ampX": 28,
+            "ampY": 6,
+            "ampAngle": 0.06,
+            "speed": 1.25,
             "phase": 0
           }
         },
         {
           "type": "box",
-          "x": 340,
-          "y": 146,
-          "w": 12,
+          "x": 408,
+          "y": 186,
+          "w": 10,
           "h": 108,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.4,
-          "restitution": 0.2,
+          "restitution": 0.18,
           "motion": {
             "kind": "oscillate",
-            "ampX": 54,
-            "ampY": 14,
-            "ampAngle": 0.14,
-            "speed": 1.45,
+            "ampX": 28,
+            "ampY": 6,
+            "ampAngle": 0.06,
+            "speed": 1.25,
             "phase": 0
           }
         }
@@ -3079,7 +3079,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -3089,8 +3089,8 @@
         {
           "type": "arc_bowl",
           "x": 392,
-          "y": 286,
-          "w": 92,
+          "y": 318,
+          "w": 104,
           "h": 26,
           "r": 5.5,
           "thickness": 5.5,
@@ -3101,17 +3101,17 @@
           "motion": {
             "kind": "oscillate",
             "ampX": 0,
-            "ampY": 28,
+            "ampY": 16,
             "ampAngle": 0.04,
-            "speed": 1.55,
+            "speed": 1.1,
             "phase": 0
           }
         },
         {
           "type": "arc_bowl",
-          "x": 294,
-          "y": 318,
-          "w": 80,
+          "x": 266,
+          "y": 358,
+          "w": 72,
           "h": 22,
           "r": 5.5,
           "thickness": 5.5,
@@ -3122,17 +3122,17 @@
           "motion": {
             "kind": "oscillate",
             "ampX": 0,
-            "ampY": -28,
+            "ampY": -16,
             "ampAngle": -0.04,
-            "speed": 1.55,
+            "speed": 1.1,
             "phase": 0
           }
         },
         {
           "type": "box",
-          "x": 342,
-          "y": 232,
-          "w": 126,
+          "x": 329,
+          "y": 186,
+          "w": 132,
           "h": 12,
           "angle": 0,
           "role": "obstacle",
@@ -3143,7 +3143,7 @@
             "ampX": 0,
             "ampY": 0,
             "ampAngle": 0.22,
-            "speed": 1.55,
+            "speed": 1.1,
             "phase": 0
           }
         }
@@ -3177,7 +3177,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "bacon",
@@ -3262,7 +3262,7 @@
         "x": 76,
         "y": 338
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 3,
       "recommendedItem": "sausage",
@@ -3323,7 +3323,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "bacon",
@@ -3393,7 +3393,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 4,
       "recommendedItem": "sausage",
@@ -3404,7 +3404,7 @@
           "type": "box",
           "x": 356,
           "y": 326,
-          "w": 92,
+          "w": 98,
           "h": 16,
           "angle": 0,
           "role": "target",
@@ -3413,9 +3413,9 @@
         },
         {
           "type": "slope",
-          "x": 264,
+          "x": 254,
           "y": 226,
-          "x2": 306,
+          "x2": 296,
           "y2": 286,
           "r": 8,
           "w": 73.2,
@@ -3427,9 +3427,9 @@
         },
         {
           "type": "slope",
-          "x": 448,
+          "x": 458,
           "y": 226,
-          "x2": 406,
+          "x2": 416,
           "y2": 286,
           "r": 8,
           "w": 73.2,
@@ -3497,7 +3497,7 @@
         "x": 78,
         "y": 324
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 2,
       "difficulty": 4,
       "recommendedItem": "beefball",
@@ -3558,7 +3558,7 @@
         "x": 78,
         "y": 324
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -3938,11 +3938,11 @@
         {
           "type": "brick_gap",
           "x": 350,
-          "y": 236,
+          "y": 224,
           "w": 100,
           "h": 232,
-          "gapY": 210,
-          "gapH": 38,
+          "gapY": 184,
+          "gapH": 48,
           "role": "target",
           "friction": 0.74,
           "restitution": 0.1,
@@ -4121,7 +4121,7 @@
       "colliders": [
         {
           "type": "box",
-          "x": 368,
+          "x": 352,
           "y": 294,
           "w": 82,
           "h": 16,
@@ -4132,7 +4132,7 @@
         },
         {
           "type": "circle",
-          "x": 368,
+          "x": 352,
           "y": 294,
           "r": 22,
           "role": "obstacle",
@@ -4140,9 +4140,9 @@
           "restitution": 0.45,
           "motion": {
             "kind": "orbit",
-            "centerX": 368,
+            "centerX": 352,
             "centerY": 294,
-            "radius": 74,
+            "radius": 66,
             "speed": 1.75,
             "phase": 0
           }
@@ -4265,7 +4265,7 @@
           "x2": 392,
           "y2": 294,
           "r": 9,
-          "w": 81.0,
+          "w": 81,
           "h": 18,
           "angle": 0.353,
           "role": "target",
@@ -4460,7 +4460,7 @@
         "x": 74,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -4525,7 +4525,7 @@
         "x": 74,
         "y": 266
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "bacon",
@@ -4617,7 +4617,7 @@
         "x": 96,
         "y": 300
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -4690,7 +4690,7 @@
         "x": 78,
         "y": 320
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
       "recommendedItem": "bacon",
@@ -4745,7 +4745,7 @@
         "x": 74,
         "y": 352
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "beefball",
@@ -4754,9 +4754,9 @@
       "colliders": [
         {
           "type": "box",
-          "x": 398,
-          "y": 206,
-          "w": 78,
+          "x": 390,
+          "y": 224,
+          "w": 90,
           "h": 16,
           "angle": 0,
           "role": "target",
@@ -4767,9 +4767,9 @@
         {
           "type": "box",
           "x": 306,
-          "y": 286,
+          "y": 306,
           "w": 18,
-          "h": 198,
+          "h": 160,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.4,
@@ -4846,7 +4846,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -4923,7 +4923,7 @@
         "x": 76,
         "y": 348
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "boss_pie",
@@ -4972,7 +4972,7 @@
           "restitution": 0.36,
           "motion": {
             "kind": "rotate",
-            "speed": -2.0,
+            "speed": -2,
             "pivotX": 386,
             "pivotY": 314
           },
@@ -5019,7 +5019,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
       "recommendedItem": "mochi",
@@ -5077,7 +5077,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -5086,9 +5086,9 @@
       "colliders": [
         {
           "type": "box",
-          "x": 364,
+          "x": 350,
           "y": 306,
-          "w": 74,
+          "w": 92,
           "h": 16,
           "angle": 0,
           "role": "target",
@@ -5098,35 +5098,35 @@
         },
         {
           "type": "circle",
-          "x": 364,
+          "x": 350,
           "y": 306,
-          "r": 18,
+          "r": 14,
           "role": "hazard",
           "friction": 0.3,
           "restitution": 0.2,
           "motion": {
             "kind": "orbit",
-            "centerX": 364,
+            "centerX": 350,
             "centerY": 306,
-            "radius": 76,
-            "speed": 2.05,
+            "radius": 94,
+            "speed": 1.15,
             "phase": 0
           }
         },
         {
           "type": "circle",
-          "x": 364,
+          "x": 350,
           "y": 306,
-          "r": 18,
+          "r": 14,
           "role": "hazard",
           "friction": 0.3,
           "restitution": 0.2,
           "motion": {
             "kind": "orbit",
-            "centerX": 364,
+            "centerX": 350,
             "centerY": 306,
-            "radius": 76,
-            "speed": 2.05,
+            "radius": 94,
+            "speed": 1.15,
             "phase": 3.1416
           }
         }
@@ -5170,11 +5170,11 @@
         {
           "type": "brick_gap",
           "x": 360,
-          "y": 232,
+          "y": 216,
           "w": 102,
           "h": 238,
-          "gapY": 208,
-          "gapH": 34,
+          "gapY": 176,
+          "gapH": 44,
           "role": "target",
           "friction": 0.74,
           "restitution": 0.08,
@@ -5187,7 +5187,7 @@
           "x": 276,
           "y": 378,
           "r": 120,
-          "power": 185
+          "power": 120
         }
       ],
       "trickHint": "下方引力井会把轨迹往下拽！煎脆拉直，略微抬高抛物线穿进 微米级微缝！",
@@ -5196,7 +5196,7 @@
         "value": 1
       },
       "museumTitle": "《太空绣花针：头发丝级的偏执》",
-      "chefNote": "仅比烤肠直径宽 9 像素的失重缝隙，过完这关可以去应聘卫星对接师。",
+      "chefNote": "不到半根竹签宽的失重细缝，过完这关可以去应聘卫星对接师。",
       "targetQuotes": {
         "idle": "缝宽头发丝级，误差清零",
         "bonk": "被下面引力拽歪了一毫米",
@@ -5218,7 +5218,7 @@
         "x": 78,
         "y": 322
       },
-      "gravityScale": 1.0,
+      "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
       "recommendedItem": "sausage",
@@ -5280,7 +5280,7 @@
           "motion": {
             "kind": "seesaw",
             "maxAngle": 0.3,
-            "stiffness": 12.0,
+            "stiffness": 12,
             "damping": 3.5
           },
           "artType": "park_seesaw"
@@ -5328,8 +5328,8 @@
           "y": 238,
           "w": 102,
           "h": 246,
-          "gapY": 216,
-          "gapH": 34,
+          "gapY": 226,
+          "gapH": 42,
           "role": "target",
           "friction": 0.74,
           "restitution": 0.08,
@@ -5341,7 +5341,7 @@
           "x": 274,
           "y": 244,
           "w": 14,
-          "h": 64,
+          "h": 52,
           "angle": 0,
           "role": "obstacle",
           "friction": 0.35,
@@ -5351,7 +5351,7 @@
             "ampX": 0,
             "ampY": 54,
             "ampAngle": 0,
-            "speed": 1.85,
+            "speed": 1.4,
             "phase": 0
           }
         },
@@ -5374,7 +5374,7 @@
           "y": 240,
           "w": 140,
           "h": 160,
-          "fx": -165,
+          "fx": -130,
           "fy": 0,
           "pulsePeriod": 3.2
         },
@@ -5553,8 +5553,8 @@
       "id": "iron",
       "unlockType": "free",
       "unlockValue": 0,
-      "heatRate": 1.0,
-      "launchBoost": 1.0,
+      "heatRate": 1,
+      "launchBoost": 1,
       "panFriction": 0.42,
       "name": "传家老铸铁平底锅",
       "shortName": "老铁锅",
@@ -5567,7 +5567,7 @@
       "unlockType": "stars",
       "unlockValue": 20,
       "heatRate": 1.38,
-      "launchBoost": 1.0,
+      "launchBoost": 1,
       "panFriction": 0.38,
       "name": "法式手工紫铜煎锅",
       "shortName": "紫铜锅",
@@ -5963,11 +5963,11 @@
       "actLabel": "第三幕 · 公园奇遇",
       "title": "万物皆可顶一根肠",
       "introLines": [
-        "清晨的公园比后厨还热闹：淡定如佛的绿头鸭、自带蹦床肚皮的胖橘、打个喷嚏能刮台风的大爷。",
-        "阿强突然发现，大家爱看的不是苛刻标准，而是那一秒让人笑出声的神奇默契。"
+        "第一关那张「绿头鸭顶脆皮肠」被路人随手一拍冲上热搜，全网都在追问这位铁锅大师在哪。",
+        "清晨的街心公园更是挤满新街坊：自带蹦床肚皮的胖橘、打喷嚏能刮台风的大爷、张嘴像车库门的河马！"
       ],
       "clearLines": [
-        "路人随手拍下的「绿头鸭顶脆皮肠」一夜冲上热榜，全网都在问这位铁锅大师在哪。",
+        "胖橘和大爷都成了阿强的回头客，大家爱看的从来不是苛刻标准，而是笑出声的那一秒默契。",
         "当晚，一封带着鎏金火漆的卢浮宫特展邀请函塞进了阿强的门缝。"
       ]
     },
@@ -6135,28 +6135,63 @@
     "ZeroGap": [
       "游标卡尺集体起立鼓掌：误差直接归零！",
       "米其林暗访评委含泪把三星别在了你的铁锅上！",
-      "卢浮宫馆长连夜打来电话，问这根肠卖不卖！"
+      "卢浮宫馆长连夜打来电话，问这根肠卖不卖！",
+      "这手腕要是去打台球，全场球桌都得提前收工。",
+      "落地那一刻空气都安静了两秒，连油星都不敢溅。",
+      "隔壁夜市摊主默默把炉火调小了一格，怕抢你风头。",
+      "建议把这把录像存进冰箱，留到过年放给亲戚看！",
+      "力学教材连夜删掉旧例题，准备印你的翻锅截图。"
     ],
     "S": [
-      "手腕稳得像装了陀螺仪，一锅封顶！",
-      "外焦里嫩弧度惊艳，建议立刻装框挂墙！",
-      "前任毒舌主厨看完默默递上了辞职信！"
+      "手腕稳得像焊了钢板，一锅出去直奔领奖台！",
+      "落点干脆利落没多余废话，阿强看了直呼内行。",
+      "前任毒舌主厨看完默默递上了辞职信！",
+      "这弧度放在菜市场能直接换两捆免费香菜。",
+      "油烟机刚吸了一口气，你已经把三星揣兜里了。",
+      "稳到让人怀疑你昨晚偷偷拿筷子练了两小时。",
+      "火候刚冒金光就精准出手，老食客都忍不住鼓掌！",
+      "干净得像刚擦亮的铜锅，下一位挑衅者请排队。"
     ],
     "A": [
-      "烟火气与精准度双双在线，大排档顶流认证！",
-      "虽然抖了半秒，但落地姿态依然优雅从容！",
-      "火候拿捏到位，路过野猫都忍不住点赞！"
+      "稳稳站住了！刚才空中那一下小抖权当花活。",
+      "路过打酱油的野猫都停下来多看了你两眼。",
+      "差半口就能封神，再来一把直接三星到手！",
+      "锅铲还没放下就已经收工，晚饭效率满格。",
+      "稍微偏了半指宽，但气场已经把评委镇住了。",
+      "火候听话得像老熟人，落地姿态相当体面。",
+      "虽然没骗过卡尺，但绝对骗过了隔壁小孩的口水。",
+      "这一颠够发三条朋友圈，记得把灯光打亮一点！"
     ],
     "B": [
       "过程略显惊险，但站稳了就是硬道理！",
-      "建议多练两把控火，离卢浮宫只差半毫米！",
-      "烤肠表示刚才空中转体三周半差点吐了！"
+      "烤肠表示刚才空中转体三周半差点吐了！",
+      "磕磕绊绊也算顺利签收，建议下一把收着点力。",
+      "全靠意志力把这根肠按在了台面上，佩服佩服。",
+      "刚才擦边那一下吓得灶台火苗都缩了半厘米。",
+      "虽然姿势不太端庄，但胃口可不挑摆盘角度。",
+      "离卢浮宫只差多煎半秒钟，别急，手感来了！",
+      "像压线赶上末班地铁，喘着粗气但确实赢了。"
     ],
     "C": [
       "虽然嘴硬计数器飙到了 4.99 把，但赢了就是赢了！",
       "凭毅力感化了地心引力，精神三星必须颁给你！",
-      "建议改名【铁锅执念侠】，主打一个绝不放弃！"
+      "建议改名【铁锅执念侠】，主打一个绝不放弃！",
+      "铁锅底都磨反光了，好在最后一刻终于听话！",
+      "这把纯属靠感动老天爷过关，快喝口水歇歇手腕。",
+      "别人用物理通关，你用整整一晚的倔强通关！",
+      "没关系，把计数器挡住，发出去依然是大神战绩！",
+      "地心引力刚才差点赢了，结果被你死磕到认输。"
     ]
+  },
+  "ITEM_ROAST_QUIPS": {
+    "sausage": "经典脆皮肠表示：今天皮脆得连风都刮不弯我。",
+    "bacon": "烟熏培根慢悠悠摊平：我就喜欢贴着边边睡懒觉。",
+    "mochi": "芝士年糕得意地拽着丝：想把我甩下去？门都没有。",
+    "beefball": "手打牛丸嗡嗡回弹：差点我就一路蹦回潮汕老家了！",
+    "latiao": "大刀辣条闪着红油：腿长就是好，两头一搭直接躺赢。",
+    "boss_pie": "老板大饼轻飘飘落地：只要没馅，风吹一下都能飞。",
+    "salted_fish": "梦想咸鱼骄傲眨眼：今天这身翻得比上周帅多了。",
+    "flipflop": "功夫蓝白拖沉默不语：连我自己都不知道为啥进了锅。"
   },
   "CHORE_VERDICTS": [
     {

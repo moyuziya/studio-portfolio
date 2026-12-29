@@ -89,6 +89,11 @@
     ctx.restore();
   }
 
+  function zeroAlphaRgba(rgbaColor) {
+    var m = /^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(String(rgbaColor || ''));
+    return m ? ('rgba(' + m[1] + ',' + m[2] + ',' + m[3] + ',0)') : 'rgba(255,220,160,0)';
+  }
+
   function drawGlowHalo(ctx, x, y, r, innerRgba, outerRgba, useLighter) {
     if (r <= 1) return;
     ctx.save();
@@ -96,8 +101,8 @@
     var g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, innerRgba);
     g.addColorStop(0.55, outerRgba);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
+    g.addColorStop(1, zeroAlphaRgba(outerRgba || innerRgba));
+    ctx.fillStyle = '#000000'; ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
@@ -289,6 +294,7 @@
       counterTop: '#5E3823',
       counterBot: '#2F190E',
       spotColor: 'rgba(255,226,158,0.22)',
+      spotZero: 'rgba(255,226,158,0)',
       moteColor: 'rgba(255,240,196,0.55)',
       accent: '#E89B3C'
     },
@@ -300,6 +306,7 @@
       counterTop: '#C9A276',
       counterBot: '#8A6743',
       spotColor: 'rgba(235,248,255,0.24)',
+      spotZero: 'rgba(235,248,255,0)',
       moteColor: 'rgba(255,255,255,0.45)',
       accent: '#4C8AC9'
     },
@@ -311,6 +318,7 @@
       counterTop: '#A67950',
       counterBot: '#614127',
       spotColor: 'rgba(255,240,180,0.26)',
+      spotZero: 'rgba(255,240,180,0)',
       moteColor: 'rgba(255,250,224,0.68)',
       accent: '#76B852'
     },
@@ -322,6 +330,7 @@
       counterTop: '#6A4426',
       counterBot: '#351F10',
       spotColor: 'rgba(255,223,145,0.25)',
+      spotZero: 'rgba(255,223,145,0)',
       moteColor: 'rgba(255,226,150,0.60)',
       accent: '#E5BC5A'
     },
@@ -333,6 +342,7 @@
       counterTop: '#334461',
       counterBot: '#1A2438',
       spotColor: 'rgba(130,222,255,0.20)',
+      spotZero: 'rgba(130,222,255,0)',
       moteColor: 'rgba(195,238,255,0.70)',
       accent: '#56D4FF'
     },
@@ -344,6 +354,7 @@
       counterTop: '#3C3128',
       counterBot: '#1C1612',
       spotColor: 'rgba(255,204,102,0.22)',
+      spotZero: 'rgba(255,204,102,0)',
       moteColor: 'rgba(255,208,118,0.62)',
       accent: '#F0B84D'
     }
@@ -370,7 +381,7 @@
     bgGrad.addColorStop(0, theme.wallTop);
     bgGrad.addColorStop(0.62, theme.wallMid);
     bgGrad.addColorStop(1, theme.wallBot);
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bgGrad;
     ctx.fillRect(left, top, width, height);
 
     /* Chapter-specific architectural layers */
@@ -394,7 +405,7 @@
     counterGrad.addColorStop(0, theme.counterTop);
     counterGrad.addColorStop(0.22, theme.counterBot);
     counterGrad.addColorStop(1, '#140A06');
-    ctx.fillStyle = counterGrad;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = counterGrad;
     ctx.fillRect(left, tableY, width, bot - tableY);
 
     /* Countertop beveled trim highlight */
@@ -432,8 +443,8 @@
     /* Warm stove/spot spill on counter near the pan for grounded studio lighting */
     var spill = ctx.createRadialGradient(150, tableY + 10, 4, 150, tableY + 10, 230);
     spill.addColorStop(0, (ch === 5) ? 'rgba(90,200,255,0.16)' : 'rgba(255,170,90,0.16)');
-    spill.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = spill;
+    spill.addColorStop(1, (ch === 5) ? 'rgba(90,200,255,0)' : 'rgba(255,170,90,0)');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = spill;
     ctx.fillRect(left, tableY, width, Math.min(bot - tableY, 240));
 
     /* Subtle edge depth vignette on wide wings */
@@ -441,13 +452,13 @@
       var leftVig = ctx.createLinearGradient(left, 0, 20, 0);
       leftVig.addColorStop(0, 'rgba(18,9,4,0.42)');
       leftVig.addColorStop(1, 'rgba(18,9,4,0)');
-      ctx.fillStyle = leftVig;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = leftVig;
       ctx.fillRect(left, top, 20 - left, height);
 
       var rightVig = ctx.createLinearGradient(WORLD_W - 20, 0, right, 0);
       rightVig.addColorStop(0, 'rgba(18,9,4,0)');
       rightVig.addColorStop(1, 'rgba(18,9,4,0.42)');
-      ctx.fillStyle = rightVig;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = rightVig;
       ctx.fillRect(WORLD_W - 20, top, right - (WORLD_W - 20), height);
     }
 
@@ -545,7 +556,7 @@
       hGrad.addColorStop(0, '#FFE494');
       hGrad.addColorStop(0.5, '#C98E32');
       hGrad.addColorStop(1, '#7D4E16');
-      ctx.fillStyle = hGrad;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = hGrad;
       ctx.strokeStyle = '#2D160A';
       ctx.lineWidth = 1.8;
       roundRectPath(ctx, panCx - 4, railY + 11, 8, (panCy - panR) - (railY + 8), 3);
@@ -561,7 +572,7 @@
       outerCop.addColorStop(0.45, '#D4763E');
       outerCop.addColorStop(0.85, '#9C441E');
       outerCop.addColorStop(1, '#5C220D');
-      ctx.fillStyle = outerCop;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = outerCop;
       ctx.strokeStyle = '#2B1309';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -573,7 +584,7 @@
       innerCop.addColorStop(0, '#E38B52');
       innerCop.addColorStop(0.65, '#A84E24');
       innerCop.addColorStop(1, '#662810');
-      ctx.fillStyle = innerCop;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = innerCop;
       ctx.beginPath();
       ctx.arc(panCx, panCy, panR * 0.78, 0, TAU);
       ctx.fill();
@@ -607,7 +618,7 @@
         lGrad.addColorStop(0, '#FFF0B0');
         lGrad.addColorStop(0.6, '#CFA042');
         lGrad.addColorStop(1, '#7D5416');
-        ctx.fillStyle = lGrad;
+        ctx.fillStyle = '#000000'; ctx.fillStyle = lGrad;
         ctx.strokeStyle = '#2B160A';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -629,7 +640,7 @@
         winGrad.addColorStop(0, '#272947');
         winGrad.addColorStop(0.65, '#463759');
         winGrad.addColorStop(1, '#8A5248');
-        ctx.fillStyle = winGrad;
+        ctx.fillStyle = '#000000'; ctx.fillStyle = winGrad;
         ctx.fillRect(wx, wy, ww, wh);
         /* Warm lantern bokeh outside window */
         drawGlowHalo(ctx, wx + ww * 0.34, wy + wh * 0.56, 28, 'rgba(255,180,92,0.55)', 'rgba(255,130,64,0.14)', false);
@@ -843,7 +854,7 @@
     fg.addColorStop(0.35, '#D9A63C');
     fg.addColorStop(0.75, '#9E6E1A');
     fg.addColorStop(1, '#5E3D0B');
-    ctx.fillStyle = fg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
     ctx.strokeStyle = '#2E1A06';
     ctx.lineWidth = 2.2;
     roundRectPath(ctx, x, y, w, h, 4);
@@ -859,9 +870,6 @@
     var iw = w - 18;
     var ih = h - 18;
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(ix, iy, iw, ih);
-    ctx.clip();
 
     if (variant === 0) {
       /* Miniature Sausage Mona Lisa: Tuscany twilight sky + veiled Renaissance silhouette + golden sausage crown */
@@ -869,7 +877,7 @@
       sky.addColorStop(0, '#627E7A');
       sky.addColorStop(0.55, '#4A4935');
       sky.addColorStop(1, '#221812');
-      ctx.fillStyle = sky;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = sky;
       ctx.fillRect(ix, iy, iw, ih);
       /* Distant rolling hills */
       ctx.fillStyle = '#3B4A3A';
@@ -915,7 +923,7 @@
       var bg2 = ctx.createRadialGradient(ix + iw * 0.5, iy + ih * 0.4, 4, ix + iw * 0.5, iy + ih * 0.5, iw * 0.85);
       bg2.addColorStop(0, '#592832');
       bg2.addColorStop(1, '#1C0A0F');
-      ctx.fillStyle = bg2;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bg2;
       ctx.fillRect(ix, iy, iw, ih);
       var dx = ix + iw * 0.5;
       /* Gilded charger plate pedestal */
@@ -962,35 +970,35 @@
   }
 
   function drawCh5Backdrop(ctx, left, right, top, bot, isDesktop) {
-    /* Panoramic circular orbital porthole behind playfield */
+    /* Panoramic circular orbital porthole behind playfield (clip-free for native Canvas2D parity) */
     var px = 264;
     var py = 236;
     var pr = 172;
     ctx.save();
-    ctx.beginPath();
-    ctx.arc(px, py, pr, 0, TAU);
-    ctx.clip();
 
     var spaceG = ctx.createRadialGradient(px - 40, py - 35, 10, px, py, pr);
     spaceG.addColorStop(0, '#1D3366');
     spaceG.addColorStop(0.55, '#0C1530');
     spaceG.addColorStop(1, '#040712');
-    ctx.fillStyle = spaceG;
-    ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-
-    /* Swirling nebula washes */
-    drawGlowHalo(ctx, px - 55, py - 24, 110, 'rgba(92,210,255,0.28)', 'rgba(62,102,210,0.08)', true);
-    drawGlowHalo(ctx, px + 68, py + 32, 95, 'rgba(225,112,190,0.22)', 'rgba(120,62,180,0.06)', true);
-
-    /* Curved glowing planet horizon limb at bottom of porthole */
-    var planetG = ctx.createRadialGradient(px, py + 230, 120, px, py + 230, 210);
-    planetG.addColorStop(0, '#184A8C');
-    planetG.addColorStop(0.75, '#48B5E8');
-    planetG.addColorStop(0.92, 'rgba(145,235,255,0.65)');
-    planetG.addColorStop(1, 'rgba(145,235,255,0)');
-    ctx.fillStyle = planetG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = spaceG;
     ctx.beginPath();
-    ctx.arc(px, py + 230, 205, 0, TAU);
+    ctx.arc(px, py, pr, 0, TAU);
+    ctx.fill();
+
+    /* Swirling nebula washes (bounded strictly inside porthole radius) */
+    drawGlowHalo(ctx, px - 48, py - 22, 92, 'rgba(92,210,255,0.26)', 'rgba(62,102,210,0.06)', true);
+    drawGlowHalo(ctx, px + 52, py + 24, 82, 'rgba(225,112,190,0.20)', 'rgba(120,62,180,0.05)', true);
+
+    /* Curved glowing planet horizon limb nestled inside lower third of porthole */
+    var planetG = ctx.createLinearGradient(px, py + 26, px, py + pr);
+    planetG.addColorStop(0, 'rgba(145,235,255,0.72)');
+    planetG.addColorStop(0.18, '#48B5E8');
+    planetG.addColorStop(1, '#184A8C');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = planetG;
+    ctx.beginPath();
+    ctx.arc(px, py, pr - 2, 0.14 * PI, 0.86 * PI);
+    ctx.quadraticCurveTo(px, py + 28, px + Math.cos(0.14 * PI) * (pr - 2), py + Math.sin(0.14 * PI) * (pr - 2));
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
 
@@ -1131,21 +1139,21 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    /* Flowing animated wind ribbons */
-    ctx.clip();
+    /* Flowing animated wind ribbons (bounded within zone without ctx.clip) */
+    ctx.fillStyle = '#000000';
     ctx.translate(x, y);
     ctx.rotate(ang);
-    var span = Math.max(w, h) * 0.7;
+    var span = Math.min(w, h) * 0.42;
     var speed = 70 + Math.min(120, mag * 0.25);
     ctx.strokeStyle = 'rgba(240,252,255,' + (0.32 + 0.35 * pulse).toFixed(3) + ')';
     ctx.lineWidth = 2.2;
     ctx.lineCap = 'round';
     for (var r = -2; r <= 2; r++) {
-      var ry = r * (Math.min(w, h) * 0.18);
-      var phase = ((time * speed + r * 37) % (span * 2)) - span;
+      var ry = r * (Math.min(w, h) * 0.16);
+      var phase = ((time * speed + r * 37) % (span * 1.4)) - span * 0.7;
       ctx.beginPath();
-      ctx.moveTo(phase - 26, ry);
-      ctx.quadraticCurveTo(phase - 8, ry - 6 * Math.sin(time * 6 + r), phase + 18, ry);
+      ctx.moveTo(clamp(phase - 18, -span, span), ry);
+      ctx.quadraticCurveTo(clamp(phase - 4, -span, span), ry - 5 * Math.sin(time * 6 + r), clamp(phase + 14, -span, span), ry);
       ctx.stroke();
       /* Mini directional chevron */
       ctx.beginPath();
@@ -1209,7 +1217,7 @@
     var pg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.3);
     pg.addColorStop(0, '#FF6B4A');
     pg.addColorStop(1, '#B82B1E');
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h * 0.78, 7);
     ctx.fill();
     ctx.strokeStyle = '#2E1910';
@@ -1235,7 +1243,15 @@
     var hint = roleHint || {};
     var type = col.type || 'box';
     var role = col.role || 'obstacle';
-    var art = col.artType || (hint.isFaceCollider ? levelArtType : (role === 'target' ? levelArtType : (role === 'hazard' && (levelArtType === 'office_cactus' || levelArtType === 'hell_cactus_canyon' || levelArtType === 'hell_orbit_shredder') ? levelArtType : null)));
+    var isLiving = isLivingArtType(levelArtType);
+    var hasSeparateFace = (hint.faceColliderIdx !== undefined && hint.faceColliderIdx >= 0 && !hint.isFaceCollider);
+    var art = col.artType || (
+      hint.isFaceCollider ? levelArtType : (
+        role === 'target' && (!isLiving || !hasSeparateFace || levelArtType === 'office_cactus' || levelArtType === 'hell_cactus_canyon') ? levelArtType : (
+          role === 'hazard' && (levelArtType === 'office_cactus' || levelArtType === 'hell_cactus_canyon' || levelArtType === 'hell_orbit_shredder' || levelArtType === 'paper_shredder_slot') ? levelArtType : null
+        )
+      )
+    );
 
     ctx.save();
 
@@ -1262,6 +1278,8 @@
     if (type === 'brick_gap') {
       if (levelArtType === 'roman_pillar_gap') {
         drawRomanPillarGap(ctx, col, time);
+      } else if (levelArtType === 'punch_clock') {
+        drawPunchClockSlot(ctx, col, time);
       } else if (levelArtType === 'saturn_ring_gap' || levelArtType === 'solar_panel_slot' || levelArtType === 'galaxy_zero_gap_gate' || levelArtType === 'hell_zero_g_needle' || levelArtType === 'hell_ultimate_zero_gap') {
         drawSpaceGapTarget(ctx, col, levelArtType, time);
       } else {
@@ -1279,7 +1297,7 @@
 
     /* Exact world-space capsule/slope matching physics.js (x1,y1)->(x2,y2) */
     if ((type === 'capsule' || type === 'slope') && col.x1 !== undefined && col.x2 !== undefined) {
-      drawWorldSegmentCollider(ctx, col, levelArtType, role, time);
+      drawWorldSegmentCollider(ctx, col, levelArtType, role, time, hint.chapter);
       ctx.restore();
       return;
     }
@@ -1293,6 +1311,25 @@
       return;
     }
 
+    /* Flush head-to-target alignment: raise drawn living head so feathers/fur/scalp kiss targetTopY with ZERO levitation gap */
+    if (hint.isFaceCollider && hint.crownTargetTopY !== null && hint.crownTargetTopY !== undefined && art !== 'mona_frame_top' && art !== 'yawning_hippo') {
+      var colH = col.h || (col.r ? col.r * 2 : 76);
+      var rhEst = Math.max(colH * 0.58, 34);
+      var crownFactor = (art === 'bald_boss' || art === 'hell_boss_ice_dome') ? 0.94 : ((art === 'orange_cat' || art === 'lucky_cat_arm') ? 0.82 : 0.88);
+      var drawnCrownY = cy - rhEst * crownFactor;
+      var desiredCrownY = hint.crownTargetTopY + 1.0;
+      var dyAlign = desiredCrownY - drawnCrownY;
+      if (dyAlign < 0 && dyAlign > -34) {
+        cy += dyAlign;
+        /* Gently scale head slightly when bridging larger gaps (e.g. penguin/grandpa/lucky_cat) so body stays grounded */
+        if (dyAlign < -9) {
+          var boostScale = clamp(1 + (-dyAlign - 9) * 0.0055, 1, 1.10);
+          sx *= boostScale;
+          sy *= boostScale;
+        }
+      }
+    }
+
     /* Transform around collider center for box/circle art */
     ctx.translate(cx, cy);
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
@@ -1303,14 +1340,116 @@
       return;
     }
 
+    /* Orange Cat plump bouncy belly cushion (avoids drawing two duplicate cats on L25!) */
+    if (!art && levelArtType === 'orange_cat' && type === 'circle') {
+      var br = col.r || 48;
+      drawSoftShadow(ctx, 4, br * 0.85, br * 1.15, 11, 0.28);
+      var bbg = ctx.createRadialGradient(-br * 0.2, -br * 0.25, 6, 0, 4, br * 1.15);
+      bbg.addColorStop(0, '#FFD08A');
+      bbg.addColorStop(0.58, '#E68A32');
+      bbg.addColorStop(1, '#A65214');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bbg;
+      ctx.strokeStyle = '#2D180E';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, br * 1.04, br * 0.96, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      /* Soft cream tummy patch & tabby stripes */
+      ctx.fillStyle = '#FFF1D4';
+      ctx.beginPath();
+      ctx.ellipse(4, 10, br * 0.64, br * 0.56, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = '#B85A14';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      for (var st = -1; st <= 1; st++) {
+        ctx.beginPath();
+        ctx.moveTo(st * 16 - 4, -br * 0.72);
+        ctx.lineTo(st * 16 + 4, -br * 0.42);
+        ctx.stroke();
+      }
+      /* Curled tabby tail wrapping on the right */
+      ctx.strokeStyle = '#2D180E';
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(br * 0.82, br * 0.45);
+      ctx.bezierCurveTo(br * 1.32, br * 0.42, br * 1.38, -br * 0.12, br * 1.02, -br * 0.28);
+      ctx.stroke();
+      ctx.strokeStyle = '#E68A32';
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    /* Helium Balloon cluster — style ALL obstacle circles in L31 as glossy colorful helium balloons! */
+    if (!art && levelArtType === 'balloon_bunch' && type === 'circle') {
+      var brad = Math.max(col.r || 24, 22);
+      var bIdx = Math.abs(Math.round((col.x || 0) * 0.1 + (col.y || 0) * 0.1)) % 3;
+      var pals = [
+        ['#9CE2FF', '#3A9CE8', '#1C5B96', '#0F2E4F'],
+        ['#FFE98A', '#F2B538', '#B57214', '#4A2C06'],
+        ['#FFA6C9', '#E6538A', '#99214D', '#3D0D20']
+      ][bIdx];
+      var bob2 = Math.sin(time * 2.9 + bIdx * 1.7) * 2.5;
+      ctx.strokeStyle = 'rgba(80,62,48,0.58)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, brad + bob2);
+      ctx.quadraticCurveTo(6, brad + 20, -3, brad + 40);
+      ctx.stroke();
+      var bgg = ctx.createRadialGradient(-brad * 0.3, -brad * 0.3 + bob2, 3, 0, bob2, brad * 1.15);
+      bgg.addColorStop(0, pals[0]);
+      bgg.addColorStop(0.55, pals[1]);
+      bgg.addColorStop(1, pals[2]);
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bgg;
+      ctx.strokeStyle = pals[3];
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, bob2, brad, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+      ctx.beginPath();
+      ctx.ellipse(-brad * 0.34, -brad * 0.34 + bob2, brad * 0.22, brad * 0.12, -0.6, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    /* Saturn planet globe on L56 saturn_ring_gap */
+    if (!art && levelArtType === 'saturn_ring_gap' && type === 'circle') {
+      var sr = Math.max(col.r || 22, 22);
+      var sg = ctx.createRadialGradient(-sr * 0.3, -sr * 0.3, 3, 0, 0, sr * 1.15);
+      sg.addColorStop(0, '#FFF1BA');
+      sg.addColorStop(0.55, '#E3AE54');
+      sg.addColorStop(1, '#8F5A1C');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
+      ctx.strokeStyle = '#2B1808';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, sr, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      /* Equatorial golden cloud bands + orbital ring */
+      ctx.strokeStyle = 'rgba(255,244,200,0.62)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sr * 1.85, sr * 0.42, -0.18, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     /* Bespoke natural bases/pedestals & museum shields for supporting obstacle boxes */
     if (!art && role === 'obstacle' && type === 'box' && drawLivingSupportBase(ctx, col, levelArtType, time, hint.chapter)) {
       ctx.restore();
       return;
     }
 
-    /* High-craft 2.5D fallback matching collider type & role */
-    drawGenericStyledCollider(ctx, col, type, role, time);
+    /* High-craft 2.5D fallback matching collider type, role & chapter theme */
+    drawGenericStyledCollider(ctx, col, type, role, time, hint.chapter, levelArtType);
     ctx.restore();
   }
 
@@ -1326,7 +1465,7 @@
       wg.addColorStop(0, 'rgba(92,188,182,0.52)');
       wg.addColorStop(0.65, 'rgba(56,144,148,0.34)');
       wg.addColorStop(1, 'rgba(42,112,120,0)');
-      ctx.fillStyle = wg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
       ctx.beginPath();
       ctx.ellipse(-6, baseY + 4, w * 0.72 + rip, 15, 0, 0, TAU);
       ctx.fill();
@@ -1353,7 +1492,7 @@
       sg.addColorStop(0, '#785032');
       sg.addColorStop(0.5, '#4A2E1B');
       sg.addColorStop(1, '#2B180D');
-      ctx.fillStyle = sg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
       ctx.strokeStyle = '#1A0D07';
       ctx.lineWidth = 2.4;
       roundRectPath(ctx, -sw * 0.5, -sh * 0.5, sw, sh, 5);
@@ -1372,7 +1511,7 @@
       dg.addColorStop(0, '#9E6B42');
       dg.addColorStop(0.22, '#784A28');
       dg.addColorStop(1, '#4D2D16');
-      ctx.fillStyle = dg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = dg;
       ctx.strokeStyle = '#26140A';
       ctx.lineWidth = 2.4;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
@@ -1387,7 +1526,7 @@
       npg.addColorStop(0, '#F5D680');
       npg.addColorStop(0.5, '#DFB048');
       npg.addColorStop(1, '#9E6E1A');
-      ctx.fillStyle = npg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = npg;
       roundRectPath(ctx, -npw * 0.5, -6, npw, 16, 3);
       ctx.fill();
       ctx.strokeStyle = '#3B2408';
@@ -1402,7 +1541,7 @@
       bg.addColorStop(0, '#FFF1AA');
       bg.addColorStop(0.45, '#D9A53A');
       bg.addColorStop(1, '#7D5312');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
       ctx.strokeStyle = '#331D05';
       ctx.lineWidth = 2.2;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 7);
@@ -1443,7 +1582,7 @@
       mg.addColorStop(0.28, '#FAF5EC');
       mg.addColorStop(0.72, '#DCD3C3');
       mg.addColorStop(1, '#948A79');
-      ctx.fillStyle = mg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
       ctx.strokeStyle = '#3A2E24';
       ctx.lineWidth = 2.4;
       roundRectPath(ctx, -w * 0.48, -h * 0.5, w * 0.96, h, 3);
@@ -1479,7 +1618,7 @@
       bpG.addColorStop(0, '#F7DD8F');
       bpG.addColorStop(0.5, '#D9A53A');
       bpG.addColorStop(1, '#8C5F15');
-      ctx.fillStyle = bpG;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bpG;
       roundRectPath(ctx, -bpW * 0.5, -8, bpW, 16, 2.5);
       ctx.fill();
       ctx.strokeStyle = '#3B2408';
@@ -1492,63 +1631,618 @@
       ctx.fill();
       return true;
     }
+
+    /* ---- Chapter 1-5 Bespoke Supporting Obstacle Props (eliminates raw brown rectangles!) ---- */
+    if (levelArtType === 'milktea_straw' && h > 50) {
+      /* Frosted translucent boba milk tea cup with dark tapioca pearls */
+      drawSoftShadow(ctx, 0, h * 0.5 + 5, w * 0.55, 8, 0.28);
+      var mtg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      mtg.addColorStop(0, '#D4A574');
+      mtg.addColorStop(0.35, '#F6DEC0');
+      mtg.addColorStop(0.75, '#E3BA8D');
+      mtg.addColorStop(1, '#B58353');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = mtg;
+      ctx.strokeStyle = '#331D10';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.52, -h * 0.5);
+      ctx.lineTo(w * 0.52, -h * 0.5);
+      ctx.lineTo(w * 0.38, h * 0.5);
+      ctx.lineTo(-w * 0.38, h * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      /* Cup sleeve label */
+      ctx.fillStyle = '#D95338';
+      ctx.fillRect(-w * 0.44, -14, w * 0.88, 24);
+      ctx.fillStyle = '#FFF3DC';
+      ctx.fillRect(-w * 0.34, -7, w * 0.68, 10);
+      /* Glossy boba tapioca pearls settled at cup bottom */
+      ctx.fillStyle = '#26140C';
+      for (var bp = -2; bp <= 2; bp++) {
+        ctx.beginPath();
+        ctx.arc(bp * 8.5, h * 0.34 + (Math.abs(bp) % 2) * 5, 4.8, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,240,220,0.45)';
+        ctx.beginPath();
+        ctx.arc(bp * 8.5 - 1.5, h * 0.34 + (Math.abs(bp) % 2) * 5 - 1.5, 1.4, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#26140C';
+      }
+      return true;
+    }
+
+    if (levelArtType === 'paper_stack' && h > 50) {
+      /* Leaning tower of crisp white expense receipts + red approval stamp */
+      drawSoftShadow(ctx, 0, h * 0.5 + 5, w * 0.58, 8, 0.28);
+      var psg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      psg.addColorStop(0, '#E8E3D8');
+      psg.addColorStop(0.3, '#FFFFFF');
+      psg.addColorStop(0.8, '#F2ECE0');
+      psg.addColorStop(1, '#CFC7B8');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = psg;
+      ctx.strokeStyle = '#383028';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(130,136,148,0.45)';
+      ctx.lineWidth = 1.2;
+      for (var sy = -h * 0.44; sy < h * 0.46; sy += 7) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.46, sy);
+        ctx.lineTo(w * 0.46, sy);
+        ctx.stroke();
+      }
+      /* Red rubber stamp badge & silver binder clip */
+      ctx.strokeStyle = '#D1362E';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-w * 0.28, -12, w * 0.56, 20);
+      ctx.fillStyle = '#5D6B7D';
+      roundRectPath(ctx, -w * 0.52, -h * 0.26, 9, 22, 2);
+      ctx.fill();
+      return true;
+    }
+
+    if (levelArtType === 'office_chair') {
+      /* Ergonomic padded mesh office chair seat + chrome hydraulic cylinder + caster wheel base */
+      drawSoftShadow(ctx, 0, h * 0.5 + 48, w * 0.62, 9, 0.26);
+      /* Chrome pedestal & 5-star caster legs below seat */
+      ctx.fillStyle = '#9EAAB8';
+      ctx.strokeStyle = '#1E2530';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-6, h * 0.4, 12, 36);
+      ctx.strokeRect(-6, h * 0.4, 12, 36);
+      ctx.strokeStyle = '#2B3442';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.42, h * 0.5 + 40);
+      ctx.lineTo(0, h * 0.5 + 32);
+      ctx.lineTo(w * 0.42, h * 0.5 + 40);
+      ctx.stroke();
+      /* Backrest spine rising cleanly behind seat */
+      ctx.fillStyle = '#333D4D';
+      roundRectPath(ctx, w * 0.26, -86, 14, 92, 6);
+      ctx.fill();
+      ctx.stroke();
+      /* Cushioned seat pad */
+      var ocg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      ocg.addColorStop(0, '#4E5B6E');
+      ocg.addColorStop(1, '#232B38');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = ocg;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'paper_shredder_slot' && h > 40) {
+      /* Slate metallic office shredder bin with chrome blade bay & yellow/black hazard stripe */
+      drawSoftShadow(ctx, 0, h * 0.5 + 5, w * 0.56, 8, 0.30);
+      var shg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      shg.addColorStop(0, '#3D4654');
+      shg.addColorStop(0.35, '#5D697A');
+      shg.addColorStop(1, '#2B323D');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = shg;
+      ctx.strokeStyle = '#141921';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
+      /* Shredder intake grille & hazard stripe */
+      ctx.fillStyle = '#F2C138';
+      ctx.fillRect(-w * 0.44, -h * 0.42, w * 0.88, 10);
+      ctx.fillStyle = '#1D222B';
+      for (var hx = -w * 0.40; hx < w * 0.36; hx += 16) {
+        ctx.fillRect(hx, -h * 0.42, 8, 10);
+      }
+      /* Paper viewing window showing shredded white strips */
+      ctx.fillStyle = '#1D232B';
+      roundRectPath(ctx, -w * 0.34, -8, w * 0.68, h * 0.42, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#EDE8DC';
+      ctx.lineWidth = 2;
+      for (var ps = -w * 0.24; ps <= w * 0.24; ps += 9) {
+        ctx.beginPath();
+        ctx.moveTo(ps, -4);
+        ctx.lineTo(ps + (ps % 2 ? 3 : -2), h * 0.28);
+        ctx.stroke();
+      }
+      return true;
+    }
+
+    if (levelArtType === 'whiteboard_tray' && h > 40) {
+      /* Aluminum-framed glossy office dry-erase whiteboard panel */
+      var wbg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      wbg.addColorStop(0, '#D4DCE6');
+      wbg.addColorStop(0.5, '#FFFFFF');
+      wbg.addColorStop(1, '#BCC6D4');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = wbg;
+      ctx.strokeStyle = '#4B5766';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'projector_arm' && h > 40) {
+      /* Brushed chrome ceiling drop-mount pole reaching seamlessly to ceiling */
+      var poleTop = -h * 0.5 - 240;
+      var poleH = h + 240;
+      var prg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      prg.addColorStop(0, '#6B7787');
+      prg.addColorStop(0.45, '#EDF2F7');
+      prg.addColorStop(1, '#4C5664');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = prg;
+      ctx.strokeStyle = '#1E2530';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, -w * 0.5, poleTop, w, poleH, 3);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, -w * 1.3, -h * 0.5, w * 2.6, 8, 2);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'office_cactus' && h > 40) {
+      /* Warm wood office desk cubicle organizer shelf with pastel sticky notes */
+      drawSoftShadow(ctx, 0, h * 0.5 + 5, w * 0.54, 8, 0.26);
+      var odg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      odg.addColorStop(0, '#D9B68C');
+      odg.addColorStop(0.25, '#C49A6C');
+      odg.addColorStop(1, '#8F6842');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = odg;
+      ctx.strokeStyle = '#382210';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      /* Drawer line & brushed brass pull */
+      ctx.strokeStyle = '#5C3D22';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.44, 0);
+      ctx.lineTo(w * 0.44, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#E8BE5A';
+      roundRectPath(ctx, -14, -h * 0.28, 28, 6, 3);
+      ctx.fill();
+      roundRectPath(ctx, -14, h * 0.20, 28, 6, 3);
+      ctx.fill();
+      return true;
+    }
+
+    if (levelArtType === 'instant_noodle' && h > 40) {
+      /* Convenience-store stacked ramen box / warm counter */
+      drawSoftShadow(ctx, 0, h * 0.5 + 5, w * 0.56, 8, 0.28);
+      var rbg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      rbg.addColorStop(0, '#E3C08D');
+      rbg.addColorStop(1, '#A67C46');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = rbg;
+      ctx.strokeStyle = '#3B2310';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#D93B2B';
+      ctx.fillRect(-w * 0.42, -16, w * 0.84, 24);
+      ctx.fillStyle = '#FFE488';
+      ctx.fillRect(-w * 0.34, -8, w * 0.68, 8);
+      return true;
+    }
+
+    if (levelArtType === 'yawning_hippo' && h <= 28) {
+      /* Animated hippo upper snout & ivory fangs (replaces ugly floating gray stick!) */
+      var hug = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      hug.addColorStop(0, '#B8A8CC');
+      hug.addColorStop(1, '#75668A');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = hug;
+      ctx.strokeStyle = '#2B1F33';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 9);
+      ctx.fill();
+      ctx.stroke();
+      /* Twin ivory upper fangs pointing down */
+      ctx.fillStyle = '#FFF8E6';
+      roundRectPath(ctx, -w * 0.36, h * 0.32, 10, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, w * 0.20, h * 0.32, 10, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'giraffe_horns') {
+      /* Spotted golden giraffe neck (tall) or matching giraffe horn-guards */
+      var gng = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      gng.addColorStop(0, '#C78A24');
+      gng.addColorStop(0.42, '#FFE084');
+      gng.addColorStop(1, '#B37218');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = gng;
+      ctx.strokeStyle = '#38200C';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, Math.min(8, w * 0.4));
+      ctx.fill();
+      ctx.stroke();
+      if (h > 80) {
+        ctx.fillStyle = '#8F4D22';
+        for (var gs = -h * 0.38; gs <= h * 0.38; gs += 24) {
+          ctx.beginPath();
+          ctx.ellipse((Math.round(gs) % 48 === 0 ? -5 : 6), gs, 6, 8, 0.2, 0, TAU);
+          ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = '#6E3E1C';
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.5, 6.5, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+      return true;
+    }
+
+    if (levelArtType === 'lucky_cat_arm' && h > 40) {
+      /* Porcelain-white Maneki-neko beckoning paw with rosy toe beans */
+      var lpg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      lpg.addColorStop(0, '#E3D9C8');
+      lpg.addColorStop(0.45, '#FFFFFF');
+      lpg.addColorStop(1, '#C9BCA8');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = lpg;
+      ctx.strokeStyle = '#2D180E';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.46);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#F498A6';
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.28, 4.5, 0, TAU);
+      ctx.arc(-4.5, -h * 0.38, 2.2, 0, TAU);
+      ctx.arc(0, -h * 0.41, 2.2, 0, TAU);
+      ctx.arc(4.5, -h * 0.38, 2.2, 0, TAU);
+      ctx.fill();
+      return true;
+    }
+
+    if (levelArtType === 'swinging_chandelier' && h > 40) {
+      /* Ornate antique-brass chandelier suspension chain & crystal drop finial */
+      var chg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      chg.addColorStop(0, '#9E701E');
+      chg.addColorStop(0.45, '#FFF0A8');
+      chg.addColorStop(1, '#6E4910');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = chg;
+      ctx.strokeStyle = '#331D05';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, -w * 0.45, -h * 0.5 - 120, w * 0.9, h + 120, 4);
+      ctx.fill();
+      ctx.stroke();
+      /* Gleaming faceted crystal pendant bead at bottom */
+      ctx.fillStyle = '#E0F7FF';
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.5 - 10);
+      ctx.lineTo(6, h * 0.5);
+      ctx.lineTo(0, h * 0.5 + 10);
+      ctx.lineTo(-6, h * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'antique_scale') {
+      /* Tall central antique-brass balance stand column + stepped weighted base below fulcrum */
+      var stg = ctx.createLinearGradient(-10, 0, 10, 0);
+      stg.addColorStop(0, '#8C5F15');
+      stg.addColorStop(0.45, '#FFF0A8');
+      stg.addColorStop(1, '#6E470D');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = stg;
+      ctx.strokeStyle = '#331D05';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -6, 0, 12, 232, 3);
+      ctx.fill();
+      ctx.stroke();
+      /* Weighted classical stepped brass base */
+      roundRectPath(ctx, -38, 224, 76, 14, 4);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, -46, 236, 92, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      /* Ornate brass fulcrum balance beam */
+      var bsg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      bsg.addColorStop(0, '#FFF1A8');
+      bsg.addColorStop(0.5, '#D9A538');
+      bsg.addColorStop(1, '#7D5312');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bsg;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      /* Central brass pivot diamond & finial spire */
+      ctx.fillStyle = '#FFE482';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(9, 0);
+      ctx.lineTo(0, 12);
+      ctx.lineTo(-9, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'pan_tower') {
+      /* Stacked brushed stainless / cast-iron kitchen skillets */
+      var ptg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      ptg.addColorStop(0, '#6B727D');
+      ptg.addColorStop(0.5, '#3E434B');
+      ptg.addColorStop(1, '#202328');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = ptg;
+      ctx.strokeStyle = '#121417';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#C98544';
+      roundRectPath(ctx, w * 0.45, -4, 24, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'reverse_ladle' || levelArtType === 'twin_reverse_ladle') {
+      /* Sleek stainless steel decoy serving tray on right */
+      var rtg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      rtg.addColorStop(0, '#EDF2F7');
+      rtg.addColorStop(0.5, '#AEB8C4');
+      rtg.addColorStop(1, '#6C7682');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = rtg;
+      ctx.strokeStyle = '#252C36';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'tilted_mug') {
+      /* Glossy white porcelain coffee saucer */
+      ctx.fillStyle = '#FFFDF7';
+      ctx.strokeStyle = '#331E12';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, h * 0.45);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'empty_trophy') {
+      /* Glossy ebony award plinth with brushed gold nameplate */
+      var ebg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      ebg.addColorStop(0, '#2C221E');
+      ebg.addColorStop(0.4, '#4F3E36');
+      ebg.addColorStop(1, '#1C1412');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = ebg;
+      ctx.strokeStyle = '#0F0A08';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      if (w >= 40) {
+        ctx.fillStyle = '#E8BE52';
+        ctx.fillRect(-w * 0.28, -4, w * 0.56, 8);
+      }
+      return true;
+    }
+
+    if (levelArtType === 'gramophone_horn') {
+      /* Vintage mahogany phonograph turntable cabinet with vinyl record */
+      var grg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      grg.addColorStop(0, '#9E532A');
+      grg.addColorStop(1, '#4D220D');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = grg;
+      ctx.strokeStyle = '#240E05';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1C1D22';
+      roundRectPath(ctx, -w * 0.42, -h * 0.5 - 5, w * 0.84, 7, 3);
+      ctx.fill();
+      ctx.fillStyle = '#E6B84C';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, TAU);
+      ctx.fill();
+      return true;
+    }
+
+    if (chapter === 5 || levelArtType === 'rover_mast' || levelArtType === 'moon_crater_rim' || levelArtType === 'rotating_airlock' || levelArtType === 'rocket_fin' || levelArtType === 'bouncy_asteroids') {
+      /* Spacecraft titanium bulkhead / Mars rover deck / lunar rock — ZERO brown wood in outer space! */
+      var spg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      if (levelArtType === 'moon_crater_rim') {
+        spg.addColorStop(0, '#B5C0D4');
+        spg.addColorStop(0.5, '#7A879E');
+        spg.addColorStop(1, '#495469');
+      } else {
+        spg.addColorStop(0, '#DCE6F5');
+        spg.addColorStop(0.45, '#869BB8');
+        spg.addColorStop(1, '#3D4D66');
+      }
+      ctx.fillStyle = '#000000'; ctx.fillStyle = spg;
+      ctx.strokeStyle = '#121A2B';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#6CE2FF';
+      if (w >= h) {
+        ctx.fillRect(-w * 0.36, -h * 0.5 + 3, w * 0.72, 2.5);
+      } else {
+        ctx.fillRect(-w * 0.5 + 3, -h * 0.36, 2.5, h * 0.72);
+      }
+      if (levelArtType === 'rover_mast' && w > 80) {
+        /* 3 rugged Mars rover wheels beneath chassis */
+        ctx.fillStyle = '#252E3D';
+        for (var rw2 = -1; rw2 <= 1; rw2++) {
+          ctx.beginPath();
+          ctx.arc(rw2 * (w * 0.34), h * 0.5 + 6, 11, 0, TAU);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#869BB8';
+          ctx.beginPath();
+          ctx.arc(rw2 * (w * 0.34), h * 0.5 + 6, 4, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = '#252E3D';
+        }
+      }
+      return true;
+    }
+
     return false;
   }
 
-  function drawWorldSegmentCollider(ctx, col, levelArtType, role, time) {
+  function drawWorldSegmentCollider(ctx, col, levelArtType, role, time, chapter) {
     var x1 = col.x1;
     var y1 = col.y1;
     var x2 = col.x2;
     var y2 = col.y2;
     var thick = Math.max(10, (col.r || 7) * 2);
-    var isWood = (levelArtType === 'reverse_ladle' || levelArtType === 'hell_twin_ladle' || levelArtType === 'wooden_stairs');
+    var isWood = (levelArtType === 'reverse_ladle' || levelArtType === 'twin_reverse_ladle' || levelArtType === 'wooden_stairs');
     var isMarble = (levelArtType === 'venus_shoulder');
+    var isMetalLid = (levelArtType === 'pot_lid');
+    var isStraw = (levelArtType === 'milktea_straw');
+    var isGlass = (levelArtType === 'hourglass_waist');
+    var isSpace = (chapter === 5 || levelArtType === 'rocket_fin' || levelArtType === 'station_handrail');
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#2B160C';
+    ctx.strokeStyle = isGlass ? '#8C6015' : (isSpace ? '#121A2B' : '#2B160C');
     ctx.lineWidth = thick + 4.5;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-    ctx.strokeStyle = (role === 'hazard') ? '#D93B2B' : (isMarble ? '#EFE8DC' : (isWood ? '#C27E42' : (role === 'target' ? '#E6B24E' : '#967252')));
+    ctx.strokeStyle = (role === 'hazard') ? '#D93B2B'
+      : (isMarble ? '#F5F0E6'
+      : (isMetalLid ? '#CBD4DF'
+      : (isStraw ? '#FFF7EB'
+      : (isGlass ? 'rgba(204,238,255,0.72)'
+      : (isSpace ? (levelArtType === 'rocket_fin' ? '#D94330' : '#9EB4D1')
+      : (isWood ? '#C27E42' : (role === 'target' ? '#E6B24E' : '#967252')))))));
     ctx.lineWidth = thick;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,248,230,0.38)';
+    if (isStraw) {
+      /* Classic red candy stripes along milk-tea boba straw */
+      ctx.strokeStyle = '#E04838';
+      ctx.lineWidth = thick * 0.52;
+      ctx.setLineDash([7, 8]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = 'rgba(255,248,230,0.45)';
     ctx.lineWidth = Math.max(2, thick * 0.24);
     ctx.stroke();
     ctx.restore();
   }
 
   function drawLivingCrownPad(ctx, col, art, time) {
-    var w = col.w || 64;
-    var h = col.h || 16;
-    var isFrame = (art === 'mona_frame_top');
-    var isGold = (art === 'thinker_brow' || art === 'mona_frame_top' || art === 'hell_duck_seesaw');
-    var shimmer = 0.35 + 0.22 * Math.sin(time * 3.8);
-    if (isFrame) {
-      var fg = ctx.createLinearGradient(-w * 0.5, -h * 0.5, w * 0.5, h * 0.5);
-      fg.addColorStop(0, '#FFF1A8');
-      fg.addColorStop(0.5, '#D9A438');
-      fg.addColorStop(1, '#7D5312');
-      ctx.fillStyle = fg;
-      ctx.strokeStyle = '#331D05';
-      ctx.lineWidth = 2.2;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
+    /* Living characters (and Mona's ornate built-in gilded frame) sit flush on their physics target with ZERO floating extra bars! */
+    return;
+  }
+
+  function drawPunchClockSlot(ctx, col, time) {
+    /* Retro metallic office time-card punch-clock machine (replaces red brick wall on L17!) */
+    var x = col.x || 348;
+    var y = col.y || 246;
+    var w = col.w || 96;
+    var h = col.h || 226;
+    var gapY = (col.gapY !== undefined) ? col.gapY : y;
+    var gapH = col.gapH || 44;
+    var left = x - w * 0.5;
+    var topY = y - h * 0.5;
+    var botY = y + h * 0.5;
+    var gapTop = gapY - gapH * 0.5;
+    var gapBot = gapY + gapH * 0.5;
+
+    drawSoftShadow(ctx, x + 4, botY + 4, w * 0.65, 10, 0.34);
+    /* Dark metallic recessed card-feed cavity */
+    ctx.fillStyle = '#181E28';
+    ctx.fillRect(left + 3, gapTop, w - 6, gapH);
+    ctx.fillStyle = 'rgba(92,226,255,0.22)';
+    ctx.fillRect(left + 4, gapBot - 4, w - 8, 3);
+
+    var drawCase = function (py, ph, isTop) {
+      if (ph <= 2) return;
+      var cg = ctx.createLinearGradient(left, py, left + w, py);
+      cg.addColorStop(0, '#8996A8');
+      cg.addColorStop(0.32, '#E4EBF2');
+      cg.addColorStop(0.75, '#B6C2D1');
+      cg.addColorStop(1, '#687587');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
+      ctx.strokeStyle = '#1E2736';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, left, py, w, ph, 6);
       ctx.fill();
       ctx.stroke();
-      return;
-    }
-    /* Subtle tactile balancing crown crest so the flat landing surface reads clearly without hiding the face below */
-    ctx.fillStyle = isGold ? 'rgba(245,212,118,0.38)' : 'rgba(255,246,214,0.32)';
-    roundRectPath(ctx, -w * 0.46, -h * 0.42, w * 0.92, h * 0.72, h * 0.36);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,232,148,' + shimmer.toFixed(3) + ')';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-w * 0.42, -h * 0.35);
-    ctx.lineTo(w * 0.42, -h * 0.35);
-    ctx.stroke();
+      if (isTop && ph >= 36) {
+        /* Digital LCD clock screen showing 09:01 + blinking red late LED */
+        ctx.fillStyle = '#16241E';
+        roundRectPath(ctx, left + 10, py + 10, w - 20, Math.min(28, ph - 18), 4);
+        ctx.fill();
+        ctx.fillStyle = '#5CF29B';
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('09:01', x - 4, py + 24);
+        ctx.fillStyle = (Math.sin(time * 6) > 0) ? '#FF4B3E' : '#7A1D17';
+        ctx.beginPath();
+        ctx.arc(left + w - 16, py + 24, 3.8, 0, TAU);
+        ctx.fill();
+      } else if (!isTop && ph >= 54) {
+        /* Vented steel body + office punch-card rack emblem */
+        ctx.fillStyle = '#334052';
+        roundRectPath(ctx, left + 14, py + 16, w - 28, 18, 3);
+        ctx.fill();
+        ctx.fillStyle = '#F2C144';
+        ctx.fillRect(left + 18, py + 21, w - 36, 8);
+        ctx.strokeStyle = 'rgba(30,40,56,0.35)';
+        ctx.lineWidth = 2;
+        for (var vy = py + 48; vy < py + ph - 12; vy += 10) {
+          ctx.beginPath();
+          ctx.moveTo(left + 16, vy);
+          ctx.lineTo(left + w - 16, vy);
+          ctx.stroke();
+        }
+      }
+    };
+    drawCase(topY, Math.max(0, gapTop - topY), true);
+    drawCase(gapBot, Math.max(0, botY - gapBot), false);
+    /* Glowing precision emerald slot guide */
+    var gl = 0.45 + 0.25 * Math.sin(time * 4);
+    ctx.fillStyle = 'rgba(92,242,155,' + gl.toFixed(3) + ')';
+    ctx.fillRect(left, gapTop, w, 2.5);
+    ctx.fillRect(left, gapBot - 2.5, w, 2.5);
   }
 
   function drawBrickGapTarget(ctx, col, time) {
@@ -1573,7 +2267,7 @@
     cavGrad.addColorStop(0.45, '#2A140D');
     cavGrad.addColorStop(0.85, '#1D0D08');
     cavGrad.addColorStop(1, '#100604');
-    ctx.fillStyle = cavGrad;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = cavGrad;
     ctx.fillRect(left + 2, gapTop, w - 4, gapH);
 
     /* Recessed side jambs & cast upper-lip shadow inside the slot for tactile 3D depth */
@@ -1587,6 +2281,7 @@
     ctx.fillStyle = 'rgba(255,218,130,' + shimmer.toFixed(3) + ')';
     ctx.fillRect(left, gapTop, w, 2.5);
     ctx.fillRect(left, gapBot - 2.5, w, 2.5);
+    ctx.fillStyle = '#000000';
 
     /* Draw weathered 3D beveled terracotta red brick courses above and below the slot */
     drawBrickBlockSection(ctx, left, topY, w, Math.max(0, gapTop - topY), 1);
@@ -1601,13 +2296,11 @@
     mGrad.addColorStop(0, '#B5A18A');
     mGrad.addColorStop(0.35, '#D4C3AE');
     mGrad.addColorStop(1, '#9E8B75');
-    ctx.fillStyle = mGrad;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = mGrad;
     roundRectPath(ctx, x, y, w, h, 3);
     ctx.fill();
 
     ctx.save();
-    roundRectPath(ctx, x, y, w, h, 3);
-    ctx.clip();
 
     var palettes = [
       ['#D66343', '#B5442A', '#7E2816'],
@@ -1637,7 +2330,7 @@
         bGrad.addColorStop(0, pal[0]);
         bGrad.addColorStop(0.55, pal[1]);
         bGrad.addColorStop(1, pal[2]);
-        ctx.fillStyle = bGrad;
+        ctx.fillStyle = '#000000'; ctx.fillStyle = bGrad;
         roundRectPath(ctx, bx, by + 1, bw, bh, 2.2);
         ctx.fill();
 
@@ -1663,7 +2356,7 @@
     sideShade.addColorStop(0.25, 'rgba(255,230,192,0)');
     sideShade.addColorStop(0.82, 'rgba(28,10,5,0)');
     sideShade.addColorStop(1, 'rgba(28,10,5,0.28)');
-    ctx.fillStyle = sideShade;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sideShade;
     ctx.fillRect(x, y, w, h);
     ctx.restore();
 
@@ -1695,7 +2388,7 @@
       cg.addColorStop(0.28, '#F6F1E7');
       cg.addColorStop(0.7, '#DED5C6');
       cg.addColorStop(1, '#9E9484');
-      ctx.fillStyle = cg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
       roundRectPath(ctx, left, py, w, ph, 3);
       ctx.fill();
       /* Fluted vertical grooves */
@@ -1747,7 +2440,7 @@
         hg.addColorStop(0.4, '#3665A8');
         hg.addColorStop(1, '#14223D');
       }
-      ctx.fillStyle = hg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
       roundRectPath(ctx, left, py, w, ph, 5);
       ctx.fill();
       /* Solar cells / gold drafting trim */
@@ -1811,8 +2504,8 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (art === 'empty_trophy' || art === 'michelin_gold_plate' || art === 'antique_scale' || art === 'royal_crown') {
-      /* Hammered antique gold chalice / scale bowl */
+    if (art === 'empty_trophy' || art === 'michelin_gold_plate' || art === 'antique_scale' || art === 'royal_crown' || art === 'gramophone_horn') {
+      /* Hammered antique gold chalice / scale bowl / jeweled crown / gramophone horn */
       if (art === 'empty_trophy') {
         ctx.fillStyle = '#CFA037';
         ctx.strokeStyle = '#3B250A';
@@ -1821,6 +2514,57 @@
         ctx.strokeRect(x - 6, y + h * 0.5, 12, 24);
         roundRectPath(ctx, x - 24, y + h * 0.5 + 22, 48, 11, 4);
         ctx.fill();
+        ctx.stroke();
+      } else if (art === 'antique_scale') {
+        /* Fine golden suspension chains reaching cleanly ALL THE WAY up to the fulcrum beam (y=186) */
+        var beamY = 186;
+        ctx.strokeStyle = 'rgba(245,209,107,0.82)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.44, y - h * 0.25);
+        ctx.lineTo(x, beamY);
+        ctx.lineTo(x + w * 0.44, y - h * 0.25);
+        ctx.stroke();
+        ctx.fillStyle = '#F2C144';
+        ctx.beginPath();
+        ctx.arc(x, beamY, 4, 0, TAU);
+        ctx.fill();
+      } else if (art === 'royal_crown') {
+        /* Plush burgundy velvet cushion & 5 jeweled gold crown spires */
+        ctx.fillStyle = '#8F1929';
+        ctx.strokeStyle = '#3B250A';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2, w * 0.44, h * 0.52, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#F2C144';
+        for (var cp = -2; cp <= 2; cp++) {
+          var cpx = x + cp * (w * 0.19);
+          var cpy = y - h * 0.55 - (2 - Math.abs(cp)) * 4;
+          ctx.beginPath();
+          ctx.moveTo(cpx - 7, y + 2);
+          ctx.lineTo(cpx, cpy);
+          ctx.lineTo(cpx + 7, y + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = cp === 0 ? '#E03B42' : (Math.abs(cp) === 1 ? '#2FB573' : '#4C9EFF');
+          ctx.beginPath();
+          ctx.arc(cpx, cpy - 2, 3.4, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = '#F2C144';
+        }
+      } else if (art === 'gramophone_horn') {
+        /* Brass acoustic horn neck curling down into vintage turntable */
+        ctx.strokeStyle = '#3B250A';
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.25, y + h * 0.35);
+        ctx.quadraticCurveTo(x + w * 0.48, y + h * 0.9, x + 8, y + h * 1.45);
+        ctx.stroke();
+        ctx.strokeStyle = '#D9A538';
+        ctx.lineWidth = 9;
         ctx.stroke();
       }
       ctx.strokeStyle = '#3B250A';
@@ -1836,7 +2580,15 @@
       traceBowlPath();
       ctx.stroke();
     } else if (art === 'hanging_sloth') {
-      /* Cozy furry sloth belly hammock slung under the branch */
+      /* Woven hemp hammock cords tying up to tree branch + cozy furry hammock */
+      ctx.strokeStyle = '#7D5836';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.48, y - h * 0.25);
+      ctx.lineTo(x - w * 0.56, y - 118);
+      ctx.moveTo(x + w * 0.48, y - h * 0.25);
+      ctx.lineTo(x + w * 0.56, y - 118);
+      ctx.stroke();
       ctx.strokeStyle = '#2E1A0E';
       ctx.lineWidth = thick + 5;
       traceBowlPath();
@@ -1849,6 +2601,98 @@
       ctx.lineWidth = thick * 0.45;
       traceBowlPath();
       ctx.stroke();
+    } else if (art === 'hamster_wheel') {
+      /* Full circular wire-and-wood hamster running wheel hoop + A-frame stand behind trough */
+      var wr = Math.max(w * 0.54, 52);
+      var wy = y - wr * 0.65;
+      ctx.strokeStyle = '#472B16';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(x, wy, wr, 0, TAU);
+      ctx.stroke();
+      ctx.strokeStyle = '#E0A862';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(130,84,42,0.52)';
+      ctx.lineWidth = 1.8;
+      for (var hw = 0; hw < 8; hw++) {
+        var ha = (hw / 8) * TAU + time * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(x, wy);
+        ctx.lineTo(x + Math.cos(ha) * wr, wy + Math.sin(ha) * wr);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#E8B85C';
+      ctx.strokeStyle = '#361A0C';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, wy, 7, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#361A0C';
+      ctx.lineWidth = thick + 5;
+      traceBowlPath();
+      ctx.stroke();
+      ctx.strokeStyle = '#D99B58';
+      ctx.lineWidth = thick;
+      traceBowlPath();
+      ctx.stroke();
+    } else if (art === 'tilted_mug') {
+      /* Complete 3D glazed ceramic Americano coffee mug + curved D-handle + espresso crema + steam */
+      ctx.save();
+      ctx.translate(x, y + 6);
+      ctx.rotate(-0.18);
+      /* Curved ceramic D-handle */
+      ctx.strokeStyle = '#331E12';
+      ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.arc(w * 0.42, 6, 15, -PI * 0.44, PI * 0.46);
+      ctx.stroke();
+      ctx.strokeStyle = '#FFF7EA';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      /* Tapered glossy ceramic mug wall */
+      var cmg = ctx.createLinearGradient(-w * 0.45, 0, w * 0.45, 0);
+      cmg.addColorStop(0, '#D9CFC0');
+      cmg.addColorStop(0.32, '#FFFFFF');
+      cmg.addColorStop(0.78, '#F0E6D6');
+      cmg.addColorStop(1, '#B8AC9B');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cmg;
+      ctx.strokeStyle = '#331E12';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.46, -12);
+      ctx.lineTo(w * 0.46, -12);
+      ctx.lineTo(w * 0.38, 36);
+      ctx.quadraticCurveTo(0, 44, -w * 0.38, 36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      /* Coffee shop warm terracotta sleeve stripe & dark Americano pool */
+      ctx.fillStyle = '#C95B38';
+      ctx.fillRect(-w * 0.40, 4, w * 0.80, 14);
+      ctx.fillStyle = '#3E2212';
+      ctx.beginPath();
+      ctx.ellipse(0, -10, w * 0.40, 7, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,248,236,0.52)';
+      ctx.lineWidth = 2;
+      for (var ms = -1; ms <= 1; ms += 2) {
+        ctx.beginPath();
+        ctx.moveTo(ms * 10, -18);
+        ctx.quadraticCurveTo(ms * 10 + Math.sin(time * 3 + ms) * 5, -30, ms * 10, -40);
+        ctx.stroke();
+      }
+      ctx.restore();
+      /* Subtle ceramic lip rim matching exact physics trough */
+      ctx.strokeStyle = '#331E12';
+      ctx.lineWidth = thick + 4;
+      traceBowlPath();
+      ctx.stroke();
+      ctx.strokeStyle = '#FFF9EE';
+      ctx.lineWidth = thick;
+      traceBowlPath();
+      ctx.stroke();
     } else if (art === 'moon_crater_rim' || art === 'orbit_curve') {
       ctx.strokeStyle = '#182236';
       ctx.lineWidth = thick + 4.5;
@@ -1859,7 +2703,17 @@
       traceBowlPath();
       ctx.stroke();
     } else {
-      /* Signature carved walnut/maple wooden soup ladle (reverse_ladle / hell_twin_ladle / default) */
+      /* Signature carved walnut/maple wooden soup ladle with seamless carved wooden handle! */
+      ctx.strokeStyle = '#361A0C';
+      ctx.lineWidth = 13;
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.44, y - h * 0.10);
+      ctx.lineTo(x + w * 0.44 + 44, y + 18);
+      ctx.stroke();
+      ctx.strokeStyle = '#BD783D';
+      ctx.lineWidth = 8.5;
+      ctx.stroke();
+
       ctx.strokeStyle = '#361A0C';
       ctx.lineWidth = thick + 5;
       traceBowlPath();
@@ -1950,8 +2804,8 @@
       return true;
     }
 
-    /* ---- Hell Orbiting Shredder Hazard Sawblades ---- */
-    if (art === 'hell_orbit_shredder' && col.role === 'hazard') {
+    /* ---- Hell Orbiting Shredder Hazard Sawblades (L69 + Hell shredders!) ---- */
+    if ((art === 'hell_orbit_shredder' || art === 'paper_shredder_slot') && col.role === 'hazard') {
       var sr = Math.max(r, 15);
       ctx.save();
       ctx.rotate(time * 9);
@@ -2285,7 +3139,7 @@
     bodyG.addColorStop(0.55, '#CFC9BF');
     bodyG.addColorStop(0.88, '#9E968A');
     bodyG.addColorStop(1, '#615B54');
-    ctx.fillStyle = bodyG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bodyG;
     ctx.strokeStyle = '#26140C';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -2305,7 +3159,7 @@
     wingG.addColorStop(0, '#A89B8C');
     wingG.addColorStop(0.6, '#786D61');
     wingG.addColorStop(1, '#4C433B');
-    ctx.fillStyle = wingG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = wingG;
     ctx.beginPath();
     ctx.moveTo(2, rh + 12);
     ctx.bezierCurveTo(rw * 0.55, rh + 6, rw * 1.08, rh + 12, rw * 1.28, rh + 24);
@@ -2351,7 +3205,7 @@
     neckG.addColorStop(0, '#279B74');
     neckG.addColorStop(0.55, '#136B50');
     neckG.addColorStop(1, '#0A3B2D');
-    ctx.fillStyle = neckG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = neckG;
     ctx.strokeStyle = '#1E140E';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -2380,7 +3234,7 @@
     hg.addColorStop(0.45, '#1A8564');
     hg.addColorStop(0.82, '#0F5441');
     hg.addColorStop(1, '#092D26');
-    ctx.fillStyle = hg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.strokeStyle = '#1C130D';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -2417,7 +3271,7 @@
     var lg = ctx.createLinearGradient(0, 4, 0, 18 + openBill);
     lg.addColorStop(0, '#E8AE2C');
     lg.addColorStop(1, '#B36C12');
-    ctx.fillStyle = lg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = lg;
     ctx.beginPath();
     ctx.moveTo(bx0 + 4, 5);
     ctx.quadraticCurveTo(bxT + 10, 9 + openBill, bxT + 5, 11 + openBill * 1.45);
@@ -2439,7 +3293,7 @@
     bg.addColorStop(0, '#FFE785');
     bg.addColorStop(0.52, '#F7C638');
     bg.addColorStop(1, '#D48C18');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.moveTo(bx0 + 6, -9);
     ctx.bezierCurveTo(bx0 - billLen * 0.35, -10 - openBill * 0.25, bxT + 8, -7 - openBill * 0.5, bxT + 2, -2 - openBill * 0.45);
@@ -2492,7 +3346,7 @@
       chestG.addColorStop(0.55, '#DFA148');
       chestG.addColorStop(1, '#AA6D22');
     }
-    ctx.fillStyle = chestG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = chestG;
     ctx.strokeStyle = '#2D190E';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -2576,7 +3430,7 @@
     fg.addColorStop(0, isShiba ? '#F9C378' : '#FFE6A8');
     fg.addColorStop(0.58, isShiba ? '#DC8A38' : '#E2A44B');
     fg.addColorStop(1, isShiba ? '#A85C1E' : '#B37322');
-    ctx.fillStyle = fg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
     ctx.beginPath();
     ctx.moveTo(-rw * 0.74, -rh * 0.24);
     ctx.bezierCurveTo(-rw * 0.76, -rh * 0.80, -rw * 0.26, -rh * 0.92, rw * 0.16, -rh * 0.88);
@@ -2636,7 +3490,7 @@
     muzG.addColorStop(0, '#FFF9EB');
     muzG.addColorStop(0.65, isShiba ? '#FAE5BF' : '#F7D28E');
     muzG.addColorStop(1, isShiba ? '#D99E56' : '#D19340');
-    ctx.fillStyle = muzG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = muzG;
     ctx.beginPath();
     ctx.moveTo(mx - 26, my - 4);
     ctx.bezierCurveTo(mx - 34, my + 6, mx - 24, my + 16, mx - 8, my + 13);
@@ -2667,7 +3521,7 @@
       earG.addColorStop(0, '#E0A146');
       earG.addColorStop(0.55, '#BD7B28');
       earG.addColorStop(1, '#8F5618');
-      ctx.fillStyle = earG;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = earG;
       ctx.beginPath();
       ctx.moveTo(rw * 0.56, -rh * 0.48);
       ctx.bezierCurveTo(rw * 1.12, -rh * 0.36, rw * 1.24, rh * 0.38, rw * 0.88, rh * 0.68);
@@ -2703,7 +3557,7 @@
     suitG.addColorStop(0, '#3D4D66');
     suitG.addColorStop(0.5, '#253145');
     suitG.addColorStop(1, '#18202E');
-    ctx.fillStyle = suitG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = suitG;
     ctx.strokeStyle = '#141922';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -2810,7 +3664,7 @@
     sg.addColorStop(0.45, '#F5BE98');
     sg.addColorStop(0.82, '#D9946C');
     sg.addColorStop(1, '#B36F4B');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.94);
     ctx.bezierCurveTo(rw * 0.64, -rh * 0.94, rw * 1.02, -rh * 0.58, rw * 0.94, -rh * 0.14);
@@ -2920,7 +3774,7 @@
       bg.addColorStop(0.65, '#E3832D');
       bg.addColorStop(1, '#A65214');
     }
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = '#2D180E';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -3004,7 +3858,7 @@
       cg.addColorStop(0.62, '#E5852E');
       cg.addColorStop(1, '#AE5714');
     }
-    ctx.fillStyle = cg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.82);
     ctx.bezierCurveTo(rw * 0.58, -rh * 0.82, rw * 0.96, -rh * 0.48, rw * 0.92, 0);
@@ -3081,7 +3935,7 @@
     sg.addColorStop(0, '#FFE8D2');
     sg.addColorStop(0.62, '#EBB48D');
     sg.addColorStop(1, '#BD8058');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.88);
     ctx.bezierCurveTo(rw * 0.64, -rh * 0.88, rw * 0.94, -rh * 0.48, rw * 0.92, 4);
@@ -3091,6 +3945,31 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    /* Charming woven golden straw sun hat with navy ribbon (matches 喷嚏大爷遮阳帽 / Grandpa Hat!) */
+    var hatG = ctx.createLinearGradient(-rw, -rh - 18, rw, -rh + 2);
+    hatG.addColorStop(0, '#FFF0A8');
+    hatG.addColorStop(0.5, '#E6B85C');
+    hatG.addColorStop(1, '#B37E2A');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = hatG;
+    ctx.strokeStyle = '#3D240E';
+    ctx.lineWidth = 2.2;
+    /* Wide curved straw brim */
+    ctx.beginPath();
+    ctx.ellipse(0, -rh * 0.72, rw * 1.12, 9, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    /* Rounded straw crown dome */
+    ctx.beginPath();
+    ctx.moveTo(-rw * 0.64, -rh * 0.74);
+    ctx.quadraticCurveTo(-rw * 0.56, -rh * 1.24, 0, -rh * 1.24);
+    ctx.quadraticCurveTo(rw * 0.56, -rh * 1.24, rw * 0.64, -rh * 0.74);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    /* Classic navy hatband ribbon */
+    ctx.fillStyle = '#2A4A6E';
+    ctx.fillRect(-rw * 0.60, -rh * 0.88, rw * 1.20, 6);
 
     /* Fluffy multi-tuft white elder hair clouds on both temples */
     ctx.fillStyle = '#F7F5F0';
@@ -3180,7 +4059,7 @@
     hg.addColorStop(0, '#C0B3D4');
     hg.addColorStop(0.60, '#8E7FA3');
     hg.addColorStop(1, '#5B4E6E');
-    ctx.fillStyle = hg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.moveTo(-rw * 0.84, -rh * 0.24);
     ctx.bezierCurveTo(-rw * 0.82, -rh * 0.84, -rw * 0.38, -rh * 0.92, 0, -rh * 0.78);
@@ -3262,7 +4141,7 @@
     sg.addColorStop(0, '#B59472');
     sg.addColorStop(0.65, '#8F6F50');
     sg.addColorStop(1, '#614833');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.78);
     ctx.bezierCurveTo(rw * 0.62, -rh * 0.80, rw * 0.96, -rh * 0.42, rw * 0.94, 4);
@@ -3335,7 +4214,7 @@
     pg.addColorStop(0, '#3C506E');
     pg.addColorStop(0.55, '#223045');
     pg.addColorStop(1, '#131B29');
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     ctx.strokeStyle = '#131822';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -3353,7 +4232,7 @@
     bellyG.addColorStop(0, '#FFE08A');
     bellyG.addColorStop(0.28, '#FFFDF7');
     bellyG.addColorStop(1, '#DDE4EE');
-    ctx.fillStyle = bellyG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bellyG;
     ctx.beginPath();
     ctx.moveTo(0, -2);
     ctx.bezierCurveTo(rw * 0.66, 0, rw * 0.82, rh * 0.62, rw * 0.56, rh + 18);
@@ -3372,6 +4251,20 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    /* Gleaming cyan ice-cube cap perched on the wobbly penguin's crown! */
+    var ig = ctx.createLinearGradient(-16, -rh - 14, 16, -rh + 2);
+    ig.addColorStop(0, 'rgba(225,250,255,0.92)');
+    ig.addColorStop(0.5, 'rgba(130,224,255,0.82)');
+    ig.addColorStop(1, 'rgba(66,168,224,0.88)');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = ig;
+    ctx.strokeStyle = '#1B4F78';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, -17, -rh * 0.94 - 11, 34, 14, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.fillRect(-12, -rh * 0.94 - 8, 12, 3);
 
     drawExpressiveFace(ctx, 0, -11, 0.92, emoState, itemCenter, col, {
       eyeSpan: 13,
@@ -3418,7 +4311,7 @@
     gg.addColorStop(0, '#FFE38A');
     gg.addColorStop(0.65, '#E6AD3E');
     gg.addColorStop(1, '#B87A1E');
-    ctx.fillStyle = gg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = gg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.84);
     ctx.bezierCurveTo(rw * 0.68, -rh * 0.84, rw * 0.94, -rh * 0.38, rw * 0.84, rh * 0.10);
@@ -3458,7 +4351,7 @@
       cg.addColorStop(0.38, '#6EC272');
       cg.addColorStop(0.72, '#438D4B');
       cg.addColorStop(1, '#23522B');
-      ctx.fillStyle = cg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
       ctx.strokeStyle = '#18331B';
       ctx.lineWidth = 2.4;
       roundRectPath(ctx, -cw * 0.5, -ch * 0.5, cw, ch, cw * 0.46);
@@ -3510,7 +4403,7 @@
       pg.addColorStop(0.32, '#E8845A');
       pg.addColorStop(0.75, '#C45E39');
       pg.addColorStop(1, '#7D331A');
-      ctx.fillStyle = pg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
       ctx.strokeStyle = '#361A10';
       ctx.lineWidth = 2.4;
       /* Tapered lower pot body */
@@ -3573,7 +4466,7 @@
     ag.addColorStop(0, '#C4FFA8');
     ag.addColorStop(0.55, '#58C97E');
     ag.addColorStop(1, '#246B45');
-    ctx.fillStyle = ag;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = ag;
     ctx.strokeStyle = '#143624';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -3629,7 +4522,7 @@
     hg.addColorStop(0, '#FFFFFF');
     hg.addColorStop(0.62, '#DDE5F0');
     hg.addColorStop(1, '#92A2BC');
-    ctx.fillStyle = hg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.92);
     ctx.bezierCurveTo(rw * 0.72, -rh * 0.92, rw * 1.04, -rh * 0.46, rw * 0.96, rh * 0.16);
@@ -3651,7 +4544,7 @@
     vg.addColorStop(0, '#2B3A59');
     vg.addColorStop(0.5, '#5E4E30');
     vg.addColorStop(1, '#1B2336');
-    ctx.fillStyle = vg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = vg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.54);
     ctx.bezierCurveTo(rw * 0.66, -rh * 0.54, rw * 0.82, -rh * 0.10, rw * 0.72, rh * 0.36);
@@ -3688,7 +4581,7 @@
       fg.addColorStop(0.38, '#D9A63C');
       fg.addColorStop(0.75, '#A6741D');
       fg.addColorStop(1, '#6E480E');
-      ctx.fillStyle = fg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
       ctx.strokeStyle = '#38220A';
       ctx.lineWidth = 2.6;
       roundRectPath(ctx, -rw * 1.06, -rh * 0.74, rw * 2.12, rh * 1.84, 6);
@@ -3704,7 +4597,7 @@
       cvG.addColorStop(0, '#5E726A');
       cvG.addColorStop(0.55, '#4A4331');
       cvG.addColorStop(1, '#261D16');
-      ctx.fillStyle = cvG;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cvG;
       ctx.fillRect(-rw * 0.84, -rh * 0.52, rw * 1.68, rh * 1.40);
       /* Dark veiled hair & draped gown shoulders */
       ctx.fillStyle = '#231812';
@@ -3739,7 +4632,7 @@
       bg.addColorStop(0.62, '#EAE3D5');
       bg.addColorStop(1, '#B8AE9B');
     }
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = isBronze ? '#1F1A12' : '#4A4339';
     ctx.lineWidth = 2.4;
 
@@ -3806,7 +4699,7 @@
       pg.addColorStop(0.55, '#EFE8DC');
       pg.addColorStop(1, '#C9BEB0');
     }
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     ctx.strokeStyle = '#331E12';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -3845,7 +4738,7 @@
     sg.addColorStop(0.32, '#EEF3F9');
     sg.addColorStop(0.7, '#AAB4C2');
     sg.addColorStop(1, '#687280');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 8);
     ctx.fill();
     ctx.strokeStyle = '#2B221D';
@@ -3861,7 +4754,7 @@
     cg.addColorStop(0, '#D93B2B');
     cg.addColorStop(0.35, '#FA5D48');
     cg.addColorStop(1, '#A8261A');
-    ctx.fillStyle = cg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
     ctx.strokeStyle = '#2E1610';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -3907,7 +4800,7 @@
     og.addColorStop(0.32, '#C88446');
     og.addColorStop(0.75, '#9E5E2A');
     og.addColorStop(1, '#733F18');
-    ctx.fillStyle = og;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = og;
     ctx.strokeStyle = '#331A0C';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 4);
@@ -3932,7 +4825,7 @@
     var wg = ctx.createLinearGradient(0, -rh * 0.5, 0, rh * 0.5);
     wg.addColorStop(0, '#F5C469');
     wg.addColorStop(1, '#C27D2C');
-    ctx.fillStyle = wg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
     ctx.strokeStyle = '#4A280E';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 6);
@@ -3962,7 +4855,7 @@
     var bg = ctx.createLinearGradient(0, -rh * 0.5, 0, rh * 0.5);
     bg.addColorStop(0, '#B8814B');
     bg.addColorStop(1, '#6E4220');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = '#2B160B';
     ctx.lineWidth = 2.2;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, rh * 0.45);
@@ -3989,7 +4882,7 @@
     mg.addColorStop(0, '#E8C59E');
     mg.addColorStop(0.4, '#F7DFC2');
     mg.addColorStop(1, '#C99E72');
-    ctx.fillStyle = mg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
     ctx.strokeStyle = '#331D10';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -4025,7 +4918,7 @@
       pg.addColorStop(0.55, '#F5E8CF');
       pg.addColorStop(1, '#D9C39E');
     }
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     ctx.strokeStyle = '#381E12';
     ctx.lineWidth = 2.2;
     roundRectPath(ctx, -ew * 0.5, -eh * 0.5, ew, eh, 3);
@@ -4073,7 +4966,7 @@
     mg.addColorStop(0, '#DFD5C7');
     mg.addColorStop(0.35, '#FFFFFF');
     mg.addColorStop(1, '#BDB2A3');
-    ctx.fillStyle = mg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
     ctx.strokeStyle = '#331E12';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -mw * 0.5, -mh * 0.5, mw, mh, 8);
@@ -4134,7 +5027,7 @@
     var mg = ctx.createLinearGradient(0, -mh * 0.5, 0, mh * 0.5);
     mg.addColorStop(0, '#E3E9F0');
     mg.addColorStop(1, '#98A5B5');
-    ctx.fillStyle = mg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
     ctx.strokeStyle = '#25303F';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -mw * 0.5, -mh * 0.5, mw, mh, 7);
@@ -4195,7 +5088,7 @@
       var ag = ctx.createLinearGradient(0, -ph * 0.5, 0, ph * 0.5);
       ag.addColorStop(0, '#EEF2F7');
       ag.addColorStop(1, '#9BA6B4');
-      ctx.fillStyle = ag;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = ag;
       ctx.strokeStyle = '#2B3542';
       ctx.lineWidth = 2.2;
       roundRectPath(ctx, -pw * 0.5, -ph * 0.5, pw, ph, 4);
@@ -4236,7 +5129,7 @@
     bg.addColorStop(0, '#FFA3A3');
     bg.addColorStop(0.5, '#E84A5F');
     bg.addColorStop(1, '#9E2334');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = '#3D131A';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -4280,7 +5173,7 @@
     var sg = ctx.createLinearGradient(0, -sh * 0.5, 0, sh * 0.5);
     sg.addColorStop(0, '#F0754A');
     sg.addColorStop(1, '#B84222');
-    ctx.fillStyle = sg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     ctx.strokeStyle = '#361A0E';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -sw * 0.5, -sh * 0.5, sw, sh, 5);
@@ -4310,7 +5203,7 @@
     bg.addColorStop(0, '#B08126');
     bg.addColorStop(0.5, '#FFE89E');
     bg.addColorStop(1, '#94681A');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = '#3B250A';
     ctx.lineWidth = 2.2;
     roundRectPath(ctx, -cw * 0.5, -ch * 0.5, cw, ch, 6);
@@ -4350,29 +5243,77 @@
     }
 
     if (art === 'cello_scroll') {
-      var cg = ctx.createLinearGradient(0, -ah * 0.5, 0, ah * 0.5);
-      cg.addColorStop(0, '#C97538');
-      cg.addColorStop(0.5, '#8F4219');
-      cg.addColorStop(1, '#54220B');
-      ctx.fillStyle = cg;
-      ctx.strokeStyle = '#260E05';
-      ctx.lineWidth = 2.4;
-      roundRectPath(ctx, -aw * 0.5, -ah * 0.5, aw, ah, 8);
-      ctx.fill();
-      ctx.stroke();
-      /* Carved spiral scroll at right end */
-      ctx.beginPath();
-      ctx.arc(aw * 0.42, 0, ah * 0.52, 0, TAU);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#F7DF9B';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(-aw * 0.45, -3);
-      ctx.lineTo(aw * 0.35, -3);
-      ctx.moveTo(-aw * 0.45, 3);
-      ctx.lineTo(aw * 0.35, 3);
-      ctx.stroke();
+      /* True carved mahogany cello scroll (top circle) & slender ebony-fingerboard neck (tall box) */
+      if (h > w * 1.4) {
+        /* Slender varnished cello neck + black ebony fingerboard + 4 metallic strings */
+        var nw = Math.max(w, 20);
+        var nh = Math.max(h, 62);
+        var ng = ctx.createLinearGradient(-nw * 0.5, 0, nw * 0.5, 0);
+        ng.addColorStop(0, '#733010');
+        ng.addColorStop(0.45, '#C46C30');
+        ng.addColorStop(1, '#4D1D08');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = ng;
+        ctx.strokeStyle = '#260E05';
+        ctx.lineWidth = 2.2;
+        roundRectPath(ctx, -nw * 0.5, -nh * 0.5, nw, nh, 5);
+        ctx.fill();
+        ctx.stroke();
+        /* Dark ebony fingerboard inset */
+        ctx.fillStyle = '#1E1B1A';
+        ctx.fillRect(-nw * 0.34, -nh * 0.44, nw * 0.68, nh * 0.88);
+        /* 4 gleaming violin/cello strings */
+        ctx.strokeStyle = '#F7DF9B';
+        ctx.lineWidth = 1.1;
+        for (var cs = -1.5; cs <= 1.5; cs += 1) {
+          ctx.beginPath();
+          ctx.moveTo(cs * 3.4, -nh * 0.46);
+          ctx.lineTo(cs * 3.4, nh * 0.46);
+          ctx.stroke();
+        }
+      } else {
+        /* Carved volute spiral scroll + pegbox with 4 ebony tuning pegs */
+        var sr = Math.max(Math.min(w, h) * 0.5, 19);
+        /* 4 lateral ebony tuning pegs sticking out cleanly */
+        ctx.strokeStyle = '#1E1816';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-sr - 10, 4); ctx.lineTo(sr + 10, 4);
+        ctx.moveTo(-sr - 8, 13); ctx.lineTo(sr + 8, 13);
+        ctx.stroke();
+        ctx.fillStyle = '#1E1816';
+        ctx.beginPath();
+        ctx.arc(-sr - 11, 4, 4, 0, TAU);
+        ctx.arc(sr + 11, 4, 4, 0, TAU);
+        ctx.arc(-sr - 9, 13, 3.8, 0, TAU);
+        ctx.arc(sr + 9, 13, 3.8, 0, TAU);
+        ctx.fill();
+        /* Rich varnished volute scroll head */
+        var cg = ctx.createRadialGradient(-sr * 0.3, -sr * 0.3, 3, 0, 0, sr * 1.15);
+        cg.addColorStop(0, '#E38D48');
+        cg.addColorStop(0.55, '#9E4B1C');
+        cg.addColorStop(1, '#4D1F08');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
+        ctx.strokeStyle = '#260E05';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, sr, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        /* Carved Archimedes spiral volute groove */
+        ctx.strokeStyle = '#4A1E08';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (var sp = 0; sp <= 22; sp++) {
+          var sa = sp * 0.48;
+          var srr = (sp / 22) * (sr * 0.68);
+          var spx = Math.cos(sa) * srr;
+          var spy = Math.sin(sa) * srr;
+          if (sp === 0) ctx.moveTo(spx, spy);
+          else ctx.lineTo(spx, spy);
+        }
+        ctx.stroke();
+      }
       return;
     }
 
@@ -4381,7 +5322,7 @@
     gg.addColorStop(0, '#FFF1AA');
     gg.addColorStop(0.45, '#E3B042');
     gg.addColorStop(1, '#8C6015');
-    ctx.fillStyle = gg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = gg;
     ctx.strokeStyle = '#3B250A';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -aw * 0.5, -ah * 0.5, aw, ah, 7);
@@ -4426,7 +5367,7 @@
         sg.addColorStop(0.65, '#667A96');
         sg.addColorStop(1, '#313F54');
       }
-      ctx.fillStyle = sg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
       ctx.strokeStyle = '#141B29';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -4458,7 +5399,7 @@
     tg.addColorStop(0, art === 'rocket_fin' ? '#FF755C' : '#E2ECFA');
     tg.addColorStop(0.5, art === 'rocket_fin' ? '#D63D2B' : '#8BA0BD');
     tg.addColorStop(1, art === 'rocket_fin' ? '#7D1D14' : '#43536B');
-    ctx.fillStyle = tg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = tg;
     ctx.strokeStyle = '#141E30';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -sw * 0.5, -sh * 0.5, sw, sh, 6);
@@ -4470,9 +5411,10 @@
     ctx.fillRect(-sw * 0.36, -sh * 0.5 + 3, sw * 0.72, 2.5);
   }
 
-  function drawGenericStyledCollider(ctx, col, type, role, time) {
+  function drawGenericStyledCollider(ctx, col, type, role, time, chapter, levelArtType) {
     var isTarget = (role === 'target');
     var isHazard = (role === 'hazard');
+    var isSpace = (chapter === 5);
 
     if (type === 'circle') {
       var r = col.r || 24;
@@ -4489,7 +5431,7 @@
         cg.addColorStop(0, '#C7B8A8');
         cg.addColorStop(1, '#6E5E4F');
       }
-      ctx.fillStyle = cg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
       ctx.strokeStyle = '#2B180E';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -4519,7 +5461,7 @@
       return;
     }
 
-    /* Default 2.5D beveled box */
+    /* Default 2.5D beveled box (chapter-themed: space titanium vs warm wood/brass) */
     var bw = col.w || 78;
     var bh = col.h || 20;
     drawSoftShadow(ctx, 0, bh * 0.5 + 5, bw * 0.48, 7, 0.28);
@@ -4528,15 +5470,18 @@
       bg.addColorStop(0, '#F05642');
       bg.addColorStop(1, '#9E1F16');
     } else if (isTarget) {
-      bg.addColorStop(0, '#F7DFAC');
-      bg.addColorStop(0.5, '#DC9F44');
-      bg.addColorStop(1, '#9E6620');
+      bg.addColorStop(0, isSpace ? '#DCE9FA' : '#F7DFAC');
+      bg.addColorStop(0.5, isSpace ? '#8EB0D9' : '#DC9F44');
+      bg.addColorStop(1, isSpace ? '#4B658A' : '#9E6620');
+    } else if (isSpace) {
+      bg.addColorStop(0, '#C5D4E8');
+      bg.addColorStop(1, '#506480');
     } else {
       bg.addColorStop(0, '#C7A98B');
       bg.addColorStop(1, '#7D5C3E');
     }
-    ctx.fillStyle = bg;
-    ctx.strokeStyle = '#2D180E';
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
+    ctx.strokeStyle = isSpace ? '#121A2B' : '#2D180E';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 6);
     ctx.fill();
@@ -4928,6 +5873,7 @@
         ctx.ellipse(pts[b].x, pts[b].y - 3, 5.5, 3.2, 0.2, 0, TAU);
         ctx.fill();
       }
+      ctx.fillStyle = '#000000';
     }
     ctx.restore();
   }
@@ -4960,7 +5906,7 @@
       bg.addColorStop(0, hiCol);
       bg.addColorStop(0.65, ballCol);
       bg.addColorStop(1, '#2D140C');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
       ctx.strokeStyle = '#26110A';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
@@ -5073,7 +6019,7 @@
     fg.addColorStop(0, silverTop);
     fg.addColorStop(0.55, silverBot);
     fg.addColorStop(1, '#788896');
-    ctx.fillStyle = fg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
     ctx.fill();
     ctx.strokeStyle = '#1E2733';
     ctx.lineWidth = 2.6;
@@ -5348,7 +6294,7 @@
       inner.addColorStop(0, '#0F0E10');
       inner.addColorStop(1, '#3A373D');
     }
-    ctx.fillStyle = inner;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = inner;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
     ctx.fill();
@@ -5389,7 +6335,7 @@
     pg.addColorStop(0, '#4E4B52');
     pg.addColorStop(0.45, '#2E2B30');
     pg.addColorStop(1, '#19171A');
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     ctx.beginPath();
     ctx.moveTo(14, -8);
     ctx.lineTo(len + 6, -12);
@@ -5422,7 +6368,7 @@
     var hg = ctx.createLinearGradient(-46, -5, 22, 8);
     hg.addColorStop(0, '#FFE494');
     hg.addColorStop(1, '#A67524');
-    ctx.fillStyle = hg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.strokeStyle = '#38200D';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -46, -5, 68, 12, 6);
@@ -5435,7 +6381,7 @@
     cg.addColorStop(0.35, '#DB7B46');
     cg.addColorStop(0.75, '#B05226');
     cg.addColorStop(1, '#752F14');
-    ctx.fillStyle = cg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.moveTo(14, -9);
     ctx.lineTo(len + 6, -12);
@@ -5457,7 +6403,7 @@
     var wg = ctx.createLinearGradient(-50, -6, 18, 10);
     wg.addColorStop(0, '#E3A464');
     wg.addColorStop(1, '#8C4E22');
-    ctx.fillStyle = wg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
     ctx.strokeStyle = '#2B160B';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -50, -6, 68, 14, 7);
@@ -5469,7 +6415,7 @@
     kg.addColorStop(0, '#5A6475');
     kg.addColorStop(0.45, '#2A303D');
     kg.addColorStop(1, '#151820');
-    ctx.fillStyle = kg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = kg;
     ctx.beginPath();
     ctx.moveTo(14, -8);
     ctx.quadraticCurveTo(len * 0.65, -4, len + 12, -18);
@@ -5502,7 +6448,7 @@
     mg.addColorStop(0, '#EEF5FF');
     mg.addColorStop(0.5, '#7E94B3');
     mg.addColorStop(1, '#364866');
-    ctx.fillStyle = mg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
     ctx.beginPath();
     ctx.moveTo(14, -7);
     ctx.lineTo(len + 8, -11);
@@ -5554,7 +6500,7 @@
       cg.addColorStop(0.28, '#8F4820');
       cg.addColorStop(0.60, '#CE8E4B');
       cg.addColorStop(1, '#F0C88C');
-      ctx.fillStyle = cg;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
       ctx.strokeStyle = '#2B140A';
       ctx.lineWidth = 2.0;
       ctx.beginPath();
@@ -5740,7 +6686,7 @@
     ctx.font = 'bold 13px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
     var tw = Math.min(180, Math.max(66, ctx.measureText(text).width + 20));
     var bx = clamp(x, tw * 0.5 + 12, WORLD_W - tw * 0.5 - 12);
-    var by = clamp(y - 54, 48, WORLD_H - 96);
+    var by = clamp(y - 66, 46, WORLD_H - 96);
     ctx.fillStyle = '#FFFDF7';
     ctx.strokeStyle = '#331A0E';
     ctx.lineWidth = 2.2;
@@ -5778,7 +6724,7 @@
     vig.addColorStop(0, 'rgba(12,6,4,0)');
     vig.addColorStop(0.45, 'rgba(14,7,4,' + (0.28 * p).toFixed(3) + ')');
     vig.addColorStop(1, 'rgba(8,4,2,' + (0.78 * p).toFixed(3) + ')');
-    ctx.fillStyle = vig;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
 
     /* Volumetric warm golden overhead museum spotlight cone */
@@ -5790,7 +6736,7 @@
     coneGrad.addColorStop(0, 'rgba(255,232,162,' + (0.34 * p).toFixed(3) + ')');
     coneGrad.addColorStop(0.65, 'rgba(255,204,108,' + (0.16 * p).toFixed(3) + ')');
     coneGrad.addColorStop(1, 'rgba(255,190,90,0)');
-    ctx.fillStyle = coneGrad;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = coneGrad;
     ctx.beginPath();
     ctx.moveTo(focusScreenX - coneTopW * 0.5, 0);
     ctx.lineTo(focusScreenX + coneTopW * 0.5, 0);
@@ -5841,7 +6787,7 @@
     bg.addColorStop(0.28, '#DFB049');
     bg.addColorStop(0.7, '#B58124');
     bg.addColorStop(1, '#7D5412');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     roundRectPath(ctx, x, y, w, h, 8);
     ctx.fill();
 
@@ -6403,55 +7349,107 @@
         break;
       }
     }
-    var cone = ctx.createLinearGradient(spotTargetX, 0, spotTargetX, WORLD_H);
-    cone.addColorStop(0, theme.spotColor);
-    cone.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = cone;
-    ctx.beginPath();
-    ctx.moveTo(spotTargetX - 38, 36);
-    ctx.lineTo(spotTargetX + 38, 36);
-    ctx.lineTo(spotTargetX + 148, WORLD_H);
-    ctx.lineTo(spotTargetX - 148, WORLD_H);
-    ctx.closePath();
-    ctx.fill();
-
-    /* Ch1 Pendant Lamp Fixture anchored live at spotTargetX (fades out cleanly during Victory Ceremony / Posters!) */
+    var coneTopY = (this.chapter === 1 || this.chapter === 4) ? 36 : ((vp.visibleWorldRect && vp.visibleWorldRect.top !== undefined) ? (vp.visibleWorldRect.top - 12) : -120);
+    if (!this._spotGradCache) this._spotGradCache = {};
+    var spotKey = this.chapter + '_' + Math.round(coneTopY);
+    var cone = (ctx === this.ctx && this._spotGradCache[spotKey]) ? this._spotGradCache[spotKey] : null;
+    if (!cone) {
+      cone = ctx.createLinearGradient(0, coneTopY, 0, WORLD_H);
+      if (this.chapter === 1 || this.chapter === 4) {
+        cone.addColorStop(0, theme.spotColor);
+        cone.addColorStop(1, theme.spotZero || zeroAlphaRgba(theme.spotColor));
+      } else {
+        /* Soft feathered top so non-fixture chapters never have a hard flat mid-air edge */
+        cone.addColorStop(0, theme.spotZero || zeroAlphaRgba(theme.spotColor));
+        cone.addColorStop(0.18, theme.spotColor);
+        cone.addColorStop(1, theme.spotZero || zeroAlphaRgba(theme.spotColor));
+      }
+      if (ctx === this.ctx) this._spotGradCache[spotKey] = cone;
+    }
     var liveWinProg = (uiState && uiState.victoryProgress !== undefined)
       ? uiState.victoryProgress
       : (this.victoryActive ? clamp(this.victoryTimer / 1.15, 0, 1) : 0);
-    if (this.chapter === 1 && !(uiState && (uiState.hideCeilingLamp || uiState.hidePanAndChopsticks)) && liveWinProg < 0.92) {
+    var ambientConeAlpha = (uiState && uiState.hidePanAndChopsticks) ? 0 : clamp(1 - liveWinProg * 1.6, 0, 1);
+    if (ambientConeAlpha > 0.02) {
+      ctx.save();
+      if (ambientConeAlpha < 0.99) ctx.globalAlpha = ambientConeAlpha;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cone;
+      ctx.beginPath();
+      ctx.moveTo(spotTargetX - 38, coneTopY);
+      ctx.lineTo(spotTargetX + 38, coneTopY);
+      ctx.lineTo(spotTargetX + 148, WORLD_H);
+      ctx.lineTo(spotTargetX - 148, WORLD_H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* Ch1 Pendant Lamp & Ch4 Gallery Track-Light Fixtures anchored live at spotTargetX (fade cleanly on Victory / Posters!) */
+    if ((this.chapter === 1 || this.chapter === 4) && !(uiState && (uiState.hideCeilingLamp || uiState.hidePanAndChopsticks)) && liveWinProg < 0.92) {
       var lampAlpha = clamp(1 - liveWinProg * 1.4, 0, 1);
       var lampTop = (vp.visibleWorldRect && vp.visibleWorldRect.top !== undefined) ? (vp.visibleWorldRect.top - 10) : -280;
       ctx.save();
       ctx.globalAlpha = lampAlpha;
-      ctx.strokeStyle = '#3B2214';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(spotTargetX, lampTop);
-      ctx.lineTo(spotTargetX, 24);
-      ctx.stroke();
-      /* Warm glowing bulb tucked under brass-trimmed matte-espresso dome shade */
-      drawGlowHalo(ctx, spotTargetX, 42, 62, 'rgba(255,234,168,0.44)', 'rgba(255,190,104,0.08)', true);
-      ctx.fillStyle = '#FFF5D0';
-      ctx.beginPath();
-      ctx.arc(spotTargetX, 42, 7.5, 0, TAU);
-      ctx.fill();
-      var shadeG = ctx.createLinearGradient(spotTargetX - 34, 22, spotTargetX + 34, 42);
-      shadeG.addColorStop(0, '#5E3924');
-      shadeG.addColorStop(0.5, '#3D2215');
-      shadeG.addColorStop(1, '#24130B');
-      ctx.fillStyle = shadeG;
-      ctx.strokeStyle = '#1C0E08';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(spotTargetX - 34, 42);
-      ctx.quadraticCurveTo(spotTargetX, 16, spotTargetX + 34, 42);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#E0AF4B';
-      roundRectPath(ctx, spotTargetX - 7, 19, 14, 7, 2);
-      ctx.fill();
+      if (this.chapter === 1) {
+        ctx.strokeStyle = '#3B2214';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(spotTargetX, lampTop);
+        ctx.lineTo(spotTargetX, 24);
+        ctx.stroke();
+        drawGlowHalo(ctx, spotTargetX, 42, 62, 'rgba(255,234,168,0.44)', 'rgba(255,190,104,0.08)', true);
+        ctx.fillStyle = '#FFF5D0';
+        ctx.beginPath();
+        ctx.arc(spotTargetX, 42, 7.5, 0, TAU);
+        ctx.fill();
+        var shadeG = ctx.createLinearGradient(spotTargetX - 34, 22, spotTargetX + 34, 42);
+        shadeG.addColorStop(0, '#5E3924');
+        shadeG.addColorStop(0.5, '#3D2215');
+        shadeG.addColorStop(1, '#24130B');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = shadeG;
+        ctx.strokeStyle = '#1C0E08';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(spotTargetX - 34, 42);
+        ctx.quadraticCurveTo(spotTargetX, 16, spotTargetX + 34, 42);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E0AF4B';
+        roundRectPath(ctx, spotTargetX - 7, 19, 14, 7, 2);
+        ctx.fill();
+      } else {
+        /* Chapter 4 Rogue Louvre Brass Gallery Track-Rail + Spotlight Canister */
+        var visL = (vp.visibleWorldRect && vp.visibleWorldRect.left !== undefined) ? vp.visibleWorldRect.left - 8 : -200;
+        var visR = (vp.visibleWorldRect && vp.visibleWorldRect.right !== undefined) ? vp.visibleWorldRect.right + 8 : WORLD_W + 200;
+        ctx.fillStyle = '#3B250C';
+        ctx.fillRect(visL, 12, visR - visL, 6);
+        ctx.fillStyle = '#D9AF52';
+        ctx.fillRect(visL, 14, visR - visL, 2.2);
+        /* Mounting stem + brass gallery track spotlight housing */
+        ctx.fillStyle = '#B8892D';
+        ctx.fillRect(spotTargetX - 3.5, 16, 7, 10);
+        drawGlowHalo(ctx, spotTargetX, 42, 58, 'rgba(255,232,164,0.46)', 'rgba(255,196,102,0.08)', true);
+        var canG = ctx.createLinearGradient(spotTargetX - 24, 22, spotTargetX + 24, 40);
+        canG.addColorStop(0, '#FFE89E');
+        canG.addColorStop(0.45, '#C99634');
+        canG.addColorStop(1, '#6E4810');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = canG;
+        ctx.strokeStyle = '#2B1806';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(spotTargetX - 15, 22);
+        ctx.lineTo(spotTargetX + 15, 22);
+        ctx.lineTo(spotTargetX + 26, 40);
+        ctx.lineTo(spotTargetX - 26, 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFF4CC';
+        ctx.beginPath();
+        ctx.ellipse(spotTargetX, 40, 20, 4.2, 0, 0, TAU);
+        ctx.fill();
+      }
       ctx.restore();
     }
 
@@ -6493,12 +7491,30 @@
       }
     }
 
+    /* Locate highest flat top-pad target perched directly over the living head for exact flush crown alignment */
+    var crownTargetTopY = null;
+    if (faceColliderIdx >= 0) {
+      var faceColRef = colliders[faceColliderIdx];
+      for (var tpi = 0; tpi < colliders.length; tpi++) {
+        if (tpi === faceColliderIdx) continue;
+        var tc = colliders[tpi];
+        if (tc && tc.role === 'target' && tc.type === 'box' && (tc.h || 24) <= 24) {
+          var tcTop = (tc.y || 0) - (tc.h || 16) * 0.5;
+          if (tcTop < (faceColRef.y || 300) && Math.abs((tc.x || 0) - (faceColRef.x || 0)) < 56) {
+            if (crownTargetTopY === null || tcTop < crownTargetTopY) {
+              crownTargetTopY = tcTop;
+            }
+          }
+        }
+      }
+    }
+
     var primaryDrawn = false;
     var primaryTargetPos = null;
-    var duckOnTop = (artType === 'mallard_duck' || artType === 'hell_duck_seesaw') && faceColliderIdx >= 0;
-    for (var pass = 0; pass < (duckOnTop ? 2 : 1); pass++) {
+    var faceOnTop = faceColliderIdx >= 0 && isLivingArtType(artType);
+    for (var pass = 0; pass < (faceOnTop ? 2 : 1); pass++) {
       for (var ci = 0; ci < colliders.length; ci++) {
-        if (duckOnTop && ((pass === 0 && ci === faceColliderIdx) || (pass === 1 && ci !== faceColliderIdx))) {
+        if (faceOnTop && ((pass === 0 && ci === faceColliderIdx) || (pass === 1 && ci !== faceColliderIdx))) {
           continue;
         }
         var col = colliders[ci];
@@ -6512,7 +7528,9 @@
         var isTopPad = (faceColliderIdx >= 0 && ci !== faceColliderIdx && col.role === 'target' && col.type === 'box' && (col.h || 24) <= 24);
         drawColliderProp(ctx, col, artType, this.time, this.emotion, this._lastItemCenter, isPrimary, {
           isFaceCollider: isFaceCol,
+          faceColliderIdx: faceColliderIdx,
           isTopPadForFace: isTopPad,
+          crownTargetTopY: isFaceCol ? crownTargetTopY : null,
           chapter: this.chapter
         });
       }
@@ -6532,10 +7550,14 @@
       drawGreaseMarks(ctx, snapshot.greaseMarks);
     }
 
-    /* 7. Stovetop Heat Halo + Grounded Cast-Iron Grate + 4 Detailed Pans + Trajectory Arc */
+    /* 7. Stovetop Heat Halo + Grounded Cast-Iron Grate + 4 Detailed Pans + Trajectory Arc (fades out cleanly during Victory Zoom!) */
     var hidePan = !!(uiState && uiState.hidePanAndChopsticks);
-    if (!hidePan) {
+    var panFade = (this.victoryActive || liveWinProg > 0.02) ? clamp(1 - liveWinProg * 2.4, 0, 1) : 1;
+    if (!hidePan && panFade > 0.02) {
+      ctx.save();
+      if (panFade < 0.99) ctx.globalAlpha = panFade;
       drawStoveAndPan(ctx, pan, heat, this.time, snapshot && snapshot.panId, snapshot && snapshot.burnWarning, levelDef && levelDef.gravityScale);
+      ctx.restore();
     }
 
     /* 8. Mouth-Watering Soft-Body Item (All 8 Items + Real-Time Heat) */
@@ -6561,8 +7583,8 @@
       }
     }
 
-    /* 10. Settle Progress Precision Lock Ring */
-    if (snapshot && snapshot.settleProgress > 0.04 && !this.victoryActive) {
+    /* 10. Settle Progress Precision Lock Ring (never shown during victory or museum poster) */
+    if (snapshot && snapshot.settleProgress > 0.04 && snapshot.settleProgress < 0.99 && snapshot.state !== 'victory' && !this.victoryActive && !hidePan) {
       drawSettleHalo(ctx, this._lastItemCenter.x, this._lastItemCenter.y, snapshot.settleProgress, this.time);
     }
 
@@ -6698,7 +7720,7 @@
     bg.addColorStop(0, '#5A1B27');
     bg.addColorStop(0.55, '#380E16');
     bg.addColorStop(1, '#1C060A');
-    ctx.fillStyle = bg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.fillRect(0, 0, pw, ph);
     drawGlowHalo(ctx, pw * 0.5, ph * 0.14, pw * 0.65, 'rgba(255,226,154,0.34)', 'rgba(220,152,64,0.08)', true);
 
@@ -6740,7 +7762,7 @@
     fg.addColorStop(0.25, '#DEAB3E');
     fg.addColorStop(0.65, '#B07B1E');
     fg.addColorStop(1, '#6E470D');
-    ctx.fillStyle = fg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
     roundRectPath(ctx, frameX, frameY, frameW, frameH, 14);
     ctx.fill();
     ctx.strokeStyle = '#331D05';
@@ -6760,17 +7782,21 @@
     ctx.lineWidth = 3;
     ctx.strokeRect(frameX + matPad + 14, frameY + matPad + 14, frameW - (matPad + 14) * 2, frameH - (matPad + 14) * 2);
 
-    /* 4. Render ACTUAL Frozen Gameplay Scene Inside the Framed Window! */
+    /* 4. Render ACTUAL Frozen Gameplay Scene Inside the Framed Window (clip-free via offscreen sub-canvas) */
     var winX = frameX + matPad + 16;
     var winY = frameY + matPad + 16;
     var winW = frameW - (matPad + 16) * 2;
     var winH = frameH - (matPad + 16) * 2;
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(winX, winY, winW, winH);
-    ctx.clip();
+    var winCanvas = (typeof document !== 'undefined' && document.createElement) ? document.createElement('canvas') : null;
+    if (winCanvas) {
+      winCanvas.width = Math.max(1, Math.ceil(winW));
+      winCanvas.height = Math.max(1, Math.ceil(winH));
+    }
+    var wctx = winCanvas ? winCanvas.getContext('2d') : ctx;
+    var useSub = !!(winCanvas && wctx && wctx !== ctx);
 
+    ctx.save();
     var nodes = extractNodes(snapshot);
     var pCols = (snapshot && snapshot.colliders) || (m.levelDef && m.levelDef.colliders) || [];
     var focusX = WORLD_W * 0.5;
@@ -6805,8 +7831,8 @@
       canvasH: winH,
       dpr: 1,
       scale: pScale,
-      offsetX: winX + (winW - WORLD_W * pScale) * 0.5,
-      offsetY: winY + (winH - WORLD_H * pScale) * 0.5,
+      offsetX: (useSub ? 0 : winX) + (winW - WORLD_W * pScale) * 0.5,
+      offsetY: (useSub ? 0 : winY) + (winH - WORLD_H * pScale) * 0.5,
       worldW: WORLD_W,
       worldH: WORLD_H,
       isDesktop: false,
@@ -6823,7 +7849,7 @@
     this.camZoom = 1.44;
     this.camX = focusX;
     this.camY = focusY;
-    this._drawSceneToContext(ctx, posterVp, snapshot, m.levelDef || {}, {
+    this._drawSceneToContext(wctx, posterVp, snapshot, m.levelDef || {}, {
       lang: lang,
       victoryProgress: 0,
       hidePanAndChopsticks: true,
@@ -6833,6 +7859,9 @@
     this.camZoom = savedZoom;
     this.camX = savedCx;
     this.camY = savedCy;
+    if (useSub) {
+      ctx.drawImage(winCanvas, winX, winY, winW, winH);
+    }
 
     /* Dramatic overhead museum spotlight cone emerging smoothly from top inner mat edge */
     ctx.save();
@@ -6842,7 +7871,7 @@
     coneG.addColorStop(0, 'rgba(255,238,176,0.34)');
     coneG.addColorStop(0.62, 'rgba(255,204,108,0.12)');
     coneG.addColorStop(1, 'rgba(255,190,90,0)');
-    ctx.fillStyle = coneG;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = coneG;
     ctx.beginPath();
     ctx.moveTo(winX + winW * 0.34, winY - 12);
     ctx.lineTo(winX + winW * 0.66, winY - 12);
@@ -6854,9 +7883,9 @@
 
     /* Soft museum inner frame vignette */
     var fVig = ctx.createRadialGradient(winX + winW * 0.5, winY + winH * 0.5, winW * 0.25, winX + winW * 0.5, winY + winH * 0.5, winW * 0.72);
-    fVig.addColorStop(0, 'rgba(0,0,0,0)');
+    fVig.addColorStop(0, 'rgba(18,8,4,0)');
     fVig.addColorStop(1, 'rgba(18,8,4,0.52)');
-    ctx.fillStyle = fVig;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = fVig;
     ctx.fillRect(winX, winY, winW, winH);
     ctx.restore();
 
@@ -6867,7 +7896,7 @@
     pg.addColorStop(0.32, '#DFB048');
     pg.addColorStop(0.75, '#B37E22');
     pg.addColorStop(1, '#7D5312');
-    ctx.fillStyle = pg;
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     roundRectPath(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 14);
     ctx.fill();
     ctx.strokeStyle = '#331D05';

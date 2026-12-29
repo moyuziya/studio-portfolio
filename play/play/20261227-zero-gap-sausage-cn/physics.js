@@ -576,6 +576,8 @@
     var dropBaseY = (levelDef.dropPos && levelDef.dropPos.y !== undefined) ? +levelDef.dropPos.y : (panBaseY + DROP_OFFSET.y);
 
     var levelGravityScale = levelDef.gravityScale !== undefined ? +levelDef.gravityScale : 1.0;
+    var levelIdNum = (levelDef.id !== undefined && levelDef.id !== null) ? (+levelDef.id) : 0;
+    var nearMissThresh = (levelIdNum >= 1 && levelIdNum <= 5) ? 12.5 : 10.5;
 
     /* Colliders & Zones */
     var rawCols = levelDef.colliders || [];
@@ -1088,9 +1090,9 @@
         pan.whipStartAngle = pan.angle;
         pan.whipStartX = pan.x;
         pan.whipStartY = pan.y;
-        pan.tiltDuration = 0.28;
-        pan.tiltHold = 1.26;
-        pan.tiltPeakAngle = 0.25 + clamp(power, 0, 0.2) * 0.22;
+        pan.tiltDuration = 0.22;
+        pan.tiltHold = 1.35;
+        pan.tiltPeakAngle = 0.30;
         pan.whipPower = clamp(power, 0.05, 0.2);
         emitEvent({
           type: 'pan_whip',
@@ -1801,8 +1803,8 @@
       var baseVx = (115 + 200 * pNorm) * boost;
       var baseVy = -(275 + 275 * pNorm) * boost;
 
-      /* Rigid ('crispy') items launch flat & straight like a dart; soft ('tender') items whip-curl & tumble */
-      var flopSpin = (heatState === 'crispy') ? 0.008 : (heatState === 'tender' ? 0.56 : 0.16);
+      /* Rigid ('crispy') items launch flat & straight like a dart; soft ('tender') items whip-curl softly without vertical pole-vaulting */
+      var flopSpin = (heatState === 'crispy') ? 0.008 : (heatState === 'tender' ? 0.30 : 0.14);
       var midS = (panBowlStart + panBowlEnd) * 0.5;
       var halfSpan = (panBowlEnd - panBowlStart) * 0.5;
 
@@ -2078,10 +2080,12 @@
         if (vt > 1e-4) {
           impN = Math.max(Math.abs(vnPre), GRAVITY * levelGravityScale * dt * 1.45);
           var maxDeltaVt = mu * impN * 1.45;
-          /* Sticky foods (mochi, bacon, golden sear) slap-grip strongly on landing impacts */
+          /* Sticky foods (mochi, bacon, golden sear) and wet-slap tender landings on non-slippery targets grip cleanly */
           if (cIsPan[k] === 0 && mu > 0.68 && cny < -0.30) {
             var slapGrip = (mu - 0.58) * 1.65;
             maxDeltaVt += vt * Math.min(0.65, slapGrip);
+          } else if (cIsPan[k] === 0 && cIsTarget[k] === 1 && heatState === 'tender' && cFric[k] >= 0.42 && cny < -0.35) {
+            maxDeltaVt += vt * 0.26;
           }
           if (maxDeltaVt >= vt) {
             vx[k] -= vtx;
@@ -2306,11 +2310,11 @@
         if (targetContactNodes > 0) {
           touchedTargetFlight = true;
         }
-        /* Emit millimeter near-miss when item came within 10.5px (or grazed rim/slot) and bounced away */
+        /* Emit millimeter near-miss when item came within threshold (12.5px L1-5, 10.5px L6-72) and bounced away */
         if (!nearMissEmitted && nearMissCooldown <= 0 && settleProgress < 0.35) {
-          if (minTargetDist <= 10.5 && curMinDist > minTargetDist + 11.0 && targetContactNodes === 0) {
+          if (minTargetDist <= nearMissThresh && curMinDist > minTargetDist + 10.0 && targetContactNodes === 0) {
             var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
-            var gapMm = +Math.max(0.1, Math.min(1.5, gapRaw * 0.14)).toFixed(1);
+            var gapMm = +Math.max(0.1, Math.min(1.8, gapRaw * 0.14)).toFixed(1);
             nearMissEmitted = true;
             nearMissCooldown = 0.85;
             emitEvent({
@@ -2471,15 +2475,15 @@
       var outLeft = cx < -140;
       var outRight = cx > WORLD_W + 140;
       if (outBottom || outLeft || outRight) {
-        /* Last chance near-miss check if we grazed within 10.5px before falling out */
-        if (!nearMissEmitted && minTargetDist <= 10.5 && nearMissCooldown <= 0) {
+        /* Last chance near-miss check if we grazed within threshold before falling out */
+        if (!nearMissEmitted && minTargetDist <= nearMissThresh && nearMissCooldown <= 0) {
           var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
           nearMissEmitted = true;
           emitEvent({
             type: 'near_miss',
             x: +nearX.toFixed(1),
             y: +nearY.toFixed(1),
-            gapMm: +Math.max(0.1, Math.min(1.5, gapRaw * 0.14)).toFixed(1),
+            gapMm: +Math.max(0.1, Math.min(1.8, gapRaw * 0.14)).toFixed(1),
             distPx: +minTargetDist.toFixed(2),
             targetId: nearTargetId
           });

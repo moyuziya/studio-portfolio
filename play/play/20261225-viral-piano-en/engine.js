@@ -91,11 +91,13 @@
   var btnShuffle = document.getElementById('btn-shuffle');
   var btnSongbook = document.getElementById('btn-songbook');
   var dotSongbook = document.getElementById('dot-songbook');
+  var btnGuide = document.getElementById('btn-guide');
   var btnLoop = document.getElementById('btn-loop');
   var btnMode = document.getElementById('btn-mode');
   var btnSpeed = document.getElementById('btn-speed');
   var btnTimbre = document.getElementById('btn-timbre');
   var btnStart = document.getElementById('btn-start');
+  var btnPreview = document.getElementById('btn-preview');
   var btnMedley = document.getElementById('btn-medley');
   var btnReadyShuffle = document.getElementById('btn-ready-shuffle');
 
@@ -729,12 +731,17 @@
     phase: 'ready', // 'ready' | 'playing' | 'result'
     paused: false,
     resumeGrace: 0,
+    guideEnabled: true,
     loopEnabled: false,
     mode: 'rhythm', // 'rhythm' | 'wait'
     speedIdx: 1,    // 0: 0.75x, 1: 1.0x, 2: 1.25x, 3: ghost 1.15x
     songBeat: -4,
     introPlayed: {},
     backingPlayed: {},
+    guidePlayed: {},
+    teaserPlayed: {},
+    waitHintPlayed: {},
+    guideNotesPlayed: 0,
     lastPulseBeat: -99,
     lastHalfBeat: -999,
     bandStepsPlayed: 0,
@@ -1238,6 +1245,9 @@
     state.resumeGrace = 0;
     state.introPlayed = {};
     state.backingPlayed = {};
+    state.guidePlayed = {};
+    state.teaserPlayed = {};
+    state.waitHintPlayed = {};
     state.lastPulseBeat = -99;
     state.lastHalfBeat = -999;
     state.waitingOnNote = false;
@@ -1282,7 +1292,9 @@
     } else {
       state.phase = 'ready';
       uiReady.classList.remove('is-hidden');
-      if (SFX.playSongPreview && state.song) {
+      if (SFX.playSongMelodyPreview && state.song) {
+        SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed());
+      } else if (SFX.playSongPreview && state.song) {
         var previewChord = getActiveBackingChord(state.song, 0);
         SFX.playSongPreview(previewChord, resolveSongStyle(state.song));
       }
@@ -1314,6 +1326,10 @@
       }
     }
     state.backingPlayed = {};
+    state.guidePlayed = {};
+    state.teaserPlayed = {};
+    state.waitHintPlayed = {};
+    state.guideNotesPlayed = 0;
     state.lastPulseBeat = -99;
     state.lastHalfBeat = Math.floor(state.songBeat * 2) - 1;
     state.bandStepsPlayed = 0;
@@ -1452,6 +1468,9 @@
       if (introList[i].beat < startRel) state.introPlayed[i] = true;
     }
     state.backingPlayed = {};
+    state.guidePlayed = {};
+    state.teaserPlayed = {};
+    state.waitHintPlayed = {};
     state.lastPulseBeat = -99;
     state.lastHalfBeat = Math.floor(state.songBeat * 2) - 1;
     state.waitingOnNote = false;
@@ -2199,7 +2218,25 @@
         if (introLookRel >= chI.beat) {
           state.introPlayed[ic] = true;
           var offI = Math.max(0, ((chI.beat - lead) - state.songBeat) / beatsPerSec);
-          SFX.playBackingChord(chI.notes, chI.dur / beatsPerSec, 0.80, offI);
+          SFX.playBackingChord(chI.notes, chI.dur / beatsPerSec, 0.72, offI);
+        }
+      }
+    }
+
+    // Play recognizable opening chorus motif teaser during the 3-second lead-in!
+    if (state.guideEnabled && lookAheadBeat < 0 && SFX.playGuideMelodyNote) {
+      var teaserRel = lookAheadBeat + lead;
+      var teaserLimit = Math.max(2.0, lead - 0.35);
+      for (var ti = 0; ti < state.notes.length; ti++) {
+        var tn = state.notes[ti];
+        if (tn.beat >= teaserLimit) break;
+        if (state.teaserPlayed[ti]) continue;
+        if (teaserRel >= tn.beat) {
+          state.teaserPlayed[ti] = true;
+          var offT = Math.max(0, ((tn.beat - lead) - state.songBeat) / beatsPerSec);
+          var durT = Math.max(0.18, Math.min(1.6, tn.dur / beatsPerSec));
+          SFX.playGuideMelodyNote(tn.midi, durT, songStyle, 0.76, offT, true);
+          state.guideNotesPlayed += 1;
         }
       }
     }
@@ -2211,7 +2248,39 @@
         if (lookAheadBeat >= chB.beat) {
           state.backingPlayed[bc] = true;
           var offB = Math.max(0, (chB.beat - state.songBeat) / beatsPerSec);
-          SFX.playBackingChord(chB.notes, chB.dur / beatsPerSec, 0.72, offB);
+          SFX.playBackingChord(chB.notes, chB.dur / beatsPerSec, 0.66, offB);
+        }
+      }
+    }
+
+    // Singing Melody Guide Track: keeps the real song melody singing loud & clear from beat 0 to end!
+    if (state.guideEnabled && SFX.playGuideMelodyNote) {
+      if (state.mode === 'rhythm' && lookAheadBeat >= 0) {
+        for (var gi = 0; gi < state.notes.length; gi++) {
+          if (state.guidePlayed[gi]) continue;
+          var gn = state.notes[gi];
+          if (lookAheadBeat >= gn.beat) {
+            state.guidePlayed[gi] = true;
+            var offG = Math.max(0, (gn.beat - state.songBeat) / beatsPerSec);
+            var durG = Math.max(0.18, Math.min(3.2, gn.dur / beatsPerSec));
+            // Blend gracefully underneath if player already struck this key cleanly; sing clearly otherwise!
+            var gVel = (gn.state === 'hit' || gn.state === 'holding') ? 0.54 : 0.92;
+            SFX.playGuideMelodyNote(gn.midi, durG, songStyle, gVel, offG, false);
+            state.guideNotesPlayed += 1;
+          }
+        }
+      } else if (state.mode === 'wait' && state.waitingOnNote && !state.waitingHoldResume) {
+        for (var wi = 0; wi < state.notes.length; wi++) {
+          if (state.notes[wi].state === 'pending') {
+            if (!state.waitHintPlayed[wi]) {
+              state.waitHintPlayed[wi] = true;
+              var wn = state.notes[wi];
+              var wDur = Math.max(0.24, Math.min(1.6, wn.dur / beatsPerSec));
+              SFX.playGuideMelodyNote(wn.midi, wDur, songStyle, 0.72, 0, true);
+              state.guideNotesPlayed += 1;
+            }
+            break;
+          }
         }
       }
     }
@@ -3207,6 +3276,10 @@
   function syncToolbarText() {
     btnShuffle.textContent = LOC.shuffleBtn;
     if (btnSongbook && btnSongbook.childNodes[0]) btnSongbook.childNodes[0].nodeValue = LOC.songbookBtn;
+    if (btnGuide) {
+      btnGuide.textContent = state.guideEnabled ? (LOC.guideOn || 'Melody') : (LOC.guideOff || 'Band');
+      btnGuide.classList.toggle('is-active', state.guideEnabled);
+    }
     btnLoop.textContent = state.loopEnabled ? LOC.loopOn : LOC.loopOff;
     btnLoop.classList.toggle('is-active', state.loopEnabled);
 
@@ -3219,7 +3292,8 @@
     btnSpeed.classList.toggle('is-ghost', !state.medleyActive && !!prof.ghost);
     btnTimbre.textContent = LOC.timbres[meta.equippedTimbre] || LOC.timbres.grand;
     btnStart.textContent = LOC.startBtn;
-    if (btnMedley) btnMedley.textContent = LOC.medleyBtn;
+    if (btnPreview) btnPreview.textContent = LOC.previewBtn || 'Listen';
+    if (btnMedley) btnMedley.textContent = LOC.medleyShortBtn || LOC.medleyBtn;
     btnReadyShuffle.textContent = LOC.openSongbookBtn;
     syncStudioHud();
   }
@@ -3241,7 +3315,25 @@
   btnShuffle.addEventListener('click', function () { SFX.unlock(); shuffleSong(true); });
   btnReadyShuffle.addEventListener('click', function () { SFX.unlock(); shuffleSong(false); });
   btnStart.addEventListener('click', function () { startPerformance(false); });
+  if (btnPreview) {
+    btnPreview.addEventListener('click', function () {
+      SFX.unlock();
+      if (SFX.playSongMelodyPreview && state.song) {
+        SFX.playSongMelodyPreview(state.song, resolveSongStyle(state.song), currentSpeed());
+        showToast(LOC.previewToast || 'Playing melody preview...');
+      }
+    });
+  }
   if (btnMedley) btnMedley.addEventListener('click', startMedley);
+
+  if (btnGuide) {
+    btnGuide.addEventListener('click', function () {
+      SFX.unlock();
+      state.guideEnabled = !state.guideEnabled;
+      if (!state.guideEnabled && SFX.stopGuideVoices) SFX.stopGuideVoices(false);
+      syncToolbarText();
+    });
+  }
 
   btnLoop.addEventListener('click', function () {
     SFX.unlock();
@@ -4650,6 +4742,8 @@
         acc: currentAccuracy(),
         combo: state.combo,
         bandStepsPlayed: state.bandStepsPlayed,
+        guideEnabled: state.guideEnabled,
+        guideNotesPlayed: state.guideNotesPlayed,
         supporterAura: state.supporterAura,
         champion: state.champion,
         posterPreviewLen: buildPerformancePosterDataUrl().length,

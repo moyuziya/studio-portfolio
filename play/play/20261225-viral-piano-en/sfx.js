@@ -12,6 +12,7 @@
   var muted = false;
   var masterGain = null;
   var leadBus = null;
+  var guideBus = null;
   var backingBus = null;
   var hallSend = null;
   var limiter = null;
@@ -19,10 +20,14 @@
   var pendingTimers = [];
   var muteSuspendTimer = null;
   var leadVoiceList = [];
+  var guideVoiceList = [];
   var bgVoiceList = [];
   var heldVoices = {}; // midi -> { env, filter, stopOscs, startedAt, released, rec }
   var MAX_LEAD_VOICES = 14;
+  var MAX_GUIDE_VOICES = 8;
   var MAX_BG_VOICES = 28;
+  var guideNotesPlayed = 0;
+  var previewNotesPlayed = 0;
   var primed = false;
   var hammerNoiseBuf = null;
   var snareNoiseBuf = null;
@@ -163,7 +168,7 @@
       hallSend = setupHallReverb(ctx, masterGain);
 
       leadBus = ctx.createGain();
-      leadBus.gain.value = 0.96;
+      leadBus.gain.value = 0.98;
       leadBus.connect(masterGain);
       if (hallSend) {
         var leadHall = ctx.createGain();
@@ -172,12 +177,22 @@
         leadHall.connect(hallSend);
       }
 
+      guideBus = ctx.createGain();
+      guideBus.gain.value = 0.94;
+      guideBus.connect(masterGain);
+      if (hallSend) {
+        var guideHall = ctx.createGain();
+        guideHall.gain.value = 0.30;
+        guideBus.connect(guideHall);
+        guideHall.connect(hallSend);
+      }
+
       backingBus = ctx.createGain();
-      backingBus.gain.value = 0.86;
+      backingBus.gain.value = 0.72;
       backingBus.connect(masterGain);
       if (hallSend) {
         var bgHall = ctx.createGain();
-        bgHall.gain.value = 0.28;
+        bgHall.gain.value = 0.26;
         backingBus.connect(bgHall);
         bgHall.connect(hallSend);
       }
@@ -222,7 +237,7 @@
   }
 
   function removeVoiceRecord(rec) {
-    var list = rec.isLead ? leadVoiceList : bgVoiceList;
+    var list = rec.pool === 'guide' ? guideVoiceList : (rec.isLead ? leadVoiceList : bgVoiceList);
     for (var k = list.length - 1; k >= 0; k--) {
       if (list[k] === rec) {
         list.splice(k, 1);
@@ -354,8 +369,17 @@
     heldVoices = {};
   }
 
+  function stopGuideVoices(immediateDisconnect) {
+    var now = ctx ? ctx.currentTime : 0;
+    while (guideVoiceList.length > 0) {
+      var v = guideVoiceList.pop();
+      stopVoiceGracefully(v, now, 0.055, !!immediateDisconnect);
+    }
+  }
+
   function stopBackingVoices(immediateDisconnect) {
     var now = ctx ? ctx.currentTime : 0;
+    stopGuideVoices(!!immediateDisconnect);
     while (bgVoiceList.length > 0) {
       var v = bgVoiceList.pop();
       stopVoiceGracefully(v, now, 0.055, !!immediateDisconnect);
@@ -468,8 +492,8 @@
     return muted;
   }
 
-  function stealOldestVoice(isLeadPool) {
-    var list = isLeadPool ? leadVoiceList : bgVoiceList;
+  function stealOldestVoice(poolOrLead) {
+    var list = poolOrLead === 'guide' ? guideVoiceList : (poolOrLead ? leadVoiceList : bgVoiceList);
     if (!list.length || !ctx) return false;
     var v = list.shift();
     if (v.midi !== undefined && heldVoices[v.midi] && heldVoices[v.midi].rec === v) {
@@ -480,9 +504,10 @@
     return true;
   }
 
-  function registerVoice(primaryOsc, nodes, envNode, stopOscs, isLead, hasFixedStop, midiOpt, peakVal) {
+  function registerVoice(primaryOsc, nodes, envNode, stopOscs, isLead, hasFixedStop, midiOpt, peakVal, poolOpt) {
     var rec = {
       isLead: !!isLead,
+      pool: poolOpt || (isLead ? 'lead' : 'bg'),
       env: envNode,
       stopOscs: stopOscs || [primaryOsc],
       nodes: nodes || [],
@@ -493,7 +518,8 @@
       midi: midiOpt,
       peak: typeof peakVal === 'number' && peakVal > 0 ? peakVal : 0.22
     };
-    if (rec.isLead) leadVoiceList.push(rec);
+    if (rec.pool === 'guide') guideVoiceList.push(rec);
+    else if (rec.isLead) leadVoiceList.push(rec);
     else bgVoiceList.push(rec);
     primaryOsc.onended = function () {
       removeVoiceRecord(rec);
@@ -980,28 +1006,106 @@
     p2.stop(now + dur * 1.25);
   }
 
+  // ==================== SINGING MELODY GUIDE SYNTH (UNMISTAKABLE SONG VOCAL LEAD) ====================
+  function playGuideMelodyNote(midi, durSec, style, velocity, startOffsetSec, isTeaser) {
+    var c = ensureCtx();
+    if (!c || !guideBus || c.state !== 'running') return;
+    while (guideVoiceList.length >= MAX_GUIDE_VOICES) stealOldestVoice('guide');
+
+    var now = c.currentTime + (startOffsetSec > 0 ? Math.min(0.18, startOffsetSec) : 0);
+    var dur = Math.max(0.16, Math.min(3.4, durSec || 0.55));
+    var vel = typeof velocity === 'number' ? velocity : 0.88;
+    var freq = midiToFreq(midi);
+    var peak = (isTeaser ? 0.19 : 0.28) * vel;
+
+    var env = createZeroGain(c);
+    var lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = isTeaser ? 0.7 : 1.15;
+    lp.frequency.setValueAtTime(isTeaser ? 2100 : (style === 'guofeng' ? 3200 : 2750), now);
+    lp.frequency.exponentialRampToValueAtTime(isTeaser ? 1200 : 1650, now + dur * 0.92);
+
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(peak, now + 0.015);
+    env.gain.exponentialRampToValueAtTime(peak * 0.78, now + Math.min(0.16, dur * 0.35));
+    env.gain.linearRampToValueAtTime(peak * 0.64, now + dur * 0.86);
+    env.gain.exponentialRampToValueAtTime(0.0007, now + dur + 0.09);
+
+    var o1 = c.createOscillator();
+    var o1b = c.createOscillator();
+    var o2 = c.createOscillator();
+    var g1b = c.createGain();
+    var g2 = c.createGain();
+
+    o1.type = style === 'phonk' ? 'sawtooth' : 'triangle';
+    o1.frequency.setValueAtTime(freq, now);
+    o1b.type = 'sine';
+    o1b.frequency.setValueAtTime(freq * 1.0022, now);
+    g1b.gain.setValueAtTime(0.46, now);
+
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(freq * 2, now);
+    g2.gain.setValueAtTime(isTeaser ? 0.18 : (style === 'guofeng' ? 0.28 : 0.24), now);
+    g2.gain.exponentialRampToValueAtTime(0.06, now + dur);
+
+    o1.connect(lp);
+    o1b.connect(g1b);
+    g1b.connect(lp);
+    o2.connect(g2);
+    g2.connect(lp);
+    lp.connect(env);
+    env.connect(guideBus);
+
+    var stopOscs = [o1, o1b, o2];
+    var nodes = [o1, o1b, o2, g1b, g2, lp, env];
+
+    // Gentle delayed vibrato on sustained vocal holds (>= 0.42s) for expressive singing feel
+    if (dur >= 0.42) {
+      var vib = c.createOscillator();
+      var vibG = c.createGain();
+      vib.type = 'sine';
+      vib.frequency.setValueAtTime(5.1, now);
+      vibG.gain.setValueAtTime(0.0001, now);
+      vibG.gain.setValueAtTime(0.0001, now + 0.14);
+      vibG.gain.linearRampToValueAtTime(freq * 0.0044, now + Math.min(0.42, dur * 0.65));
+      vib.connect(vibG);
+      vibG.connect(o1.frequency);
+      vibG.connect(o1b.frequency);
+      stopOscs.push(vib);
+      nodes.push(vib, vibG);
+      vib.start(now);
+      vib.stop(now + dur + 0.12);
+    }
+
+    registerVoice(o1, nodes, env, stopOscs, false, true, undefined, peak, 'guide');
+    o1.start(now);
+    o1b.start(now);
+    o2.start(now);
+    o1.stop(now + dur + 0.12);
+    o1b.stop(now + dur + 0.12);
+    o2.stop(now + dur + 0.12);
+    guideNotesPlayed += 1;
+  }
+
   // ==================== FULL-BAND REAL-TIME ACCOMPANIMENT SYNTH ====================
   function buildAscendingVoicing(chordNotes) {
-    var src = (chordNotes && chordNotes.length) ? chordNotes : [48, 52, 55, 60];
+    // Strictly keep accompaniment in lower-mid bed C3..E4 (MIDI 48..64) so C4..E5 song melody shines cleanly!
+    var src = (chordNotes && chordNotes.length) ? chordNotes : [48, 52, 55];
     var list = [];
-    for (var i = 0; i < src.length; i++) list.push(src[i]);
-    list.sort(function (a, b) { return a - b; });
-    // Shift entire chord uniformly up by 12 if lowest root is muddy (<48)
-    var lift = list[0] < 48 ? 12 : 0;
-    var out = [];
-    for (var j = 0; j < list.length; j++) {
-      var v = list[j] + lift;
-      if (v < 52) v += 12;
-      if (out.indexOf(v) < 0) out.push(v);
+    for (var i = 0; i < src.length; i++) {
+      var v = src[i];
+      while (v < 48) v += 12;
+      while (v > 64) v -= 12;
+      if (list.indexOf(v) < 0) list.push(v);
     }
-    out.sort(function (a, b) { return a - b; });
-    var base0 = out[0] || 60;
-    var c0 = out[0] || base0;
-    var c1 = out[1] || (base0 + 4);
-    var c2 = out[2] || (base0 + 7);
-    var c3 = out[3] || (c0 + 12);
-    if (c3 <= c2) c3 = c0 + 12;
-    return [c0, c1, c2, c3, list[0]];
+    list.sort(function (a, b) { return a - b; });
+    var base0 = list[0] || 48;
+    var c0 = list[0] || base0;
+    var c1 = list[1] || Math.min(64, base0 + 4);
+    var c2 = list[2] || Math.min(64, base0 + 7);
+    var c3 = list[3] || Math.min(64, c0 + 12);
+    if (c3 <= c2) c3 = Math.min(64, c1 + 5);
+    return [c0, c1, c2, c3, base0];
   }
 
   function playKick(c, now, vol, is808) {
@@ -1282,42 +1386,42 @@
       }
     }
 
-    // 3. Flowing Left-Hand Ascending Voicing Arpeggio Comping
+    // 3. Flowing Left-Hand Ascending Voicing Arpeggio Comping (clean lower-mid volume so melody leads!)
     var arpSeq;
     if (st === 'ballad') {
       arpSeq = [c0, c1, c2, c3, c2, c1, c2, c1];
-      playCompNote(c, now, arpSeq[s], bd * 0.96, s === 0 ? 0.145 : 0.105, 'ballad');
+      playCompNote(c, now, arpSeq[s], bd * 0.92, s === 0 ? 0.095 : 0.070, 'ballad');
     } else if (st === 'guofeng') {
       arpSeq = [c0, c2, c1, c3, c0, c1, c2, c3];
-      playCompNote(c, now, arpSeq[s], bd * 0.90, s === 0 || s === 4 ? 0.15 : 0.11, 'guofeng');
+      playCompNote(c, now, arpSeq[s], bd * 0.86, s === 0 || s === 4 ? 0.098 : 0.072, 'guofeng');
     } else if (st === 'phonk') {
       if (s === 0 || s === 3 || s === 4 || s === 6) {
-        playCompNote(c, now, c1, bd * 0.60, 0.13, 'phonk');
-        playCompNote(c, now, c2, bd * 0.60, 0.11, 'phonk');
+        playCompNote(c, now, c1, bd * 0.58, 0.088, 'phonk');
+        playCompNote(c, now, c2, bd * 0.58, 0.074, 'phonk');
       } else if (s === 1 || s === 5) {
-        playCompNote(c, now, c3, bd * 0.42, 0.085, 'phonk');
+        playCompNote(c, now, c3, bd * 0.40, 0.056, 'phonk');
       }
     } else if (st === 'rock') {
       if (s % 2 === 0) {
-        playCompNote(c, now, c1, bd * 0.58, 0.135, 'rock');
-        playCompNote(c, now, c2, bd * 0.58, 0.115, 'rock');
+        playCompNote(c, now, c1, bd * 0.56, 0.092, 'rock');
+        playCompNote(c, now, c2, bd * 0.56, 0.076, 'rock');
       } else {
-        playCompNote(c, now, c3, bd * 0.42, 0.085, 'rock');
+        playCompNote(c, now, c3, bd * 0.40, 0.056, 'rock');
       }
     } else {
       arpSeq = [c0, c1, c2, c3, c1, c2, c3, c2];
-      playCompNote(c, now, arpSeq[s], bd * 0.88, (s === 0 || s === 4) ? 0.145 : 0.105, 'pop');
+      playCompNote(c, now, arpSeq[s], bd * 0.84, (s === 0 || s === 4) ? 0.095 : 0.068, 'pop');
       if (s === 0 || s === 4) {
-        playCompNote(c, now, c2, bd * 0.80, 0.095, 'pop');
+        playCompNote(c, now, c2, bd * 0.76, 0.062, 'pop');
       }
     }
 
-    // 4. Combo Fever Shimmer Layer (lights up when player chains 8+ / 18+ combo!)
+    // 4. Combo Fever Shimmer Layer (subtle upper sparkle when player chains 8+ / 18+ combo!)
     if (!isLeadIn && comboTier >= 1) {
       if (s === 0 || s === 4 || (comboTier >= 2 && (s === 2 || s === 6))) {
         var topMidi = (s === 0 || s === 2 ? c2 : c3) + 12;
         if (topMidi > 84) topMidi -= 12;
-        playCompNote(c, now, topMidi, bd * 0.80, comboTier >= 2 ? 0.068 : 0.048, 'ballad');
+        playCompNote(c, now, topMidi, bd * 0.74, comboTier >= 2 ? 0.044 : 0.032, 'ballad');
       }
     }
   }
@@ -1326,12 +1430,11 @@
     var c = ensureCtx();
     if (!c || !backingBus || c.state !== 'running' || !midiList || !midiList.length) return;
     var off = startOffsetSec > 0 ? Math.min(0.12, startOffsetSec) : 0;
-    playPadChord(midiList, durSec, intensity, off);
+    playPadChord(midiList, durSec, (typeof intensity === 'number' ? intensity : 0.70) * 0.82, off);
     var v = buildAscendingVoicing(midiList);
-    var vol = (typeof intensity === 'number' ? intensity : 0.72) * 0.78;
-    // Play clean 2-note warm anchor chord (keeps bgVoices ultra-lean while pad fills space!)
-    playNote(v[0], vol * 0.90, Math.max(0.65, durSec * 0.82), false, off);
-    playNote(v[2], vol * 0.66, Math.max(0.65, durSec * 0.82), false, off + 0.02);
+    var vol = (typeof intensity === 'number' ? intensity : 0.72) * 0.56;
+    playNote(v[0], vol * 0.88, Math.max(0.65, durSec * 0.80), false, off);
+    playNote(v[2], vol * 0.62, Math.max(0.65, durSec * 0.80), false, off + 0.02);
   }
 
   function playSongPreview(midiList, style) {
@@ -1339,11 +1442,57 @@
     var v = buildAscendingVoicing(midiList);
     playPadChord(midiList, 1.35, 0.62);
     for (var i = 0; i < 4; i++) {
-      playNote(v[i], 0.62, 0.82, false, i * 0.065);
+      playNote(v[i], 0.50, 0.78, false, i * 0.065);
     }
     if (style === 'phonk' || style === 'rock') {
-      playKick(ctx, ctx.currentTime, 0.16, style === 'phonk');
+      playKick(ctx, ctx.currentTime, 0.14, style === 'phonk');
     }
+  }
+
+  // Play the song's REAL opening chorus hook (~2 bars / 8 beats) with warm backing chords!
+  function playSongMelodyPreview(song, style, speedMult) {
+    var c = ensureCtx();
+    if (!c || !guideBus || c.state !== 'running' || !song || !song.melody || !song.melody.notes) return 0;
+    cancelPending();
+    stopBackingVoices(false);
+    var bpm = (song.bpm || 92) * (speedMult || 1.0);
+    var beatSec = 60 / Math.max(50, Math.min(180, bpm));
+    var maxBeat = 8.0;
+    var notes = song.melody.notes;
+    var backing = song.backing || [];
+    var scheduled = 0;
+
+    for (var bi = 0; bi < backing.length; bi++) {
+      var ch = backing[bi];
+      if (ch.beat >= maxBeat) break;
+      (function (chordObj) {
+        scheduleTimer(function () {
+          if (muted || isDocHidden()) return;
+          playPadChord(chordObj.notes, Math.min(3.0, (chordObj.dur || 4) * beatSec), 0.62, 0);
+        }, Math.round(chordObj.beat * beatSec * 1000));
+      })(ch);
+    }
+
+    for (var ni = 0; ni < notes.length; ni++) {
+      var n = notes[ni];
+      if (n.beat >= maxBeat) break;
+      scheduled += 1;
+      (function (noteObj) {
+        var delayMs = Math.round(noteObj.beat * beatSec * 1000);
+        var durS = Math.max(0.18, Math.min(2.2, (noteObj.dur || 0.5) * beatSec));
+        if (delayMs <= 4) {
+          playGuideMelodyNote(noteObj.midi, durS, style, 0.92, 0, false);
+          previewNotesPlayed += 1;
+        } else {
+          scheduleTimer(function () {
+            if (muted || isDocHidden()) return;
+            playGuideMelodyNote(noteObj.midi, durS, style, 0.92, 0, false);
+            previewNotesPlayed += 1;
+          }, delayMs);
+        }
+      })(n);
+    }
+    return scheduled;
   }
 
   function playHoldComplete(midi) {
@@ -1419,11 +1568,15 @@
       muted: muted,
       timbre: timbre,
       leadVoices: leadVoiceList.length,
+      guideVoices: guideVoiceList.length,
       bgVoices: bgVoiceList.length,
       heldCount: Object.keys(heldVoices).length,
+      guideNotesPlayed: guideNotesPlayed,
+      previewNotesPlayed: previewNotesPlayed,
       hasHallReverb: !!hallSend,
       stereoHallReverb: typeof (ctx && ctx.createChannelMerger) === 'function',
       hasBandEngine: true,
+      hasMelodyGuide: true,
       ios12PeakClamp: true
     };
   }
@@ -1431,6 +1584,7 @@
   global.PIANO_SFX = {
     unlock: ensureCtx,
     cancelPending: cancelPending,
+    stopGuideVoices: stopGuideVoices,
     stopBackingVoices: stopBackingVoices,
     stopAllLeadVoices: stopAllLeadVoices,
     stopAllVoices: stopAllVoices,
@@ -1440,10 +1594,12 @@
     releaseAllHeldNotes: releaseAllHeldNotes,
     playHoldComplete: playHoldComplete,
     playNote: playNote,
+    playGuideMelodyNote: playGuideMelodyNote,
     playBackingChord: playBackingChord,
     playPadChord: playPadChord,
     playBandStep: playBandStep,
     playSongPreview: playSongPreview,
+    playSongMelodyPreview: playSongMelodyPreview,
     playBeatPulse: playBeatPulse,
     playMissThud: playMissThud,
     playFanfare: playFanfare,
