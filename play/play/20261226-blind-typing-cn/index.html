@@ -57,22 +57,36 @@
         <span class="boss-text" id="ui-boss-text"></span>
       </div>
       <div class="online-hud is-hidden" id="ui-online-hud">
-        <div class="online-track-row">
+        <div class="online-track-row" id="ol-row-me">
           <span class="online-tag is-me" id="ol-hud-my-lbl">你 0/10</span>
           <div class="online-bar"><div class="online-fill is-me" id="ol-hud-my-fill"></div></div>
+          <span class="online-pill is-hidden" id="ol-hud-my-badge"></span>
           <span class="online-stat" id="ol-hud-my-stat">0%</span>
         </div>
-        <div class="online-track-row">
+        <div class="online-track-row" id="ol-row-opp">
           <span class="online-tag is-opp" id="ol-hud-opp-lbl">对手 0/10</span>
           <div class="online-bar"><div class="online-fill is-opp" id="ol-hud-opp-fill"></div></div>
+          <span class="online-pill is-hidden" id="ol-hud-opp-badge"></span>
           <span class="online-stat" id="ol-hud-opp-stat">0%</span>
         </div>
+        <div class="online-skill-row" id="ui-online-skills">
+          <button class="ol-skill-btn is-attack" id="btn-ol-skill-attack" type="button" title="打词充能，满100%点击让对手键盘闪黑2.2秒（电脑端可按Tab释放）">
+            <span class="ol-skill-fill" id="ol-atk-fill"></span>
+            <span class="ol-skill-txt" id="ol-atk-txt">⚡ 闪黑干扰 0%</span>
+          </button>
+          <button class="ol-skill-btn is-shield" id="btn-ol-skill-shield" type="button" title="满50%能量点击开8秒护盾，或被闪黑时一键秒解">
+            <span class="ol-skill-fill is-cyan" id="ol-shd-fill"></span>
+            <span class="ol-skill-txt" id="ol-shd-txt">🛡 护盾 0/50%</span>
+          </button>
+        </div>
         <div class="online-sub-row">
-          <span class="online-alert is-hidden" id="ui-online-alert"></span>
-          <span class="online-emote-pop is-hidden" id="ol-hud-opp-emote"></span>
+          <div class="online-feed-slot">
+            <span class="online-rule-hint" id="ui-online-rule">打词充能 · 100%放⚡ · 50%开🛡</span>
+            <span class="online-alert is-hidden" id="ui-online-alert"></span>
+            <span class="online-emote-pop is-hidden" id="ol-hud-opp-emote"></span>
+          </div>
           <div class="online-emotes" id="ui-online-emotes">
             <button class="ol-em-btn" type="button" data-emote="fire">🔥起飞</button>
-            <button class="ol-em-btn" type="button" data-emote="zap">⚡闪黑</button>
             <button class="ol-em-btn" type="button" data-emote="boba">🧋奶茶</button>
             <button class="ol-em-btn" type="button" data-emote="clap">👏高手</button>
           </div>
@@ -336,7 +350,7 @@
       <div class="modal-head">
         <div class="lab-head-info">
           <div class="modal-title" id="ol-modal-title">在线 1v1 同词盲打飙车</div>
-          <div class="modal-sub" id="ol-modal-sub">同种子10词实时飙车 · 连击触发键帽闪黑干扰</div>
+          <div class="modal-sub" id="ol-modal-sub">同种子10词竞速 · 打词充能，满100%点⚡放闪黑，50%点🛡开盾或秒解</div>
         </div>
         <button class="pill-btn" id="btn-ol-close" type="button">关闭</button>
       </div>

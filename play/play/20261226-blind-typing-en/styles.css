@@ -1705,14 +1705,14 @@ body.feed-rail-safe .duel-arena {
   user-select: all;
 }
 
-/* ==================== TIER-1 ONLINE 1V1 HUD & BLACKOUT ATTACK ==================== */
+/* ==================== TIER-1 ONLINE 1V1 HUD & ACTIVE SKILLS ==================== */
 .online-hud {
   width: 100%;
-  padding: 7px 9px;
+  padding: 6px 8px;
   border-radius: 11px;
-  background: linear-gradient(135deg, rgba(16, 28, 48, 0.94), rgba(10, 16, 28, 0.94));
+  background: linear-gradient(135deg, rgba(16, 28, 48, 0.96), rgba(10, 16, 28, 0.96));
   border: 1px solid rgba(56, 189, 248, 0.36);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 .online-track-row {
   display: flex;
@@ -1723,8 +1723,8 @@ body.feed-rail-safe .duel-arena {
 .online-tag {
   font-size: 11px;
   font-weight: 800;
-  min-width: 74px;
-  max-width: 96px;
+  min-width: 68px;
+  max-width: 114px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1738,7 +1738,7 @@ body.feed-rail-safe .duel-arena {
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  margin-right: 6px;
+  margin-right: 5px;
 }
 .online-fill {
   height: 100%;
@@ -1749,67 +1749,243 @@ body.feed-rail-safe .duel-arena {
 .online-fill.is-me { background: linear-gradient(90deg, #f0c97a, #f59e0b); }
 .online-fill.is-opp { background: linear-gradient(90deg, #38bdf8, #818cf8); }
 .online-fill.is-hot { background: linear-gradient(90deg, #fb7185, #f97316); }
+.online-track-row.is-opp-blackout .online-fill {
+  background: linear-gradient(90deg, #ef4444, #991b1b) !important;
+  animation: blackoutPulse 0.34s ease-in-out infinite alternate;
+}
+.online-pill {
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 5px;
+  margin-right: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+}
+.online-pill.is-charge {
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+.online-pill.is-full {
+  color: #fef08a;
+  background: rgba(245, 158, 11, 0.26);
+  border-color: rgba(251, 191, 36, 0.6);
+}
+.online-pill.is-blackout {
+  color: #fecaca;
+  background: rgba(220, 38, 38, 0.34);
+  border-color: rgba(248, 113, 113, 0.7);
+  animation: blackoutPulse 0.36s ease-in-out infinite alternate;
+}
+.online-pill.is-shield {
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.26);
+  border-color: rgba(56, 189, 248, 0.65);
+}
 .online-stat {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #cbd5e1;
-  min-width: 56px;
+  min-width: 52px;
   text-align: right;
   white-space: nowrap;
+}
+.online-skill-row {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 5px;
+}
+.ol-skill-btn {
+  position: relative;
+  overflow: hidden;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 90ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.ol-skill-btn.is-attack {
+  flex: 1.25 1 0;
+  margin-right: 6px;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+.ol-skill-btn.is-shield {
+  flex: 1 1 0;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+.ol-skill-btn:active { transform: scale(0.97); }
+.ol-skill-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.34), rgba(251, 191, 36, 0.56));
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ol-skill-fill.is-cyan {
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.30), rgba(56, 189, 248, 0.52));
+}
+.ol-skill-txt {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+.ol-skill-btn.is-attack.is-ready {
+  border-color: #fbbf24;
+  color: #1f1302;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.62);
+  animation: olSkillPulse 0.85s ease-in-out infinite alternate;
+}
+.ol-skill-btn.is-attack.is-ready .ol-skill-fill { opacity: 0; }
+.ol-skill-btn.is-attack.is-ready .ol-skill-txt { text-shadow: none; }
+.ol-skill-btn.is-shield.is-ready {
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.88), rgba(2, 132, 199, 0.88));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
+}
+.ol-skill-btn.is-shield.is-urgent {
+  border-color: #67e8f9;
+  color: #042f2e;
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.78);
+  animation: olShieldUrgent 0.45s ease-in-out infinite alternate;
+}
+.ol-skill-btn.is-shield.is-urgent .ol-skill-fill { opacity: 0; }
+.ol-skill-btn.is-shield.is-urgent .ol-skill-txt { text-shadow: none; }
+.ol-skill-btn.is-shield.is-active {
+  border-color: rgba(103, 232, 249, 0.85);
+  color: #cffafe;
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.82), rgba(14, 116, 144, 0.88));
+}
+.ol-skill-btn.is-shake {
+  animation: olSkillShake 260ms ease-in-out;
+}
+@keyframes olSkillPulse {
+  from { box-shadow: 0 0 10px rgba(251, 191, 36, 0.45); transform: translateY(0); }
+  to { box-shadow: 0 0 20px rgba(253, 224, 71, 0.85); transform: translateY(-0.5px); }
+}
+@keyframes olShieldUrgent {
+  from { box-shadow: 0 0 10px rgba(34, 211, 238, 0.55); transform: scale(1); }
+  to { box-shadow: 0 0 22px rgba(103, 232, 249, 0.95); transform: scale(1.02); }
+}
+@keyframes olSkillShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
 }
 .online-sub-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  min-height: 24px;
+}
+.online-feed-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+}
+.online-rule-hint {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .online-alert {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #fecaca;
   background: rgba(239, 68, 68, 0.24);
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  border: 1px solid rgba(248, 113, 113, 0.5);
   border-radius: 7px;
   padding: 2px 7px;
-  margin-right: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .online-alert.is-good {
   color: #dcfce7;
-  background: rgba(34, 197, 94, 0.22);
-  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(34, 197, 94, 0.24);
+  border-color: rgba(74, 222, 128, 0.5);
 }
 .online-emote-pop {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #fde6ad;
   background: rgba(240, 201, 122, 0.2);
   border-radius: 99px;
   padding: 2px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .online-emotes {
   display: flex;
   align-items: center;
-  margin-left: auto;
+  flex-shrink: 0;
 }
 .ol-em-btn {
-  min-height: 26px;
+  min-height: 24px;
   padding: 2px 6px;
-  margin-left: 4px;
+  margin-left: 3px;
   border-radius: 7px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 .ol-em-btn:active { transform: scale(0.95); background: rgba(240, 201, 122, 0.22); }
 
-/* Online Race Compact Layout (keeps #ui-online-hud 100% unclipped) */
+/* Online Race Compact Layout (keeps #ui-online-hud + prompt + reveal slots 100% unclipped on 360x640, 390x844 & 1280x720) */
 body.in-online-race .daily-hook-strip,
+body.in-online-race .pack-strip,
+body.in-online-race .theme-row,
 body.in-online-race .gear-spec-pill { display: none; }
+body.in-online-race #yumo-online-lobby-launcher,
+body.in-online-race #yumo-bili-growth-fab { opacity: 0 !important; pointer-events: none !important; }
 body.in-online-race .prompt-card { overflow: visible; justify-content: flex-start; padding: 6px 8px; }
 body.in-online-race .prompt-word { font-size: 20px; }
+body.in-online-race .word-head { margin-bottom: 3px; }
+@media (max-height: 740px) {
+  body.in-online-race .hero-stage { display: none; }
+  body.in-online-race .online-hud { padding: 5px 7px; margin-bottom: 4px; }
+  body.in-online-race .online-track-row { margin-bottom: 3px; }
+  body.in-online-race .online-skill-row { margin-bottom: 4px; }
+  body.in-online-race .ol-skill-btn { min-height: 30px; font-size: 11px; padding: 2px 6px; }
+  body.in-online-race .online-sub-row { min-height: 22px; }
+  body.in-online-race .ol-em-btn { min-height: 22px; padding: 1px 5px; font-size: 9.5px; }
+  body.in-online-race .prompt-word { font-size: 18px; }
+}
+.keyboard-tray.is-shielded {
+  border-color: rgba(56, 189, 248, 0.85) !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.36), inset 0 0 14px rgba(56, 189, 248, 0.14) !important;
+}
 
 /* Keycap Blackout Interference Attack (Skill-beatable: ALL keycaps flash obsidian-dark!) */
 .keyboard-tray.is-blackout {

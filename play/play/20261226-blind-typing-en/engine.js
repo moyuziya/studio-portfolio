@@ -778,14 +778,25 @@
   var btnRankClose = document.getElementById('btn-rank-close');
   var uiToast = document.getElementById('ui-toast');
 
-  // Tier-1 Online 1v1 Arena & Tier-3 Offline Challenge Code DOM Refs (Custom Button Keypads)
+  // Tier-1 Online 1v1 Arena & Active Skill DOM Refs
   var uiOnlineHud = document.getElementById('ui-online-hud');
+  var olRowMe = document.getElementById('ol-row-me');
+  var olRowOpp = document.getElementById('ol-row-opp');
   var olHudMyLbl = document.getElementById('ol-hud-my-lbl');
   var olHudMyFill = document.getElementById('ol-hud-my-fill');
+  var olHudMyBadge = document.getElementById('ol-hud-my-badge');
   var olHudMyStat = document.getElementById('ol-hud-my-stat');
   var olHudOppLbl = document.getElementById('ol-hud-opp-lbl');
   var olHudOppFill = document.getElementById('ol-hud-opp-fill');
+  var olHudOppBadge = document.getElementById('ol-hud-opp-badge');
   var olHudOppStat = document.getElementById('ol-hud-opp-stat');
+  var btnOlSkillAttack = document.getElementById('btn-ol-skill-attack');
+  var olAtkFill = document.getElementById('ol-atk-fill');
+  var olAtkTxt = document.getElementById('ol-atk-txt');
+  var btnOlSkillShield = document.getElementById('btn-ol-skill-shield');
+  var olShdFill = document.getElementById('ol-shd-fill');
+  var olShdTxt = document.getElementById('ol-shd-txt');
+  var uiOnlineRule = document.getElementById('ui-online-rule');
   var olHudOppEmote = document.getElementById('ol-hud-opp-emote');
   var uiOnlineAlert = document.getElementById('ui-online-alert');
   var uiOnlineEmotes = document.getElementById('ui-online-emotes');
@@ -836,8 +847,18 @@
     myFinished: false,
     attacksSent: 0,
     attacksRecv: 0,
+    shieldsUsed: 0,
+    myEnergy: 0,
+    oppEnergy: 0,
+    myShieldUntil: 0,
+    oppShieldUntil: 0,
+    myBlackoutUntil: 0,
+    oppBlackoutUntil: 0,
+    botDelayUntil: 0,
+    botStunnedWords: 0,
     botTimer: null,
     blackoutTimer: null,
+    fxTimer: null,
     alertTimer: null,
     emoteTimer: null,
     finishTimer: null,
@@ -1419,7 +1440,7 @@
     }
     ctx.textAlign = 'left';
 
-    // History rows (5 compact rows — leaves clean 20px breathing gap above challenge code bar)
+    // History rows (5 compact rows, leaves clean 20px breathing gap above bottom footer)
     var rows = opts.rows || [];
     for (var i = 0; i < Math.min(5, rows.length); i++) {
       var y = 634 + i * 50;
@@ -2478,15 +2499,34 @@
     SFX.playKey(0.5, true);
   }
 
-  // ==================== TIER-1 ONLINE 1V1 ARENA & TIER-3 CHALLENGE CODE ENGINE ====================
+  // ==================== TIER-1 ONLINE 1V1 ARENA & ACTIVE SKILL ENGINE ====================
   function clearOnlineTimers() {
     if (onlineState.botTimer) { clearInterval(onlineState.botTimer); onlineState.botTimer = null; }
     if (onlineState.blackoutTimer) { clearTimeout(onlineState.blackoutTimer); onlineState.blackoutTimer = null; }
+    if (onlineState.fxTimer) { clearInterval(onlineState.fxTimer); onlineState.fxTimer = null; }
     if (onlineState.alertTimer) { clearTimeout(onlineState.alertTimer); onlineState.alertTimer = null; }
     if (onlineState.emoteTimer) { clearTimeout(onlineState.emoteTimer); onlineState.emoteTimer = null; }
     if (onlineState.finishTimer) { clearInterval(onlineState.finishTimer); onlineState.finishTimer = null; }
-    if (keyboardTray) keyboardTray.classList.remove('is-blackout');
+    onlineState.myShieldUntil = 0;
+    onlineState.oppShieldUntil = 0;
+    onlineState.myBlackoutUntil = 0;
+    onlineState.oppBlackoutUntil = 0;
+    onlineState.botDelayUntil = 0;
+    onlineState.botStunnedWords = 0;
+    if (keyboardTray) {
+      keyboardTray.classList.remove('is-blackout');
+      keyboardTray.classList.remove('is-shielded');
+    }
     if (uiBlackoutTag) uiBlackoutTag.classList.add('is-hidden');
+  }
+
+  function syncOnlineSubSlot() {
+    var hasAlert = uiOnlineAlert && !uiOnlineAlert.classList.contains('is-hidden');
+    var hasEmote = olHudOppEmote && !olHudOppEmote.classList.contains('is-hidden');
+    if (uiOnlineRule) {
+      if (LOC.onlineRuleHint) uiOnlineRule.textContent = LOC.onlineRuleHint;
+      uiOnlineRule.classList.toggle('is-hidden', !!(hasAlert || hasEmote));
+    }
   }
 
   function stopOnlineRace(leaveTransport) {
@@ -2495,10 +2535,13 @@
     onlineState.isBot = false;
     onlineState.myFinished = false;
     onlineState.oppFinished = false;
+    onlineState.myEnergy = 0;
+    onlineState.oppEnergy = 0;
     if (uiOnlineHud) uiOnlineHud.classList.add('is-hidden');
     document.body.classList.remove('in-online-race');
     if (uiOnlineAlert) uiOnlineAlert.classList.add('is-hidden');
     if (olHudOppEmote) olHudOppEmote.classList.add('is-hidden');
+    syncOnlineSubSlot();
     if (leaveTransport) {
       var a = getArena();
       if (a && typeof a.leave === 'function') { try { a.leave(); } catch (e) {} }
@@ -2510,61 +2553,284 @@
     uiOnlineAlert.textContent = msg;
     uiOnlineAlert.classList.toggle('is-good', !!isGood);
     uiOnlineAlert.classList.remove('is-hidden');
+    if (olHudOppEmote) olHudOppEmote.classList.add('is-hidden');
+    syncOnlineSubSlot();
     if (onlineState.alertTimer) clearTimeout(onlineState.alertTimer);
     onlineState.alertTimer = setTimeout(function () {
       uiOnlineAlert.classList.add('is-hidden');
-    }, ms || 2200);
+      syncOnlineSubSlot();
+    }, ms || 2400);
   }
 
   function flashOppEmote(emoteId) {
     if (!olHudOppEmote) return;
     var map = LOC.onlineEmotes || {};
-    olHudOppEmote.textContent = map[emoteId] || map.fire || '🔥';
+    var sep = LOC.lang === 'en' ? ': ' : '：';
+    olHudOppEmote.textContent = (onlineState.oppNick || LOC.onlineRival) + sep + (map[emoteId] || map.fire || '🔥');
     olHudOppEmote.classList.remove('is-hidden');
+    if (uiOnlineAlert) uiOnlineAlert.classList.add('is-hidden');
+    syncOnlineSubSlot();
     if (onlineState.emoteTimer) clearTimeout(onlineState.emoteTimer);
     onlineState.emoteTimer = setTimeout(function () {
       olHudOppEmote.classList.add('is-hidden');
+      syncOnlineSubSlot();
     }, 2400);
+  }
+
+  function nudgeSkillBtn(btn) {
+    if (!btn) return;
+    btn.classList.remove('is-shake');
+    void btn.offsetWidth;
+    btn.classList.add('is-shake');
+    setTimeout(function () { btn.classList.remove('is-shake'); }, 280);
+  }
+
+  function ensureOnlineFxTimer() {
+    if (onlineState.fxTimer) return;
+    onlineState.fxTimer = setInterval(function () {
+      if (!onlineState.active) {
+        clearInterval(onlineState.fxTimer);
+        onlineState.fxTimer = null;
+        return;
+      }
+      var now = Date.now();
+      var anyActive = false;
+      if (onlineState.myBlackoutUntil > 0) {
+        if (now >= onlineState.myBlackoutUntil) {
+          onlineState.myBlackoutUntil = 0;
+          if (keyboardTray) keyboardTray.classList.remove('is-blackout');
+          if (uiBlackoutTag) uiBlackoutTag.classList.add('is-hidden');
+        } else {
+          anyActive = true;
+        }
+      }
+      if (onlineState.myShieldUntil > 0) {
+        if (now >= onlineState.myShieldUntil) {
+          onlineState.myShieldUntil = 0;
+          if (keyboardTray) keyboardTray.classList.remove('is-shielded');
+        } else {
+          anyActive = true;
+        }
+      }
+      if (onlineState.oppBlackoutUntil > 0) {
+        if (now >= onlineState.oppBlackoutUntil) onlineState.oppBlackoutUntil = 0;
+        else anyActive = true;
+      }
+      if (onlineState.oppShieldUntil > 0) {
+        if (now >= onlineState.oppShieldUntil) onlineState.oppShieldUntil = 0;
+        else anyActive = true;
+      }
+      renderOnlineHud();
+      if (!anyActive) {
+        clearInterval(onlineState.fxTimer);
+        onlineState.fxTimer = null;
+      }
+    }, 250);
+  }
+
+  function addOnlineEnergy(delta) {
+    var prev = onlineState.myEnergy;
+    onlineState.myEnergy = Math.max(0, Math.min(100, prev + delta));
+    if (prev < 100 && onlineState.myEnergy >= 100) {
+      if (SFX.playSkill) SFX.playSkill('ready');
+      flashOnlineAlert(LOC.onlineSkillEnergyReadyAlert, true, 2600);
+    }
+  }
+
+  function castOnlineBlackout() {
+    if (btnOlSkillAttack && typeof btnOlSkillAttack.blur === 'function') btnOlSkillAttack.blur();
+    if (!onlineState.active || state.runType !== 'online_race') return;
+    if (onlineState.myEnergy < 100) {
+      nudgeSkillBtn(btnOlSkillAttack);
+      SFX.playKey(0.15, false);
+      flashOnlineAlert(LOC.onlineSkillNeedAtkFmt(100 - onlineState.myEnergy), false, 2200);
+      return;
+    }
+    var durMs = 2200;
+    var now = Date.now();
+    onlineState.myEnergy = 0;
+    onlineState.attacksSent += 1;
+    onlineState.oppBlackoutUntil = now + durMs;
+    if (onlineState.isBot) {
+      onlineState.botDelayUntil = Math.max(onlineState.botDelayUntil || 0, now + 1800);
+      onlineState.botStunnedWords = Math.min(2, (onlineState.botStunnedWords || 0) + 1);
+    } else {
+      var a = getArena();
+      if (a) a.sendAction({ kind: 'attack', attack: 'blackout', durationMs: durMs, energy: onlineState.myEnergy, combo: state.combo });
+    }
+    if (SFX.playSkill) SFX.playSkill('attack');
+    else SFX.playReveal('good');
+    B.haptic('heavy');
+    flashOnlineAlert(LOC.onlineAttackSent, true, 2400);
+    ensureOnlineFxTimer();
+    renderOnlineHud();
+  }
+
+  function castOnlineShield() {
+    if (btnOlSkillShield && typeof btnOlSkillShield.blur === 'function') btnOlSkillShield.blur();
+    if (!onlineState.active || state.runType !== 'online_race') return;
+    var now = Date.now();
+    var isBlackedOut = onlineState.myBlackoutUntil > now;
+    if (!isBlackedOut && onlineState.myShieldUntil > now) {
+      flashOnlineAlert(LOC.onlineSkillAlreadyShielded, true, 1800);
+      return;
+    }
+    if (onlineState.myEnergy < 50) {
+      nudgeSkillBtn(btnOlSkillShield);
+      SFX.playKey(0.15, false);
+      flashOnlineAlert(LOC.onlineSkillNeedShdFmt(50 - onlineState.myEnergy), false, 2200);
+      return;
+    }
+    onlineState.myEnergy = Math.max(0, onlineState.myEnergy - 50);
+    onlineState.shieldsUsed += 1;
+    var a = getArena();
+    if (isBlackedOut) {
+      onlineState.myBlackoutUntil = 0;
+      if (onlineState.blackoutTimer) { clearTimeout(onlineState.blackoutTimer); onlineState.blackoutTimer = null; }
+      if (keyboardTray) {
+        keyboardTray.classList.remove('is-blackout');
+        keyboardTray.classList.add('is-shielded');
+      }
+      if (uiBlackoutTag) uiBlackoutTag.classList.add('is-hidden');
+      onlineState.myShieldUntil = now + 2500;
+      if (!onlineState.isBot && a) {
+        a.sendAction({ kind: 'skill_event', event: 'cleansed', energy: onlineState.myEnergy, shieldMs: 2500 });
+      }
+      flashOnlineAlert(LOC.onlineShieldCleansed, true, 2400);
+    } else {
+      onlineState.myShieldUntil = now + 8000;
+      if (keyboardTray) keyboardTray.classList.add('is-shielded');
+      if (!onlineState.isBot && a) {
+        a.sendAction({ kind: 'skill_event', event: 'shielded', energy: onlineState.myEnergy, shieldMs: 8000 });
+      }
+      flashOnlineAlert(LOC.onlineShieldRaised, true, 2400);
+    }
+    if (SFX.playSkill) SFX.playSkill('shield');
+    else SFX.playReveal('good');
+    B.haptic('medium');
+    ensureOnlineFxTimer();
+    renderOnlineHud();
   }
 
   function triggerBlackoutInterference(durationMs) {
     if (!keyboardTray) return;
+    var now = Date.now();
+    if (onlineState.myShieldUntil > now) {
+      onlineState.myShieldUntil = 0;
+      keyboardTray.classList.remove('is-shielded');
+      if (SFX.playSkill) SFX.playSkill('blocked');
+      else SFX.playReveal('good');
+      B.haptic('medium');
+      flashOnlineAlert(LOC.onlineShieldBlocked, true, 2400);
+      if (!onlineState.isBot) {
+        var a = getArena();
+        if (a) a.sendAction({ kind: 'skill_event', event: 'blocked', energy: onlineState.myEnergy });
+      }
+      renderOnlineHud();
+      return;
+    }
+    var dur = durationMs || 2200;
     onlineState.attacksRecv += 1;
+    onlineState.myBlackoutUntil = now + dur;
     keyboardTray.classList.add('is-blackout');
+    var hitMsg = onlineState.myEnergy >= 50 ? LOC.onlineAttackRecvCleanse : LOC.onlineAttackRecv;
     if (uiBlackoutTag) {
-      uiBlackoutTag.textContent = LOC.onlineAttackRecv;
+      uiBlackoutTag.textContent = hitMsg;
       uiBlackoutTag.classList.remove('is-hidden');
     }
+    flashOnlineAlert(hitMsg, false, dur);
     SFX.playReveal('bad');
     B.haptic('heavy');
     if (onlineState.blackoutTimer) clearTimeout(onlineState.blackoutTimer);
     onlineState.blackoutTimer = setTimeout(function () {
+      onlineState.myBlackoutUntil = 0;
       keyboardTray.classList.remove('is-blackout');
       if (uiBlackoutTag) uiBlackoutTag.classList.add('is-hidden');
-    }, durationMs || 1800);
+      renderOnlineHud();
+    }, dur);
+    ensureOnlineFxTimer();
+    renderOnlineHud();
+  }
+
+  function setOnlineBadge(el, text, cls) {
+    if (!el) return;
+    if (!text) {
+      el.classList.add('is-hidden');
+      el.classList.remove('is-charge', 'is-full', 'is-blackout', 'is-shield');
+      return;
+    }
+    el.textContent = text;
+    el.classList.remove('is-hidden', 'is-charge', 'is-full', 'is-blackout', 'is-shield');
+    if (cls) el.classList.add(cls);
   }
 
   function renderOnlineHud() {
     if (!uiOnlineHud || state.runType !== 'online_race') return;
+    var now = Date.now();
     var tot = 10;
     var myDone = state.history.length;
     var myAcc = state.totalKeysTyped > 0 ? Math.round((state.totalHits / state.totalKeysTyped) * 100) : 0;
     var mySpd = (state.totalKeysActuallyTyped > 0 && state.totalKeyTimeMs > 0)
       ? Math.min(12, state.totalKeysActuallyTyped / (state.totalKeyTimeMs / 1000)) : 0;
+    var myBlackout = onlineState.myBlackoutUntil > now;
+    var myShield = onlineState.myShieldUntil > now;
+    var oppBlackout = onlineState.oppBlackoutUntil > now;
+    var oppShield = onlineState.oppShieldUntil > now;
+
     if (olHudMyLbl) olHudMyLbl.textContent = LOC.onlineYou + ' ' + myDone + '/' + tot + (state.combo >= 2 ? (' 🔥' + state.combo) : '');
     if (olHudMyFill) {
       olHudMyFill.style.width = Math.min(100, Math.round((myDone / tot) * 100)) + '%';
       olHudMyFill.classList.toggle('is-hot', state.combo >= 2);
     }
     if (olHudMyStat) olHudMyStat.textContent = myAcc + '% · ' + mySpd.toFixed(1) + (LOC.lang === 'en' ? 'k/s' : '键/s');
+    if (myBlackout) setOnlineBadge(olHudMyBadge, LOC.onlineBadgeBlackout, 'is-blackout');
+    else if (myShield) setOnlineBadge(olHudMyBadge, LOC.onlineBadgeShield, 'is-shield');
+    else if (onlineState.myEnergy >= 100) setOnlineBadge(olHudMyBadge, LOC.onlineBadgeFull, 'is-full');
+    else if (onlineState.myEnergy > 0) setOnlineBadge(olHudMyBadge, LOC.onlineBadgeChargeFmt(onlineState.myEnergy), 'is-charge');
+    else setOnlineBadge(olHudMyBadge, '', '');
 
     var oppName = onlineState.oppNick || LOC.onlineRival;
     if (olHudOppLbl) olHudOppLbl.textContent = oppName + ' ' + onlineState.oppDone + '/' + tot + (onlineState.oppCombo >= 2 ? (' 🔥' + onlineState.oppCombo) : '');
     if (olHudOppFill) {
       olHudOppFill.style.width = Math.min(100, Math.round((onlineState.oppDone / tot) * 100)) + '%';
-      olHudOppFill.classList.toggle('is-hot', onlineState.oppCombo >= 2);
+      olHudOppFill.classList.toggle('is-hot', !oppBlackout && onlineState.oppCombo >= 2);
     }
+    if (olRowOpp) olRowOpp.classList.toggle('is-opp-blackout', oppBlackout);
     if (olHudOppStat) olHudOppStat.textContent = Math.round(onlineState.oppAcc) + '% · ' + Number(onlineState.oppSpeed || 0).toFixed(1) + (LOC.lang === 'en' ? 'k/s' : '键/s');
+    if (oppBlackout) setOnlineBadge(olHudOppBadge, LOC.onlineBadgeBlackout, 'is-blackout');
+    else if (oppShield) setOnlineBadge(olHudOppBadge, LOC.onlineBadgeShield, 'is-shield');
+    else if (onlineState.oppEnergy >= 100) setOnlineBadge(olHudOppBadge, LOC.onlineBadgeFull, 'is-full');
+    else if (onlineState.oppEnergy > 0) setOnlineBadge(olHudOppBadge, LOC.onlineBadgeChargeFmt(onlineState.oppEnergy), 'is-charge');
+    else setOnlineBadge(olHudOppBadge, '', '');
+
+    // Update Active Skill Buttons (Crystal-Clear Charge & Ready Feedback)
+    var myEn = onlineState.myEnergy;
+    if (btnOlSkillAttack) {
+      var atkReady = myEn >= 100;
+      btnOlSkillAttack.classList.toggle('is-ready', atkReady);
+      if (olAtkFill) olAtkFill.style.width = Math.min(100, myEn) + '%';
+      if (olAtkTxt) olAtkTxt.textContent = atkReady ? LOC.onlineSkillAtkReady : LOC.onlineSkillAtkChargeFmt(myEn);
+    }
+    if (btnOlSkillShield) {
+      var shdReady = myEn >= 50;
+      var shdUrgent = myBlackout && shdReady;
+      btnOlSkillShield.classList.toggle('is-urgent', shdUrgent);
+      btnOlSkillShield.classList.toggle('is-active', !myBlackout && myShield);
+      btnOlSkillShield.classList.toggle('is-ready', !shdUrgent && !myShield && shdReady);
+      if (olShdFill) olShdFill.style.width = Math.min(100, Math.round((myEn / 50) * 100)) + '%';
+      if (olShdTxt) {
+        if (shdUrgent) olShdTxt.textContent = LOC.onlineSkillShdCleanse;
+        else if (myShield && !myBlackout) {
+          var secLeft = Math.max(1, Math.ceil((onlineState.myShieldUntil - now) / 1000));
+          olShdTxt.textContent = LOC.onlineSkillShdActiveFmt(secLeft);
+        } else if (shdReady) olShdTxt.textContent = LOC.onlineSkillShdReady;
+        else olShdTxt.textContent = LOC.onlineSkillShdChargeFmt(myEn);
+      }
+    }
+    if (uiBlackoutTag && myBlackout) {
+      uiBlackoutTag.textContent = myEn >= 50 ? LOC.onlineAttackRecvCleanse : LOC.onlineAttackRecv;
+    }
+    syncOnlineSubSlot();
   }
 
   function buildOnlineSnap(isMe) {
@@ -2632,6 +2898,8 @@
     var spd = (state.totalKeysActuallyTyped > 0 && state.totalKeyTimeMs > 0)
       ? Math.min(12, Math.round((state.totalKeysActuallyTyped / (state.totalKeyTimeMs / 1000)) * 10) / 10) : 0;
     var finished = done >= 10;
+    var energyGain = tier === 'perfect' ? 100 : (tier === 'good' || wordAcc >= 68 ? 50 : 25);
+    addOnlineEnergy(energyGain);
     var a = getArena();
     if (!onlineState.isBot && a) {
       a.sendAction({
@@ -2644,16 +2912,11 @@
         total: state.totalKeysTyped,
         timeMs: state.totalKeyTimeMs,
         combo: state.combo,
+        energy: onlineState.myEnergy,
+        shieldMs: Math.max(0, onlineState.myShieldUntil - Date.now()),
         finished: finished,
         lastWord: state.history[state.history.length - 1] || null
       });
-    }
-    if (tier === 'perfect' || (state.combo >= 2 && wordAcc >= 92)) {
-      onlineState.attacksSent += 1;
-      flashOnlineAlert(LOC.onlineAttackSent, true, 2000);
-      if (!onlineState.isBot && a) {
-        a.sendAction({ kind: 'attack', attack: 'blackout', combo: state.combo });
-      }
     }
     renderOnlineHud();
   }
@@ -2675,12 +2938,12 @@
         total: state.totalKeysTyped,
         timeMs: state.totalKeyTimeMs,
         combo: state.combo,
+        energy: onlineState.myEnergy,
         finished: true,
         history: state.history.slice()
       });
     }
     if (onlineState.oppFinished || onlineState.isBot) {
-      // If bot is still finishing remaining words, quickly project bot final words deterministically
       while (onlineState.isBot && onlineState.oppDone < 10) {
         stepOnlineBotWord(true);
       }
@@ -2693,13 +2956,19 @@
 
   function stepOnlineBotWord(silent) {
     if (!onlineState.active || !onlineState.isBot || onlineState.oppDone >= 10) return;
+    var now = Date.now();
+    if (!silent && onlineState.botDelayUntil > now) return;
     var item = state.deck[onlineState.oppDone] || WORDS[0];
     var tgt = state.mode === '9' ? pinyinToT9(item.pinyin) : item.pinyin;
     var len = Math.max(4, tgt.length);
+    var stunned = !silent && onlineState.botStunnedWords > 0;
+    if (stunned) onlineState.botStunnedWords -= 1;
     var roll = Math.random();
-    var accPct = roll < 0.34 ? 100 : (roll < 0.78 ? Math.round(78 + Math.random() * 18) : Math.round(52 + Math.random() * 24));
+    var accPct = stunned
+      ? Math.round(46 + Math.random() * 24)
+      : (roll < 0.28 ? 100 : (roll < 0.78 ? Math.round(76 + Math.random() * 19) : Math.round(52 + Math.random() * 22)));
     var hits = Math.round((accPct / 100) * len);
-    var wordMs = Math.round((len / (2.7 + Math.random() * 1.9)) * 1000);
+    var wordMs = Math.round((len / (2.7 + Math.random() * 1.8)) * 1000) + (stunned ? 1400 : 0);
     onlineState.oppHits += hits;
     onlineState.oppTotal += len;
     onlineState.oppTimeMs += wordMs;
@@ -2717,11 +2986,17 @@
     onlineState.oppAcc = Math.round((onlineState.oppHits / Math.max(1, onlineState.oppTotal)) * 1000) / 10;
     onlineState.oppSpeed = Math.min(12, Math.round((onlineState.oppTotal / Math.max(0.5, onlineState.oppTimeMs / 1000)) * 10) / 10);
     onlineState.oppHistory.push({ word: item.word, typed: tgt, acc: accPct, hits: hits, total: len });
+
+    // Symmetric Bot Energy Charging (Same +100 / +50 / +25 Rule as Player!)
+    var botGain = hits === len ? 100 : (accPct >= 68 ? 50 : 25);
+    onlineState.oppEnergy = Math.min(100, (onlineState.oppEnergy || 0) + botGain);
+
     if (!silent) {
-      if (hits === len && (onlineState.oppCombo >= 2 || Math.random() < 0.45)) {
-        triggerBlackoutInterference(1800);
-      } else if (Math.random() < 0.22) {
-        var ems = ['fire', 'zap', 'boba', 'clap'];
+      if (onlineState.oppEnergy >= 100 && onlineState.oppDone >= 2 && !stunned && now >= onlineState.oppBlackoutUntil) {
+        onlineState.oppEnergy = 0;
+        triggerBlackoutInterference(2200);
+      } else if (Math.random() < 0.2) {
+        var ems = ['fire', 'boba', 'clap'];
         flashOppEmote(ems[Math.floor(Math.random() * ems.length)]);
       }
       renderOnlineHud();
@@ -2755,7 +3030,8 @@
     onlineState.oppCombo = 0; onlineState.oppScore = 0; onlineState.oppHits = 0;
     onlineState.oppTotal = 0; onlineState.oppTimeMs = 0; onlineState.oppFinished = false;
     onlineState.oppHistory = []; onlineState.myFinished = false;
-    onlineState.attacksSent = 0; onlineState.attacksRecv = 0;
+    onlineState.attacksSent = 0; onlineState.attacksRecv = 0; onlineState.shieldsUsed = 0;
+    onlineState.myEnergy = 0; onlineState.oppEnergy = 0;
     state.deck = pickSeededDeck(onlineState.seed, 10, 0);
     resetRunMetrics();
     renderQuickPackStrip();
@@ -2840,7 +3116,24 @@
         var p = msg && msg.payload;
         if (!p || !onlineState.active) return;
         if (p.kind === 'attack' && p.attack === 'blackout') {
-          triggerBlackoutInterference(1800);
+          onlineState.oppEnergy = typeof p.energy === 'number' ? Math.max(0, Math.min(100, p.energy)) : 0;
+          triggerBlackoutInterference(Number(p.durationMs) || 2200);
+          return;
+        }
+        if (p.kind === 'skill_event') {
+          if (typeof p.energy === 'number') onlineState.oppEnergy = Math.max(0, Math.min(100, p.energy));
+          if (p.event === 'blocked') {
+            onlineState.oppBlackoutUntil = 0;
+            onlineState.oppShieldUntil = 0;
+            flashOnlineAlert(LOC.onlineAttackBlockedByOpp, false, 2200);
+          } else if (p.event === 'cleansed') {
+            onlineState.oppBlackoutUntil = 0;
+            onlineState.oppShieldUntil = Date.now() + (Number(p.shieldMs) || 2500);
+          } else if (p.event === 'shielded') {
+            onlineState.oppShieldUntil = Date.now() + (Number(p.shieldMs) || 8000);
+          }
+          ensureOnlineFxTimer();
+          renderOnlineHud();
           return;
         }
         if (p.kind === 'progress') {
@@ -2852,6 +3145,11 @@
           onlineState.oppTotal = Number(p.total || 0);
           onlineState.oppTimeMs = Number(p.timeMs || 0);
           onlineState.oppCombo = Number(p.combo || 0);
+          if (typeof p.energy === 'number') onlineState.oppEnergy = Math.max(0, Math.min(100, p.energy));
+          if (typeof p.shieldMs === 'number') {
+            onlineState.oppShieldUntil = p.shieldMs > 0 ? (Date.now() + p.shieldMs) : 0;
+            if (p.shieldMs > 0) ensureOnlineFxTimer();
+          }
           if (Array.isArray(p.history)) onlineState.oppHistory = p.history;
           else if (p.lastWord) onlineState.oppHistory.push(p.lastWord);
           renderOnlineHud();
@@ -3422,10 +3720,10 @@
     drP1Acc.textContent = p1Acc.toFixed(1) + '%';
     drP2Acc.textContent = p2Acc.toFixed(1) + '%';
     drP1Meta.textContent = extraOpts.isOnline
-      ? (p1Wpm + ' WPM · ' + LOC.offsetRateLabel + p1Offset + '%')
+      ? (p1Wpm + ' WPM · ' + LOC.offsetRateLabel + p1Offset + '%' + (LOC.onlineReceiptAtkFmt ? (' · ' + LOC.onlineReceiptAtkFmt(p1Snap.attacks || 0)) : ''))
       : (p1Snap.score + (LOC.lang === 'en' ? ' pts · ' : '分 · ') + p1Spd + (LOC.lang === 'en' ? ' k/s' : '键/s'));
     drP2Meta.textContent = extraOpts.isOnline
-      ? (p2Wpm + ' WPM · ' + LOC.offsetRateLabel + p2Offset + '%')
+      ? (p2Wpm + ' WPM · ' + LOC.offsetRateLabel + p2Offset + '%' + (LOC.onlineReceiptAtkFmt ? (' · ' + LOC.onlineReceiptAtkFmt(p2Snap.attacks || 0)) : ''))
       : (p2Snap.score + (LOC.lang === 'en' ? ' pts · ' : '分 · ') + p2Spd + (LOC.lang === 'en' ? ' k/s' : '键/s'));
     drP1Worst.textContent = formatDuelWorstText(p1Worst, isT9Duel);
     drP2Worst.textContent = formatDuelWorstText(p2Worst, isT9Duel);
@@ -4229,16 +4527,19 @@
     if (olStatusText) olStatusText.textContent = LOC.onlineRoomJoining;
     a.joinRoom(ARENA_GAME_ID, onlineState.joinBuf, makeOnlineHandlers(onlineState.joinBuf));
   });
+  if (btnOlSkillAttack) bindFastTap(btnOlSkillAttack, castOnlineBlackout);
+  if (btnOlSkillShield) bindFastTap(btnOlSkillShield, castOnlineShield);
   if (uiOnlineEmotes) {
-    uiOnlineEmotes.addEventListener('click', function (ev) {
-      var btn = ev.target && ev.target.getAttribute ? ev.target : null;
+    bindFastTap(uiOnlineEmotes, function (ev) {
+      var btn = findClosestTargetEl(ev && ev.target, 'ol-em-btn');
       var emId = btn ? btn.getAttribute('data-emote') : '';
       if (!emId || !onlineState.active) return;
       SFX.playKey(0.7, false);
       var a = getArena();
       if (!onlineState.isBot && a) a.sendEmote(emId);
       var map = LOC.onlineEmotes || {};
-      flashOnlineAlert((LOC.onlineYou + '：' + (map[emId] || emId)), true, 1400);
+      var sep = LOC.lang === 'en' ? ': ' : '：';
+      flashOnlineAlert((LOC.onlineYou + sep + (map[emId] || emId)), true, 1600);
     });
   }
   bindFastTap(btnLeftAction, function () {
@@ -4329,12 +4630,31 @@
     B.triggerReward().then(function (res) { if (res && res.ok) btnRcReward.textContent = LOC.rewardDone; });
   });
 
-  // Hardware Keyboard Support with Split Key-Down / Key-Up Physics
+  function resolvePhysicalKey(ev) {
+    var k = ev && ev.key ? ev.key : '';
+    var c = ev && ev.code ? ev.code : '';
+    if (k === 'Escape' || c === 'Escape') return 'Escape';
+    if (k === 'Tab' || c === 'Tab') return 'Tab';
+    if (k === 'Backspace' || c === 'Backspace') return 'Backspace';
+    if (k === 'Enter' || c === 'Enter' || c === 'NumpadEnter') return 'Enter';
+    if (k === ' ' || c === 'Space') return ' ';
+    if (/^Key[A-Z]$/.test(c)) return c.charAt(3);
+    if (/^Digit[1-9]$/.test(c)) return c.charAt(5);
+    if (/^Numpad[1-9]$/.test(c)) return c.charAt(6);
+    if (k && k.length === 1) {
+      var up = k.toUpperCase();
+      if ((up >= 'A' && up <= 'Z') || (k >= '1' && k <= '9')) return up;
+    }
+    return '';
+  }
+
+  // Hardware Keyboard Support with Split Key-Down / Key-Up Physics & IME e.code Fallback
   global.addEventListener('keydown', function (ev) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
     if (duelSplit.active) return;
+    var k = resolvePhysicalKey(ev);
     if (isModalOpen()) {
-      if (ev.key === 'Escape') {
+      if (k === 'Escape') {
         modalLab.classList.add('is-hidden');
         modalRank.classList.add('is-hidden');
         modalDuelPick.classList.add('is-hidden');
@@ -4342,7 +4662,12 @@
       }
       return;
     }
-    var k = ev.key;
+    if (k === 'Tab' && state.runType === 'online_race' && onlineState.active) {
+      ev.preventDefault();
+      if (onlineState.myBlackoutUntil > Date.now() && onlineState.myEnergy >= 50) castOnlineShield();
+      else castOnlineBlackout();
+      return;
+    }
     if (state.revealed && state.runType !== 'sandbox') {
       if (k === 'Enter' || k === ' ') { ev.preventDefault(); nextWordOrReport(); }
       return;
@@ -4355,33 +4680,28 @@
       handleKeyPress('BKSP', 0.9, true, true, true);
       return;
     }
-    if (state.mode === '26' && k && k.length === 1) {
-      var up = k.toUpperCase();
-      if (up >= 'A' && up <= 'Z') {
-        ev.preventDefault();
-        var pos = QWERTY_POS[up];
-        var cn = pos ? pos.c / 9 : 0.5;
-        if (keyElMap[up]) keyElMap[up].classList.add('is-pressed');
-        keyDownTsMap[up] = Date.now();
-        if (SFX.playKeyDown) SFX.playKeyDown(cn, false, state.combo);
-        handleKeyPress(up, cn, false, true, true);
-      }
-    } else if (state.mode === '9' && k && k.length === 1) {
-      if (k >= '1' && k <= '9') {
-        ev.preventDefault();
-        var npos = NINE_POS[k];
-        var ncn = npos ? npos.c / 2 : 0.5;
-        if (keyElMap[k]) keyElMap[k].classList.add('is-pressed');
-        keyDownTsMap[k] = Date.now();
-        if (SFX.playKeyDown) SFX.playKeyDown(ncn, false, state.combo);
-        handleKeyPress(k, ncn, false, true, true);
-      }
+    if (state.mode === '26' && k && k.length === 1 && k >= 'A' && k <= 'Z') {
+      ev.preventDefault();
+      var pos = QWERTY_POS[k];
+      var cn = pos ? pos.c / 9 : 0.5;
+      if (keyElMap[k]) keyElMap[k].classList.add('is-pressed');
+      keyDownTsMap[k] = Date.now();
+      if (SFX.playKeyDown) SFX.playKeyDown(cn, false, state.combo);
+      handleKeyPress(k, cn, false, true, true);
+    } else if (state.mode === '9' && k && k.length === 1 && k >= '1' && k <= '9') {
+      ev.preventDefault();
+      var npos = NINE_POS[k];
+      var ncn = npos ? npos.c / 2 : 0.5;
+      if (keyElMap[k]) keyElMap[k].classList.add('is-pressed');
+      keyDownTsMap[k] = Date.now();
+      if (SFX.playKeyDown) SFX.playKeyDown(ncn, false, state.combo);
+      handleKeyPress(k, ncn, false, true, true);
     }
   });
 
   global.addEventListener('keyup', function (ev) {
     if (duelSplit.active) return;
-    var k = ev.key;
+    var k = resolvePhysicalKey(ev);
     var keyId = k === 'Backspace' ? 'BKSP' : (k && k.length === 1 ? k.toUpperCase() : '');
     if (keyId && keyElMap[keyId] && keyElMap[keyId].classList.contains('is-pressed')) {
       keyElMap[keyId].classList.remove('is-pressed');

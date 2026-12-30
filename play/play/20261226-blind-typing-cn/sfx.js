@@ -342,6 +342,32 @@
     }
   }
 
+  function playSkill(kind) {
+    var ac = ensureActiveCtx();
+    if (!ac || activeVoices >= MAX_VOICES - 2) return;
+    var now = ac.currentTime;
+    var seq = kind === 'attack' ? [880, 620, 1240]
+      : (kind === 'shield' ? [523, 784, 1046]
+      : (kind === 'blocked' ? [660, 990]
+      : [587, 880]));
+    var type = kind === 'attack' ? 'sawtooth' : 'triangle';
+    var peak = kind === 'attack' ? 0.085 : 0.11;
+    for (var i = 0; i < seq.length; i++) {
+      if (activeVoices >= MAX_VOICES) break;
+      var t = now + i * 0.052;
+      var o = ac.createOscillator();
+      var g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(seq[i], t);
+      g.gain.setValueAtTime(0.0008, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.18);
+      o.connect(g);
+      g.connect(masterGain);
+      safeStart(o, t, t + 0.20, [o, g]);
+    }
+  }
+
   function setMuted(flag) {
     muted = !!flag;
     if (muteSuspendTimer) {
@@ -413,6 +439,7 @@
     playKeyUp: playKeyUp,
     previewSwitch: previewSwitch,
     playReveal: playReveal,
+    playSkill: playSkill,
     setProfile: function (idx) {
       currentIdx = Math.max(0, Math.min(SWITCH_PROFILES.length - 1, idx));
     },

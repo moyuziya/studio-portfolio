@@ -52,22 +52,36 @@
         <span class="boss-text" id="ui-boss-text"></span>
       </div>
       <div class="online-hud is-hidden" id="ui-online-hud">
-        <div class="online-track-row">
+        <div class="online-track-row" id="ol-row-me">
           <span class="online-tag is-me" id="ol-hud-my-lbl">You 0/10</span>
           <div class="online-bar"><div class="online-fill is-me" id="ol-hud-my-fill"></div></div>
+          <span class="online-pill is-hidden" id="ol-hud-my-badge"></span>
           <span class="online-stat" id="ol-hud-my-stat">0%</span>
         </div>
-        <div class="online-track-row">
+        <div class="online-track-row" id="ol-row-opp">
           <span class="online-tag is-opp" id="ol-hud-opp-lbl">Rival 0/10</span>
           <div class="online-bar"><div class="online-fill is-opp" id="ol-hud-opp-fill"></div></div>
+          <span class="online-pill is-hidden" id="ol-hud-opp-badge"></span>
           <span class="online-stat" id="ol-hud-opp-stat">0%</span>
         </div>
+        <div class="online-skill-row" id="ui-online-skills">
+          <button class="ol-skill-btn is-attack" id="btn-ol-skill-attack" type="button" title="Finish words to charge energy. At 100%, tap (or press Tab) to darken rival keycaps for 2.2s.">
+            <span class="ol-skill-fill" id="ol-atk-fill"></span>
+            <span class="ol-skill-txt" id="ol-atk-txt">⚡ Blackout 0%</span>
+          </button>
+          <button class="ol-skill-btn is-shield" id="btn-ol-skill-shield" type="button" title="At 50% energy, tap to raise an 8s shield or instantly cleanse rival blackout.">
+            <span class="ol-skill-fill is-cyan" id="ol-shd-fill"></span>
+            <span class="ol-skill-txt" id="ol-shd-txt">🛡 Shield 0/50%</span>
+          </button>
+        </div>
         <div class="online-sub-row">
-          <span class="online-alert is-hidden" id="ui-online-alert"></span>
-          <span class="online-emote-pop is-hidden" id="ol-hud-opp-emote"></span>
+          <div class="online-feed-slot">
+            <span class="online-rule-hint" id="ui-online-rule">Type to charge · 100%⚡ · 50%🛡</span>
+            <span class="online-alert is-hidden" id="ui-online-alert"></span>
+            <span class="online-emote-pop is-hidden" id="ol-hud-opp-emote"></span>
+          </div>
           <div class="online-emotes" id="ui-online-emotes">
             <button class="ol-em-btn" type="button" data-emote="fire">🔥Fire</button>
-            <button class="ol-em-btn" type="button" data-emote="zap">⚡Zap</button>
             <button class="ol-em-btn" type="button" data-emote="boba">🧋Boba</button>
             <button class="ol-em-btn" type="button" data-emote="clap">👏GG</button>
           </div>
@@ -321,7 +335,7 @@
       <div class="modal-head">
         <div class="lab-head-info">
           <div class="modal-title" id="ol-modal-title">Online 1v1 Live Blind Race</div>
-          <div class="modal-sub" id="ol-modal-sub">Same 10-word seed · Perfect streaks trigger Rival Keycap Blackout!</div>
+          <div class="modal-sub" id="ol-modal-sub">Same 10-word race · Words charge skills: 100% ⚡Blackout · 50% 🛡Shield/Cleanse</div>
         </div>
         <button class="pill-btn" id="btn-ol-close" type="button">Close</button>
       </div>
