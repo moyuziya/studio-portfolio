@@ -2460,7 +2460,7 @@ body:not(.feed-rail-safe) #modal-start {
     height: 44px;
   }
   body:not(.feed-rail-safe) .boss-bar {
-    top: calc(52px + var(--notch-top, 0px));
+    top: calc(70px + var(--notch-top, 0px));
     left: calc(120px + var(--notch-left, 0px));
     right: calc(120px + var(--notch-right, 0px));
     padding: 3px 8px;

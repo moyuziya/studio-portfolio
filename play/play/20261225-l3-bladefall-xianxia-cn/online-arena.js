@@ -117,11 +117,33 @@
     var base = String(fallbackNick || (isEnglish() ? 'Player' : '江湖玩家')).trim().slice(0, 14);
     var toy = (typeof global.toy !== 'undefined' && global.toy) ? global.toy : null;
     if (toy && typeof toy.getIdentityToken === 'function') {
-      return Promise.resolve(toy.getIdentityToken()).then(function (res) {
-        if (res && (res.nickname || res.uname)) return String(res.nickname || res.uname).slice(0, 14);
-        return base;
-      }, function () {
-        return base;
+      return new Promise(function (resolve) {
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          resolve(base);
+        }, 700);
+        try {
+          Promise.resolve(toy.getIdentityToken()).then(function (res) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            if (res && (res.nickname || res.uname)) resolve(String(res.nickname || res.uname).slice(0, 14));
+            else resolve(base);
+          }, function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve(base);
+          });
+        } catch (e) {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(base);
+          }
+        }
       });
     }
     return Promise.resolve(base);
@@ -341,22 +363,31 @@
         '&nick=' + encodeURIComponent(nick) +
         '&elo=' + encodeURIComponent(String(elo));
 
+      var settled = false;
+      function settleQuiet(reason, extra) {
+        if (settled || myEpoch !== connectEpoch) return;
+        settled = true;
+        cleanupLobby();
+        var payload = { reason: reason };
+        if (extra && typeof extra.waitedMs === 'number') payload.waitedMs = extra.waitedMs;
+        emit('onQuietQueue', payload);
+      }
+
       try {
         lobbyWs = new global.WebSocket(wsUrl);
       } catch (e) {
-        emit('onQuietQueue', { reason: 'connect_fail' });
+        settleQuiet('connect_fail');
         return;
       }
 
       fallbackTimer = setTimeout(function () {
-        if (myEpoch !== connectEpoch) return;
-        if (lobbyWs && lobbyWs.readyState <= 1) {
-          emit('onQuietQueue', { reason: 'timeout', waitedMs: fallbackMs });
+        if (!settled && myEpoch === connectEpoch) {
+          settleQuiet('timeout', { waitedMs: fallbackMs });
         }
       }, fallbackMs);
 
       lobbyWs.onmessage = function (ev) {
-        if (myEpoch !== connectEpoch) return;
+        if (settled || myEpoch !== connectEpoch) return;
         if (ev.data === 'pong') return;
         var msg = null;
         try { msg = JSON.parse(ev.data); } catch (e) { return; }
@@ -366,6 +397,7 @@
         } else if (msg.type === 'matched' && msg.roomCode) {
           var matchedCode = cleanCode(msg.roomCode);
           if (!matchedCode) return;
+          settled = true;
           cleanupLobby();
           emit('onMatched', msg);
           var delay = msg.create ? 0 : 120;
@@ -377,9 +409,11 @@
       };
 
       lobbyWs.onerror = function () {
-        if (myEpoch !== connectEpoch) return;
-        cleanupLobby();
-        emit('onQuietQueue', { reason: 'error' });
+        settleQuiet('error');
+      };
+
+      lobbyWs.onclose = function () {
+        settleQuiet('closed');
       };
     });
   }
@@ -1086,6 +1120,7 @@
       '.yumo-lb-ico{font-size:16px;line-height:1;}' +
       '.yumo-lb-txt{font-size:10px;font-weight:900;color:#fde68a;line-height:1.1;}' +
       '.yumo-lb-fab-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #0b0d12;}' +
+      'body.in-online-race #yumo-online-lobby-launcher{opacity:0 !important;pointer-events:none !important;}' +
       /* Dark-Gold Glassmorphic Live Lobby Drawer (Chrome 61+ / iOS 12+: no inset, no flex gap, solid backdrop fallback, safe-area padding) */
       '.yumo-ld-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:96;display:none;align-items:flex-end;justify-content:center;background:#05070c;background:rgba(5,7,12,0.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:12px 8px;padding-top:calc(12px + var(--notch-top, env(safe-area-inset-top, 0px)));padding-right:calc(8px + var(--notch-right, env(safe-area-inset-right, 0px)));padding-bottom:calc(12px + var(--notch-bottom, env(safe-area-inset-bottom, 0px)));padding-left:calc(8px + var(--notch-left, env(safe-area-inset-left, 0px)));box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;}' +
       '@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){.yumo-ld-mask{background:rgba(5,7,12,0.72);}}' +
