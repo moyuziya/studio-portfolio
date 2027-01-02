@@ -312,8 +312,8 @@
     var pTiers = loc.PERF_TIERS || {};
     var tierObj = pTiers[perf.tierKey] || { title: verdict.title || rankKey };
     var cInfo = opts.compareInfo || {};
-    var beatTxt = String(cmp.beatHeadline || (isEn ? 'Outscored {pct}% of Benchmarks' : '战力击败 {pct}% 夜摊挑战线')).replace('{pct}', Number(perf.beatPct || 0).toFixed(1));
-    var topTxt = String(cmp.topBadge || (isEn ? 'TOP {top}%' : '夜摊前 {top}%')).replace('{top}', Number(perf.topPct || 100).toFixed(1));
+    var beatTxt = String(cmp.beatHeadline || 'Outscored {pct}% of Benchmarks').replace('{pct}', Number(perf.beatPct || 0).toFixed(1));
+    var topTxt = String(cmp.topBadge || 'TOP {top}%').replace('{top}', Number(perf.topPct || 100).toFixed(1));
 
     var bnY = 636;
     var bnH = 142;
@@ -343,9 +343,9 @@
     ctx.fill();
 
     var ticks = [
-      { pct: 0.50, lbl: cmp.rulerAvg || (isEn ? 'Avg 50%' : '均值50%'), align: 'center' },
-      { pct: 0.84, lbl: cmp.ruler3Star || (isEn ? '3★ 86%' : '3★86%'), align: 'center' },
-      { pct: 0.99, lbl: cmp.rulerTop || (isEn ? 'Top 1%' : '前1%'), align: 'right' }
+      { pct: 0.50, lbl: cmp.rulerAvg || 'Avg 50%', align: 'center' },
+      { pct: 0.84, lbl: cmp.ruler3Star || '3★ 86%', align: 'center' },
+      { pct: 0.99, lbl: cmp.rulerTop || 'Top 1%', align: 'right' }
     ];
     var ti;
     ctx.fillStyle = 'rgba(255,244,218,0.82)';
@@ -372,10 +372,10 @@
     ctx.font = '700 18px ' + fontFam;
     var livePart = '';
     if (opts.liveRank && opts.liveRank.rank > 0) {
-      livePart = ' · ' + String(cmp.liveRankBadge || (isEn ? 'Live Rank #{rank}' : '真实榜第 {rank} 名')).replace('{rank}', opts.liveRank.rank);
+      livePart = ' · ' + String(cmp.liveRankBadge || 'Live Rank #{rank}').replace('{rank}', opts.liveRank.rank);
     }
     var pbPart = (cInfo.isNewBest && cInfo.pbDelta > 0)
-      ? (' · ' + String(cmp.pbNew || (isEn ? 'NEW PB +{diff}' : '破个人新高 +{diff}分')).replace('{diff}', cInfo.pbDelta))
+      ? (' · ' + String(cmp.pbNew || 'NEW PB +{diff}').replace('{diff}', cInfo.pbDelta))
       : '';
     ctx.fillText(String(tierObj.title || '') + pbPart + livePart, W * 0.5, bnY + 120, imgW - 44);
 
@@ -387,18 +387,25 @@
     var chopN = Math.round(summary.chops || 0);
     var sliceN = Math.round(summary.feverPieces || 0);
     var dishN = perf.dishCount || 0;
-    var chopVal = isEn ? (chopN + (chopN === 1 ? ' chop' : ' chops')) : (chopN + '刀');
+    var chopVal = isEn
+      ? (chopN + (chopN === 1 ? ' chop' : ' chops'))
+      : String(pText.chopUnit || '{n}').replace('{n}', chopN);
     if (perf.cps > 0) {
-      chopVal = isEn ? (chopN + ' · ' + Number(perf.cps).toFixed(1) + '/s') : (chopN + '刀 · ' + Number(perf.cps).toFixed(1) + '/秒');
+      chopVal = String(pText.chopSpeedUnit || '{n} · {cps}/s')
+        .replace('{n}', chopN)
+        .replace('{cps}', Number(perf.cps).toFixed(1));
     }
-    var sliceVal = sliceN + (dishN > 0 ? (' (' + dishN + (isEn ? (dishN === 1 ? ' plate)' : ' plates)') : '盘)') + ')') : '');
+    var plateTag = dishN > 0
+      ? (' (' + (isEn ? (dishN + (dishN === 1 ? ' plate' : ' plates')) : String(pText.plateUnit || '{n}').replace('{n}', dishN)) + ')')
+      : '';
+    var sliceVal = sliceN + plateTag;
     var thirdVal = isTamed
       ? (String(opts.tamedTotal || 0) + ' / 12')
-      : (Number(perf.vsAvgRatio || 1).toFixed(1) + (isEn ? 'x bench' : '倍均值'));
+      : String(pText.ratioUnit || '{r}x bench').replace('{r}', Number(perf.vsAvgRatio || 1).toFixed(1));
     var metrics = [
-      { label: pText.chopLabel || (isEn ? 'CHOPS / SPEED' : '落刀 / 手速'), val: chopVal },
-      { label: pText.sliceLabel || (isEn ? 'SLICES' : '狂切鱼块'), val: sliceVal },
-      { label: isTamed ? (pText.tameLabel || (isEn ? 'TAMED' : '收服灵鱼')) : (isEn ? 'VS BENCH' : '挑战对比'), val: thirdVal }
+      { label: pText.chopLabel || 'CHOPS / SPEED', val: chopVal },
+      { label: pText.sliceLabel || 'SLICES', val: sliceVal },
+      { label: isTamed ? (pText.tameLabel || 'TAMED') : (pText.benchLabel || 'VS BENCH'), val: thirdVal }
     ];
     var mi;
     for (mi = 0; mi < 3; mi++) {
@@ -448,9 +455,12 @@
     /* Footer: Debate Trigger + Studio Brand & Compliant Zero-Link Search CTA (NO saveHint inside JPEG!) */
     var debateLine = isEn
       ? ('Cleared in ' + chopN + (chopN === 1 ? ' chop' : ' chops') + ', ' + sliceN + (sliceN === 1 ? ' slice' : ' slices') + ' · Can you beat Top ' + Number(perf.topPct || 100).toFixed(1) + '%?')
-      : ('用了 ' + chopN + ' 刀砍出 ' + sliceN + ' 块 · 不服来战，你排第几？');
-    var brandTag = pText.brandTag || (isEn ? 'Moyu AI Studio' : '墨羽AI工作室');
-    var searchCta = pText.searchCta || (isEn ? 'Play Cleaver vs. Demon Fish' : 'B站/小红书/抖音搜「这鱼成精了」开玩');
+      : String(pText.debateLine || 'Cleared in {chops} chops, {slices} slices')
+          .replace('{chops}', chopN)
+          .replace('{slices}', sliceN)
+          .replace('{top}', Number(perf.topPct || 100).toFixed(1));
+    var brandTag = pText.brandTag || 'Moyu AI Studio';
+    var searchCta = pText.searchCta || 'Play Cleaver vs. Demon Fish';
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f2bc52';

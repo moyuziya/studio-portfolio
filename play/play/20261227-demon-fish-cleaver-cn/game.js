@@ -413,7 +413,7 @@
     }
     if (maybeRefundBambooHeart(profile)) {
       changed = true;
-      showToast(IS_EN ? 'Bamboo Heart is now a Free Story Gift (+450c refunded!)' : '竹节素心刀现为剧情赠礼，已退还 450 铜钱！', 'gold', 2800);
+      showToast((LOC.FORGE && LOC.FORGE.refundToast) || 'Bamboo Heart is now a Free Story Gift (+450c refunded!)', 'gold', 2800);
     }
     if (changed) saveProfile();
   }
@@ -668,7 +668,7 @@
   function applyMuteUi() {
     if (AUD && typeof AUD.setMuted === 'function') AUD.setMuted(!!profile.muted);
     if (els.btnMute) {
-      var lbl = profile.muted ? ((LOC.HUD && LOC.HUD.soundOff) || (IS_EN ? 'Muted' : '已静音')) : ((LOC.HUD && LOC.HUD.soundOn) || (IS_EN ? 'Sound On' : '音效开启'));
+      var lbl = profile.muted ? ((LOC.HUD && LOC.HUD.soundOff) || 'Muted') : ((LOC.HUD && LOC.HUD.soundOn) || 'Sound On');
       els.btnMute.innerHTML = profile.muted ? ICONS.soundOff(20) : ICONS.soundOn(20);
       els.btnMute.setAttribute('title', lbl);
       els.btnMute.setAttribute('aria-label', lbl);
@@ -933,7 +933,7 @@
     } else if (currentMode === 'versus') {
       rightHtml += '<div class="hotkey-grid">WASD · F ' + escHtml(btns.dash || 'Dash') + '<br>G ' + escHtml(btns.splash || 'Splash') + ' · E ' + escHtml(btns.taunt || 'Dance') + '</div>';
     } else {
-      rightHtml += '<div class="hotkey-grid">' + escHtml(IS_EN ? 'RMB/SPC Smash · Q Sleep' : '右键/空格 拍蒜 · Q 装睡') + '<br>' + escHtml(IS_EN ? 'R Retry · 1-8 Knives' : 'R 重来 · 1-8 切名刀') + '</div>';
+      rightHtml += '<div class="hotkey-grid">' + escHtml((LOC.UI && LOC.UI.hotkeyRow1) || 'RMB/SPC Smash · Q Sleep') + '<br>' + escHtml((LOC.UI && LOC.UI.hotkeyRow2) || 'R Retry · 1-8 Knives') + '</div>';
     }
     els.sideRight.innerHTML = rightHtml;
   }
@@ -1055,6 +1055,7 @@
 
     if (!isPlay) {
       els.feverBar.classList.add('hidden');
+      hideResultSheet();
       els.fishBubble.classList.add('hidden');
       els.sleepBubble.classList.add('hidden');
       els.danceBubble.classList.add('hidden');
@@ -1135,7 +1136,7 @@
       if (ok === false) {
         var fNow = game.getRenderState && game.getRenderState().fish;
         if (fNow && fNow.state === 'taunt_dance') {
-          showToast(IS_EN ? "Can't sleep while fish is dancing - hit freeze pose or chili!" : '魔鱼正尬舞呢，装睡不管用！趁定格或切辣椒断拍', 'warn', 2400);
+          showToast((LOC.UI && LOC.UI.noSleepDance) || "Can't sleep while fish is dancing - hit freeze pose or chili!", 'warn', 2400);
         }
       }
     }
@@ -1170,7 +1171,7 @@
       if (!pointerDown || uiMode !== 'play') { cancelHoldSmash(); return; }
       cancelHoldSmash();
       doSmash(holdStartBoard.x, holdStartBoard.y);
-      showToast(IS_EN ? 'Garlic Smash!' : '拍蒜震波！', 'gold', 900);
+      showToast((LOC.UI && LOC.UI.garlicSmash) || 'Garlic Smash!', 'gold', 900);
     }, 280);
   }
 
@@ -1461,7 +1462,7 @@
       roundNote = ' · ' + fmt((LOC.VERSUS && LOC.VERSUS.roundLabel) || '{r}/2', { r: rs.versusRound || 1 }) + ' (' + (rs.versusRoundScores.p1 || 0) + ':' + (rs.versusRoundScores.p2 || 0) + ')';
     }
 
-    var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Checking your haul...' : '正在点算本局战果…');
+    var waitCueTxt = (hud && hud.resultWaitCue) || 'Checking your haul...';
 
     var starRuleTxt = '';
     var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { twoStarScore: 1400, threeStarScore: 2600 });
@@ -1485,7 +1486,7 @@
     var liveRankObj = (currentMode !== 'sandbox' && currentMode !== 'versus') ? (myLiveRankInfo[lbBoard] || null) : null;
     var liveRankHtml = '';
     if (liveRankObj && liveRankObj.rank > 0) {
-      liveRankHtml = '<span class="rs-live-rank-pill">' + escHtml(fmt(cmp.liveRankBadge || (IS_EN ? 'Live Rank #{rank}' : '真实榜第 {rank} 名'), { rank: liveRankObj.rank })) + '</span>';
+      liveRankHtml = '<span class="rs-live-rank-pill">' + escHtml(fmt(cmp.liveRankBadge || 'Live Rank #{rank}', { rank: liveRankObj.rank })) + '</span>';
     } else if (topChampionInfo && topChampionInfo.ok && currentMode === 'daily') {
       liveRankHtml = '<span class="rs-live-rank-pill">#1 ' + escHtml(topChampionInfo.nickname || '') + ' ' + Math.round(topChampionInfo.score || 0) + '</span>';
     }
@@ -1499,7 +1500,7 @@
       var pbChipTxt = '';
       var pbHot = false;
       if (currentMode === 'sandbox') {
-        pbChipTxt = IS_EN ? 'Sandbox Practice' : '实验台自由演练';
+        pbChipTxt = (LOC.UI && LOC.UI.sandboxPractice) || 'Sandbox Practice';
       } else if (cInfo.isNewBest && cInfo.pbDelta > 0) {
         pbChipTxt = fmt(cmp.pbNew || 'NEW PB +{diff}', { diff: cInfo.pbDelta });
         pbHot = true;
@@ -1540,8 +1541,8 @@
       rankBannerHtml =
         '<div class="rs-rank-banner' + (isTamed ? ' tamed' : '') + '">' +
           '<div class="rs-beat-row">' +
-            '<span class="rs-beat-big">' + escHtml(fmt(cmp.beatHeadline || (IS_EN ? 'Outscored {pct}% of Benchmarks' : '战力击败 {pct}% 夜摊挑战线'), { pct: beatStr })) + '</span>' +
-            '<span class="rs-top-pill">' + escHtml(fmt(cmp.topBadge || (IS_EN ? 'TOP {top}%' : '夜摊前 {top}%'), { top: topStr })) + '</span>' +
+            '<span class="rs-beat-big">' + escHtml(fmt(cmp.beatHeadline || 'Outscored {pct}% of Benchmarks', { pct: beatStr })) + '</span>' +
+            '<span class="rs-top-pill">' + escHtml(fmt(cmp.topBadge || 'TOP {top}%', { top: topStr })) + '</span>' +
             liveRankHtml +
           '</div>' +
           '<div class="rs-tier-line">' + escHtml(tierObj.title + ' · ' + (isTamed ? fmt(cmp.tamedRare || 'Only {top}% tamed', { top: topStr }) : tierObj.tag)) + '</div>' +
@@ -1655,7 +1656,7 @@
     var hasMultiHp = !!(rs.fish && (rs.fish.bossMaxHp || 1) > 1 && rs.phase === 'playing');
     if (hasMultiHp) {
       if (currentMode === 'story') {
-        stageLabel = (IS_EN ? ('S' + ((rs.stageIndex || 0) + 1)) : ('第' + ((rs.stageIndex || 0) + 1) + '关')) + '·' + (fishLoc.name || '');
+        stageLabel = fmt((LOC.UI && LOC.UI.stageShort) || 'S{n}', { n: (rs.stageIndex || 0) + 1 }) + '·' + (fishLoc.name || '');
       }
       var curHp = Math.max(0, rs.fish.bossHp || 0);
       var maxHp = rs.fish.bossMaxHp || 1;
@@ -1675,7 +1676,7 @@
       var shortStar = (currentMode === 'story' || currentMode === 'daily')
         ? ('/' + (curScore >= req3 ? '★★★' : ('★' + req3)))
         : '';
-      els.hudStatPill.textContent = curScore + shortStar + ' · ' + (IS_EN ? 'C' : '钱') + profile.coins + ' · ' + (IS_EN ? 'G' : '糙') + (rs.gougeCount || 0);
+      els.hudStatPill.textContent = curScore + shortStar + ' · ' + ((LOC.UI && LOC.UI.coinShort) || 'C') + profile.coins + ' · ' + ((LOC.UI && LOC.UI.gougeShort) || 'G') + (rs.gougeCount || 0);
     } else {
       els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + curScore + starTag + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
     }
@@ -1926,7 +1927,7 @@
       } else if (isOwned) {
         actHtml = '<button class="btn small primary" type="button" data-equip="' + tab + ':' + item.id + '">' + escHtml(btns.equip || 'Equip') + '</button>';
       } else if (tab === 'knives' && item.id === 'bamboo_heart') {
-        actHtml = '<span class="forge-gift-tag">' + escHtml(fLoc.freeGiftTag || (IS_EN ? 'Free Story Gift (Tame 1 fish)' : '剧情赠礼 (收服1条鱼)')) + '</span>';
+        actHtml = '<span class="forge-gift-tag">' + escHtml(fLoc.freeGiftTag || 'Free Story Gift (Tame 1 fish)') + '</span>';
       } else {
         var authDef = findLocById(tab === 'knives' ? SIM.KNIFE_DEFS : SIM.BOARD_DEFS, item.id);
         var authCost = (authDef && isFinNum(authDef.cost)) ? authDef.cost : item.cost;
@@ -1934,10 +1935,10 @@
       }
       if (tab === 'knives' && isOwned) {
         if (mLv < MASTERY_MAX_LV) {
-          var mLbl = fmt(fLoc.masteryBtn || (IS_EN ? 'Lv.{lv} ({cost})' : '精炼Lv.{lv} ({cost})'), { lv: mLv + 1, cost: MASTERY_COST });
+          var mLbl = fmt(fLoc.masteryBtn || 'Lv.{lv} ({cost})', { lv: mLv + 1, cost: MASTERY_COST });
           actHtml += '<div class="forge-sub-act"><button class="btn ghost forge-mastery-btn" type="button" data-mastery="' + escHtml(item.id) + '">' + ICONS.spark(12) + escHtml(mLbl) + '</button></div>';
         } else {
-          actHtml += '<div class="forge-sub-act"><span class="card-tag">' + escHtml(fLoc.masteryMax || (IS_EN ? 'MAX Lv.3' : '满阶 Lv.3')) + '</span></div>';
+          actHtml += '<div class="forge-sub-act"><span class="card-tag">' + escHtml(fLoc.masteryMax || 'MAX Lv.3') + '</span></div>';
         }
       }
       html += '<div class="row-card' + (isEq ? ' on' : '') + '">' +
@@ -1988,7 +1989,7 @@
     var choices = rs.perkChoices || [];
     var rarMap = (LOC.HUD && LOC.HUD.RARITY_LABELS) || LOC.RARITY_LABELS || {};
     var archMap = (LOC.HUD && LOC.HUD.ARCHETYPE_LABELS) || LOC.ARCHETYPE_LABELS || {};
-    var waitTxt = (LOC.HUD && LOC.HUD.perkWaitCue) || (IS_EN ? 'Catch your breath before picking...' : '先停刀喘口气，马上挑秘籍…');
+    var waitTxt = (LOC.HUD && LOC.HUD.perkWaitCue) || 'Catch your breath before picking...';
     var html = '<p class="lead-p">' + escHtml(fmt((LOC.HUD && LOC.HUD.wave) || 'Wave {n}', { n: (rs.wave || 1) + 1 })) + '</p>' +
       '<div class="rs-wait-cue" id="perkWaitCue">' + escHtml(waitTxt) + '</div>' +
       '<div class="perk-choices-wrap perk-locked" id="perkChoicesWrap">';
@@ -2058,11 +2059,11 @@
     var waitBoxHtml = '';
     if (onlineRoom.code && !onlineRoom.connected) {
       var invLink = onlineRoom.inviteUrl || (arena && typeof arena.buildInviteUrl === 'function' ? arena.buildInviteUrl(onlineRoom.code) : '');
-      var invTxt = onlineRoom.inviteText || (invLink || ((IS_EN ? 'Join my Demon Fish room: #' : '来夜摊跟我 1v1 切鱼，房号：') + onlineRoom.code));
+      var invTxt = onlineRoom.inviteText || (invLink || (((LOC.UI && LOC.UI.inviteFallback) || 'Join my Demon Fish room: #') + onlineRoom.code));
       waitBoxHtml = '<div class="room-wait-box">' +
-        '<div class="card-tag">' + escHtml(IS_EN ? ('WAITING · ROOM #' + onlineRoom.code) : ('等待对手 · 房号 #' + onlineRoom.code)) + '</div>' +
+        '<div class="card-tag">' + escHtml(fmt((LOC.UI && LOC.UI.waitingRoom) || 'WAITING · ROOM #{code}', { code: onlineRoom.code })) + '</div>' +
         '<div class="room-invite-text">' + escHtml(invTxt) + '</div>' +
-        '<button class="btn primary small" type="button" data-vs="copyInvite">' + ICONS.spark(14) + escHtml(IS_EN ? 'Copy / Share Invite' : '一键复制/分享房间邀请') + '</button>' +
+        '<button class="btn primary small" type="button" data-vs="copyInvite">' + ICONS.spark(14) + escHtml((LOC.UI && LOC.UI.copyInviteBtn) || 'Copy / Share Invite') + '</button>' +
       '</div>';
     }
     var padHtml = '';
@@ -2074,7 +2075,7 @@
           '<button class="btn ghost" type="button" data-vs="create">' + escHtml(v.createRoom || 'Create Room') + '</button>' +
         '</div>' +
         '<button class="btn ghost small keypad-toggle-btn" type="button" data-vs="toggleKeypad">' +
-          escHtml(versusKeypadOpen ? (IS_EN ? 'Hide Room Code Keypad ▲' : '收起房号键盘 ▲') : (IS_EN ? 'Enter 4-Char Room Code ▼' : '输入 4 位房号加入 ▼')) +
+          escHtml(versusKeypadOpen ? ((LOC.UI && LOC.UI.hideKeypad) || 'Hide Room Code Keypad ▲') : ((LOC.UI && LOC.UI.showKeypad) || 'Enter 4-Char Room Code ▼')) +
         '</button>' +
         (versusKeypadOpen ? (
           '<div class="code-box">' + cells + '</div>' +
@@ -2161,18 +2162,18 @@
         '<button class="btn primary" type="button" data-poster="save">' + ICONS.poster(16) + escHtml(btns.savePoster || 'Save Poster') + '</button>' +
         '<button class="btn jade" type="button" data-poster="share">' + ICONS.spark(16) + escHtml(btns.sharePoster || 'Share Poster') + '</button>' +
         '<button class="btn ghost" type="button" data-poster="comment">' + ICONS.book(16) + escHtml(btns.commentPhoto || 'Comment Photo') + '</button>' +
-        (isXhs ? ('<button class="btn primary" type="button" data-poster="note">' + ICONS.flame(16) + escHtml((LOC.POSTER && LOC.POSTER.noteChallengeBtn) || '发笔记挑战') + '</button>') : '') +
+        (isXhs ? ('<button class="btn primary" type="button" data-poster="note">' + ICONS.flame(16) + escHtml((LOC.POSTER && (LOC.POSTER.noteChallengeBtn || LOC.POSTER.noteChallenge)) || 'Post Challenge') + '</button>') : '') +
       '</div>';
     openModal(btns.poster || 'Poster', html, 'poster');
   }
 
   function openVersionModal() {
     var vm = LOC.VERSION_MODAL || { version: '1.4.0', title: 'v1.4.0', notes: [], upToDate: '', offlineSafeNote: '' };
-    var ageTip = vm.ageTip || (IS_EN ? 'Recommended Ages 8+' : '适龄提示：适合 8 周岁及以上玩家体验');
-    var aiNote = vm.aiNote || (IS_EN ? 'Selected audio tracks assisted by AI tools and manually mastered.' : '部分背景音效经 AI 工具辅助创作并人工精修。');
+    var ageTip = vm.ageTip || 'Recommended Ages 8+';
+    var aiNote = vm.aiNote || 'Selected audio tracks assisted by AI tools and manually mastered.';
     var audioCredits = vm.audioCredits || (IS_EN
       ? 'Music Attribution: PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)'
-      : '音频署名：PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)');
+      : 'Audio Credits: PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)');
     var html = '<div class="coin-banner"><span>v' + escHtml(vm.version) + '</span><span>' + escHtml(vm.upToDate || '') + '</span></div>' +
       '<ul class="ver-list">';
     var i;
@@ -2253,7 +2254,7 @@
         onlineRoom.isHost = false;
         onlineRoom.role = 'chef';
         if (wasConnected) {
-          showToast(IS_EN ? 'Opponent disconnected - switched to local mode.' : '对手已断开连接，已切换回单机/同屏模式', 'warn', 2800);
+          showToast((LOC.UI && LOC.UI.disconnectToast) || 'Opponent disconnected - switched to local mode.', 'warn', 2800);
         }
         updateUiVisibility();
         renderSideStrips();
@@ -2340,7 +2341,7 @@
         '</div>' +
         '<div class="card" style="margin-bottom:10px;border-color:rgba(242,188,82,0.45)">' +
         '<div class="card-title" style="color:#f6ce6c">' + escHtml(fmt(hud.stageCardStar || '3★ {score}+ · 2★ {twoScore}+', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400 })) + '</div>' +
-        '<div class="card-sub">' + escHtml(fmt(hud.resultStarRuleNeed || '3★ Goal: {score}+ pts or Peaceful Tame', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400, diff: 0 }).replace(/还差 0 分；|0 short;\s*/g, '')) + '</div>' +
+        '<div class="card-sub">' + escHtml(fmt(hud.stageCardStar || '3★ {score}+ · 2★ {twoScore}+', { score: stT.threeStarScore || 2600, twoScore: stT.twoStarScore || 1400 })) + '</div>' +
         '</div>' +
         '<div class="card tamed" style="margin-bottom:10px">' +
         '<div class="card-title" style="color:#8cf0dd">' + ICONS.lotus(14) + ' ' + escHtml((LOC.BUTTONS && LOC.BUTTONS.tameHint) || 'Tame Clue') + '</div>' +
@@ -2644,7 +2645,7 @@
         triggerSleepBait();
       } else if ((key === 'r' || code === 'KeyR') && uiMode === 'play') {
         if (onlineRoom.connected) {
-          showToast(IS_EN ? 'Cannot restart mid-match online!' : '联机对决中不可直接重开！', 'warn', 1600);
+          showToast((LOC.UI && LOC.UI.onlineNoRestart) || 'Cannot restart mid-match online!', 'warn', 1600);
           return;
         }
         createSimGame(currentMode, { stageIndex: currentStageIndex });
@@ -2771,7 +2772,7 @@
       var bTab = bp[0];
       var bId = bp[1];
       if (bTab === 'knives' && bId === 'bamboo_heart') {
-        showToast((LOC.FORGE && LOC.FORGE.freeGiftTag) || (IS_EN ? 'Free Story Gift (Tame 1 fish)' : '剧情赠礼：收服任意1条鱼解锁'), 'jade', 2200);
+        showToast((LOC.FORGE && LOC.FORGE.freeGiftTag) || 'Free Story Gift (Tame 1 fish)', 'jade', 2200);
         openForgeModal(bTab);
         return;
       }
@@ -2813,7 +2814,7 @@
         if (game && currentMode !== 'sandbox' && typeof game.setKnifeMastery === 'function') {
           game.setKnifeMastery(profile.knifeMastery[mastId]);
         }
-        showToast(IS_EN ? ('Knife Mastery Lv.' + (curLv + 1) + '!') : ('刀法精炼升至 Lv.' + (curLv + 1) + '！'), 'gold', 1800);
+        showToast(fmt((LOC.FORGE && LOC.FORGE.masteryToast) || 'Knife Mastery Lv.{lv}!', { lv: curLv + 1 }), 'gold', 1800);
       } else {
         showToast((LOC.BUTTONS && LOC.BUTTONS.notEnoughCoins) || 'Not enough coins', 'warn', 1600);
       }
@@ -2863,17 +2864,17 @@
         var cText = onlineRoom.inviteText || cUrl || cCode;
         if (arena && typeof arena.copyInvite === 'function') {
           arena.copyInvite(cCode);
-          showToast(IS_EN ? ('Invite copied: #' + cCode) : ('已复制房间邀请：#' + cCode), 'jade', 2200);
+          showToast(fmt((LOC.UI && LOC.UI.inviteCopied) || 'Invite copied: #{code}', { code: cCode }), 'jade', 2200);
         } else if (root.navigator && typeof root.navigator.share === 'function' && cText) {
           try {
             root.navigator.share({ title: LOC.TITLE || '1v1', text: cText }).catch(function () {
-              showToast((IS_EN ? 'Select invite text above · #' : '请长按上方邀请文案复制 · #') + cCode, 'gold', 2600);
+              showToast(fmt((LOC.UI && LOC.UI.selectInvite) || 'Select invite text above · #{code}', { code: cCode }), 'gold', 2600);
             });
           } catch (e) {
-            showToast((IS_EN ? 'Select invite text above · #' : '请长按上方邀请文案复制 · #') + cCode, 'gold', 2600);
+            showToast(fmt((LOC.UI && LOC.UI.selectInvite) || 'Select invite text above · #{code}', { code: cCode }), 'gold', 2600);
           }
         } else {
-          showToast((IS_EN ? 'Room #' : '房号 #') + cCode + (IS_EN ? ' (long-press invite text above)' : '（长按上方邀请文案即可复制）'), 'gold', 2600);
+          showToast(fmt((LOC.UI && LOC.UI.roomCodeHint) || 'Room #{code} (long-press invite text above)', { code: cCode }), 'gold', 2600);
         }
       }
       else if (vs === 'quick' && arena) arena.quickMatch(GAME_ID, makeOnlineHandlers());
@@ -2910,9 +2911,9 @@
     var pAct = btn.getAttribute('data-poster');
     if (pAct) {
       var pLoc = LOC.POSTER || {};
-      var savedOkMsg = pLoc.savedOk || (IS_EN ? 'Scorecard saved!' : '战报已保存！');
-      var shareFbMsg = pLoc.shareFallback || (IS_EN ? 'Scorecard ready - save image to share!' : '已生成高清战报，长按或点保存后发给好友');
-      var commentFbMsg = pLoc.commentFallback || (IS_EN ? 'Save scorecard above, then post it in the comments!' : '已生成高清战报，长按保存后去评论区发图吧！');
+      var savedOkMsg = pLoc.savedOk || 'Scorecard saved!';
+      var shareFbMsg = pLoc.shareFallback || 'Scorecard ready - save image to share!';
+      var commentFbMsg = pLoc.commentFallback || 'Save scorecard above, then post it in the comments!';
       if (pAct === 'save') {
         if (BRIDGE && typeof BRIDGE.savePosterToAlbum === 'function') {
           BRIDGE.savePosterToAlbum(lastPosterDataUrl).then(function (r) {
@@ -2950,8 +2951,8 @@
         }
       } else if (pAct === 'note') {
         if (BRIDGE && typeof BRIDGE.postChallengeNote === 'function') {
-          var nTitle = (LOC.TITLE || '这鱼成精了').slice(0, 20);
-          var nBody = (pLoc.searchCta || (IS_EN ? 'Beat my Demon Fish scorecard!' : '来挑战我的深夜刀客战报！'));
+          var nTitle = (LOC.TITLE || 'Cleaver vs. Demon Fish').slice(0, 20);
+          var nBody = (pLoc.searchCta || 'Beat my Demon Fish scorecard!');
           var nProm = BRIDGE.postChallengeNote(nTitle, nBody, lastPosterDataUrl);
           if (nProm && typeof nProm.then === 'function') {
             nProm.then(function (r) {
@@ -3072,7 +3073,7 @@
 
     if (pendingBambooRefundToast) {
       saveProfile();
-      showToast(IS_EN ? 'Bamboo Heart is now a Free Story Gift (+450c refunded!)' : '竹节素心刀现为剧情赠礼，已退还 450 铜钱！', 'gold', 3000);
+      showToast((LOC.FORGE && LOC.FORGE.refundToast) || 'Bamboo Heart is now a Free Story Gift (+450c refunded!)', 'gold', 3000);
     }
 
     var bootArena = getOnlineArena();
