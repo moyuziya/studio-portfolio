@@ -6343,13 +6343,13 @@
     "poster": {
       "brand": "Sausage Zero Tolerance · Chef Studio",
       "plaquePrefix": "Exhibit No.",
-      "dailyStampFmt": "Daily Worldwide Sync · {day} (UTC+8)",
+      "dailyStampFmt": "Daily Worldwide Sync · {day}",
       "saveHint": "Save your framed exhibit card and dare friends to beat your wrist!",
       "saveBtn": "Save Exhibit Card",
       "closeBtn": "Close"
     },
     "modes": {
-      "dailyTitle": "Daily Worldwide Sync (UTC+8)",
+      "dailyTitle": "Daily Worldwide Sync",
       "dailySub": "Same 5 stages worldwide every day. Zero passcodes needed to compare runs!",
       "dailyStartBtn": "Play Today's 5 Stages →",
       "dailyRoundFmt": "Daily Stage {i}/5",

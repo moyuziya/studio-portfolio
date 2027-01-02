@@ -3381,3 +3381,19 @@ body.feed-rail-safe .arena-race-hud {
     min-height: 0;
   }
 }
+
+/* Neutral host floating badge non-occluding dock position */
+button[data-yumo-host-fab="1"] {
+  top: calc(74px + var(--notch-top, 0px)) !important;
+  right: calc(14px + var(--notch-right, 0px)) !important;
+  transform: none !important;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  button[data-yumo-host-fab="1"] {
+    top: auto !important;
+    bottom: 66px !important;
+    left: calc(12px + var(--notch-left, 0px)) !important;
+    right: auto !important;
+    transform: none !important;
+  }
+}
