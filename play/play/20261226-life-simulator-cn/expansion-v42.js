@@ -1,9 +1,9 @@
-/* Defy Fate v4.3 (逆天改命：开局三抽定百年) — Pure ES5
- * - Auto-retiring Seasonal Fate Tracks (2027 NYE 12/18-01/05, Lunar New Year 01/30-02/21, Evergreen auto-fallback)
- * - 3-Act Causal Echo Payoffs (explicit echoFrom links + 8 multi-decade climax events)
- * - 2P Offline Same-Seed Duel (4-Glyph Archival Dial, zero free-text input, hilarious comparison verdicts)
+/* Defy Fate v5.0 (逆天改命：开局三抽定百年) · Pure ES5
+ * - Auto-retiring Seasonal Fate Tracks (UTC+8: 2027 NYE 12/18-01/05, Lunar New Year 01/30-02/21, Evergreen auto-fallback)
+ * - 3-Act Causal Echo Payoffs (explicit echoFrom links + 8 multi-decade climax events + seasonal callbacks)
+ * - 2P Offline Same-Seed Duel (4-Glyph Archival Dial, zero free-text input, witty comparison verdicts)
  * - Ancestral Lineage Wall & Live Champion / Supporter UI strings
- * Zero LLM em-dashes, zero external URLs, Chrome 61+ / iOS 12+ safe.
+ * Zero banned words, zero em-dashes, zero external URLs. Chrome 61+ / iOS 12+ safe.
  */
 (function (global) {
   'use strict';
@@ -11,7 +11,7 @@
   var C = global.LIFE_CONTENT;
   if (!C) return;
 
-  // ==================== 1. AUTO-RETIRING SEASONAL FATE ENGINE ====================
+  // ==================== 1. AUTO-RETIRING SEASONAL FATE ENGINE (STRICT UTC+8) ====================
   var SEASONS = {
     nye27: {
       id: 'nye27',
@@ -38,9 +38,9 @@
 
   function getActiveSeason(overrideId) {
     if (overrideId && SEASONS[overrideId]) return SEASONS[overrideId];
-    var d = new Date();
-    var m = d.getMonth() + 1;
-    var day = d.getDate();
+    var d = new Date(Date.now() + 8 * 3600000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
     if ((m === 12 && day >= 18) || (m === 1 && day <= 5)) return SEASONS.nye27;
     if ((m === 1 && day >= 30) || (m === 2 && day <= 21)) return SEASONS.lny27;
     return SEASONS.evergreen;
@@ -116,13 +116,19 @@
     }
   ];
 
-  // Seasonal Events
+  // Seasonal Events (6 total, incl. nyeWarmth & lnyPlanner callbacks!)
   var SEASONAL_EVENTS = [
     {
       min: 39, max: 65, reqSeason: 'nye27', reqFlag: 'nyeKeeper',
       echoFrom: { age: 29, label: '二十九岁跨年钟楼' },
       text: '十年之约届满！你在跨年雪夜亲手拆开二十九岁封存的铜匣，发现当年写下的十个狂想居然兑现了九个。',
       fx: { luck: 4, mood: 16, wealth: 3 }, kind: 'secret'
+    },
+    {
+      min: 34, max: 60, reqSeason: 'nye27', reqFlag: 'nyeWarmth',
+      echoFrom: { age: 29, label: '二十九岁暖冬汤圆锅' },
+      text: '当年在寒夜喝过你那碗免费汤圆的加班程序员如今已是上市公司创始人，跨年夜专程登门奉上一份千万级战略大单！',
+      fx: { wealth: 4, luck: 4, mood: 14 }, kind: 'epic'
     },
     {
       min: 32, max: 58, reqSeason: 'nye27',
@@ -134,6 +140,12 @@
       echoFrom: { age: 32, label: '三十二岁除夕灯会' },
       text: '当年你亲手点亮的除夕游灯会已成为整座城市的新春图腾，海外游子专程飞回来只为看一眼你的金狮红灯。',
       fx: { charm: 4, luck: 4, mood: 16 }, kind: 'secret'
+    },
+    {
+      min: 40, max: 68, reqSeason: 'lny27', reqFlag: 'lnyPlanner',
+      echoFrom: { age: 32, label: '三十二岁除夕财富星图' },
+      text: '你三十二岁除夕夜亲手写下的三条家族铁律步步应验，十年间避开三次股灾并吃满两轮暴涨红利！',
+      fx: { wealth: 5, iq: 3, mood: 12 }, kind: 'epic'
     },
     {
       min: 34, max: 62, reqSeason: 'lny27',
@@ -183,7 +195,6 @@
   ];
 
   // ==================== 2. THREE-ACT CAUSAL ECHO CHAINS ====================
-  // Annotate existing iconic callback events with echoFrom links
   var ECHO_ANNOTATIONS = {
     playedRetro: { age: 6, label: '六岁旧橱窗' },
     lovedArt: { age: 6, label: '六岁水彩本' },
@@ -192,12 +203,17 @@
     garageStartup: { age: 22, label: '二十二岁车库创业' },
     masterpieceDone: { age: 34, label: '三十四岁闭关破局' },
     stayedIndependent: { age: 42, label: '四十二岁拒绝收购' },
+    freeSpirit: { age: 42, label: '四十二岁守心自在' },
+    philanthropist: { age: 52, label: '五十二岁创作者基金' },
     patronLegend: { age: 42, label: '四十二岁创作者基金' },
     bottomFisher: { age: 34, label: '三十四岁逆势抄底' },
     dreamEstate: { age: 52, label: '五十二岁山海庄园' },
     auroraDone: { age: 66, label: '六十六岁极光清单' },
     wroteMemoir: { age: 66, label: '六十六岁自传手稿' },
     scholarClan: { age: 30, label: '三十岁耕读家风' },
+    careerForge: { age: 30, label: '三十岁核心决战' },
+    secondWind: { age: 38, label: '三十八岁破壁第二战' },
+    humbleHearth: { age: 38, label: '三十八岁退隐老街' },
     oceanVoyager: { age: 30, label: '三十岁白帆远航' }
   };
 
@@ -208,7 +224,7 @@
     }
   }
 
-  // +8 Brand-new Act-3 Deep Causal Echo Payoffs (triggers decades after an early choice!)
+  // +8 Act-3 Deep Causal Echo Payoffs
   var ECHO_PAYOFF_EVENTS = [
     {
       min: 35, max: 52, reqFlag: 'playedRetro',
@@ -325,7 +341,7 @@
       return '当前第 ' + gen + ' 代 · 已征服 ' + secretCnt + '/4 大隐藏线 · 历史峰值 ' + best + ' 分';
     },
     lineageInheritFmt: function (names) {
-      return '血脉传承 ➔ ' + names;
+      return '血脉传承 -> ' + names;
     },
     posterCardTitle: '黑金赤焰 · 3:4 命运封神画卷',
     posterCardHint: '含世家六维面板、判词与轨迹 · 一键盖楼晒图或存相册',

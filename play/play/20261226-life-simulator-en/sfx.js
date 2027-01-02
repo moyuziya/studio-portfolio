@@ -1,12 +1,14 @@
-/* Defy Fate: 3 Draws to Legend — Bulletproof Procedural Guqin & Fate-Card Audio Engine (ES5)
+/* Defy Fate: 3 Draws to Legend - Procedural Guqin & Fate-Card Audio Engine (Pure ES5)
  * - DynamicsCompressorNode master limiter, MAX_VOICES = 20, strict onended disconnect
- * - Strict mute lock: muted ctx NEVER re-resumes on subsequent taps; bgmTimer stops cleanly on mute/hide/pagehide
- * - iOS async resume().then(primeOnce) 1-sample priming + capture gesture unlock
+ * - Strict mute lock: muted ctx never re-resumes on subsequent taps; bgmTimer stops cleanly on mute/hide/pagehide
+ * - iOS 65ms lookahead scheduling + smooth release fade-out to eliminate pops/clicks
  */
 (function (global) {
   'use strict';
 
   var AudioCtx = global.AudioContext || global.webkitAudioContext;
+  var isIos = !!(global.navigator && /iPad|iPhone|iPod/.test(global.navigator.userAgent || ''));
+  var LOOKAHEAD = isIos ? 0.065 : 0.012;
   var ctx = null;
   var masterGain = null;
   var compNode = null;
@@ -105,7 +107,8 @@
     if (muted || activeVoices >= MAX_VOICES) return;
     var c = ensureCtx();
     if (!c || !masterGain) return;
-    var t0 = c.currentTime + (delay || 0);
+    var safeDur = Math.max(0.05, dur || 0.14);
+    var t0 = c.currentTime + LOOKAHEAD + Math.max(0, delay || 0);
     var osc = c.createOscillator();
     var gain = c.createGain();
     var nodes = [osc, gain];
@@ -125,20 +128,23 @@
     gain.connect(masterGain);
 
     var peak = Math.max(0.002, Math.min(0.45, vol || 0.14));
+    var attack = Math.min(0.014, safeDur * 0.2);
+    var releaseStart = t0 + Math.max(attack + 0.01, safeDur * 0.72);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    gain.gain.linearRampToValueAtTime(peak, t0 + attack);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0005, peak * 0.22), releaseStart);
+    gain.gain.linearRampToValueAtTime(0.0001, t0 + safeDur + 0.025);
 
     bindClean(osc, nodes);
     osc.start(t0);
-    osc.stop(t0 + dur + 0.02);
+    osc.stop(t0 + safeDur + 0.04);
   }
 
   function playParchmentFlick(vol) {
     if (muted || activeVoices >= MAX_VOICES) return;
     var c = ensureCtx();
     if (!c || !masterGain || !noiseBuf) return;
-    var t0 = c.currentTime;
+    var t0 = c.currentTime + LOOKAHEAD;
     var src = c.createBufferSource();
     src.buffer = noiseBuf;
     var bp = c.createBiquadFilter();
@@ -147,14 +153,15 @@
     bp.Q.value = 1.6;
     var g = c.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.085);
+    g.gain.linearRampToValueAtTime(vol || 0.14, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.072);
+    g.gain.linearRampToValueAtTime(0.0001, t0 + 0.095);
     src.connect(bp);
     bp.connect(g);
     g.connect(masterGain);
     bindClean(src, [src, bp, g]);
     src.start(t0);
-    src.stop(t0 + 0.095);
+    src.stop(t0 + 0.11);
   }
 
   function playCardFlip() {
@@ -292,14 +299,14 @@
         try {
           masterGain.gain.cancelScheduledValues(now);
           masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.045);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.055);
         } catch (e) {}
         muteSuspendTimer = setTimeout(function () {
           muteSuspendTimer = null;
           if (muted && ctx && ctx.state === 'running') {
             try { var sp = ctx.suspend(); if (sp && sp.catch) sp.catch(function () {}); } catch (e2) {}
           }
-        }, 55);
+        }, 68);
       }
     } else {
       var c = ensureCtx();
@@ -307,8 +314,8 @@
         var now2 = c.currentTime;
         try {
           masterGain.gain.cancelScheduledValues(now2);
-          masterGain.gain.setValueAtTime(masterGain.gain.value, now2);
-          masterGain.gain.linearRampToValueAtTime(0.78, now2 + 0.045);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now2);
+          masterGain.gain.linearRampToValueAtTime(0.78, now2 + 0.05);
         } catch (e3) {}
       }
       if (bgmWanted) startBgmLoop();

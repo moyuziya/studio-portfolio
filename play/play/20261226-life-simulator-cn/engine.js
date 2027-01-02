@@ -1,22 +1,24 @@
-/* Defy Fate v4.4 (逆天改命：开局三抽定百年) — Pure ES5 Dynasty Narrative, Seasonal, Echo, 3:4 Poster, Cloud Save & Growth Engine
- * - Chrome 61+ / iOS 12+ safe, zero external URLs, zero LLM em-dashes, strict safeInt save sanitization
- * - 60 Fate Card Talents, 26 Crossroads (incl. auto-retiring Seasonal Tracks), 113+ Events (with 3-Act Causal Echoes), 44 Endings
- * - Multi-Generation Dynasty: 6 Ancestral Heirlooms (Lv.0-5), Visual Lineage Tree Wall, Fate Dust, 18 Bounties, 2-Talent Reincarnation
- * - Museum-Grade 3:4 (720x960) Legend Scroll + Dynasty Stats Panel + Native Growth Hooks (postCommentWithImage, postChallengeNote, shareImagePoster, savePosterToAlbum, loadCloudState/saveCloudState, setSharePosterProvider)
+/* 逆天改命：开局三抽定百年 v6.0 - 纯 ES5 世家叙事、羁绊、天劫、检定、3:4画卷与云存档引擎
+ * - Chrome 61+ / iOS 12+ 安全，零外链，零长破折号，严格 safeInt 存档校验
+ * - 严格先读后写云存档门禁 (BUG-01)、QA沙盒隔离 (BUG-02)、SSR置顶首排 (CRIT-P05)
+ * - 12 命格羁绊、5 重天劫难度、Lv.10 传世神物、真实属性检定、44 结局全可达重平衡
  */
 (function (global) {
   'use strict';
 
   var C = global.LIFE_CONTENT;
   var UI = C.UI;
-  var DYN = C.DYNASTY || { HEIRLOOMS: [], BOUNTIES: [], RANKS: [], ui: {} };
+  var DYN = global.LIFE_DYNASTY || C.DYNASTY || { HEIRLOOMS: [], BOUNTIES: [], RANKS: [], ui: {} };
+  var SYNERGIES = (global.LIFE_DYNASTY && global.LIFE_DYNASTY.SYNERGIES) || DYN.SYNERGIES || [];
+  var TRIBULATIONS = (global.LIFE_DYNASTY && global.LIFE_DYNASTY.TRIBULATIONS) || DYN.TRIBULATIONS || [];
+  var HEIRLOOM_MAX_LEVEL = (global.LIFE_DYNASTY && global.LIFE_DYNASTY.HEIRLOOM_MAX_LEVEL) || DYN.HEIRLOOM_MAX_LEVEL || 10;
   var SEAS = C.SEASONAL || { getActive: function () { return { id: 'evergreen', badge: '', banner: '', posterTag: '' }; } };
-  var DUEL = C.DUEL || { glyphs: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], ui: {} };
+  var DUEL = C.DUEL || { glyphs: ['星', '海', '剑', '龙', '凰', '雷', '玉', '渊'], ui: {} };
   var V42 = C.V42_UI || {};
   var POSTER = global.LifePoster || null;
   var MP = global.LifeMultiplayer || null;
   var SFX = global.LifeSFX;
-  var B = global.YumoBridge || global.XhsBridge || {
+  var B = global.YumoBridge || {
     isFeedRail: function () { return false; },
     isXhsContainer: function () { return false; },
     haptic: function () {},
@@ -30,6 +32,7 @@
     checkAuthorFollow: function () { return Promise.resolve({ ok: false, hasBonus: false }); },
     syncSharedPass: function () { return Promise.resolve({ ok: false }); },
     setSharePosterProvider: function () {},
+    setCloudMergeHook: function () {},
     getBestPosterDataUrl: function () { return ''; },
     postCommentWithImage: function () { return Promise.resolve({ ok: false, unsupported: true }); },
     postChallengeNote: function () { return Promise.resolve({ ok: false, unsupported: true }); },
@@ -48,8 +51,12 @@
 
   var GAME_SLUG = '20261226-life-simulator';
   var STAT_KEYS = ['charm', 'iq', 'vit', 'wealth', 'luck'];
-  var STORAGE_KEY = 'yumo_life_archive_v3_' + C.lang;
-  var LEGACY_KEY = 'yumo_life_archive_v1_' + C.lang;
+  var SECRET_FLAGS = ['canXianxia', 'canCosmos', 'canSymphony', 'canArchaeo'];
+  var STORAGE_KEY = 'yumo_life_archive_v3_cn';
+  var LEGACY_KEY = 'yumo_life_archive_v1_cn';
+  var CLOUD_COLLECTION = 'life_dynasty';
+  var CLOUD_RECORD_KEY = 'v4_cn';
+  var CLOUD_RETRY_DELAYS = [3000, 6000, 12000, 24000];
 
   function imul32(a, b) {
     var aHi = (a >>> 16) & 0xffff;
@@ -69,8 +76,24 @@
     };
   }
 
+  function getQueryParam(name) {
+    var q = (global.location && global.location.search) || '';
+    if (q.charAt(0) === '?') q = q.slice(1);
+    var parts = q.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      if (kv[0] === name) {
+        try { return decodeURIComponent(kv[1] || ''); } catch (e) { return kv[1] || ''; }
+      }
+    }
+    return '';
+  }
+
+  function isQaSandbox() {
+    return !!getQueryParam('qa_state');
+  }
+
   function getTodaySeed() {
-    // Unified UTC+8 date so cross-city/overseas players share the exact same daily fate seed!
     var d = new Date(Date.now() + 8 * 3600000);
     return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
   }
@@ -86,6 +109,16 @@
     return Math.floor((Date.now() + 8 * 3600000) / 86400000);
   }
 
+  function getActiveSeasonUtc8(qaOverride) {
+    if (qaOverride) return SEAS.getActive(qaOverride);
+    var d = new Date(Date.now() + 8 * 3600000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    if ((m === 12 && day >= 18) || (m === 1 && day <= 5)) return SEAS.getActive('nye27');
+    if ((m === 1 && day >= 30) || (m === 2 && day <= 21)) return SEAS.getActive('lny27');
+    return SEAS.getActive('evergreen');
+  }
+
   function safeInt(val, defVal, minV, maxV) {
     var n = Number(val);
     if (!isFinite(n)) return defVal;
@@ -93,6 +126,10 @@
     if (typeof minV === 'number' && n < minV) n = minV;
     if (typeof maxV === 'number' && n > maxV) n = maxV;
     return n;
+  }
+
+  function normStatKey(k) {
+    return (k === 'look') ? 'charm' : k;
   }
 
   function sanitizeBoolMap(obj) {
@@ -141,6 +178,8 @@
       talents: {},
       claimedBounties: {},
       secretTracks: {},
+      synergies: {},
+      clearedTribulations: {},
       lineage: [],
       heirlooms: { chronicle: 0, abacus: 0, compass: 0, cauldron: 0, study: 0, casket: 0 },
       runs: 0,
@@ -179,6 +218,8 @@
       def.talents = sanitizeBoolMap(p.talents);
       def.claimedBounties = sanitizeBoolMap(p.claimedBounties);
       def.secretTracks = sanitizeBoolMap(p.secretTracks);
+      def.synergies = sanitizeBoolMap(p.synergies);
+      def.clearedTribulations = sanitizeBoolMap(p.clearedTribulations);
       def.lineage = sanitizeLineage(p.lineage);
       def.runs = safeInt(p.runs, 0, 0, 99999);
       def.duelRuns = safeInt(p.duelRuns, 0, 0, 99999);
@@ -191,7 +232,7 @@
       if (p.heirlooms && typeof p.heirlooms === 'object' && !Array.isArray(p.heirlooms)) {
         for (var hk in def.heirlooms) {
           if (Object.prototype.hasOwnProperty.call(p.heirlooms, hk)) {
-            def.heirlooms[hk] = safeInt(p.heirlooms[hk], 0, 0, 5);
+            def.heirlooms[hk] = safeInt(p.heirlooms[hk], 0, 0, HEIRLOOM_MAX_LEVEL);
           }
         }
       }
@@ -199,146 +240,157 @@
     return def;
   }
 
-  var CLOUD_COLLECTION = 'life_dynasty';
-  var CLOUD_RECORD_KEY = 'v4_' + C.lang;
   var localMetaTouched = false;
   var cloudHydrated = false;
   var cloudWritePending = false;
+  var cloudRetryCount = 0;
+  var cloudRetryTimer = null;
 
-  function mergeCloudMeta(remote) {
+  function mergeMetaObjects(target, remote) {
     if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return false;
     var changed = false;
-    var maps = ['endings', 'talents', 'claimedBounties', 'secretTracks'];
+    var maps = ['endings', 'talents', 'claimedBounties', 'secretTracks', 'synergies', 'clearedTribulations'];
     for (var mi = 0; mi < maps.length; mi++) {
       var mk = maps[mi];
       var rMap = sanitizeBoolMap(remote[mk]);
-      if (!meta[mk]) meta[mk] = {};
+      if (!target[mk]) target[mk] = {};
       for (var k in rMap) {
-        if (Object.prototype.hasOwnProperty.call(rMap, k) && !meta[mk][k]) {
-          meta[mk][k] = true;
+        if (Object.prototype.hasOwnProperty.call(rMap, k) && !target[mk][k]) {
+          target[mk][k] = true;
           changed = true;
         }
       }
     }
+    if (!target.heirlooms) target.heirlooms = { chronicle: 0, abacus: 0, compass: 0, cauldron: 0, study: 0, casket: 0 };
     if (remote.heirlooms && typeof remote.heirlooms === 'object' && !Array.isArray(remote.heirlooms)) {
-      for (var hk in meta.heirlooms) {
-        if (Object.prototype.hasOwnProperty.call(meta.heirlooms, hk)) {
-          var rv = safeInt(remote.heirlooms[hk], 0, 0, 5);
-          if (rv > meta.heirlooms[hk]) { meta.heirlooms[hk] = rv; changed = true; }
+      for (var hk in target.heirlooms) {
+        if (Object.prototype.hasOwnProperty.call(target.heirlooms, hk)) {
+          var rv = safeInt(remote.heirlooms[hk], 0, 0, HEIRLOOM_MAX_LEVEL);
+          if (rv > target.heirlooms[hk]) { target.heirlooms[hk] = rv; changed = true; }
         }
       }
     }
     var rRuns = safeInt(remote.runs, 0, 0, 99999);
-    if (rRuns > meta.runs) { meta.runs = rRuns; changed = true; }
+    if (rRuns > target.runs) { target.runs = rRuns; changed = true; }
     var rDuel = safeInt(remote.duelRuns, 0, 0, 99999);
-    if (rDuel > (meta.duelRuns || 0)) { meta.duelRuns = rDuel; changed = true; }
+    if (rDuel > (target.duelRuns || 0)) { target.duelRuns = rDuel; changed = true; }
     var rBest = safeInt(remote.bestScore, 0, 0, 999999);
-    if (rBest > meta.bestScore) { meta.bestScore = rBest; changed = true; }
+    if (rBest > target.bestScore) { target.bestScore = rBest; changed = true; }
     var rDust = safeInt(remote.dust, 60, 0, 9999999);
-    if ((!localMetaTouched && rDust !== meta.dust && rRuns >= meta.runs) || rDust > meta.dust) {
-      meta.dust = localMetaTouched ? Math.max(meta.dust, rDust) : Math.max(meta.dust, rDust);
+    if ((!localMetaTouched && rDust !== target.dust && rRuns >= target.runs) || rDust > target.dust) {
+      target.dust = localMetaTouched ? Math.max(target.dust, rDust) : rDust;
       changed = true;
     }
     var rWins = safeInt(remote.dailyWins, 0, 0, 99999);
-    if (rWins > meta.dailyWins) { meta.dailyWins = rWins; changed = true; }
+    if (rWins > target.dailyWins) { target.dailyWins = rWins; changed = true; }
     var rDay = safeInt(remote.lastDailyDayNum, 0, 0, 999999);
     var rStreak = safeInt(remote.dailyStreak, 0, 0, 9999);
-    if (rDay > meta.lastDailyDayNum) {
-      meta.lastDailyDayNum = rDay;
-      meta.dailyStreak = rStreak;
+    if (rDay > target.lastDailyDayNum) {
+      target.lastDailyDayNum = rDay;
+      target.dailyStreak = rStreak;
       changed = true;
-    } else if (rDay === meta.lastDailyDayNum && rStreak > meta.dailyStreak) {
-      meta.dailyStreak = rStreak;
+    } else if (rDay === target.lastDailyDayNum && rStreak > target.dailyStreak) {
+      target.dailyStreak = rStreak;
       changed = true;
     }
-    var rBestStreak = Math.max(meta.dailyStreak, safeInt(remote.bestDailyStreak, 0, 0, 9999));
-    if (rBestStreak > (meta.bestDailyStreak || 0)) { meta.bestDailyStreak = rBestStreak; changed = true; }
+    var rBestStreak = Math.max(target.dailyStreak, safeInt(remote.bestDailyStreak, 0, 0, 9999));
+    if (rBestStreak > (target.bestDailyStreak || 0)) { target.bestDailyStreak = rBestStreak; changed = true; }
 
     var rLin = sanitizeLineage(remote.lineage);
     if (rLin.length > 0) {
-      if (!Array.isArray(meta.lineage)) meta.lineage = [];
+      if (!Array.isArray(target.lineage)) target.lineage = [];
       var seen = {};
-      for (var li = 0; li < meta.lineage.length; li++) {
-        var cur = meta.lineage[li];
+      for (var li = 0; li < target.lineage.length; li++) {
+        var cur = target.lineage[li];
         seen[cur.gen + ':' + cur.endingId + ':' + cur.score] = true;
       }
       for (var ri = 0; ri < rLin.length; ri++) {
         var sig = rLin[ri].gen + ':' + rLin[ri].endingId + ':' + rLin[ri].score;
         if (!seen[sig]) {
-          meta.lineage.push(rLin[ri]);
+          target.lineage.push(rLin[ri]);
           seen[sig] = true;
           changed = true;
         }
       }
       if (changed) {
-        meta.lineage.sort(function (a, b) { return b.gen - a.gen; });
-        if (meta.lineage.length > 30) meta.lineage.length = 30;
+        target.lineage.sort(function (a, b) { return b.gen - a.gen; });
+        if (target.lineage.length > 30) target.lineage.length = 30;
       }
     }
     return changed;
   }
 
+  function mergeCloudMeta(remote) {
+    return mergeMetaObjects(meta, remote);
+  }
+
   function saveMeta(m) {
     localMetaTouched = true;
+    if (isQaSandbox()) return;
     try {
       if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(m));
     } catch (e) {}
-    if (!getQueryParam('qa_state') && B && typeof B.saveCloudState === 'function') {
+    if (B && typeof B.saveCloudState === 'function') {
       if (!cloudHydrated) {
         cloudWritePending = true;
         return;
       }
-      try {
-        B.saveCloudState(CLOUD_COLLECTION, CLOUD_RECORD_KEY, m);
-      } catch (e) {}
+      try { B.saveCloudState(CLOUD_COLLECTION, CLOUD_RECORD_KEY, m); } catch (e) {}
     }
   }
 
+  function finishCloudHydration() {
+    cloudHydrated = true;
+    if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
+    if (cloudWritePending && !isQaSandbox() && B && typeof B.saveCloudState === 'function') {
+      cloudWritePending = false;
+      try { B.saveCloudState(CLOUD_COLLECTION, CLOUD_RECORD_KEY, meta); } catch (e) {}
+    }
+  }
+
+  function scheduleCloudRetry() {
+    if (cloudHydrated || isQaSandbox() || cloudRetryCount >= CLOUD_RETRY_DELAYS.length) return;
+    var delay = CLOUD_RETRY_DELAYS[cloudRetryCount];
+    cloudRetryCount += 1;
+    if (cloudRetryTimer) clearTimeout(cloudRetryTimer);
+    cloudRetryTimer = setTimeout(function () {
+      cloudRetryTimer = null;
+      hydrateCloudMeta();
+    }, delay);
+  }
+
   function hydrateCloudMeta() {
-    if (getQueryParam('qa_state') || !B || typeof B.loadCloudState !== 'function') {
-      cloudHydrated = true;
+    if (isQaSandbox()) {
+      cloudHydrated = false;
       return;
     }
-    function finishHydration() {
-      cloudHydrated = true;
-      if (cloudWritePending && B && typeof B.saveCloudState === 'function') {
-        cloudWritePending = false;
-        try {
-          B.saveCloudState(CLOUD_COLLECTION, CLOUD_RECORD_KEY, meta);
-        } catch (e) {}
-      }
+    if (!B || typeof B.loadCloudState !== 'function') {
+      finishCloudHydration();
+      return;
     }
     try {
       B.loadCloudState(CLOUD_COLLECTION, CLOUD_RECORD_KEY).then(function (res) {
-        if (res && res.ok && res.data) {
-          if (mergeCloudMeta(res.data)) {
+        if (res && res.ok === true) {
+          if (res.data && mergeCloudMeta(res.data)) {
             try {
               if (global.localStorage) global.localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
             } catch (e) {}
             syncDynastyHud();
             renderDailyHookBar();
+            renderTribulationBar();
           }
+          finishCloudHydration();
+        } else if (res && (res.unsupported || res.hidden)) {
+          finishCloudHydration();
+        } else {
+          scheduleCloudRetry();
         }
-        finishHydration();
       }, function () {
-        finishHydration();
+        scheduleCloudRetry();
       });
     } catch (e) {
-      finishHydration();
+      scheduleCloudRetry();
     }
-  }
-
-  function getQueryParam(name) {
-    var q = (global.location && global.location.search) || '';
-    if (q.charAt(0) === '?') q = q.slice(1);
-    var parts = q.split('&');
-    for (var i = 0; i < parts.length; i++) {
-      var kv = parts[i].split('=');
-      if (kv[0] === name) {
-        try { return decodeURIComponent(kv[1] || ''); } catch (e) { return kv[1] || ''; }
-      }
-    }
-    return '';
   }
 
   function clearEl(el) {
@@ -353,6 +405,7 @@
   }
 
   // ==================== DOM REFS ====================
+  var elAppShell = document.getElementById('app-shell');
   var elEraBg = document.getElementById('era-bg-img');
   var fxCanvas = document.getElementById('fx-canvas');
   var fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
@@ -379,6 +432,12 @@
   var elSupporterBanner = document.getElementById('supporter-banner');
   var elDailyHook = document.getElementById('daily-hook-bar');
   var elHeritageBanner = document.getElementById('heritage-banner');
+  var elSetupSynergy = document.getElementById('setup-synergy-banner');
+  var elSetupMutex = document.getElementById('setup-mutex-banner');
+  var elLifeSynergy = document.getElementById('life-synergy-banner');
+  var elTribCard = document.getElementById('tribulation-card');
+  var elTribBar = document.getElementById('tribulation-bar');
+  var elTribHint = document.getElementById('trib-hint');
 
   var elDuelSetupPanel = document.getElementById('duel-setup-panel');
   var elDuelTurnBadge = document.getElementById('duel-turn-badge');
@@ -450,7 +509,6 @@
   var elPosterCardHint = document.getElementById('poster-card-hint');
   var btnOpenPoster = document.getElementById('btn-open-poster');
   var btnSavePoster = document.getElementById('btn-save-poster');
-  var elEndGrowthRow = document.getElementById('end-growth-row');
   var btnPostComment = document.getElementById('btn-post-comment');
   var btnPostNote = document.getElementById('btn-post-note');
   var elEndGrowthToast = document.getElementById('end-growth-toast');
@@ -518,16 +576,26 @@
   var modalKeypad = document.getElementById('modal-keypad');
   var modalArenaResult = document.getElementById('modal-arena-result');
 
-  // ==================== DYNASTY HELPERS ====================
+  var ALL_BASE_MODALS = [modalEnding, modalInherit, modalCodex, modalRank, modalDuelHandoff, modalDuelResult, modalArenaResult];
+  var ALL_MODALS = [modalPoster, modalKeypad].concat(ALL_BASE_MODALS);
+
+  function closeAllModals(exceptModal) {
+    for (var i = 0; i < ALL_BASE_MODALS.length; i++) {
+      var m = ALL_BASE_MODALS[i];
+      if (m && m !== exceptModal) m.classList.add('is-hidden');
+    }
+    if (exceptModal !== modalPoster && modalPoster) modalPoster.classList.add('is-hidden');
+    if (exceptModal !== modalKeypad && modalKeypad) modalKeypad.classList.add('is-hidden');
+  }
+
+  // ==================== DYNASTY, SYNERGY & TRIBULATION HELPERS ====================
   var meta = loadMeta();
 
-  function getGenerationNum() {
-    return meta.runs + 1;
-  }
+  function getGenerationNum() { return meta.runs + 1; }
 
   function getDynastyRankName() {
     var gen = getGenerationNum();
-    var ranks = DYN.RANKS || [{ minGen: 1, name: 'Gen 1' }];
+    var ranks = DYN.RANKS || [{ minGen: 1, name: '微末崛起' }];
     var out = ranks[0].name;
     for (var i = 0; i < ranks.length; i++) {
       if (gen >= ranks[i].minGen) out = ranks[i].name;
@@ -535,8 +603,15 @@
     return out;
   }
 
-  function getHeirloomLv(id) {
-    return (meta.heirlooms && meta.heirlooms[id]) || 0;
+  function getHeirloomLv(id) { return (meta.heirlooms && meta.heirlooms[id]) || 0; }
+
+  function getHeirloomMaxLv(h) { return (h && h.maxLv) || HEIRLOOM_MAX_LEVEL; }
+
+  function getHeirloomCost(h, lv) {
+    if (h && Array.isArray(h.costs) && h.costs[lv]) return h.costs[lv];
+    var base = (h && h.baseCost) || 60;
+    var step = (h && h.stepCost) || 85;
+    return base + lv * step + (lv >= 5 ? (lv - 4) * Math.round(step * 0.65) : 0);
   }
 
   function getTotalHeirloomLv() {
@@ -545,13 +620,29 @@
     return s;
   }
 
-  function getMaxInheritSlots() {
-    return getHeirloomLv('casket') >= 3 ? 2 : 1;
+  function getMaxHeirloomLv() {
+    var mx = 0;
+    for (var i = 0; i < DYN.HEIRLOOMS.length; i++) {
+      var lv = getHeirloomLv(DYN.HEIRLOOMS[i].id);
+      if (lv > mx) mx = lv;
+    }
+    return mx;
   }
+
+  function getMaxInheritSlots() { return getHeirloomLv('casket') >= 3 ? 2 : 1; }
 
   function isFairMode() {
     var hasChallenge = !!(MP && typeof MP.getChallengeTarget === 'function' && MP.getChallengeTarget());
     return state.mode === 'daily' || state.mode === 'duel' || state.mode === 'arena' || hasChallenge;
+  }
+
+  function getActiveTribulation() {
+    if (!TRIBULATIONS.length) return { id: 't0', level: 0, shortName: '凡尘', name: '凡尘初试', unlockRuns: 0, statPenalty: 0, eventRiskMult: 1.0, scoreMult: 1.0, dustMult: 1.0 };
+    if (isFairMode()) return TRIBULATIONS[0];
+    var idx = state.tribLevel || 0;
+    if (idx < 0 || idx >= TRIBULATIONS.length) idx = 0;
+    var t = TRIBULATIONS[idx];
+    return (meta.runs >= (t.unlockRuns || 0)) ? t : TRIBULATIONS[0];
   }
 
   function getBirthPointsBudget(fair) {
@@ -580,6 +671,34 @@
     return (meta.lastDailyDayNum === today || meta.lastDailyDayNum === today - 1) ? meta.dailyStreak : 0;
   }
 
+  function getActiveSynergies(pickedIds) {
+    var out = [];
+    if (!SYNERGIES.length || !pickedIds || pickedIds.length < 2) return out;
+    for (var i = 0; i < SYNERGIES.length; i++) {
+      var syn = SYNERGIES[i];
+      if (!syn || !Array.isArray(syn.cardIds) || syn.cardIds.length < 2) continue;
+      var ok = true;
+      for (var j = 0; j < syn.cardIds.length; j++) {
+        if (pickedIds.indexOf(syn.cardIds[j]) < 0) { ok = false; break; }
+      }
+      if (ok) out.push(syn);
+    }
+    return out;
+  }
+
+  function getClearedTribCount() {
+    return meta.clearedTribulations ? Object.keys(meta.clearedTribulations).length : 0;
+  }
+
+  function getMaxClearedTribLevel() {
+    var maxLv = -1;
+    for (var i = 0; i < TRIBULATIONS.length; i++) {
+      var t = TRIBULATIONS[i];
+      if (meta.clearedTribulations && meta.clearedTribulations[t.id] && t.level > maxLv) maxLv = t.level;
+    }
+    return maxLv;
+  }
+
   function getBountyProgress(b) {
     var st = b.stat;
     if (st === 'runs') return meta.runs;
@@ -590,6 +709,12 @@
     if (st === 'dailyWins') return meta.dailyWins;
     if (st === 'dailyStreak') return Math.max(meta.bestDailyStreak || 0, meta.dailyStreak || 0);
     if (st === 'heirloomLv') return getTotalHeirloomLv();
+    if (st === 'heirloomMaxLv' || st === 'maxHeirloomLv') return getMaxHeirloomLv();
+    if (st === 'synergies') return meta.synergies ? Object.keys(meta.synergies).length : 0;
+    if (st === 'secretTracks') return getSecretTrackCount();
+    if (st === 'tribCount') return getClearedTribCount();
+    if (st === 'maxTribulation') return Math.max(0, getMaxClearedTribLevel());
+    if (st === 'tribLevel') return getMaxClearedTribLevel() + 1;
     return 0;
   }
 
@@ -606,7 +731,7 @@
     for (var i = 0; i < DYN.HEIRLOOMS.length; i++) {
       var h = DYN.HEIRLOOMS[i];
       var lv = getHeirloomLv(h.id);
-      if (lv < h.maxLv && meta.dust >= (h.baseCost + lv * h.stepCost)) return true;
+      if (lv < getHeirloomMaxLv(h) && meta.dust >= getHeirloomCost(h, lv)) return true;
     }
     return false;
   }
@@ -623,6 +748,25 @@
     if (dotTabDynasty) dotTabDynasty.classList.toggle('is-hidden', !hasDot);
   }
 
+  function computeBeatPct(score, age, tier) {
+    if (age < 30 || tier === 'C' || score < 8000) {
+      return Math.max(1, Math.min(18, Math.round((Math.max(0, score) / 8000) * 18)));
+    }
+    if (score < 28000) return Math.round(18 + ((score - 8000) / 20000) * 18);
+    if (score < 35000) return Math.round(36 + ((score - 28000) / 7000) * 18);
+    if (score < 39500) return Math.round(54 + ((score - 35000) / 4500) * 28);
+    if (score < 44000) return Math.round(82 + ((score - 39500) / 4500) * 14);
+    return Math.min(99, Math.round(96 + Math.min(3, ((score - 44000) / 4000) * 3)));
+  }
+
+  function formatBeatText(pct, age, tier) {
+    if (age < 30 || tier === 'C' || pct <= 18) {
+      return '仅超越 ' + pct + '% 平行人生 · 速通整活王！';
+    }
+    if (pct >= 95) return '碾压 ' + pct + '% 平行人生 · 万古绝巅！';
+    return '超越 ' + pct + '% 平行人生';
+  }
+
   // ==================== 2P DUEL SEED HELPERS ====================
   function computeDuelSeedInt(dials) {
     var gLen = DUEL.glyphs.length || 8;
@@ -631,12 +775,9 @@
   }
 
   function formatDuelCode(dials) {
-    var sep = C.lang === 'en' ? '-' : '·';
     var parts = [];
-    for (var i = 0; i < 4; i++) {
-      parts.push(DUEL.glyphs[dials[i] % DUEL.glyphs.length]);
-    }
-    return parts.join(sep);
+    for (var i = 0; i < 4; i++) parts.push(DUEL.glyphs[dials[i] % DUEL.glyphs.length]);
+    return parts.join('·');
   }
 
   function randomizeDuelDials() {
@@ -651,21 +792,22 @@
 
   // ==================== STATE ====================
   var state = {
-    phase: 'setup', // 'setup' | 'playing' | 'choice' | 'ended'
-    mode: 'daily',  // 'daily' | 'free' | 'duel' | 'arena'
+    phase: 'setup',
+    mode: 'daily',
     dailyMode: true,
     runSeed: 1,
-    activeSeason: SEAS.getActive(getQueryParam('qa_season')),
+    activeSeason: getActiveSeasonUtc8(getQueryParam('qa_season')),
     rng: makeRng(getTodaySeed()),
     inheritedTalentIds: [],
     pendingInheritIds: [],
     rerollsLeft: 0,
     draftPool: [],
     pickedIds: [],
+    activeSynergies: [],
+    tribLevel: 0,
     alloc: { charm: 4, iq: 4, vit: 4, wealth: 4, luck: 4 },
     pointsLeft: 0,
 
-    // 2P Same-Seed Duel State
     duelDials: [2, 3, 4, 7],
     duelTurn: 1,
     duelP1Result: null,
@@ -673,11 +815,9 @@
     lastPosterDataUrl: '',
     lastDuelPosterDataUrl: '',
 
-    // Host Live Social State
     liveChampion: null,
     supporterBonus: false,
 
-    // Live run state
     age: 0,
     stats: { charm: 4, iq: 4, vit: 4, wealth: 4, luck: 4 },
     mood: 70,
@@ -711,8 +851,8 @@
     nativeShareReady: false
   };
 
-  // ==================== ATMOSPHERIC FX CANVAS ====================
-  var fxState = { w: 390, h: 164, dpr: 1, kind: 'motes', particles: [], rafId: null, lastMs: 0 };
+  // ==================== ATMOSPHERIC FX CANVAS + BURSTS ====================
+  var fxState = { w: 390, h: 164, dpr: 1, kind: 'motes', particles: [], bursts: [], rafId: null, lastMs: 0 };
 
   function initFxParticles() {
     fxState.particles = [];
@@ -724,11 +864,29 @@
     }
   }
 
+  function triggerFxBurst(color) {
+    for (var i = 0; i < 16; i++) {
+      var ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+      var spd = 45 + Math.random() * 85;
+      fxState.bursts.push({
+        x: fxState.w * 0.5,
+        y: fxState.h * 0.5,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.3,
+        r: 2 + Math.random() * 2.5,
+        col: color || '#fde047'
+      });
+    }
+    startFxLoop();
+  }
+
   function resizeFxCanvas() {
     if (!fxCanvas || !fxCtx) return;
     var parent = fxCanvas.parentElement;
     var w = Math.max(240, (parent && parent.clientWidth) || 390);
-    var h = Math.max(120, (parent && parent.clientHeight) || 164);
+    var h = Math.max(100, (parent && parent.clientHeight) || 164);
     var dpr = Math.min(2, global.devicePixelRatio || 1);
     fxState.w = w; fxState.h = h; fxState.dpr = dpr;
     fxCanvas.width = Math.round(w * dpr);
@@ -770,10 +928,22 @@
         fxCtx.fillStyle = 'rgba(253, 230, 138, ' + (pulse * 0.85).toFixed(2) + ')';
         fxCtx.beginPath(); fxCtx.arc(px, py, p.r, 0, Math.PI * 2); fxCtx.fill();
       } else {
-        fxCtx.fillStyle = 'rgba(246, 213, 128, ' + (pulse * 0.65).toFixed(2) + ')';
-        fxCtx.beginPath(); fxCtx.arc(px, py, p.r * 0.85, 0, Math.PI * 2); fxCtx.fill();
+        fxCtx.fillStyle = 'rgba(246, 213, 128, ' + (pulse * 0.72).toFixed(2) + ')';
+        fxCtx.beginPath(); fxCtx.arc(px, py, p.r * 0.9, 0, Math.PI * 2); fxCtx.fill();
       }
     }
+    for (var b = fxState.bursts.length - 1; b >= 0; b--) {
+      var bt = fxState.bursts[b];
+      bt.life += dt;
+      if (bt.life >= bt.maxLife) { fxState.bursts.splice(b, 1); continue; }
+      bt.x += bt.vx * dt;
+      bt.y += bt.vy * dt;
+      bt.vy += 40 * dt;
+      fxCtx.globalAlpha = Math.max(0, 1 - bt.life / bt.maxLife);
+      fxCtx.fillStyle = bt.col;
+      fxCtx.beginPath(); fxCtx.arc(bt.x, bt.y, bt.r, 0, Math.PI * 2); fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
     fxState.rafId = global.requestAnimationFrame(stepFx);
   }
 
@@ -811,23 +981,28 @@
     fxState.kind = particleKind || 'motes';
     if (state.currentEraId !== eraId) {
       state.currentEraId = eraId;
-      if (state.eraFadeTimer) { clearTimeout(state.eraFadeTimer); state.eraFadeTimer = null; }
-      elEraBg.classList.add('is-fading');
-      state.eraFadeTimer = setTimeout(function () {
-        state.eraFadeTimer = null;
-        elEraBg.src = imgSrc;
-        elEraBg.classList.remove('is-fading');
-      }, 130);
+      if (elEraBg && elEraBg.getAttribute('src') !== imgSrc) {
+        if (state.eraFadeTimer) { clearTimeout(state.eraFadeTimer); state.eraFadeTimer = null; }
+        elEraBg.classList.add('is-fading');
+        state.eraFadeTimer = setTimeout(function () {
+          state.eraFadeTimer = null;
+          elEraBg.src = imgSrc;
+          elEraBg.classList.remove('is-fading');
+        }, 120);
+      }
     }
   }
 
   function formatFxShort(fx) {
     if (!fx) return '';
     var parts = [];
-    var keys = ['charm', 'iq', 'vit', 'wealth', 'luck', 'mood'];
+    var keys = ['charm', 'look', 'iq', 'vit', 'wealth', 'luck', 'mood'];
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      if (fx[k]) parts.push(UI.statNames[k] + (fx[k] > 0 ? '+' : '') + fx[k]);
+      if (fx[k]) {
+        var nk = normStatKey(k);
+        parts.push((UI.statNames[nk] || nk) + (fx[k] > 0 ? '+' : '') + fx[k]);
+      }
     }
     return parts.join(' · ');
   }
@@ -835,10 +1010,12 @@
   function applyStatDelta(fx, showBadges) {
     if (!fx) return;
     var applied = {};
-    for (var i = 0; i < STAT_KEYS.length; i++) {
-      var k = STAT_KEYS[i];
-      if (fx[k]) {
-        var delta = fx[k];
+    var allKeys = ['charm', 'look', 'iq', 'vit', 'wealth', 'luck'];
+    for (var i = 0; i < allKeys.length; i++) {
+      var rawK = allKeys[i];
+      if (fx[rawK]) {
+        var k = normStatKey(rawK);
+        var delta = fx[rawK];
         if (k === 'wealth' && delta > 0 && state.flags.futureMem && state.age >= 22) {
           delta = Math.ceil(delta * 1.5);
         }
@@ -846,7 +1023,7 @@
           delta = Math.ceil(delta * 1.35);
         }
         state.stats[k] = Math.max(0, Math.min(70, state.stats[k] + delta));
-        applied[k] = delta;
+        applied[k] = (applied[k] || 0) + delta;
       }
     }
     if (fx.mood) {
@@ -906,7 +1083,6 @@
     elTrackPill.classList.toggle('is-secret', isSec);
   }
 
-  // ==================== LIVE CHAMPION & SUPPORTER BANNERS ====================
   function renderLiveSocialBanners() {
     if (elChampionBanner) {
       if (state.liveChampion && state.liveChampion.ok && V42.championSetupFmt) {
@@ -948,9 +1124,7 @@
           state.liveChampion = c;
           renderLiveSocialBanners();
           updateEndingChampionBar();
-          if (modalEnding && !modalEnding.classList.contains('is-hidden')) {
-            renderSingleEndingPoster();
-          }
+          if (modalEnding && !modalEnding.classList.contains('is-hidden')) renderSingleEndingPoster();
         }
       });
     }
@@ -964,7 +1138,7 @@
     }
   }
 
-  // ==================== PHASE 1: SETUP ====================
+  // ==================== PHASE 1: SETUP (SSR ROW-1 SORT + SYNERGIES + TRIBULATIONS) ====================
   function drawTalentDraft() {
     var pool = C.TALENTS.slice();
     var ssrs = [], epics = [], others = [];
@@ -986,16 +1160,13 @@
     state.pickedIds = [];
     for (var ih = 0; ih < state.inheritedTalentIds.length; ih++) {
       var inh = findTalent(state.inheritedTalentIds[ih]);
-      if (inh) {
-        draft.push(inh);
-        state.pickedIds.push(inh.id);
-      }
+      if (inh) { draft.push(inh); state.pickedIds.push(inh.id); }
     }
     var compLv = isFairMode() ? 0 : getHeirloomLv('compass');
     var ssrRoll = state.rng();
     var ssrCount = 1;
     if (compLv >= 5 && ssrRoll < 0.25) ssrCount = 3;
-    else if (ssrRoll < (0.45 + compLv * 0.11)) ssrCount = 2;
+    else if (ssrRoll < (0.45 + compLv * 0.08)) ssrCount = 2;
     var epicCount = 3;
     for (var a = 0; a < ssrCount && a < ssrs.length && draft.length < 10; a++) draft.push(ssrs[a]);
     for (var b = 0; b < epicCount && b < epics.length && draft.length < 10; b++) draft.push(epics[b]);
@@ -1006,8 +1177,40 @@
       var k = startIdx + Math.floor(state.rng() * (m - startIdx + 1));
       var t = draft[m]; draft[m] = draft[k]; draft[k] = t;
     }
-    state.draftPool = draft;
+
+    // CRIT-P05: Sort 10-card draft by rarity descending (preserving deterministic seed order within each tier)
+    var rRank = { ssr: 4, epic: 3, rare: 2, common: 1 };
+    var indexed = [];
+    for (var idx = 0; idx < draft.length; idx++) {
+      indexed.push({ card: draft[idx], ord: idx, inh: state.inheritedTalentIds.indexOf(draft[idx].id) >= 0 ? 1 : 0 });
+    }
+    indexed.sort(function (x, y) {
+      if (y.inh !== x.inh) return y.inh - x.inh;
+      var rd = (rRank[y.card.rarity] || 0) - (rRank[x.card.rarity] || 0);
+      return rd !== 0 ? rd : (x.ord - y.ord);
+    });
+    state.draftPool = [];
+    for (var oi = 0; oi < indexed.length; oi++) state.draftPool.push(indexed[oi].card);
     renderSetup();
+  }
+
+  function autoAllocatePoints() {
+    var guard = 0;
+    while (state.pointsLeft > 0 && guard < 120) {
+      guard += 1;
+      var bestKey = '';
+      var bestVal = 999;
+      for (var i = 0; i < STAT_KEYS.length; i++) {
+        var sk = STAT_KEYS[i];
+        if (state.alloc[sk] < 10 && state.alloc[sk] < bestVal) {
+          bestVal = state.alloc[sk];
+          bestKey = sk;
+        }
+      }
+      if (!bestKey) break;
+      state.alloc[bestKey] += 1;
+      state.pointsLeft -= 1;
+    }
   }
 
   function randomizeAlloc() {
@@ -1036,22 +1239,15 @@
     if (!show) return;
 
     var locked = state.duelTurn === 2;
-    if (elDuelTurnBadge) {
-      elDuelTurnBadge.textContent = locked ? DUEL.ui.setupBadgeP2 : DUEL.ui.setupBadgeP1;
-    }
-    if (btnDuelRand) {
-      btnDuelRand.textContent = DUEL.ui.btnRandSeed;
-      btnDuelRand.disabled = locked;
-    }
+    if (elDuelTurnBadge) elDuelTurnBadge.textContent = locked ? DUEL.ui.setupBadgeP2 : DUEL.ui.setupBadgeP1;
+    if (btnDuelRand) { btnDuelRand.textContent = DUEL.ui.btnRandSeed; btnDuelRand.disabled = locked; }
     if (elDuelSeedHint) elDuelSeedHint.textContent = DUEL.ui.seedLabel;
-
     for (var i = 0; i < 4; i++) {
       if (duelDialBtns[i]) {
         duelDialBtns[i].textContent = DUEL.glyphs[state.duelDials[i] % DUEL.glyphs.length];
         duelDialBtns[i].disabled = locked;
       }
     }
-
     if (elDuelP1Banner) {
       if (locked && state.duelP1Result) {
         elDuelP1Banner.textContent = DUEL.ui.p1DoneBanner
@@ -1061,6 +1257,86 @@
       } else {
         elDuelP1Banner.classList.add('is-hidden');
       }
+    }
+  }
+
+  function renderSynergyBanner(targetEl, pickedIds, isSetup) {
+    if (!targetEl) return;
+    var active = getActiveSynergies(pickedIds);
+    if (active.length > 0) {
+      var parts = [];
+      for (var i = 0; i < active.length; i++) {
+        var s = active[i];
+        var pct = Math.round((s.scoreMult || 0) * 100);
+        parts.push('【' + (s.badge || s.name) + '】' + s.name + (pct > 0 ? ('（战力+' + pct + '%）') : ''));
+      }
+      targetEl.textContent = '★ 命格羁绊激活：' + parts.join(' · ');
+      targetEl.classList.remove('is-hidden');
+      return;
+    }
+    if (isSetup && SYNERGIES.length && state.draftPool.length) {
+      var poolIds = [];
+      for (var pi = 0; pi < state.draftPool.length; pi++) poolIds.push(state.draftPool[pi].id);
+      for (var si = 0; si < SYNERGIES.length; si++) {
+        var syn = SYNERGIES[si];
+        if (syn && Array.isArray(syn.cardIds) && syn.cardIds.length === 2 &&
+            poolIds.indexOf(syn.cardIds[0]) >= 0 && poolIds.indexOf(syn.cardIds[1]) >= 0) {
+          var t0 = findTalent(syn.cardIds[0]);
+          var t1 = findTalent(syn.cardIds[1]);
+          if (t0 && t1) {
+            targetEl.textContent = '[羁绊] 本盘可凑：' + t0.name + ' + ' + t1.name + ' = ' + syn.name;
+            targetEl.classList.remove('is-hidden');
+            return;
+          }
+        }
+      }
+    }
+    targetEl.classList.add('is-hidden');
+  }
+
+  function renderMutexBanner() {
+    if (!elSetupMutex) return;
+    var secPicked = 0;
+    for (var i = 0; i < state.pickedIds.length; i++) {
+      var t = findTalent(state.pickedIds[i]);
+      if (t && t.flag && SECRET_FLAGS.indexOf(t.flag) >= 0) secPicked += 1;
+    }
+    if (secPicked >= 2) {
+      elSetupMutex.textContent = '提示：同世主修 1 条隐藏神轨，其余 ' + (secPicked - 1) + ' 张隐藏神卡将自动转化为全核心属性 +3 增益！';
+      elSetupMutex.classList.remove('is-hidden');
+    } else {
+      elSetupMutex.classList.add('is-hidden');
+    }
+  }
+
+  function renderTribulationBar() {
+    if (!elTribCard || !elTribBar) return;
+    var show = TRIBULATIONS.length > 0 && state.mode === 'free' && !isFairMode();
+    elTribCard.classList.toggle('is-hidden', !show);
+    if (!show) return;
+    clearEl(elTribBar);
+    for (var i = 0; i < TRIBULATIONS.length; i++) {
+      (function (tr, idx) {
+        var unlocked = meta.runs >= (tr.unlockRuns || 0);
+        var active = unlocked && state.tribLevel === idx;
+        var label = unlocked
+          ? (tr.shortName + ' ×' + Number(tr.scoreMult || 1).toFixed(2).replace(/\.00$/, ''))
+          : (tr.shortName + '(' + tr.unlockRuns + '世)');
+        var btn = mkEl('button', 'trib-pill' + (active ? ' is-active' : ''), label);
+        btn.type = 'button';
+        btn.disabled = !unlocked;
+        btn.addEventListener('click', function () {
+          if (!unlocked) return;
+          state.tribLevel = idx;
+          if (SFX) SFX.playCardFlip();
+          renderTribulationBar();
+        });
+        elTribBar.appendChild(btn);
+      })(TRIBULATIONS[i], i);
+    }
+    var curT = getActiveTribulation();
+    if (elTribHint && curT) {
+      elTribHint.textContent = curT.name + ' · 初始' + (curT.statPenalty || 0) + ' · 战力×' + Number(curT.scoreMult || 1).toFixed(2) + ' · 星尘×' + Number(curT.dustMult || 1).toFixed(2);
     }
   }
 
@@ -1074,14 +1350,17 @@
       else if (t.rarity === 'epic') power += 2200;
       else if (t.rarity === 'rare') power += 1300;
       else power += 700;
-      if (t.flag === 'canXianxia' || t.flag === 'canCosmos' || t.flag === 'canSymphony' || t.flag === 'canArchaeo') hasSecret = true;
+      if (t.flag && SECRET_FLAGS.indexOf(t.flag) >= 0) hasSecret = true;
     }
     if (hasSecret) power += 1500;
+    var syns = getActiveSynergies(state.pickedIds);
+    for (var si = 0; si < syns.length; si++) power += Math.round(2000 * (syns[si].scoreMult || 0.15));
     return power;
   }
 
   function renderTalentGrid() {
     clearEl(elTalentGrid);
+    elTalentGrid.classList.toggle('is-full', state.pickedIds.length >= 3);
     for (var i = 0; i < state.draftPool.length; i++) {
       (function (t) {
         var selected = state.pickedIds.indexOf(t.id) >= 0;
@@ -1094,6 +1373,9 @@
         top.appendChild(mkEl('span', 'talent-badge is-' + t.rarity, UI.rarityLabels[t.rarity]));
         btn.appendChild(top);
         btn.appendChild(mkEl('div', 'talent-desc', t.desc));
+        if (selected) {
+          btn.appendChild(mkEl('span', 'talent-check-pill', isLockedHeritage ? '✓ 传承锁' : '✓ 已锁'));
+        }
 
         btn.addEventListener('click', function () {
           if (SFX) SFX.unlock();
@@ -1113,9 +1395,12 @@
             }
             state.pickedIds.push(t.id);
             if (SFX) SFX.playTalentPick(t.rarity);
+            if (t.rarity === 'ssr') triggerFxBurst('#fde047');
             if (B.haptic) B.haptic(t.rarity === 'ssr' ? 'heavy' : 'light');
           }
           renderTalentGrid();
+          renderSynergyBanner(elSetupSynergy, state.pickedIds, true);
+          renderMutexBanner();
           syncStartButton();
         });
         elTalentGrid.appendChild(btn);
@@ -1124,26 +1409,20 @@
     var dp = computeDraftPower();
     if (dp > 0) {
       var dpFmt = String(dp).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-      var dpRank = C.lang === 'en'
-        ? (dp >= 8800 ? 'Supreme Myth' : (dp >= 6200 ? 'Fate Defier' : (dp >= 3500 ? 'Prodigy' : 'Rising')))
-        : (dp >= 8800 ? '天选神皇' : (dp >= 6200 ? '逆天改命' : (dp >= 3500 ? '天骄降世' : '初露锋芒')));
-      elStep1Hint.textContent = C.lang === 'en'
-        ? ('Locked ' + state.pickedIds.length + '/3 · Starting Power ' + dpFmt + ' (' + dpRank + ')')
-        : ('已锁 ' + state.pickedIds.length + '/3 · 开局战力 ' + dpFmt + '（' + dpRank + '）');
+      var dpRank = dp >= 8800 ? '天选神皇' : (dp >= 6200 ? '逆天改命' : (dp >= 3500 ? '天骄降世' : '初露锋芒'));
+      elStep1Hint.textContent = '已锁 ' + state.pickedIds.length + '/3 · 开局战力 ' + dpFmt + '（' + dpRank + '）';
     } else {
       elStep1Hint.textContent = UI.step1Hint.replace('{n}', String(state.pickedIds.length));
     }
+    var hideReroll = isFairMode();
+    btnReroll.classList.toggle('is-hidden', hideReroll);
     btnReroll.textContent = UI.btnReroll.replace('{n}', String(state.rerollsLeft));
-    btnReroll.disabled = state.rerollsLeft <= 0 || isFairMode();
+    btnReroll.disabled = state.rerollsLeft <= 0 || hideReroll;
   }
 
   function renderAlloc() {
     var budget = getBirthPointsBudget(isFairMode());
-    if (elStep2Title) {
-      elStep2Title.textContent = C.lang === 'en'
-        ? ('2. Stake ' + budget + ' Starting Stat Points')
-        : ('二、豪掷 ' + budget + ' 点先天属性');
-    }
+    if (elStep2Title) elStep2Title.textContent = '二、豪掷 ' + budget + ' 点先天属性';
     clearEl(elAllocList);
     for (var i = 0; i < STAT_KEYS.length; i++) {
       (function (k) {
@@ -1185,6 +1464,17 @@
     elStep2Hint.textContent = UI.step2Hint.replace('{n}', String(state.pointsLeft));
   }
 
+  function autoPickBestThree() {
+    var sorted = state.draftPool.slice().sort(function (a, b) {
+      var rank = { ssr: 4, epic: 3, rare: 2, common: 1 };
+      return (rank[b.rarity] || 0) - (rank[a.rarity] || 0);
+    });
+    state.pickedIds = state.inheritedTalentIds.slice();
+    for (var i = 0; i < sorted.length && state.pickedIds.length < 3; i++) {
+      if (state.pickedIds.indexOf(sorted[i].id) < 0) state.pickedIds.push(sorted[i].id);
+    }
+  }
+
   function syncStartButton() {
     var inArenaMode = state.mode === 'arena';
     var arenaMatched = !!(MP && typeof MP.isInArenaRace === 'function' && MP.isInArenaRace());
@@ -1192,20 +1482,18 @@
 
     if (inArenaMode && !arenaMatched) {
       btnStartLife.disabled = true;
-      btnStartLife.textContent = C.lang === 'en' ? 'Match or Create Room Above First' : '请先在上方随机秒匹或建房开盘';
+      btnStartLife.textContent = '请先在上方随机秒匹或建房开盘';
       return;
     }
-    btnStartLife.disabled = !(state.pickedIds.length === 3 && state.pointsLeft === 0);
-    if (inArenaMode && arenaMatched) {
-      btnStartLife.textContent = C.lang === 'en' ? 'Start 2-4P Race · Lock Destiny →' : '全房开跑 · 锁定百年命运 →';
+    btnStartLife.disabled = false;
+    if (state.pickedIds.length < 3) {
+      btnStartLife.textContent = '一键锁神卡 · 立刻开冲 (' + state.pickedIds.length + '/3) →';
+    } else if (inArenaMode && arenaMatched) {
+      btnStartLife.textContent = '全房开跑 · 锁定百年命运 →';
     } else if (hasChallenge) {
-      btnStartLife.textContent = C.lang === 'en' ? 'Accept Challenge · Counter-Kill →' : '同命盘接招 · 开启反杀 →';
+      btnStartLife.textContent = '同命盘接招 · 开启反杀 →';
     } else if (state.mode === 'duel') {
-      if (state.duelTurn === 1) {
-        btnStartLife.textContent = C.lang === 'en' ? 'Start Player 1 Run →' : '玩家一（甲）霸气开局 →';
-      } else {
-        btnStartLife.textContent = C.lang === 'en' ? 'Start Player 2 Run →' : '玩家二（乙）后手反杀 →';
-      }
+      btnStartLife.textContent = state.duelTurn === 1 ? '玩家一（甲）霸气开局 →' : '玩家二（乙）后手反杀 →';
     } else {
       btnStartLife.textContent = UI.btnStartLife;
     }
@@ -1243,10 +1531,12 @@
   }
 
   function renderSetup() {
+    if (elAppShell) elAppShell.classList.remove('is-playing');
     renderSeasonBanner();
     renderLiveSocialBanners();
     renderDailyHookBar();
     renderDuelSetupPanel();
+    renderTribulationBar();
 
     if (state.mode === 'free' && state.inheritedTalentIds.length > 0) {
       var names = [];
@@ -1272,13 +1562,11 @@
     var chTarget = (MP && typeof MP.getChallengeTarget === 'function') ? MP.getChallengeTarget() : null;
     if (state.mode === 'arena') {
       var rc = (MP && typeof MP.getRoomCode === 'function') ? MP.getRoomCode() : '';
-      elSeedPill.textContent = rc
-        ? ((C.lang === 'en' ? 'Room ' : '在线房 ') + rc)
-        : (C.lang === 'en' ? '2-4P Online' : '在线2-4人');
+      elSeedPill.textContent = rc ? ('在线房 ' + rc) : '在线2-4人';
     } else if (chTarget) {
-      elSeedPill.textContent = (C.lang === 'en' ? ('Trial #' + chTarget.num) : ('天命第' + chTarget.num + '局'));
+      elSeedPill.textContent = '天命第' + chTarget.num + '局';
     } else if (state.mode === 'duel') {
-      elSeedPill.textContent = (C.lang === 'en' ? ('P' + state.duelTurn + ' · ') : ('双人P' + state.duelTurn + ' · ')) + formatDuelCode(state.duelDials);
+      elSeedPill.textContent = '双人P' + state.duelTurn + ' · ' + formatDuelCode(state.duelDials);
     } else if (state.mode === 'daily') {
       elSeedPill.textContent = (stD > 0 && DYN.ui.dailyStreakFmt) ? (UI.btnDaily + ' · ' + DYN.ui.dailyStreakFmt(stD)) : UI.btnDaily;
     } else {
@@ -1286,12 +1574,15 @@
     }
     syncDynastyHud();
     renderTalentGrid();
+    renderSynergyBanner(elSetupSynergy, state.pickedIds, true);
+    renderMutexBanner();
     renderAlloc();
     syncStartButton();
   }
 
   function resetToSetup(keepHeritage) {
     stopAutoTimer();
+    state.activeSeason = getActiveSeasonUtc8(getQueryParam('qa_season'));
     state.dailyMode = (state.mode === 'daily');
     if (!keepHeritage || isFairMode()) state.inheritedTalentIds = [];
     state.phase = 'setup';
@@ -1299,43 +1590,25 @@
     state.usedReroll = false;
 
     var mpSeed = (MP && typeof MP.getActiveSeedOverride === 'function') ? MP.getActiveSeedOverride() : 0;
-    if (mpSeed) {
-      state.runSeed = mpSeed & 0xffff;
-    } else if (state.mode === 'daily') {
-      state.runSeed = ((getTodaySeed() % 65530) + 1) & 0xffff;
-    } else if (state.mode === 'duel') {
-      state.runSeed = ((Math.abs(computeDuelSeedInt(state.duelDials)) % 65530) + 1) & 0xffff;
-    } else {
-      state.runSeed = (Math.floor(Math.random() * 65530) + 1) & 0xffff;
-    }
+    if (mpSeed) state.runSeed = mpSeed & 0xffff;
+    else if (state.mode === 'daily') state.runSeed = ((getTodaySeed() % 65530) + 1) & 0xffff;
+    else if (state.mode === 'duel') state.runSeed = ((Math.abs(computeDuelSeedInt(state.duelDials)) % 65530) + 1) & 0xffff;
+    else state.runSeed = (Math.floor(Math.random() * 65530) + 1) & 0xffff;
     state.rng = makeRng(state.runSeed ^ 0x51A7F31D);
 
     var budget = getBirthPointsBudget(isFairMode());
     state.alloc = { charm: 4, iq: 4, vit: 4, wealth: 4, luck: 4 };
     state.pointsLeft = Math.max(0, budget - 20);
-    var extra = state.pointsLeft;
-    var bi = 0;
-    while (extra > 0) {
-      var sk = STAT_KEYS[bi % STAT_KEYS.length];
-      if (state.alloc[sk] < 10) { state.alloc[sk] += 1; extra -= 1; }
-      bi += 1;
-    }
-    state.pointsLeft = 0;
+    autoAllocatePoints();
 
     state.track = 'none';
     state.activeChoice = null;
+    state.activeSynergies = [];
     btnNextYear.disabled = false;
     btnJumpChoice.disabled = false;
 
-    modalEnding.classList.add('is-hidden');
-    modalInherit.classList.add('is-hidden');
-    modalCodex.classList.add('is-hidden');
-    modalRank.classList.add('is-hidden');
-    if (modalPoster) modalPoster.classList.add('is-hidden');
-    if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
-    if (modalDuelResult) modalDuelResult.classList.add('is-hidden');
-    if (modalKeypad) modalKeypad.classList.add('is-hidden');
-    if (modalArenaResult) modalArenaResult.classList.add('is-hidden');
+    closeAllModals(null);
+    if (elAppShell) elAppShell.classList.remove('is-playing');
     elViewSetup.classList.remove('is-hidden');
     elViewLife.classList.add('is-hidden');
     elStatsHud.classList.add('is-hidden');
@@ -1352,17 +1625,10 @@
 
   // ==================== PHASE 2: LIFE SIMULATION ====================
   function isOverlayOpen() {
-    return (
-      (modalCodex && !modalCodex.classList.contains('is-hidden')) ||
-      (modalRank && !modalRank.classList.contains('is-hidden')) ||
-      (modalEnding && !modalEnding.classList.contains('is-hidden')) ||
-      (modalInherit && !modalInherit.classList.contains('is-hidden')) ||
-      (modalPoster && !modalPoster.classList.contains('is-hidden')) ||
-      (modalDuelHandoff && !modalDuelHandoff.classList.contains('is-hidden')) ||
-      (modalDuelResult && !modalDuelResult.classList.contains('is-hidden')) ||
-      (modalKeypad && !modalKeypad.classList.contains('is-hidden')) ||
-      (modalArenaResult && !modalArenaResult.classList.contains('is-hidden'))
-    );
+    for (var i = 0; i < ALL_MODALS.length; i++) {
+      if (ALL_MODALS[i] && !ALL_MODALS[i].classList.contains('is-hidden')) return true;
+    }
+    return false;
   }
 
   function stopAutoTimer() {
@@ -1372,7 +1638,7 @@
   function scheduleAutoNext() {
     stopAutoTimer();
     if (state.phase !== 'playing' || state.speedMode === 'manual' || isOverlayOpen()) return;
-    var delay = state.speedMode === 'x2' ? 320 : 740;
+    var delay = state.speedMode === 'x2' ? 300 : 720;
     state.autoTimer = setTimeout(function () {
       state.autoTimer = null;
       if (state.phase === 'playing' && !isOverlayOpen()) stepOneYear(false);
@@ -1384,23 +1650,24 @@
     btnSpeed.classList.toggle('is-auto', state.speedMode !== 'manual');
   }
 
-  function appendLog(age, text, fx, kind, recordHighlight, echoFrom) {
+  function appendLog(age, text, fx, kind, recordHighlight, echoFrom, checkOutcome) {
     var hasEcho = !!(echoFrom && echoFrom.label);
     var cls = 'log-item' + (kind && kind !== 'normal' ? ' is-' + kind : '') + (hasEcho ? ' is-echo' : '');
     var item = mkEl('div', cls);
     var head = mkEl('div', 'log-head');
-    head.appendChild(mkEl('span', 'log-age', C.lang === 'en' ? ('Age ' + age) : (age + '岁')));
+    head.appendChild(mkEl('span', 'log-age', age + '岁'));
     var fxStr = formatFxShort(fx);
     if (fxStr) head.appendChild(mkEl('span', 'log-fx' + (kind === 'bad' ? ' is-neg' : ''), fxStr));
     item.appendChild(head);
-    if (hasEcho) {
-      item.appendChild(mkEl('div', 'log-echo-tag', (V42.echoBadgePrefix || 'Echo: ') + echoFrom.label));
-    }
-    item.appendChild(mkEl('div', 'log-text', text));
+    if (hasEcho) item.appendChild(mkEl('div', 'log-echo-tag', (V42.echoBadgePrefix || '因果回响：') + echoFrom.label));
+    var textEl = mkEl('div', 'log-text');
+    if (checkOutcome === 'pass') textEl.appendChild(mkEl('span', 'check-badge is-pass', '检定成功'));
+    else if (checkOutcome === 'fail') textEl.appendChild(mkEl('span', 'check-badge is-fail', '检定失败'));
+    textEl.appendChild(document.createTextNode(String(text || '')));
+    item.appendChild(textEl);
     elTimeline.appendChild(item);
 
     while (elTimeline.children.length > 80) elTimeline.removeChild(elTimeline.firstChild);
-
     if (hasEcho || recordHighlight === true || (recordHighlight !== false && (kind === 'secret' || kind === 'epic'))) {
       state.highlights.push({
         age: age,
@@ -1413,16 +1680,24 @@
   }
 
   function startLife() {
-    if (state.pickedIds.length !== 3 || state.pointsLeft !== 0) return;
     if (state.mode === 'arena' && !(MP && typeof MP.isInArenaRace === 'function' && MP.isInArenaRace())) return;
+    if (state.pickedIds.length < 3) {
+      autoPickBestThree();
+      renderTalentGrid();
+    }
+    if (state.pointsLeft > 0) {
+      autoAllocatePoints();
+      renderAlloc();
+    }
     if (SFX) SFX.unlock();
 
-    // Deterministic worldline RNG seeded directly from 16-bit runSeed so Arena / Duel / 10-Char Code replay identical fates!
     state.rng = makeRng(state.runSeed ^ 0x2F6E2B1);
-
     state.phase = 'playing';
     state.age = 0;
+
     var fair = isFairMode();
+    var trib = getActiveTribulation();
+    var pen = fair ? 0 : (trib.statPenalty || 0);
     var hlWealth = fair ? 0 : getHeirloomLv('abacus');
     var hlVit = fair ? 0 : getHeirloomLv('cauldron');
     var hlStudy = fair ? 0 : getHeirloomLv('study');
@@ -1430,11 +1705,11 @@
     var hlLuck = fair ? 0 : (getHeirloomLv('casket') + (state.supporterBonus ? 1 : 0));
 
     state.stats = {
-      charm: state.alloc.charm + hlCharm,
-      iq: state.alloc.iq + hlStudy,
-      vit: state.alloc.vit + hlVit,
-      wealth: state.alloc.wealth + hlWealth,
-      luck: state.alloc.luck + hlLuck
+      charm: Math.max(1, state.alloc.charm + hlCharm + pen),
+      iq: Math.max(1, state.alloc.iq + hlStudy + pen),
+      vit: Math.max(1, state.alloc.vit + hlVit + pen),
+      wealth: Math.max(1, state.alloc.wealth + hlWealth + pen),
+      luck: Math.max(1, state.alloc.luck + hlLuck + pen)
     };
     state.mood = (!fair && state.supporterBonus) ? 75 : 70;
     state.track = 'none';
@@ -1452,19 +1727,38 @@
     btnJumpChoice.disabled = false;
 
     clearEl(elActiveTalents);
+    var secretCardCount = 0;
     for (var i = 0; i < state.pickedIds.length; i++) {
       var t = findTalent(state.pickedIds[i]);
       if (!t) continue;
       meta.talents[t.id] = true;
       if (t.fx) applyStatDelta(t.fx, false);
-      if (t.flag) state.flags[t.flag] = true;
+      if (t.flag) {
+        state.flags[t.flag] = true;
+        if (SECRET_FLAGS.indexOf(t.flag) >= 0) secretCardCount += 1;
+      }
       elActiveTalents.appendChild(mkEl('span', 'active-t-pill is-' + t.rarity, t.name));
     }
+
+    // Apply Synergy combos!
+    state.activeSynergies = getActiveSynergies(state.pickedIds);
+    for (var si = 0; si < state.activeSynergies.length; si++) {
+      var syn = state.activeSynergies[si];
+      if (!meta.synergies) meta.synergies = {};
+      meta.synergies[syn.id] = true;
+      if (syn.bonusStats) applyStatDelta(syn.bonusStats, false);
+    }
+    if (secretCardCount >= 2) {
+      var compBonus = (secretCardCount - 1) * 3;
+      applyStatDelta({ iq: compBonus, vit: compBonus, luck: compBonus }, false);
+    }
+
     saveMeta(meta);
     syncDynastyHud();
 
     clearEl(elTimeline);
     elChoiceCard.classList.add('is-hidden');
+    if (elAppShell) elAppShell.classList.add('is-playing');
     elViewSetup.classList.add('is-hidden');
     elViewLife.classList.remove('is-hidden');
     elStatsHud.classList.remove('is-hidden');
@@ -1474,28 +1768,31 @@
     elDockEnded.classList.add('is-hidden');
 
     renderLiveStats();
+    renderSynergyBanner(elLifeSynergy, state.pickedIds, false);
     syncTrackPill();
     syncSpeedButton();
 
     var era0 = getEraForAge(0);
     setEraBackdrop(era0.id, era0.img, era0.name, era0.sub, era0.particle);
-    elAgeBadge.textContent = C.lang === 'en' ? 'Age 0' : '0岁';
+    elAgeBadge.textContent = '0岁';
 
-    var birthTxt = '';
-    if (C.lang === 'en') {
-      birthTxt = state.stats.wealth >= 10
-        ? 'Born into a sunlit estate with brass heirlooms and limitless doors waiting to open.'
-        : (state.stats.wealth >= 5
-          ? 'Born on a warm autumn morning into a loving household humming with laughter and ambition.'
-          : 'Born in a modest walk-up apartment with a tiny window facing the whole glittering skyline.');
-    } else {
-      birthTxt = state.stats.wealth >= 10
-        ? '开局坐拥亿万家产与顶级底牌！别人拼尽一生的终点，不过是你横推百年的起点！'
-        : (state.stats.wealth >= 5
-          ? '生于安稳之家，胸中却早已燃起霸业之火。手握逆天命卡，这一世定要杀出一方传奇！'
-          : '生于老街微末？无妨！三十年河东，三十年河西，今日便从这里逆天改命，直冲云霄！');
+    var birthTxt = state.stats.wealth >= 10
+      ? '开局坐拥亿万家产与顶级底牌！别人拼尽一生的终点，不过是你横推百年的起点！'
+      : (state.stats.wealth >= 5
+        ? '生于安稳之家，胸中却早已燃起霸业之火。手握逆天命卡，这一世定要杀出一方传奇！'
+        : '生于老街微末？无妨！三十年河东，三十年河西，今日便从这里逆天改命，直冲云霄！');
+    appendLog(0, birthTxt, null, 'good', false, null, null);
+    for (var sl = 0; sl < state.activeSynergies.length; sl++) {
+      var synObj = state.activeSynergies[sl];
+      appendLog(0, synObj.logText || ('【命格羁绊】' + synObj.name + ' 觉醒！' + (synObj.desc || '')), synObj.bonusStats || null, 'secret', true, null, null);
     }
-    appendLog(0, birthTxt, null, 'good', false, null);
+    if (secretCardCount >= 2) {
+      appendLog(0, '【双神轨共振】冗余隐藏神卡自动转化为全核心属性 +' + ((secretCardCount - 1) * 3) + ' 护道！', null, 'epic', false, null, null);
+    }
+    if (trib && trib.level > 0) {
+      appendLog(0, '【' + trib.name + '】天劫降临！风险倍增，但最终封神战力 ×' + Number(trib.scoreMult || 1).toFixed(2) + '、星尘 ×' + Number(trib.dustMult || 1).toFixed(2) + '！', null, 'bad', false, null, null);
+    }
+
     state.history.push({ age: 0, wealth: state.stats.wealth, mood: state.mood });
     if (MP && typeof MP.onRaceLifeStarted === 'function') MP.onRaceLifeStarted();
     if (SFX) SFX.playCardFlip();
@@ -1541,14 +1838,21 @@
     clearEl(elChoiceOptions);
 
     for (var i = 0; i < ch.options.length; i++) {
-      (function (opt) {
+      (function (opt, idx) {
         var btn = mkEl('button', 'choice-opt-btn');
         btn.type = 'button';
-        btn.appendChild(mkEl('span', 'choice-opt-label', opt.label));
-        if (opt.hint) btn.appendChild(mkEl('span', 'choice-opt-hint', opt.hint));
+        btn.appendChild(mkEl('span', 'choice-opt-label', (idx + 1) + '. ' + opt.label));
+        var hintStr = opt.hint || '';
+        if (opt.check && opt.check.stat && typeof opt.check.min === 'number') {
+          var nk = normStatKey(opt.check.stat);
+          var curV = (nk === 'mood') ? Math.round(state.mood) : (state.stats[nk] || 0);
+          var stName = UI.statNames[nk] || nk;
+          hintStr += (hintStr ? ' · ' : '') + '[' + stName + '检定 ' + curV + '/' + opt.check.min + ']';
+        }
+        if (hintStr) btn.appendChild(mkEl('span', 'choice-opt-hint', hintStr));
         btn.addEventListener('click', function () { resolveChoice(opt); });
         elChoiceOptions.appendChild(btn);
-      })(ch.options[i]);
+      })(ch.options[i], i);
     }
 
     elChoiceCard.classList.remove('is-hidden');
@@ -1572,24 +1876,47 @@
     if (opt.setTrack) {
       state.track = opt.setTrack;
       syncTrackPill();
+      if (state.track === 'xianxia' || state.track === 'cosmos' || state.track === 'symphony' || state.track === 'archaeo') {
+        triggerFxBurst('#6ee7b7');
+      }
     }
     if (opt.setFlag) state.flags[opt.setFlag] = true;
-    if (opt.fx) applyStatDelta(opt.fx, true);
 
-    appendLog(state.age, opt.log, opt.fx, opt.kind || 'epic', true, null);
+    var logText = opt.log;
+    var appliedFx = opt.fx || null;
+    var logKind = opt.kind || 'epic';
+    var checkOutcome = null;
+
+    if (opt.check && opt.check.stat && typeof opt.check.min === 'number') {
+      var ckKey = normStatKey(opt.check.stat);
+      var ckVal = (ckKey === 'mood') ? state.mood : (state.stats[ckKey] || 0);
+      var passed = ckVal >= opt.check.min;
+      checkOutcome = passed ? 'pass' : 'fail';
+      var extraFx = passed ? opt.check.passFx : opt.check.failFx;
+      if (opt.check.passText && passed) logText = opt.check.passText;
+      else if (opt.check.failText && !passed) logText = opt.check.failText;
+      if (extraFx) applyStatDelta(extraFx, true);
+      appliedFx = extraFx || opt.fx || null;
+      logKind = passed ? 'secret' : 'bad';
+      if (passed) triggerFxBurst('#fde047');
+    } else if (opt.fx) {
+      applyStatDelta(opt.fx, true);
+    }
+
+    appendLog(state.age, logText, appliedFx, logKind, true, null, checkOutcome);
     state.history.push({ age: state.age, wealth: state.stats.wealth, mood: state.mood });
-    if (SFX) SFX.playEventOutcome(opt.kind || 'epic');
-    if (B.haptic) B.haptic(opt.kind === 'secret' ? 'heavy' : 'light');
+    if (SFX) SFX.playEventOutcome(logKind);
+    if (B.haptic) B.haptic(logKind === 'secret' ? 'heavy' : 'light');
 
     if (opt.setFlag === 'ascendedImmortal') {
       state.age = 152;
-      elAgeBadge.textContent = C.lang === 'en' ? 'Age 152' : '152岁';
+      elAgeBadge.textContent = '152岁';
       finishLife();
       return;
     }
     if (opt.setFlag === 'starshipCaptain') {
       state.age = 72;
-      elAgeBadge.textContent = C.lang === 'en' ? 'Age 72' : '72岁';
+      elAgeBadge.textContent = '72岁';
       finishLife();
       return;
     }
@@ -1601,13 +1928,14 @@
         track: state.track,
         trackLabel: UI.trackNames[state.track] || UI.trackNames.none,
         approxScore: computeRawStatScore(),
-        majorEvent: opt.setTrack ? ((C.lang === 'en' ? 'Entered ' : '踏上【') + (UI.trackNames[state.track] || state.track) + (C.lang === 'en' ? '!' : '】！')) : ''
+        majorEvent: opt.setTrack ? ('踏上【' + (UI.trackNames[state.track] || state.track) + '】！') : ''
       });
     }
     scheduleAutoNext();
   }
 
   function pickYearlyEvent(age) {
+    var riskMult = (getActiveTribulation().eventRiskMult) || 1.0;
     var eligible = [];
     for (var i = 0; i < C.EVENTS.length; i++) {
       var ev = C.EVENTS[i];
@@ -1618,6 +1946,7 @@
       if (ev.reqTrack && state.track !== ev.reqTrack) continue;
       if (ev.reqFlag && !state.flags[ev.reqFlag]) continue;
       var w = ev.echoFrom ? 5 : ((ev.reqFlag || ev.reqTrack || ev.reqSeason) ? 3 : 1);
+      if (ev.kind === 'bad' && riskMult > 1) w = Math.max(1, Math.round(w * riskMult));
       for (var k = 0; k < w; k++) eligible.push({ ev: ev, key: evKey });
     }
     if (eligible.length > 0) {
@@ -1625,9 +1954,7 @@
       state.usedEvents[pick.key] = true;
       if (pick.ev.kind === 'bad' && state.flags.koiLuck && state.rng() < 0.45) {
         return {
-          text: C.lang === 'en'
-            ? 'Golden Clover Aura triggered! A looming crisis flipped overnight into a surprise blessing.'
-            : '【红运锦鲤护体】原本袭来的厄运在最后一秒神奇反转，不仅安然无恙还反赚一波好运！',
+          text: '【红运锦鲤护体】原本袭来的厄运在最后一秒神奇反转，不仅安然无恙还反赚一波好运！',
           fx: { luck: 2, mood: 8 },
           kind: 'epic'
         };
@@ -1670,10 +1997,7 @@
         state.reviveUsed = true;
         state.stats.vit = 6;
         state.mood = Math.min(100, state.mood + 15);
-        var revTxt = C.lang === 'en'
-          ? 'The antique pocket watch ticked backward! A fatal health crisis reversed into a miraculous second chance.'
-          : '【时空怀表发动】祖传怀表指针猛然倒转！一次致命危机奇迹般化险为夷，体质恢复如初！';
-        appendLog(age, revTxt, { vit: 6, mood: 15 }, 'secret', true, null);
+        appendLog(age, '【时空怀表发动】祖传怀表指针猛然倒转！一次致命危机奇迹般化险为夷，体质恢复如初！', { vit: 6, mood: 15 }, 'secret', true, null, null);
         if (SFX) SFX.playEventOutcome('secret');
         return false;
       }
@@ -1699,23 +2023,21 @@
   function stepOneYear(silentJump) {
     if (state.phase !== 'playing') return;
     state.age += 1;
-    elAgeBadge.textContent = C.lang === 'en' ? ('Age ' + state.age) : (state.age + '岁');
+    elAgeBadge.textContent = state.age + '岁';
 
     if (state.flags.dragonVein && state.age >= 35 && state.age % 5 === 0) {
       applyStatDelta({ wealth: 1, luck: 1 }, false);
     }
 
     var era = getEraForAge(state.age);
-    if (state.currentEraId !== era.id) {
-      setEraBackdrop(era.id, era.img, era.name, era.sub, era.particle);
-    }
+    if (state.currentEraId !== era.id) setEraBackdrop(era.id, era.img, era.name, era.sub, era.particle);
 
     var ch = findChoiceForAge(state.age);
     if (ch) { showChoice(ch); return; }
 
     var ev = pickYearlyEvent(state.age);
     if (ev.fx) applyStatDelta(ev.fx, !silentJump);
-    appendLog(state.age, ev.text, ev.fx, ev.kind || 'normal', false, ev.echoFrom || null);
+    appendLog(state.age, ev.text, ev.fx, ev.kind || 'normal', false, ev.echoFrom || null, null);
     state.history.push({ age: state.age, wealth: state.stats.wealth, mood: state.mood });
 
     if (!silentJump && SFX) {
@@ -1755,7 +2077,7 @@
     if (state.phase === 'playing') scheduleAutoNext();
   }
 
-  // ==================== PHASE 3: 44-ENDING EVALUATION, POSTER & 2P DUEL ====================
+  // ==================== PHASE 3: REBALANCED 44-ENDING EVALUATION (SPECIFIC > GENERIC CATCH-ALLS) ====================
   function computeRawStatScore() {
     var s = state.stats;
     return (s.charm + s.iq + s.vit + s.wealth + s.luck) * 95 + Math.min(95, state.age) * 28 + Math.round(state.mood * 18);
@@ -1776,7 +2098,7 @@
 
     if (age < 45) return byId('e_koi_restart');
 
-    // 10 Hidden Secret Track Climaxes
+    // 1. Hidden Secret Track Climaxes (highest prestige)
     if (f.ascendedImmortal) return byId('e_sword_sovereign');
     if (f.starshipCaptain) return byId('e_star_captain');
     if (f.symphonySaint) return byId('e_symphony_saint');
@@ -1788,60 +2110,58 @@
     if (f.earthSavior) return byId('e_earth_savior');
     if (f.streetMaestro) return byId('e_street_maestro');
 
-    // 4 Auto-Retiring Seasonal Collectible Endings (never hijack core 4 secret tracks!)
-    if (f.nyeKeeper && state.mood >= 72) return byId('e_nye_keeper');
-    if (f.lnyHeir && (s.charm >= 10 || s.luck >= 10)) return byId('e_lny_heir');
+    // 2. Seasonal Collectible Endings (prestige-gated so SSR stays prestigious ~15%-22%)
+    if (f.nyeKeeper && state.mood >= 94 && s.luck >= 68) return byId('e_nye_keeper');
+    if (f.lnyHeir && s.charm >= 68 && s.luck >= 68) return byId('e_lny_heir');
 
-    // Multi-Generation Dynasty Supreme SSR
-    if (getGenerationNum() >= 3 && (computeRawStatScore() + 2800) >= 16000 && !meta.endings.e_dynasty_supreme) {
+    // 3. Track-Specific, Lifestyle, Eccentric & Talent Endings (evaluated BEFORE generic wealth catch-alls!)
+    if (f.gameComposer && s.iq >= 64) return byId('e_game_composer');
+    if (f.museumDean && s.iq >= 64) return byId('e_museum_dean');
+    if (f.adventureIcon && s.vit >= 58) return byId('e_adventure_icon');
+    if (f.oceanVoyager && f.seaCaptain && s.vit >= 42 && state.mood >= 82) return byId('e_ocean_captain');
+    if (f.marriedTrueLove && f.auroraDone && s.charm >= 66 && state.mood >= 96) return byId('e_aurora_love');
+    if (tr === 'artist' && s.charm >= 62 && f.filmEye) return byId('e_cinema_legend');
+    if (tr === 'hearth' && (f.chefBlood || (f.bistroOwner && state.mood >= 95 && s.charm >= 66))) return byId('e_michelin_hearth');
+    if (f.musicDean) return byId('e_music_dean');
+    if (f.catLord && age >= 60 && state.mood >= 72) return byId('e_cat_emperor');
+    if (f.teaMaster && state.mood >= 72) return byId('e_tea_sage');
+    if (f.inkMaster && s.charm >= 30) return byId('e_ink_legend');
+    if (f.quantMind && s.wealth >= 38) return byId('e_quant_emperor');
+    if (f.slackerZen && state.mood >= 76) return byId('e_slacker_immortal');
+    if (f.bakerDawn && state.mood >= 68) return byId('e_dawn_baker');
+    if (f.streetSage && state.mood >= 92 && s.iq >= 68) return byId('e_street_sage');
+    if (f.worldRoadtrip && state.mood >= 90) return byId('e_vivid_wanderer');
+    if (f.heirloomNotes && age >= 65 && s.iq >= 64) return byId('e_heirloom_keeper');
+    if (f.scholarClan && s.iq >= 36) return byId('e_scholar_clan');
+    if (tr === 'indie' && f.finalMagnumOpus && s.iq >= 48) return byId('e_indie_godfather');
+    if (tr === 'indie' && s.iq >= 46 && s.wealth >= 36) return byId('e_tech_unicorn');
+    if (f.wroteMemoir || f.sciFiAuthor) return byId('e_memoir_icon');
+    if (age >= 92) return byId('e_centenarian');
+    if (f.nyeVoyager && state.mood >= 82) return byId('e_nye_voyager');
+    if (f.lnyFeast && state.mood >= 82) return byId('e_lny_feast');
+
+    // 4. Dynasty Supreme & Generic Wealth Catch-Alls (strictly high thresholds!)
+    if (getGenerationNum() >= 5 && (computeRawStatScore() + 2800) >= 36500 && !meta.endings.e_dynasty_supreme) {
       return byId('e_dynasty_supreme');
     }
-
-    // Peak SSR Career & Wealth Legends
-    if (tr === 'indie' && (f.masterpieceDone || f.finalMagnumOpus || f.stayedIndependent || f.indieSoul) && s.iq >= 15) return byId('e_indie_godfather');
-    if (s.wealth >= 24 && (f.stayedIndependent || f.finalMagnumOpus || f.wealthClan)) return byId('e_century_mogul');
-
-    // Seasonal S Endings
-    if (f.nyeVoyager) return byId('e_nye_voyager');
-    if (f.lnyFeast) return byId('e_lny_feast');
-
-    // S-Tier Signature Endings
-    if (f.gameComposer) return byId('e_game_composer');
-    if (f.museumDean) return byId('e_museum_dean');
-    if (f.adventureIcon) return byId('e_adventure_icon');
-    if ((f.oceanVoyager || f.seaCaptain) && s.vit >= 10 && state.mood >= 72) return byId('e_ocean_captain');
-    if ((f.marriedTrueLove || f.youthPromise || f.childhoodLove) && f.auroraDone) return byId('e_aurora_love');
-    if (f.patronLegend || f.philanthropist) return byId('e_patron_saint');
-    if (f.cashedOut && s.wealth >= 16) return byId('e_stealth_billionaire');
-    if (tr === 'artist' && (s.charm >= 15 || f.filmEye)) return byId('e_cinema_legend');
-    if (tr === 'hearth' && (f.chefBlood || (f.bistroOwner && state.mood >= 82))) return byId('e_michelin_hearth');
-
-    // A-Tier Endings
-    if (f.musicDean) return byId('e_music_dean');
-    if (f.slackerZen && state.mood >= 82) return byId('e_slacker_immortal');
-    if (f.catLord && age >= 65 && state.mood >= 76) return byId('e_cat_emperor');
-    if (f.scholarClan && s.iq >= 12) return byId('e_scholar_clan');
-    if (f.teaMaster && state.mood >= 76) return byId('e_tea_sage');
-    if (f.inkMaster && s.charm >= 12) return byId('e_ink_legend');
-    if (f.quantMind && s.wealth >= 14) return byId('e_quant_emperor');
-    if (tr === 'indie' && s.iq >= 13 && s.wealth >= 12) return byId('e_tech_unicorn');
-    if (f.wroteMemoir || f.sciFiAuthor) return byId('e_memoir_icon');
-    if (age >= 98) return byId('e_centenarian');
-
-    // B-Tier Endings
-    if (f.bakerDawn && state.mood >= 70) return byId('e_dawn_baker');
-    if (f.streetSage) return byId('e_street_sage');
-    if (f.worldRoadtrip && state.mood >= 75) return byId('e_vivid_wanderer');
-    if (f.heirloomNotes && age >= 65) return byId('e_heirloom_keeper');
-    if (s.wealth >= 16) return byId('e_rich_heir');
-    if (age >= 70 && state.mood >= 72) return byId('e_peaceful_hearth');
+    if (tr === 'mogul' && s.wealth >= 56) return byId('e_century_mogul');
+    if (f.cashedOut && s.wealth >= 46) return byId('e_stealth_billionaire');
+    if (f.philanthropist && s.charm >= 42) return byId('e_patron_saint');
+    if (s.wealth >= 66 && state.mood >= 82) return byId('e_rich_heir');
+    if (age >= 68 && state.mood >= 88) return byId('e_peaceful_hearth');
     return byId('e_ordinary_spark');
   }
 
   function computeLifeScore(ending) {
     var tierBonus = ending.tier === 'SSR' ? 2800 : (ending.tier === 'S' ? 1700 : (ending.tier === 'A' ? 950 : (ending.tier === 'B' ? 350 : 0)));
     var raw = computeRawStatScore() + tierBonus;
-    return Math.min(999999, Math.round(raw));
+    var mult = 1.0;
+    for (var si = 0; si < state.activeSynergies.length; si++) {
+      mult += (state.activeSynergies[si].scoreMult || 0);
+    }
+    var trib = getActiveTribulation();
+    if (!isFairMode() && trib && trib.scoreMult) mult *= trib.scoreMult;
+    return Math.min(999999, Math.round(raw * mult));
   }
 
   function computeLeaderboardScore(score) {
@@ -1856,9 +2176,7 @@
     if (!chosenHi.length) {
       chosenHi.push({
         age: state.age,
-        text: C.lang === 'en'
-          ? ('Chapter closed early at Age ' + state.age + ': ' + ending.epitaph)
-          : ('行至' + state.age + '岁提前落幕：' + ending.epitaph),
+        text: '行至' + state.age + '岁提前落幕，留待下世锁神卡逆风翻盘！',
         isEcho: false
       });
     }
@@ -1882,7 +2200,7 @@
     var padL = 8, padR = 8, padT = 10, padB = 16;
     var pw = cssW - padL - padR, ph = cssH - padT - padB;
 
-    g.strokeStyle = 'rgba(243, 206, 116, 0.14)';
+    g.strokeStyle = 'rgba(245, 196, 81, 0.14)';
     g.lineWidth = 1;
     for (var r = 0; r <= 2; r++) {
       var gy = padT + (ph * r) / 2;
@@ -1901,23 +2219,20 @@
         if (j === 0) g.moveTo(x, y); else g.lineTo(x, y);
       }
       g.strokeStyle = strokeCol; g.lineWidth = 2.2; g.stroke();
-      if (fillCol) {
-        g.lineTo(padL + pw, padT + ph); g.lineTo(padL, padT + ph); g.closePath();
-        g.fillStyle = fillCol; g.fill();
-      }
+      g.lineTo(padL + pw, padT + ph); g.lineTo(padL, padT + ph); g.closePath();
+      g.fillStyle = fillCol; g.fill();
     }
 
     plotLine(function (h) { return h.mood; }, 110, '#34d399', 'rgba(52, 211, 153, 0.14)');
-    plotLine(function (h) { return h.wealth; }, maxW * 1.14, '#f5ce74', 'rgba(245, 206, 116, 0.16)');
+    plotLine(function (h) { return h.wealth; }, maxW * 1.14, '#f5c451', 'rgba(245, 196, 81, 0.18)');
 
     g.font = '700 9px -apple-system, sans-serif';
-    g.fillStyle = '#f5ce74'; g.fillText(UI.statNames.wealth, padL + 2, cssH - 4);
+    g.fillStyle = '#f5c451'; g.fillText(UI.statNames.wealth, padL + 2, cssH - 4);
     g.fillStyle = '#34d399'; g.fillText(UI.statNames.mood, padL + 54, cssH - 4);
   }
 
   function renderSingleEndingPoster() {
-    if (!POSTER || !posterCanvas || !state.finalEnding) return;
-    // Ensure final era backdrop image is immediately assigned (bypassing 130ms fade timer!)
+    if (!POSTER || !posterCanvas || !state.finalEnding) return '';
     var finalEra = getEraForAge(state.age);
     if (finalEra && elEraBg) {
       if (state.eraFadeTimer) { clearTimeout(state.eraFadeTimer); state.eraFadeTimer = null; }
@@ -1932,19 +2247,11 @@
         };
         elEraBg.src = finalEra.img;
         state.currentEraId = finalEra.id;
-      } else if (!elEraBg.complete || elEraBg.naturalWidth === 0) {
-        elEraBg.onload = function () {
-          elEraBg.onload = null;
-          renderSingleEndingPoster();
-          if (modalPoster && !modalPoster.classList.contains('is-hidden') && elPosterFullImg && state.lastPosterDataUrl) {
-            elPosterFullImg.src = state.lastPosterDataUrl;
-          }
-        };
       }
     }
     var ending = state.finalEnding;
     var score = state.finalScore;
-    var beat = Math.min(99, Math.max(42, Math.round(40 + Math.min(59, (score / 24000) * 59))));
+    var beat = computeBeatPct(score, state.age, ending.tier);
     var tals = [];
     for (var i = 0; i < state.pickedIds.length; i++) {
       var t = findTalent(state.pickedIds[i]);
@@ -1953,9 +2260,7 @@
     var champLine = '';
     if (state.liveChampion && state.liveChampion.ok && V42.championBeatFmt) {
       var gap = Math.max(0, state.liveChampion.score - score);
-      champLine = gap <= 0
-        ? (C.lang === 'en' ? 'Surpassed Live #1!' : '已超越当前全服榜一！')
-        : (C.lang === 'en' ? (gap + ' pts to #1') : ('距全服榜一差 ' + gap + ' 分'));
+      champLine = gap <= 0 ? '已超越当前全服榜一！' : ('距全服榜一差 ' + gap + ' 分');
     }
     var gotEnd = Object.keys(meta.endings).length;
     var gotTal = Object.keys(meta.talents).length;
@@ -1964,7 +2269,7 @@
     var isSecretTrack = (state.track === 'xianxia' || state.track === 'cosmos' || state.track === 'symphony' || state.track === 'archaeo');
     var activeStreak = getActiveDailyStreak();
     var payload = {
-      lang: C.lang,
+      lang: 'zh-CN',
       series: UI.endingSeries,
       seasonTag: (state.activeSeason && state.activeSeason.posterTag) ? state.activeSeason.posterTag : '',
       isSecretTrack: isSecretTrack,
@@ -1973,6 +2278,7 @@
       endingName: ending.name,
       stamp: ending.stamp,
       tier: ending.tier,
+      age: state.age,
       score: score,
       stats: {
         charm: state.stats.charm,
@@ -1984,7 +2290,7 @@
       mood: state.mood,
       statNames: UI.statNames,
       ageLabel: UI.endingAge.replace('{age}', String(state.age)),
-      beatLabel: UI.endingBeat.replace('{pct}', String(beat)),
+      beatLabel: formatBeatText(beat, state.age, ending.tier),
       champLine: champLine,
       epitaph: ending.epitaph,
       history: state.history,
@@ -1994,10 +2300,9 @@
       talents: tals,
       fateStamp: (MP && typeof MP.getLastFateStamp === 'function') ? MP.getLastFateStamp() : '',
       challengeVerdict: (MP && typeof MP.getLastChallengeVerdict === 'function') ? MP.getLastChallengeVerdict() : '',
-      footerLeft: C.lang === 'en' ? 'Defy Fate: 3 Draws to Legend' : '《逆天改命：开局三抽定百年》',
-      footerRight: C.lang === 'en'
-        ? ('Endings ' + gotEnd + '/' + C.ENDINGS.length + ' · Cards ' + gotTal + '/' + C.TALENTS.length + (activeStreak > 0 ? (' · ' + activeStreak + 'd Streak') : ''))
-        : ('结局 ' + gotEnd + '/' + C.ENDINGS.length + ' · 神卡 ' + gotTal + '/' + C.TALENTS.length + (activeStreak > 0 ? (' · 连签' + activeStreak + '天') : ''))
+      nextGoal: ending.tier === 'C' ? '下世目标：体质勿归零，凑双神卡羁绊逆天翻盘！' : '下世目标：解锁更多隐藏神轨与 44 结局图鉴！',
+      footerLeft: '搜小工具「逆天改命开局三抽」· 同盘开冲',
+      footerRight: '结局 ' + gotEnd + '/' + C.ENDINGS.length + ' · 神卡 ' + gotTal + '/' + C.TALENTS.length + (activeStreak > 0 ? (' · 连签' + activeStreak + '天') : '')
     };
     state.lastPosterDataUrl = POSTER.renderSinglePoster(posterCanvas, payload, elEraBg);
     return state.lastPosterDataUrl;
@@ -2005,9 +2310,8 @@
 
   function renderDynastyPreviewPoster() {
     if (!POSTER || !posterCanvas || typeof POSTER.renderDynastyCard !== 'function') return '';
-    var secretCnt = meta.secretTracks ? Object.keys(meta.secretTracks).length : 0;
     return POSTER.renderDynastyCard(posterCanvas, {
-      lang: C.lang,
+      lang: 'zh-CN',
       dynastyLabel: DYN.ui.genFmt ? DYN.ui.genFmt(getGenerationNum(), getDynastyRankName()) : '',
       bestScore: meta.bestScore || 0,
       streak: getActiveDailyStreak(),
@@ -2016,7 +2320,7 @@
       endingsTotal: C.ENDINGS.length,
       talentsCount: Object.keys(meta.talents).length,
       talentsTotal: C.TALENTS.length,
-      secretCount: secretCnt
+      secretCount: getSecretTrackCount()
     }, elEraBg);
   }
 
@@ -2031,31 +2335,22 @@
     return renderDynastyPreviewPoster();
   }
 
-  function isXhsHost() {
-    return !!(B && typeof B.isXhsContainer === 'function' && B.isXhsContainer());
-  }
-
-  function isExternalHostAdapter() {
-    return !!state.nativeShareReady && !isXhsHost();
-  }
+  function isXhsHost() { return !!(B && typeof B.isXhsContainer === 'function' && B.isXhsContainer()); }
+  function isExternalHostAdapter() { return !!state.nativeShareReady && !isXhsHost(); }
 
   function syncEndingGrowthButtons() {
     var onXhs = isXhsHost();
     var onExtHost = isExternalHostAdapter();
     if (btnPostComment) {
       btnPostComment.textContent = onXhs
-        ? (V42.btnPostCommentXhs || (C.lang === 'en' ? 'Comment Poster' : '发图盖楼晒结局'))
-        : (onExtHost
-          ? (V42.btnSharePosterBili || (C.lang === 'en' ? 'Share Legend Poster' : '生成封神海报分享'))
-          : (V42.posterOpenBtn || (C.lang === 'en' ? 'Open 3:4 Scroll' : '展开 3:4 封神画卷')));
+        ? (V42.btnPostCommentXhs || '发图盖楼晒结局')
+        : (onExtHost ? (V42.btnSharePosterBili || '晒 3:4 封神画卷') : '展开 3:4 封神画卷');
     }
-    if (btnPostNote) {
-      btnPostNote.textContent = onXhs
-        ? (V42.btnPostNoteXhs || (C.lang === 'en' ? 'Post Challenge' : '发挑战笔记'))
-        : (V42.btnSaveAlbumWeb || (C.lang === 'en' ? 'Save 3:4 Scroll' : '保存 3:4 封神海报'));
-    }
-    if (elEndFollowTip) {
-      elEndFollowTip.classList.toggle('is-hidden', !onXhs);
+    if (btnPostNote) btnPostNote.classList.toggle('is-hidden', !onXhs);
+    if (elEndFollowTip) elEndFollowTip.classList.toggle('is-hidden', !onXhs);
+    if (btnReward) {
+      var isHigh = state.finalEnding && (state.finalEnding.tier === 'SSR' || state.finalEnding.tier === 'S');
+      btnReward.textContent = isHigh ? '封神大喜 · 请喝灵茶' : '请作者喝杯灵茶';
     }
   }
 
@@ -2071,38 +2366,20 @@
   }
 
   function buildChallengeNoteTitle(ending) {
-    var stamp = (ending && ending.stamp) ? String(ending.stamp) : (C.lang === 'en' ? 'Legend' : '传奇');
+    var stamp = (ending && ending.stamp) ? String(ending.stamp) : '传奇';
     var tier = (ending && ending.tier) ? String(ending.tier) : 'SSR';
-    if (C.lang === 'en') {
-      var enFull = 'Got ' + tier + ': ' + stamp;
-      if (enFull.length <= 20) return enFull;
-      var enShort = tier + ': ' + stamp;
-      if (enShort.length <= 20) return enShort;
-      var words = enShort.split(/\s+/);
-      var out = '';
-      for (var wi = 0; wi < words.length; wi++) {
-        var next = out ? (out + ' ' + words[wi]) : words[wi];
-        if (next.length <= 20) out = next; else break;
-      }
-      return out || enShort.slice(0, 20);
-    }
     var full = '我活出了【' + stamp + '】' + tier + '结局！';
-    if (full.length <= 20) return full;
-    return ('我活出【' + stamp + '】' + tier + '结局').slice(0, 20);
+    return full.length <= 20 ? full : ('我活出【' + stamp + '】' + tier + '结局').slice(0, 20);
   }
 
   function buildChallengeNoteBody(ending, score) {
-    var beat = Math.min(99, Math.max(42, Math.round(40 + Math.min(59, (score / 24000) * 59))));
+    var beat = computeBeatPct(score, state.age, ending.tier);
     var genShown = state.finishedGen || getGenerationNum();
     var scoreStr = String(score).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     var trackName = UI.trackNames[state.track] || UI.trackNames.none;
     var stamp = (MP && typeof MP.getLastFateStamp === 'function') ? MP.getLastFateStamp() : '';
-    var stampPartEn = stamp ? (' [' + stamp + '] — pick the same trial and see if you can beat my century!') : '';
-    var stampPartCn = stamp ? ('\n【' + stamp + '】同盘开局，选同一局号或今日争霸即可复现完全相同卡池，看看你能活几岁！') : '';
-    if (C.lang === 'en') {
-      return 'Gen ' + genShown + ' in Defy Fate: 3 Draws to Legend! Lived to Age ' + state.age + ' on ' + trackName + ', unlocked [' + ending.name + '] (' + ending.tier + ' · ' + scoreStr + ' Power, outranked ' + beat + '% of lives). "' + ending.epitaph + '"' + stampPartEn;
-    }
-    return '在《逆天改命：开局三抽定百年》第' + genShown + '代走完' + state.age + '岁（' + trackName + '），开局十抽锁三张天命神卡打出【' + ending.name + '】（' + ending.tier + '级 · 封神战力 ' + scoreStr + '，碾压 ' + beat + '% 平行人生）！\n“' + ending.epitaph + '”' + stampPartCn + '\n#逆天改命 #人生重开模拟器 #互动小游戏';
+    var stampPartCn = stamp ? ('\n【' + stamp + '】同盘开局，选同一局号或今日争霸即可复现相同卡池，看看你能活几岁！') : '';
+    return '在《逆天改命：开局三抽定百年》第' + genShown + '代走完' + state.age + '岁（' + trackName + '），打出【' + ending.name + '】（' + ending.tier + '级 · 封神战力 ' + scoreStr + '，' + formatBeatText(beat, state.age, ending.tier) + '）！\n“' + ending.epitaph + '”' + stampPartCn + '\n#逆天改命 #人生重开模拟器 #互动小游戏';
   }
 
   function snapshotDuelRun(ending, score) {
@@ -2139,15 +2416,12 @@
       meta.secretTracks[state.track] = true;
     }
 
-    var endLog = C.lang === 'en'
-      ? ('Your chapter closes peacefully at Age ' + state.age + ' · Unlocked Ending: [' + ending.name + ']')
-      : ('享年 ' + state.age + ' 岁，岁月合卷 · 解锁传奇结局：【' + ending.name + '】');
-    appendLog(state.age, endLog, null, ending.tier === 'SSR' ? 'secret' : 'epic', false, null);
+    appendLog(state.age, '享年 ' + state.age + ' 岁，岁月合卷 · 解锁传奇结局：【' + ending.name + '】', null, ending.tier === 'SSR' ? 'secret' : 'epic', false, null, null);
+    if (ending.tier === 'SSR' || ending.tier === 'S') triggerFxBurst('#fde047');
 
     elDockLife.classList.add('is-hidden');
     elDockEnded.classList.remove('is-hidden');
 
-    // 2P Duel Mode Flow
     if (state.mode === 'duel') {
       meta.endings[ending.id] = true;
       if (state.duelTurn === 1) {
@@ -2173,19 +2447,24 @@
       }
     }
 
-    // Solo Mode Dynasty Rewards & Anti-Speedrun Gate
     var dustEarned = 0;
     var dailyBonus = 0;
     var chestBonus = 0;
     var isSpeedSkip = state.age < 30;
+    var trib = getActiveTribulation();
     if (isSpeedSkip) {
       dustEarned = isNewEnding ? 40 : 0;
     } else {
       var tierDust = ending.tier === 'SSR' ? 75 : (ending.tier === 'S' ? 50 : (ending.tier === 'A' ? 35 : (ending.tier === 'B' ? 22 : 12)));
       var baseDust = 15 + Math.min(45, Math.floor(state.age * 0.45)) + tierDust + (isNewEnding ? 40 : 0) + (state.flags.heirloomNotes ? 25 : 0);
       var abMult = 1 + getHeirloomLv('abacus') * 0.15;
-      var mult = abMult * (state.flags.dynastyBlood ? 1.25 : 1);
-      dustEarned = Math.round(baseDust * mult);
+      var tribMult = isFairMode() ? 1 : (trib.dustMult || 1);
+      dustEarned = Math.round(baseDust * abMult * (state.flags.dynastyBlood ? 1.25 : 1) * tribMult);
+
+      if (state.age >= 45 && !isFairMode() && trib && trib.id) {
+        if (!meta.clearedTribulations) meta.clearedTribulations = {};
+        meta.clearedTribulations[trib.id] = true;
+      }
 
       if (state.mode === 'daily' && state.age >= 45) {
         var todayNum = getLocalDayNum();
@@ -2212,9 +2491,8 @@
     var curRankBefore = getDynastyRankName();
     state.finishedGen = curGenBefore;
     state.finishedRankName = curRankBefore;
-    // Immediately finalize era backdrop image so ending poster renders final era art with zero fade race
     var finalEraNow = getEraForAge(state.age);
-    if (finalEraNow && elEraBg) {
+    if (finalEraNow && elEraBg && elEraBg.getAttribute('src') !== finalEraNow.img) {
       if (state.eraFadeTimer) { clearTimeout(state.eraFadeTimer); state.eraFadeTimer = null; }
       elEraBg.classList.remove('is-fading');
       elEraBg.src = finalEraNow.img;
@@ -2247,15 +2525,9 @@
     if (B.haptic) B.haptic('heavy');
 
     if (!isSpeedSkip) {
-      // Sync 7-Game Shared Studio Pass
-      if (B.syncSharedPass) {
-        B.syncSharedPass(GAME_SLUG, score);
-      }
-      // Submit Leaderboard with rich scoreNote!
+      if (B.syncSharedPass) B.syncSharedPass(GAME_SLUG, score);
       if (state.lbReady) {
-        var scoreNote = C.lang === 'en'
-          ? ('Gen ' + curGenBefore + ' · ' + ending.stamp + ' (' + ending.tier + ')')
-          : ('第' + curGenBefore + '代 · ' + ending.stamp + '(' + ending.tier + ')');
+        var scoreNote = '第' + curGenBefore + '代 · ' + ending.stamp + '(' + ending.tier + ')';
         B.submitScore(1, lbScore, scoreNote).then(function (r) {
           if (r && r.hidden) { state.lbReady = false; btnRank.classList.add('is-hidden'); }
           else if (r && r.ok) refreshHostSocialStatus();
@@ -2281,12 +2553,9 @@
     }
 
     if (MP && typeof MP.isInArenaRace === 'function' && MP.isInArenaRace()) {
-      setTimeout(function () {
-        renderSingleEndingPoster();
-      }, 40);
+      setTimeout(function () { renderSingleEndingPoster(); }, 40);
       return;
     }
-
     openEndingModal();
   }
 
@@ -2296,9 +2565,10 @@
       if (state.duelP1Result && state.duelP2Result) { openDuelResultModal(); return; }
     }
     if (!state.finalEnding) return;
+    closeAllModals(modalEnding);
     var ending = state.finalEnding;
     var score = state.finalScore;
-    var beat = Math.min(99, Math.max(42, Math.round(40 + Math.min(59, (score / 24000) * 59))));
+    var beat = computeBeatPct(score, state.age, ending.tier);
 
     elEndSeries.textContent = UI.endingSeries;
     elEndName.textContent = ending.name;
@@ -2308,7 +2578,7 @@
     elEndScoreK.textContent = UI.endingScoreLabel;
     elEndScoreV.textContent = String(score).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     elEndTier.textContent = ending.tier;
-    elEndBeat.textContent = UI.endingBeat.replace('{pct}', String(beat));
+    elEndBeat.textContent = formatBeatText(beat, state.age, ending.tier);
     elEndEpitaph.textContent = ending.epitaph;
     if (elEndDustBanner && DYN.ui.dustEarnedFmt) {
       elEndDustBanner.textContent = DYN.ui.dustEarnedFmt(
@@ -2320,32 +2590,23 @@
 
     elEndCurveTitle.textContent = UI.endingCurveTitle;
     elEndHiTitle.textContent = UI.endingHighlightsTitle;
-
-    var maxInh = getMaxInheritSlots();
-    btnReincarnate.textContent = C.lang === 'en'
-      ? ('Reincarnate (Keep ' + maxInh + ')')
-      : ('携' + maxInh + '神卡转世称霸');
+    btnReincarnate.textContent = '携' + getMaxInheritSlots() + '神卡转世称霸';
 
     clearEl(elEndHiList);
     var chosenHi = collectTopHighlights(ending);
     for (var i = 0; i < chosenHi.length; i++) {
-      var prefix = C.lang === 'en' ? ('Age ' + chosenHi[i].age + ': ') : (chosenHi[i].age + '岁：');
-      elEndHiList.appendChild(mkEl('div', 'hi-row', prefix + chosenHi[i].text));
+      elEndHiList.appendChild(mkEl('div', 'hi-row', chosenHi[i].age + '岁：' + chosenHi[i].text));
     }
 
     if (elPosterCardTitle && V42.posterCardTitle) elPosterCardTitle.textContent = V42.posterCardTitle;
     if (elPosterCardHint && V42.posterCardHint) elPosterCardHint.textContent = V42.posterCardHint;
-    if (btnOpenPoster && V42.posterOpenBtn) btnOpenPoster.textContent = V42.posterOpenBtn;
-    if (btnSavePoster && V42.posterSaveBtn) btnSavePoster.textContent = V42.posterSaveBtn;
     if (elEndGrowthToast) elEndGrowthToast.classList.add('is-hidden');
 
     syncEndingGrowthButtons();
-    if (MP && typeof MP.syncEndingModal === 'function') {
-      MP.syncEndingModal();
-    }
+    if (MP && typeof MP.syncEndingModal === 'function') MP.syncEndingModal();
 
     elShareBox.classList.add('is-hidden');
-    btnShare.textContent = UI.btnShare;
+    btnShare.textContent = '复制战绩文';
     btnRank.classList.toggle('is-hidden', !state.lbReady);
     btnReward.classList.toggle('is-hidden', !state.rwReady);
 
@@ -2366,6 +2627,7 @@
 
   function openDuelHandoffModal() {
     if (!modalDuelHandoff || !state.duelP1Result) return;
+    closeAllModals(modalDuelHandoff);
     var p1 = state.duelP1Result;
     var code = formatDuelCode(state.duelDials);
     elHandoffTitle.textContent = DUEL.ui.handoffTitle;
@@ -2389,19 +2651,20 @@
     container.appendChild(head);
     container.appendChild(mkEl('div', 'duel-col-name', data.ending.name));
     container.appendChild(mkEl('div', 'duel-col-score', String(data.score).replace(/\B(?=(\d{3})+(?!\d))/g, ',')));
-    container.appendChild(mkEl('div', 'duel-col-meta', (C.lang === 'en' ? ('Age ' + data.age) : (data.age + '岁')) + ' · ' + data.ending.stamp));
+    container.appendChild(mkEl('div', 'duel-col-meta', data.age + '岁 · ' + data.ending.stamp));
     container.appendChild(mkEl('div', 'duel-col-meta', data.trackLabel));
   }
 
   function openDuelResultModal() {
     if (!modalDuelResult || !state.duelP1Result || !state.duelP2Result) return;
+    closeAllModals(modalDuelResult);
     var p1 = state.duelP1Result;
     var p2 = state.duelP2Result;
     var code = formatDuelCode(state.duelDials);
     var verdict = DUEL.ui.buildVerdict ? DUEL.ui.buildVerdict(p1, p2) : '';
 
     elDuelResTitle.textContent = DUEL.ui.resultTitle;
-    elDuelResCode.textContent = (C.lang === 'en' ? 'Fate Code: ' : '同命暗码：') + code;
+    elDuelResCode.textContent = '同命暗码：' + code;
     elDuelWinnerBar.textContent = p1.score > p2.score ? DUEL.ui.winP1 : (p2.score > p1.score ? DUEL.ui.winP2 : DUEL.ui.winTie);
 
     renderDuelCol(elDuelColP1, DUEL.ui.p1Label, p1, p1.score >= p2.score);
@@ -2411,7 +2674,7 @@
     modalDuelResult.classList.remove('is-hidden');
     if (POSTER && duelPosterCanvas) {
       setTimeout(function () {
-        state.lastDuelPosterDataUrl = POSTER.renderDuelPoster(duelPosterCanvas, p1, p2, verdict, code, C.lang);
+        state.lastDuelPosterDataUrl = POSTER.renderDuelPoster(duelPosterCanvas, p1, p2, verdict, code);
       }, 30);
     }
   }
@@ -2421,17 +2684,12 @@
     var gotEnd = Object.keys(meta.endings).length;
     var genShown = state.finishedGen || getGenerationNum();
     var stamp = (MP && typeof MP.getLastFateStamp === 'function') ? MP.getLastFateStamp() : '';
-    var stampEn = stamp ? (' [' + stamp + ']') : '';
     var stampCn = stamp ? (' 【' + stamp + '】同盘开局，试试你能活几岁！') : '';
-    if (C.lang === 'en') {
-      return 'Defy Fate [Gen ' + genShown + ' · ' + e.tier + ' ' + e.stamp + '] Age ' + state.age + ' · Power ' + state.finalScore +
-        ' · Unlocked "' + e.name + '" (' + gotEnd + '/' + C.ENDINGS.length + ' endings).' + stampEn + ' "' + e.epitaph + '"';
-    }
     return '《逆天改命：开局三抽定百年》第' + genShown + '代终局鉴证【' + e.tier + ' · ' + e.stamp + '】享年' + state.age + '岁 · 封神战力' + state.finalScore +
       ' · 解锁「' + e.name + '」（已收集' + gotEnd + '/' + C.ENDINGS.length + '结局）！' + stampCn + e.epitaph;
   }
 
-  // ==================== 4-TAB DYNASTY CODEX (VAULT + LINEAGE WALL + ENDINGS + FATE CARDS) ====================
+  // ==================== 4-TAB DYNASTY CODEX ====================
   function showCodexToast(msg) {
     if (!elCodexToast) return;
     elCodexToast.textContent = msg;
@@ -2440,6 +2698,7 @@
 
   function openCodex(initialTab) {
     stopAutoTimer();
+    closeAllModals(modalCodex);
     if (initialTab) state.codexTab = initialTab;
     if (elCodexToast) elCodexToast.classList.add('is-hidden');
     renderCodexModal();
@@ -2456,11 +2715,11 @@
         ' · ' + gotEnd + '/' + C.ENDINGS.length + ' · ' + gotTal + '/' + C.TALENTS.length;
     }
     if (tabCodexDynasty && tabCodexDynasty.childNodes[0]) {
-      tabCodexDynasty.childNodes[0].nodeValue = V42.tabDynastyShort || DYN.ui.tabDynasty || 'Vault';
+      tabCodexDynasty.childNodes[0].nodeValue = V42.tabDynastyShort || DYN.ui.tabDynasty || '传世神物';
     }
-    if (tabCodexLineage) tabCodexLineage.textContent = V42.tabLineage || 'Lineage';
-    tabCodexEndings.textContent = (V42.tabEndingsShort || 'Endings') + ' ' + gotEnd + '/' + C.ENDINGS.length;
-    tabCodexTalents.textContent = (V42.tabTalentsShort || 'Fate Cards') + ' ' + gotTal + '/' + C.TALENTS.length;
+    if (tabCodexLineage) tabCodexLineage.textContent = V42.tabLineage || '封神族谱';
+    tabCodexEndings.textContent = (V42.tabEndingsShort || '结局') + ' ' + gotEnd + '/' + C.ENDINGS.length;
+    tabCodexTalents.textContent = (V42.tabTalentsShort || '卡库') + ' ' + gotTal + '/' + C.TALENTS.length;
 
     if (tabCodexDynasty) tabCodexDynasty.classList.toggle('is-active', state.codexTab === 'dynasty');
     if (tabCodexLineage) tabCodexLineage.classList.toggle('is-active', state.codexTab === 'lineage');
@@ -2476,19 +2735,19 @@
       var dText = doneTodayC
         ? (DYN.ui.dailyHookDoneFmt ? DYN.ui.dailyHookDoneFmt(stC) : '')
         : (DYN.ui.dailyHookOpenFmt ? DYN.ui.dailyHookOpenFmt(stC) : '');
-      if (dText) {
-        elCodexList.appendChild(mkEl('div', 'daily-hook-bar' + (doneTodayC ? ' is-done' : ''), dText));
-      }
-      elCodexList.appendChild(mkEl('div', 'dynasty-sec-title', DYN.ui.heirloomHead || 'Ancestral Heirlooms'));
+      if (dText) elCodexList.appendChild(mkEl('div', 'daily-hook-bar' + (doneTodayC ? ' is-done' : ''), dText));
+
+      elCodexList.appendChild(mkEl('div', 'dynasty-sec-title', DYN.ui.heirloomHead || '传世神物（最高Lv.10）'));
       for (var hi = 0; hi < DYN.HEIRLOOMS.length; hi++) {
         (function (h) {
           var lv = getHeirloomLv(h.id);
-          var isMax = lv >= h.maxLv;
-          var cost = h.baseCost + lv * h.stepCost;
+          var maxLv = getHeirloomMaxLv(h);
+          var isMax = lv >= maxLv;
+          var cost = getHeirloomCost(h, lv);
           var canAff = !isMax && meta.dust >= cost;
           var row = mkEl('div', 'heirloom-row');
           var inf = mkEl('div', 'heirloom-info');
-          inf.appendChild(mkEl('div', 'heirloom-name', h.name + ' Lv.' + lv + '/' + h.maxLv));
+          inf.appendChild(mkEl('div', 'heirloom-name', h.name + ' Lv.' + lv + '/' + maxLv));
           inf.appendChild(mkEl('div', 'heirloom-desc', h.desc));
           var btn = mkEl('button', 'heirloom-btn' + (canAff ? ' is-ready' : ''), isMax ? DYN.ui.maxLabel : DYN.ui.upgradeFmt(cost));
           btn.type = 'button';
@@ -2502,7 +2761,10 @@
             syncDynastyHud();
             if (state.phase === 'setup') {
               if (!isFairMode()) {
-                if (h.id === 'chronicle') state.pointsLeft += 1;
+                if (h.id === 'chronicle') {
+                  state.pointsLeft += 1;
+                  autoAllocatePoints(); // CRIT-T04: never silently disable Start!
+                }
                 if (h.id === 'compass') state.rerollsLeft += 1;
               }
               renderSetup();
@@ -2514,7 +2776,22 @@
         })(DYN.HEIRLOOMS[hi]);
       }
 
-      elCodexList.appendChild(mkEl('div', 'dynasty-sec-title', DYN.ui.bountyHead || 'Dynasty Bounties'));
+      if (SYNERGIES.length > 0) {
+        elCodexList.appendChild(mkEl('div', 'dynasty-sec-title', '命格羁绊图鉴（' + (meta.synergies ? Object.keys(meta.synergies).length : 0) + '/' + SYNERGIES.length + '）'));
+        for (var si = 0; si < SYNERGIES.length; si++) {
+          var syn = SYNERGIES[si];
+          var unlockedSyn = !!(meta.synergies && meta.synergies[syn.id]);
+          var scard = mkEl('div', 'codex-item' + (unlockedSyn ? '' : ' is-locked'));
+          var stop = mkEl('div', 'codex-item-top');
+          stop.appendChild(mkEl('span', 'codex-item-name', syn.name));
+          stop.appendChild(mkEl('span', 'talent-badge is-' + (unlockedSyn ? 'ssr' : 'common'), '+' + Math.round((syn.scoreMult || 0) * 100) + '%'));
+          scard.appendChild(stop);
+          scard.appendChild(mkEl('div', 'codex-item-desc', syn.desc || ''));
+          elCodexList.appendChild(scard);
+        }
+      }
+
+      elCodexList.appendChild(mkEl('div', 'dynasty-sec-title', DYN.ui.bountyHead || '世家悬赏'));
       for (var bi = 0; bi < DYN.BOUNTIES.length; bi++) {
         (function (b) {
           var prog = Math.min(b.target, getBountyProgress(b));
@@ -2525,9 +2802,7 @@
           inf.appendChild(mkEl('div', 'heirloom-name', b.name));
           inf.appendChild(mkEl('div', 'heirloom-desc', b.desc));
           inf.appendChild(mkEl('div', 'heirloom-prog', prog + ' / ' + b.target));
-          var label = claimed
-            ? DYN.ui.claimedLabel
-            : (ready ? DYN.ui.claimFmt(b.dust) : (DYN.ui.claimLockedFmt ? DYN.ui.claimLockedFmt(b.dust) : ('+' + b.dust)));
+          var label = claimed ? DYN.ui.claimedLabel : (ready ? DYN.ui.claimFmt(b.dust) : (DYN.ui.claimLockedFmt ? DYN.ui.claimLockedFmt(b.dust) : ('+' + b.dust)));
           var btn = mkEl('button', 'heirloom-btn' + (ready ? ' is-ready' : (claimed ? ' is-done' : '')), label);
           btn.type = 'button';
           btn.disabled = !ready;
@@ -2547,15 +2822,13 @@
       }
     } else if (state.codexTab === 'lineage') {
       if (V42.lineageSummaryFmt) {
-        elCodexList.appendChild(mkEl('div', 'lineage-summary-bar', V42.lineageSummaryFmt(
-          getGenerationNum(), getSecretTrackCount(), meta.bestScore
-        )));
+        elCodexList.appendChild(mkEl('div', 'lineage-summary-bar', V42.lineageSummaryFmt(getGenerationNum(), getSecretTrackCount(), meta.bestScore)));
       }
       var lin = meta.lineage || [];
       if (!lin.length) {
         var emptyMsg = meta.runs > 0 && V42.lineageLegacyMigrate
           ? V42.lineageLegacyMigrate.replace('{gen}', String(getGenerationNum()))
-          : (V42.lineageEmpty || 'No records yet.');
+          : (V42.lineageEmpty || '暂无族谱记录，完成一世后自动立传。');
         elCodexList.appendChild(mkEl('div', 'codex-item-desc', emptyMsg));
       } else {
         var tree = mkEl('div', 'lineage-tree');
@@ -2565,15 +2838,12 @@
           var node = mkEl('div', 'lineage-node' + (anc.tier === 'SSR' ? ' is-ssr' : ''));
           node.appendChild(mkEl('span', 'lineage-dot'));
           var ltop = mkEl('div', 'lineage-top');
-          ltop.appendChild(mkEl('span', 'lineage-gen', (C.lang === 'en' ? ('Generation ' + anc.gen) : ('第 ' + anc.gen + ' 代先祖')) + ' · ' + anc.stamp));
+          ltop.appendChild(mkEl('span', 'lineage-gen', '第 ' + anc.gen + ' 代先祖 · ' + anc.stamp));
           ltop.appendChild(mkEl('span', 'talent-badge is-' + (anc.tier === 'SSR' ? 'ssr' : (anc.tier === 'S' ? 'epic' : (anc.tier === 'A' ? 'rare' : 'common'))), anc.tier));
           node.appendChild(ltop);
           node.appendChild(mkEl('div', 'lineage-name', anc.endingName));
           var trLabel = UI.trackNames[anc.track] || UI.trackNames.none;
-          node.appendChild(mkEl('div', 'lineage-meta',
-            (C.lang === 'en' ? ('Age ' + anc.age) : ('享年 ' + anc.age + ' 岁')) +
-            ' · ' + trLabel + ' · ' + String(anc.score).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (C.lang === 'en' ? ' pts' : ' 分')
-          ));
+          node.appendChild(mkEl('div', 'lineage-meta', '享年 ' + anc.age + ' 岁 · ' + trLabel + ' · ' + String(anc.score).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' 分'));
           if (anc.inherited && anc.inherited.length > 0 && V42.lineageInheritFmt) {
             var iNames = [];
             for (var k = 0; k < anc.inherited.length; k++) {
@@ -2617,9 +2887,7 @@
 
   function renderInheritList() {
     var maxSlots = getMaxInheritSlots();
-    elInheritTitle.textContent = maxSlots > 1 && DYN.ui.inheritMultiTitle
-      ? DYN.ui.inheritMultiTitle(maxSlots)
-      : UI.inheritTitle;
+    elInheritTitle.textContent = maxSlots > 1 && DYN.ui.inheritMultiTitle ? DYN.ui.inheritMultiTitle(maxSlots) : UI.inheritTitle;
     btnInheritSkip.textContent = UI.inheritSkip;
     clearEl(elInheritList);
 
@@ -2657,7 +2925,7 @@
     }
 
     if (maxSlots > 1) {
-      var confirmBtn = mkEl('button', 'btn-primary-gold', DYN.ui.inheritConfirm || 'Confirm Reincarnation');
+      var confirmBtn = mkEl('button', 'btn-primary-gold', DYN.ui.inheritConfirm || '确认携卡转世');
       confirmBtn.type = 'button';
       confirmBtn.style.marginTop = '6px';
       confirmBtn.disabled = state.pendingInheritIds.length === 0;
@@ -2671,7 +2939,7 @@
   }
 
   function openInheritModal() {
-    modalEnding.classList.add('is-hidden');
+    closeAllModals(modalInherit);
     state.pendingInheritIds = [];
     renderInheritList();
     modalInherit.classList.remove('is-hidden');
@@ -2679,40 +2947,25 @@
 
   function openRankModal() {
     stopAutoTimer();
+    closeAllModals(modalRank);
     elRankTitle.textContent = UI.rankTitle;
     elRankMine.textContent = UI.rankMineLoading;
     clearEl(elRankList);
     modalRank.classList.remove('is-hidden');
     B.loadLeaderboard(1, 'week').then(function (res) {
-      if (res && res.hidden) {
-        state.lbReady = false;
-        btnRank.classList.add('is-hidden');
-        modalRank.classList.add('is-hidden');
-        return;
-      }
+      if (res && res.hidden) { state.lbReady = false; btnRank.classList.add('is-hidden'); modalRank.classList.add('is-hidden'); return; }
       if (!res || !res.ok) { elRankMine.textContent = UI.rankRetry; return; }
       var my = res.mine;
-      if (my && my.status === 'EXACT' && my.rank > 0) {
-        elRankMine.textContent = C.lang === 'en'
-          ? ('My Rank: #' + my.rank + ' · ' + my.score)
-          : ('我的名次：第 ' + my.rank + ' 名 · ' + my.score + ' 分');
-      } else if (my && my.status === 'OVER_LIMIT') {
-        elRankMine.textContent = C.lang === 'en'
-          ? ('My Score: ' + my.score + ' (Outside Top 100)')
-          : ('我的成绩：' + my.score + ' 分（未入前100名）');
-      } else if (my && my.status === 'PENDING') {
-        elRankMine.textContent = C.lang === 'en'
-          ? ('Score submitted · Ranking updates shortly')
-          : ('成绩已上报，名次统计中...');
-      } else {
-        elRankMine.textContent = UI.rankMineEmpty;
-      }
+      if (my && my.status === 'EXACT' && my.rank > 0) elRankMine.textContent = '我的名次：第 ' + my.rank + ' 名 · ' + my.score + ' 分';
+      else if (my && my.status === 'OVER_LIMIT') elRankMine.textContent = '我的成绩：' + my.score + ' 分（未入前100名）';
+      else if (my && my.status === 'PENDING') elRankMine.textContent = '成绩已上报，名次统计中...';
+      else elRankMine.textContent = UI.rankMineEmpty;
       var list = res.list || [];
       if (!list.length) { elRankList.appendChild(mkEl('div', 'codex-item-desc', UI.rankEmpty)); return; }
       for (var i = 0; i < list.length; i++) {
         var row = mkEl('div', 'rank-row');
         row.appendChild(mkEl('span', 'rank-pos', '#' + (list[i].rank || (i + 1))));
-        var nickStr = list[i].nickname || list[i].name || 'Player';
+        var nickStr = list[i].nickname || list[i].name || '道友';
         if (list[i].scoreNote) nickStr += ' · ' + list[i].scoreNote;
         row.appendChild(mkEl('span', 'rank-nick', nickStr));
         row.appendChild(mkEl('span', 'rank-score', String(list[i].score || 0)));
@@ -2721,18 +2974,17 @@
     });
   }
 
-  // ==================== WIRE EVENTS & INIT ====================
+  // ==================== WIRE EVENTS, BACKDROP & KEYBOARD ====================
   function bindStaticLabels() {
     elSeries.textContent = UI.series;
-    if (btnCodex && btnCodex.childNodes[0]) btnCodex.childNodes[0].nodeValue = C.lang === 'en' ? 'Dynasty' : '封神族谱';
+    if (btnCodex && btnCodex.childNodes[0]) btnCodex.childNodes[0].nodeValue = '封神族谱';
     btnModeDaily.textContent = UI.btnDaily;
-    btnModeFree.textContent = C.lang === 'en' ? 'Defy & Reroll' : UI.btnFree;
-    if (btnModeDuel) btnModeDuel.textContent = C.lang === 'en' ? 'Trials & 2P' : '同盘对决';
-    elStep1Title.textContent = UI.step1Title;
+    btnModeFree.textContent = UI.btnFree;
+    if (btnModeDuel) btnModeDuel.textContent = '同盘对决';
+    elStep1Title.textContent = '一、十抽锁 3 张神卡';
     btnAutoPick.textContent = UI.btnAutoPick;
     elStep2Title.textContent = UI.step2Title;
     btnRandStats.textContent = UI.btnRandStats;
-    btnStartLife.textContent = UI.btnStartLife;
     btnNextYear.textContent = UI.btnNextYear;
     btnJumpChoice.textContent = UI.speedLabels.jump;
     btnOpenEnding.textContent = UI.btnViewEnding;
@@ -2742,27 +2994,73 @@
     btnRankClose.textContent = UI.rankClose;
   }
 
+  function closeTopModal() {
+    if (modalPoster && !modalPoster.classList.contains('is-hidden')) { modalPoster.classList.add('is-hidden'); return true; }
+    if (modalKeypad && !modalKeypad.classList.contains('is-hidden')) { modalKeypad.classList.add('is-hidden'); return true; }
+    for (var i = 0; i < ALL_BASE_MODALS.length; i++) {
+      var m = ALL_BASE_MODALS[i];
+      if (m && !m.classList.contains('is-hidden')) {
+        if (m === modalDuelHandoff) return false;
+        m.classList.add('is-hidden');
+        if (state.phase === 'playing' && state.speedMode !== 'manual' && !isOverlayOpen()) scheduleAutoNext();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (var bm = 0; bm < ALL_MODALS.length; bm++) {
+    (function (mask) {
+      if (!mask || mask === modalDuelHandoff) return;
+      mask.addEventListener('click', function (ev) {
+        if (ev.target === mask) {
+          mask.classList.add('is-hidden');
+          if (state.phase === 'playing' && state.speedMode !== 'manual' && !isOverlayOpen()) scheduleAutoNext();
+        }
+      });
+    })(ALL_MODALS[bm]);
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    var code = ev.code || '';
+    var key = ev.key || '';
+    if (code === 'Escape' || key === 'Escape') {
+      if (closeTopModal()) ev.preventDefault();
+      return;
+    }
+    if (isOverlayOpen()) return;
+    if (state.phase === 'choice' && state.activeChoice) {
+      var idx = -1;
+      if (code === 'Digit1' || key === '1') idx = 0;
+      else if (code === 'Digit2' || key === '2') idx = 1;
+      else if (code === 'Digit3' || key === '3') idx = 2;
+      if (idx >= 0 && state.activeChoice.options[idx]) {
+        ev.preventDefault();
+        resolveChoice(state.activeChoice.options[idx]);
+      }
+      return;
+    }
+    if (state.phase === 'playing' && (code === 'Space' || code === 'Enter')) {
+      ev.preventDefault();
+      stopAutoTimer();
+      stepOneYear(false);
+    }
+  });
+
   btnModeDaily.addEventListener('click', function () {
     if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
-    state.mode = 'daily';
-    state.duelTurn = 1;
-    state.duelP1Result = null;
+    state.mode = 'daily'; state.duelTurn = 1; state.duelP1Result = null;
     resetToSetup(false);
   });
   btnModeFree.addEventListener('click', function () {
     if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
-    state.mode = 'free';
-    state.duelTurn = 1;
-    state.duelP1Result = null;
+    state.mode = 'free'; state.duelTurn = 1; state.duelP1Result = null;
     resetToSetup(true);
   });
   if (btnModeDuel) {
     btnModeDuel.addEventListener('click', function () {
       if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
-      state.mode = 'duel';
-      state.duelTurn = 1;
-      state.duelP1Result = null;
-      state.duelP2Result = null;
+      state.mode = 'duel'; state.duelTurn = 1; state.duelP1Result = null; state.duelP2Result = null;
       resetToSetup(false);
     });
   }
@@ -2802,16 +3100,12 @@
   });
   btnAutoPick.addEventListener('click', function () {
     if (SFX) SFX.unlock();
-    var sorted = state.draftPool.slice().sort(function (a, b) {
-      var rank = { ssr: 4, epic: 3, rare: 2, common: 1 };
-      return (rank[b.rarity] || 0) - (rank[a.rarity] || 0);
-    });
-    state.pickedIds = state.inheritedTalentIds.slice();
-    for (var i = 0; i < sorted.length && state.pickedIds.length < 3; i++) {
-      if (state.pickedIds.indexOf(sorted[i].id) < 0) state.pickedIds.push(sorted[i].id);
-    }
+    autoPickBestThree();
     if (SFX) SFX.playTalentPick('ssr');
+    triggerFxBurst('#fde047');
     renderTalentGrid();
+    renderSynergyBanner(elSetupSynergy, state.pickedIds, true);
+    renderMutexBanner();
     syncStartButton();
   });
   btnRandStats.addEventListener('click', function () {
@@ -2847,44 +3141,38 @@
     var img = getActivePosterForShare();
     if (!img) return;
     openPosterLightbox(img);
-    showEndingToast(V42.toastFallbackLightbox || '');
+    showEndingToast(V42.toastFallbackLightbox || '长按画卷即可保存至相册！');
   }
   if (btnSavePoster) {
     if (B && typeof B.bindSavePosterClick === 'function') {
       B.bindSavePosterClick(btnSavePoster, getActivePosterForShare, function (r) {
-        if (r && r.ok) showEndingToast(V42.toastSaveOk || (C.lang === 'en' ? '3:4 Legend Scroll saved!' : '3:4 高清命运画卷已保存！'));
-        else { openPosterLightbox(getActivePosterForShare()); showEndingToast(V42.toastFallbackLightbox || ''); }
+        if (r && r.ok) showEndingToast(V42.toastSaveOk || '3:4 高清命运画卷已保存！');
+        else triggerSaveActivePoster();
       });
-    } else {
-      btnSavePoster.addEventListener('click', triggerSaveActivePoster);
-    }
+    } else btnSavePoster.addEventListener('click', triggerSaveActivePoster);
   }
   if (btnPosterSaveModal) {
     var getLightboxPoster = function () {
       return (elPosterFullImg && elPosterFullImg.src && elPosterFullImg.src.indexOf('data:image/') === 0)
-        ? elPosterFullImg.src
-        : getActivePosterForShare();
+        ? elPosterFullImg.src : getActivePosterForShare();
     };
     if (B && typeof B.bindSavePosterClick === 'function') {
       B.bindSavePosterClick(btnPosterSaveModal, getLightboxPoster, function (r) {
-        if (r && r.ok) showEndingToast(V42.toastSaveOk || (C.lang === 'en' ? '3:4 Legend Scroll saved!' : '3:4 高清命运画卷已保存！'));
+        if (r && r.ok) showEndingToast(V42.toastSaveOk || '3:4 高清命运画卷已保存！');
       });
     }
   }
   if (btnPosterShareModal) {
     btnPosterShareModal.addEventListener('click', function () {
       var img = (elPosterFullImg && elPosterFullImg.src && elPosterFullImg.src.indexOf('data:image/') === 0)
-        ? elPosterFullImg.src
-        : getActivePosterForShare();
+        ? elPosterFullImg.src : getActivePosterForShare();
       if (!img) return;
       if (B && typeof B.shareImagePoster === 'function' && (isXhsHost() || isExternalHostAdapter() || state.nativeShareReady)) {
         B.shareImagePoster(img).then(function (r) {
-          if (r && r.ok) showEndingToast(V42.toastShareOk || (C.lang === 'en' ? 'Poster share opened!' : '已调起原生发图分享！'));
+          if (r && r.ok) showEndingToast(V42.toastShareOk || '已调起原生发图分享！');
           else triggerSaveActivePoster();
         });
-      } else {
-        triggerSaveActivePoster();
-      }
+      } else triggerSaveActivePoster();
     });
   }
   if (btnPostComment) {
@@ -2893,25 +3181,19 @@
       if (!img) return;
       if (isXhsHost() && B && typeof B.postCommentWithImage === 'function') {
         var snap = state.finalEnding ? {
-          slug: GAME_SLUG,
-          ending: state.finalEnding.name,
-          tier: state.finalEnding.tier,
-          score: state.finalScore,
-          gen: state.finishedGen || getGenerationNum(),
-          track: state.track
+          slug: GAME_SLUG, ending: state.finalEnding.name, tier: state.finalEnding.tier,
+          score: state.finalScore, gen: state.finishedGen || getGenerationNum(), track: state.track
         } : { slug: GAME_SLUG };
         B.postCommentWithImage(img, snap).then(function (r) {
-          if (r && r.ok) showEndingToast(V42.toastCommentOk || (C.lang === 'en' ? 'Opening comment with your 3:4 scroll!' : '已带命运画卷跳转评论区！'));
-          else { openPosterLightbox(img); showEndingToast(V42.toastFallbackLightbox || ''); }
+          if (r && r.ok) showEndingToast(V42.toastCommentOk || '已带命运画卷跳转评论区！');
+          else triggerSaveActivePoster();
         });
       } else if (isExternalHostAdapter() && B && typeof B.shareImagePoster === 'function') {
         B.shareImagePoster(img).then(function (r) {
-          if (r && r.ok) showEndingToast(V42.toastShareOk || (C.lang === 'en' ? 'Poster share opened!' : '已调起战绩海报分享！'));
-          else { openPosterLightbox(img); showEndingToast(V42.toastFallbackLightbox || ''); }
+          if (r && r.ok) showEndingToast(V42.toastShareOk || '已调起战绩海报分享！');
+          else triggerSaveActivePoster();
         });
-      } else {
-        openPosterLightbox(img);
-      }
+      } else openPosterLightbox(img);
     });
   }
   if (btnPostNote) {
@@ -2919,15 +3201,11 @@
       var img = getActivePosterForShare();
       if (!img) return;
       if (isXhsHost() && B && typeof B.postChallengeNote === 'function' && state.finalEnding) {
-        var nTitle = buildChallengeNoteTitle(state.finalEnding);
-        var nBody = buildChallengeNoteBody(state.finalEnding, state.finalScore);
-        B.postChallengeNote(nTitle, nBody, img).then(function (r) {
-          if (r && r.ok) showEndingToast(V42.toastNoteOk || (C.lang === 'en' ? 'Challenge post ready!' : '已生成带图挑战笔记！'));
-          else { openPosterLightbox(img); showEndingToast(V42.toastFallbackLightbox || ''); }
+        B.postChallengeNote(buildChallengeNoteTitle(state.finalEnding), buildChallengeNoteBody(state.finalEnding, state.finalScore), img).then(function (r) {
+          if (r && r.ok) showEndingToast(V42.toastNoteOk || '已生成带图挑战笔记！');
+          else triggerSaveActivePoster();
         });
-      } else {
-        triggerSaveActivePoster();
-      }
+      } else triggerSaveActivePoster();
     });
   }
   if (btnDuelSave) {
@@ -2936,9 +3214,7 @@
       B.bindSavePosterClick(btnDuelSave, getDuelPoster, function (r) {
         if (!r || !r.ok) openPosterLightbox(getDuelPoster());
       });
-    } else {
-      btnDuelSave.addEventListener('click', function () { openPosterLightbox(getDuelPoster()); });
-    }
+    } else btnDuelSave.addEventListener('click', function () { openPosterLightbox(getDuelPoster()); });
   }
   if (btnDuelComment) {
     btnDuelComment.addEventListener('click', function () {
@@ -2949,96 +3225,51 @@
           if (!r || !r.ok) openPosterLightbox(img);
         });
       } else if (B && typeof B.shareImagePoster === 'function' && (isExternalHostAdapter() || state.nativeShareReady)) {
-        B.shareImagePoster(img).then(function (r) {
-          if (!r || !r.ok) openPosterLightbox(img);
-        });
-      } else {
-        openPosterLightbox(img);
-      }
+        B.shareImagePoster(img).then(function (r) { if (!r || !r.ok) openPosterLightbox(img); });
+      } else openPosterLightbox(img);
     });
   }
-  if (btnPosterClose) {
-    btnPosterClose.addEventListener('click', function () {
-      if (modalPoster) modalPoster.classList.add('is-hidden');
-    });
-  }
+  if (btnPosterClose) btnPosterClose.addEventListener('click', function () { if (modalPoster) modalPoster.classList.add('is-hidden'); });
 
-  if (btnHandoffStart) {
-    btnHandoffStart.addEventListener('click', function () {
-      if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
-      state.duelTurn = 2;
-      resetToSetup(false);
-    });
-  }
-  if (btnHandoffAbort) {
-    btnHandoffAbort.addEventListener('click', function () {
-      if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
-      state.mode = 'free';
-      state.duelTurn = 1;
-      state.duelP1Result = null;
-      resetToSetup(false);
-    });
-  }
-  if (btnDuelPoster) {
-    btnDuelPoster.addEventListener('click', function () {
-      openPosterLightbox(state.lastDuelPosterDataUrl);
-    });
-  }
-  if (btnDuelRematch) {
-    btnDuelRematch.addEventListener('click', function () {
-      state.duelTurn = 1;
-      state.duelP1Result = null;
-      state.duelP2Result = null;
-      resetToSetup(false);
-    });
-  }
-  if (btnDuelNewSeed) {
-    btnDuelNewSeed.addEventListener('click', function () {
-      randomizeDuelDials();
-      state.duelTurn = 1;
-      state.duelP1Result = null;
-      state.duelP2Result = null;
-      resetToSetup(false);
-    });
-  }
-  if (btnDuelClose) {
-    btnDuelClose.addEventListener('click', function () {
-      if (modalDuelResult) modalDuelResult.classList.add('is-hidden');
-    });
-  }
+  if (btnHandoffStart) btnHandoffStart.addEventListener('click', function () {
+    if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
+    state.duelTurn = 2; resetToSetup(false);
+  });
+  if (btnHandoffAbort) btnHandoffAbort.addEventListener('click', function () {
+    if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
+    state.mode = 'free'; state.duelTurn = 1; state.duelP1Result = null; resetToSetup(false);
+  });
+  if (btnDuelPoster) btnDuelPoster.addEventListener('click', function () { openPosterLightbox(state.lastDuelPosterDataUrl); });
+  if (btnDuelRematch) btnDuelRematch.addEventListener('click', function () {
+    state.duelTurn = 1; state.duelP1Result = null; state.duelP2Result = null; resetToSetup(false);
+  });
+  if (btnDuelNewSeed) btnDuelNewSeed.addEventListener('click', function () {
+    randomizeDuelDials(); state.duelTurn = 1; state.duelP1Result = null; state.duelP2Result = null; resetToSetup(false);
+  });
+  if (btnDuelClose) btnDuelClose.addEventListener('click', function () { if (modalDuelResult) modalDuelResult.classList.add('is-hidden'); });
 
   btnShare.addEventListener('click', function () {
     var txt = buildShareText();
     var img = getActivePosterForShare();
     if (state.nativeShareReady && B && typeof B.shareImagePoster === 'function' && img) {
       B.shareImagePoster(img).then(function (r) {
-        if (r && r.ok) {
-          showEndingToast(V42.toastShareOk || (C.lang === 'en' ? 'Poster share opened!' : '已调起原生发图分享！'));
-          return;
-        }
-        elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden');
-        btnShare.textContent = UI.btnCopied;
+        if (r && r.ok) { showEndingToast(V42.toastShareOk || '已调起原生发图分享！'); return; }
+        elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden'); btnShare.textContent = UI.btnCopied;
       });
       return;
     }
     if (state.nativeShareReady) {
       B.triggerNativeShare(txt).then(function (r) {
-        if (!r || !r.ok) {
-          elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden');
-          btnShare.textContent = UI.btnCopied;
-        }
+        if (!r || !r.ok) { elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden'); btnShare.textContent = UI.btnCopied; }
       });
       return;
     }
-    elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden');
-    btnShare.textContent = UI.btnCopied;
+    elShareBox.textContent = txt; elShareBox.classList.remove('is-hidden'); btnShare.textContent = UI.btnCopied;
   });
 
   btnRank.addEventListener('click', openRankModal);
   btnReward.addEventListener('click', function () {
-    B.triggerReward().then(function (r) {
-      if (r && r.ok) btnReward.textContent = C.lang === 'en' ? 'Thank You!' : '感谢赞赏';
-    });
+    B.triggerReward().then(function (r) { if (r && r.ok) btnReward.textContent = '感谢赞赏！'; });
   });
   if (btnEndClose) btnEndClose.addEventListener('click', function () { modalEnding.classList.add('is-hidden'); });
   btnReincarnate.addEventListener('click', function () {
@@ -3047,14 +3278,15 @@
     openInheritModal();
   });
   btnQuickRestart.addEventListener('click', function () {
-    if (state.mode === 'arena' && MP && MP.leaveArena) { MP.leaveArena(); state.mode = 'free'; }
+    if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
+    if (MP && MP.leaveArena) MP.leaveArena();
+    state.mode = 'free';
     resetToSetup(false);
   });
   btnInheritSkip.addEventListener('click', function () {
     if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
     if (MP && MP.leaveArena) MP.leaveArena();
-    state.mode = 'free';
-    resetToSetup(false);
+    state.mode = 'free'; resetToSetup(false);
   });
 
   btnCodex.addEventListener('click', function () { openCodex('dynasty'); });
@@ -3095,12 +3327,15 @@
   document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
   global.addEventListener('resize', resizeFxCanvas);
 
-  if (B.setSharePosterProvider) {
-    B.setSharePosterProvider(getActivePosterForShare);
+  if (B.setCloudMergeHook) {
+    B.setCloudMergeHook(function (remote, local) {
+      var merged = JSON.parse(JSON.stringify(local || meta));
+      if (remote) mergeMetaObjects(merged, remote);
+      return merged;
+    });
   }
-  if (B.enableCloseRetention) {
-    B.enableCloseRetention();
-  }
+  if (B.setSharePosterProvider) B.setSharePosterProvider(getActivePosterForShare);
+  if (B.enableCloseRetention) B.enableCloseRetention();
   if (B.isLeaderboardReady) B.isLeaderboardReady().then(function (ok) { state.lbReady = !!ok; if (modalEnding && !modalEnding.classList.contains('is-hidden')) btnRank.classList.toggle('is-hidden', !state.lbReady); });
   if (B.isRewardReady) B.isRewardReady().then(function (ok) { state.rwReady = !!ok; if (modalEnding && !modalEnding.classList.contains('is-hidden')) btnReward.classList.toggle('is-hidden', !state.rwReady); });
   if (B.isNativeShareReady) B.isNativeShareReady().then(function (ok) { state.nativeShareReady = !!ok; if (modalEnding && !modalEnding.classList.contains('is-hidden')) syncEndingGrowthButtons(); });
@@ -3108,145 +3343,77 @@
   refreshHostSocialStatus();
 
   global.__LIFE_QA = {
-    openChoiceDemo: function () {
-      btnAutoPick.click(); startLife(); jumpToNextChoice();
-    },
+    openChoiceDemo: function () { autoPickBestThree(); startLife(); jumpToNextChoice(); },
     openSeasonalDemo: function () {
-      state.activeSeason = SEAS.getActive('nye27');
-      state.mode = 'free';
-      resetToSetup(false);
-      btnAutoPick.click();
-      startLife();
+      state.activeSeason = SEAS.getActive('nye27'); state.mode = 'free'; resetToSetup(false);
+      autoPickBestThree(); startLife();
       var g = 0;
       while (state.phase !== 'ended' && g < 24) {
-        g++;
-        jumpToNextChoice();
+        g++; jumpToNextChoice();
         if (state.activeChoice && state.activeChoice.id === 'c_season_nye27') break;
         if (state.activeChoice) resolveChoice(state.activeChoice.options[0]);
       }
     },
-    openSecretTrackDemo: function (talentId) {
-      state.mode = 'free';
-      resetToSetup(false);
-      var t = findTalent(talentId);
-      if (t) state.pickedIds = [t.id, C.TALENTS[0].id, C.TALENTS[1].id];
-      startLife();
-      var g = 0;
-      while (state.phase !== 'ended' && g < 30) {
-        g++;
-        jumpToNextChoice();
-        if (state.activeChoice && (state.activeChoice.id === 'c_secret_symphony' || state.activeChoice.id === 'c_secret_archaeo')) break;
-        if (state.activeChoice) resolveChoice(state.activeChoice.options[0]);
-      }
-    },
     openEndingDemo: function () {
-      btnAutoPick.click(); startLife();
+      state.mode = 'free'; state.duelTurn = 1; state.duelP1Result = null;
+      resetToSetup(false); autoPickBestThree(); startLife();
       while (state.phase !== 'ended') {
         if (state.phase === 'choice' && state.activeChoice) resolveChoice(state.activeChoice.options[0]);
         else stepOneYear(true);
       }
     },
-    openPosterDemo: function () {
-      global.__LIFE_QA.openEndingDemo();
-      renderSingleEndingPoster();
-      openPosterLightbox(state.lastPosterDataUrl);
-    },
-    openDuelSetupDemo: function () {
-      state.mode = 'duel';
-      state.duelTurn = 1;
-      resetToSetup(false);
-    },
+    openPosterDemo: function () { global.__LIFE_QA.openEndingDemo(); renderSingleEndingPoster(); openPosterLightbox(state.lastPosterDataUrl); },
+    openDuelSetupDemo: function () { state.mode = 'duel'; state.duelTurn = 1; resetToSetup(false); },
     openDuelResultDemo: function () {
-      state.mode = 'duel';
-      state.duelTurn = 1;
-      resetToSetup(false);
-      btnAutoPick.click(); startLife();
+      state.mode = 'duel'; state.duelTurn = 1; resetToSetup(false); autoPickBestThree(); startLife();
       while (state.phase !== 'ended') {
         if (state.phase === 'choice' && state.activeChoice) resolveChoice(state.activeChoice.options[0]);
         else stepOneYear(true);
       }
       if (modalDuelHandoff) modalDuelHandoff.classList.add('is-hidden');
-      state.duelTurn = 2;
-      resetToSetup(false);
-      // P2 picks alternate strategy
+      state.duelTurn = 2; resetToSetup(false);
       state.pickedIds = [state.draftPool[1].id, state.draftPool[3].id, state.draftPool[5].id];
       startLife();
       while (state.phase !== 'ended') {
-        if (state.phase === 'choice' && state.activeChoice) {
-          var opts = state.activeChoice.options;
-          resolveChoice(opts[opts.length - 1]);
-        } else stepOneYear(true);
+        if (state.phase === 'choice' && state.activeChoice) resolveChoice(state.activeChoice.options[state.activeChoice.options.length - 1]);
+        else stepOneYear(true);
       }
     },
     openCodexDemo: function (tabName) {
-      meta.runs = Math.max(meta.runs, 4);
-      meta.dust = Math.max(meta.dust, 260);
-      meta.bestScore = Math.max(meta.bestScore, 16840);
+      meta.runs = Math.max(meta.runs, 4); meta.dust = Math.max(meta.dust, 260); meta.bestScore = Math.max(meta.bestScore, 16840);
       meta.secretTracks = { xianxia: true, symphony: true, archaeo: true };
-      meta.endings.e_symphony_saint = true;
-      meta.endings.e_sword_sovereign = true;
-      meta.endings.e_relic_guardian = true;
-      meta.endings.e_nye_keeper = true;
-      meta.talents.symphony_ear = true;
-      meta.talents.relic_compass = true;
-      meta.heirlooms.chronicle = 2;
-      meta.heirlooms.casket = 3;
-      if (!meta.lineage || !meta.lineage.length) {
-        meta.lineage = [
-          { gen: 3, endingId: 'e_symphony_saint', endingName: C.lang === 'en' ? 'Golden Hall Virtuoso' : '金色大厅 · 世纪乐圣', tier: 'SSR', stamp: C.lang === 'en' ? 'VIRTUOSO' : '世纪乐圣', age: 88, score: 16840, track: 'symphony', talents: ['symphony_ear'], inherited: ['immortal_root'] },
-          { gen: 2, endingId: 'e_sword_sovereign', endingName: C.lang === 'en' ? 'Eternal Sword Sovereign' : '万古剑尊 · 羽化飞升', tier: 'SSR', stamp: C.lang === 'en' ? 'ASCENDED' : '万古剑尊', age: 152, score: 15920, track: 'xianxia', talents: ['immortal_root'], inherited: ['relic_compass'] },
-          { gen: 1, endingId: 'e_relic_guardian', endingName: C.lang === 'en' ? 'Guardian of Lost Worlds' : '失落文明守望者', tier: 'SSR', stamp: C.lang === 'en' ? 'GUARDIAN' : '文明守望', age: 92, score: 14210, track: 'archaeo', talents: ['relic_compass'], inherited: [] }
-        ];
-      }
-      openCodex(tabName || 'lineage');
+      meta.endings.e_symphony_saint = true; meta.endings.e_sword_sovereign = true; meta.endings.e_relic_guardian = true;
+      meta.talents.symphony_ear = true; meta.talents.relic_compass = true;
+      meta.heirlooms.chronicle = 2; meta.heirlooms.casket = 3;
+      openCodex(tabName || 'dynasty');
     },
     openArenaPodiumDemo: function () {
       if (MP && MP.launchDemoArena) {
-        state.mode = 'arena';
-        MP.launchDemoArena();
-        btnAutoPick.click();
-        startLife();
+        state.mode = 'arena'; MP.launchDemoArena(); autoPickBestThree(); startLife();
         while (state.phase !== 'ended') {
           if (state.phase === 'choice' && state.activeChoice) resolveChoice(state.activeChoice.options[0]);
           else stepOneYear(true);
         }
       }
     },
-    openKeypadDemo: function () {
-      if (MP && MP.openDemoKeypad) MP.openDemoKeypad('challenge');
-    },
+    openKeypadDemo: function () { if (MP && MP.openDemoKeypad) MP.openDemoKeypad('challenge'); },
     getCounts: function () {
       return {
-        talents: C.TALENTS.length,
-        choices: C.CHOICES.length,
-        events: C.EVENTS.length,
-        fillers: C.FILLER_POOL.length,
-        endings: C.ENDINGS.length,
-        heirlooms: DYN.HEIRLOOMS.length,
-        bounties: DYN.BOUNTIES.length,
+        talents: C.TALENTS.length, choices: C.CHOICES.length, events: C.EVENTS.length,
+        fillers: C.FILLER_POOL.length, endings: C.ENDINGS.length,
+        heirlooms: DYN.HEIRLOOMS.length, bounties: DYN.BOUNTIES.length,
+        synergies: SYNERGIES.length, tribulations: TRIBULATIONS.length,
         season: state.activeSeason ? state.activeSeason.id : 'evergreen',
-        dust: meta.dust,
-        gen: getGenerationNum(),
-        lineageLen: (meta.lineage || []).length,
-        pointsLeft: state.pointsLeft,
-        rerollsLeft: state.rerollsLeft,
-        phase: state.phase,
-        mode: state.mode
+        dust: meta.dust, gen: getGenerationNum(), pointsLeft: state.pointsLeft,
+        phase: state.phase, mode: state.mode
       };
     },
     _debug: {
-      state: state,
-      meta: meta,
-      evaluateEnding: evaluateEnding,
-      computeLifeScore: computeLifeScore,
-      computeLeaderboardScore: computeLeaderboardScore,
-      findChoiceForAge: findChoiceForAge,
-      finishLife: finishLife,
-      resetToSetup: resetToSetup,
-      startLife: startLife,
-      stepOneYear: stepOneYear,
-      resolveChoice: resolveChoice,
-      openCodex: openCodex
+      state: state, meta: meta, evaluateEnding: evaluateEnding, computeLifeScore: computeLifeScore,
+      computeLeaderboardScore: computeLeaderboardScore, computeBeatPct: computeBeatPct,
+      findChoiceForAge: findChoiceForAge, finishLife: finishLife, resetToSetup: resetToSetup,
+      startLife: startLife, stepOneYear: stepOneYear, resolveChoice: resolveChoice,
+      openCodex: openCodex, getActiveSynergies: getActiveSynergies, drawTalentDraft: drawTalentDraft
     }
   };
 
@@ -3259,31 +3426,18 @@
     MP.init({
       switchToArenaMode: function () {
         if (MP && MP.clearChallengeTarget) MP.clearChallengeTarget();
-        state.mode = 'arena';
-        state.duelTurn = 1;
-        state.duelP1Result = null;
+        state.mode = 'arena'; state.duelTurn = 1; state.duelP1Result = null;
         resetToSetup(false);
       },
       startChallengeSetup: function () {
-        state.mode = 'free';
-        state.duelTurn = 1;
-        state.duelP1Result = null;
+        state.mode = 'duel'; state.duelTurn = 1; state.duelP1Result = null;
         resetToSetup(false);
       },
-      onArenaSeedReady: function () {
-        state.mode = 'arena';
-        resetToSetup(false);
-      },
+      onArenaSeedReady: function () { state.mode = 'arena'; resetToSetup(false); },
       getBestScore: function () { return meta.bestScore || 1000; },
       openSoloEnding: function () { openEndingModal(); },
-      openPoster: function () {
-        if (!state.lastPosterDataUrl) renderSingleEndingPoster();
-        openPosterLightbox(state.lastPosterDataUrl);
-      },
-      backToSetup: function () {
-        state.mode = 'daily';
-        resetToSetup(false);
-      }
+      openPoster: function () { if (!state.lastPosterDataUrl) renderSingleEndingPoster(); openPosterLightbox(state.lastPosterDataUrl); },
+      backToSetup: function () { state.mode = 'daily'; resetToSetup(false); }
     });
   }
 
@@ -3292,8 +3446,6 @@
   var qa = getQueryParam('qa_state');
   if (qa === 'choice') global.__LIFE_QA.openChoiceDemo();
   else if (qa === 'seasonal') global.__LIFE_QA.openSeasonalDemo();
-  else if (qa === 'symphony') global.__LIFE_QA.openSecretTrackDemo('symphony_ear');
-  else if (qa === 'archaeo') global.__LIFE_QA.openSecretTrackDemo('relic_compass');
   else if (qa === 'ending') global.__LIFE_QA.openEndingDemo();
   else if (qa === 'poster') global.__LIFE_QA.openPosterDemo();
   else if (qa === 'duel_setup') global.__LIFE_QA.openDuelSetupDemo();

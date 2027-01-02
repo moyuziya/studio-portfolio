@@ -6,9 +6,20 @@
   <link rel="icon" href="./stage-prologue.webp" />
   <title>Defy Fate: 3 Draws to Legend</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="Draw 3 of 60 Mythic Fate Cards, ignite 12 Fate Card Synergies, conquer 5 Tribulation Realms, refine 6 Lv.10 Ancestral Relics, battle in 2-4P Online Arena &amp; collect all 44 endings!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Defy Fate: 3 Draws to Legend">
+  <meta property="og:description" content="Draw 3 of 60 Mythic Fate Cards, ignite 12 Fate Card Synergies, conquer 5 Tribulation Realms, refine 6 Lv.10 Ancestral Relics, battle in 2-4P Online Arena &amp; collect all 44 endings!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261226-life-simulator-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/life-simulator-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Defy Fate: 3 Draws to Legend">
+  <meta name="twitter:description" content="Draw 3 of 60 Mythic Fate Cards, ignite 12 Fate Card Synergies, conquer 5 Tribulation Realms, refine 6 Lv.10 Ancestral Relics, battle in 2-4P Online Arena &amp; collect all 44 endings!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/life-simulator-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261226-life-simulator-en/index.html">
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="app-shell">
     <header class="era-stage" id="era-stage">
       <img class="era-bg-img" id="era-bg-img" src="./stage-prologue.webp" alt="" />
       <canvas class="era-fx-canvas" id="fx-canvas"></canvas>
@@ -34,7 +45,7 @@
 
       <div class="era-bottom-strip">
         <span class="track-pill" id="track-pill">Early Days</span>
-        <span class="dynasty-pill" id="dynasty-pill">Gen 1 · Spark</span>
+        <span class="dynasty-pill" id="dynasty-pill">Gen 1</span>
         <span class="dust-pill" id="dust-pill">Dust 60</span>
         <span class="seed-pill" id="seed-pill">Daily Clash</span>
       </div>
@@ -48,6 +59,17 @@
         <span class="mood-val" id="mood-val">70</span>
       </div>
     </section>
+
+    <div class="arena-race-hud is-hidden" id="arena-race-hud">
+      <div class="arena-race-seats" id="arena-race-seats"></div>
+      <div class="arena-race-ticker" id="arena-race-ticker">Live Same-Fate Race · Decade Broadcasts Active</div>
+      <div class="arena-emote-row" id="arena-emote-row">
+        <button class="arena-emote-btn" data-emote="ascend" type="button">Ascend</button>
+        <button class="arena-emote-btn" data-emote="rich" type="button">Rich</button>
+        <button class="arena-emote-btn" data-emote="rip" type="button">RIP</button>
+        <button class="arena-emote-btn" data-emote="duel" type="button">Duel</button>
+      </div>
+    </div>
 
     <main class="main-body" id="main-body">
       <section class="setup-view" id="view-setup">
@@ -95,7 +117,7 @@
           <div class="remote-challenge-box">
             <div class="remote-challenge-meta">
               <div class="remote-challenge-title">Cross-City Same-Fate Trials (#01-#12 · Zero Code)</div>
-              <div class="remote-challenge-desc">Pick any numbered Trial — friends who pick the same Trial share your exact 10-card draft &amp; century seed!</div>
+              <div class="remote-challenge-desc">Pick any numbered Trial · friends who pick the same Trial share your exact 10-card draft &amp; signature SSR!</div>
             </div>
             <div class="bureau-grid" id="bureau-grid"></div>
           </div>
@@ -117,41 +139,46 @@
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <div class="panel-title" id="step1-title">1. Lock 3 Fate Cards from 10 Draws</div>
-              <div class="panel-hint" id="step1-hint">Locked 0/3 · Gold SSR cards unlock 4 hidden power paths</div>
+              <div class="panel-title" id="step1-title">1. Lock 3 Fate Cards (10 Draws)</div>
+              <div class="panel-hint" id="step1-hint">Locked 0/3 · Gold SSR cards pinned on Row 1</div>
             </div>
             <div class="panel-tools">
               <button class="mini-gold-btn" id="btn-reroll" type="button">Reroll</button>
               <button class="mini-ghost-btn" id="btn-auto-pick" type="button">Lock Best</button>
             </div>
           </div>
+          <div class="synergy-banner is-hidden" id="setup-synergy-banner"></div>
+          <div class="mutex-hint-banner is-hidden" id="setup-mutex-banner"></div>
           <div class="talent-grid" id="talent-grid"></div>
+        </div>
+
+        <div class="panel-card tribulation-card is-hidden" id="tribulation-card">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" id="trib-title">Tribulation Realm · Higher Risk, Bigger Multiplier</div>
+              <div class="panel-hint" id="trib-hint">Active in Defy &amp; Reroll mode · Clear Realms for bonus Dust</div>
+            </div>
+          </div>
+          <div class="tribulation-bar" id="tribulation-bar"></div>
         </div>
 
         <div class="panel-card">
           <div class="panel-head">
             <div>
               <div class="panel-title" id="step2-title">2. Stake 20 Starting Stat Points</div>
-              <div class="panel-hint" id="step2-hint">Points left: 0</div>
+              <div class="panel-hint" id="step2-hint">Points left: 20</div>
             </div>
             <button class="mini-ghost-btn" id="btn-rand-stats" type="button">Randomize</button>
           </div>
           <div class="alloc-list" id="alloc-list"></div>
         </div>
+
+        <div class="compliance-footer" id="compliance-footer">Age 12+ (text strategy sim, no paid loot / no open chat) · AI-assisted art &amp; writing · Saves locally / platform cloud, zero private data collected</div>
       </section>
 
       <section class="life-view is-hidden" id="view-life">
         <div class="challenge-target-banner is-hidden" id="life-challenge-banner"></div>
-        <div class="arena-race-hud is-hidden" id="arena-race-hud">
-          <div class="arena-race-seats" id="arena-race-seats"></div>
-          <div class="arena-race-ticker" id="arena-race-ticker">Live Same-Fate Race · Decade Broadcasts Active</div>
-          <div class="arena-emote-row" id="arena-emote-row">
-            <button class="arena-emote-btn" data-emote="ascend" type="button">Ascend</button>
-            <button class="arena-emote-btn" data-emote="rich" type="button">Rich</button>
-            <button class="arena-emote-btn" data-emote="rip" type="button">RIP</button>
-            <button class="arena-emote-btn" data-emote="duel" type="button">Duel</button>
-          </div>
-        </div>
+        <div class="synergy-banner is-hidden" id="life-synergy-banner"></div>
         <div class="active-talents-strip" id="active-talents-strip"></div>
         <div class="timeline-feed" id="timeline-feed"></div>
 
@@ -166,7 +193,7 @@
 
     <footer class="bottom-dock" id="bottom-dock">
       <div class="dock-setup" id="dock-setup">
-        <button class="btn-primary-gold" id="btn-start-life" type="button">Break Fate · Begin Century</button>
+        <button class="btn-primary-gold" id="btn-start-life" type="button">Lock Best · Begin Century →</button>
       </div>
       <div class="dock-life is-hidden" id="dock-life">
         <button class="dock-speed-btn" id="btn-speed" type="button">Auto 1x</button>
@@ -174,83 +201,87 @@
         <button class="dock-jump-btn" id="btn-jump-choice" type="button">Skip to Choice</button>
       </div>
       <div class="dock-ended is-hidden" id="dock-ended">
-        <button class="btn-primary-gold" id="btn-open-ending" type="button">Open Final Legend Scroll</button>
+        <button class="btn-primary-gold" id="btn-open-ending" type="button">Open Final Legend Scroll →</button>
       </div>
     </footer>
 
     <div class="modal-mask is-hidden" id="modal-ending">
       <div class="dossier-card">
-        <div class="dossier-top">
-          <div>
-            <div class="dossier-series" id="end-series">YU MO · Century Legend Record</div>
-            <div class="dossier-ending-name" id="end-name">Eternal Sword Sovereign</div>
-            <div class="dossier-age" id="end-age">Lived to Age 128</div>
-          </div>
-          <div class="dossier-stamp" id="end-stamp">ASCENDED</div>
-        </div>
-
-        <div class="dossier-score-box">
-          <div>
-            <div class="dossier-score-k" id="end-score-k">Legacy Score</div>
-            <div class="dossier-score-v" id="end-score-v">9,840</div>
-          </div>
-          <div class="dossier-tier-wrap">
-            <span class="dossier-tier" id="end-tier">SSR</span>
-            <span class="dossier-beat" id="end-beat">Outranked ~99% of lives</span>
-          </div>
-        </div>
-
-        <div class="dossier-epitaph" id="end-epitaph"></div>
-        <div class="challenge-verdict-banner is-hidden" id="end-challenge-verdict"></div>
-        <div class="dust-earn-banner is-hidden" id="end-dust-banner"></div>
-        <div class="champ-compare-bar is-hidden" id="end-champ-bar"></div>
-        <div class="challenge-code-card is-hidden" id="end-challenge-card">
-          <div class="challenge-code-label">Cross-City Same-Fate Trial (Printed on 3:4 Scroll)</div>
-          <div class="challenge-code-val" id="end-challenge-code">Global Daily Fate</div>
-          <div class="challenge-code-tip" id="end-challenge-tip">Friends pick the same Daily or numbered Trial to replay your exact 10-card draw!</div>
-        </div>
-
-        <div class="curve-card">
-          <div class="curve-title" id="end-curve-title">Lifetime Wealth &amp; Spirit Trajectory</div>
-          <canvas id="curve-canvas" width="320" height="96"></canvas>
-        </div>
-
-        <div class="highlights-card">
-          <div class="highlights-title" id="end-hi-title">Top 3 Defining Moments</div>
-          <div class="highlights-list" id="end-hi-list"></div>
-        </div>
-
-        <div class="poster-preview-card" id="poster-preview-card">
-          <canvas class="poster-thumb-canvas" id="poster-canvas" width="720" height="960"></canvas>
-          <div class="poster-preview-meta">
-            <div class="poster-preview-title" id="poster-card-title">Imperial Gold · 3:4 Legend Scroll</div>
-            <div class="poster-preview-hint" id="poster-card-hint">3:4 Museum Legend Scroll w/ Dynasty Stats · Expand, Save, or Share</div>
-            <div class="poster-btn-row">
-              <button class="btn-poster-open" id="btn-open-poster" type="button">Expand</button>
-              <button class="btn-poster-save" id="btn-save-poster" type="button">Save PNG</button>
+        <div class="dossier-scroll-body">
+          <div class="dossier-top">
+            <div>
+              <div class="dossier-series" id="end-series">YU MO · Century Legend Record</div>
+              <div class="dossier-ending-name" id="end-name">Eternal Sword Sovereign</div>
+              <div class="dossier-age" id="end-age">Lived to Age 128</div>
+            </div>
+            <div class="dossier-top-right">
+              <button class="mini-ghost-btn dossier-close-btn" id="btn-end-close" type="button">View Log</button>
+              <div class="dossier-stamp" id="end-stamp">ASCENDED</div>
             </div>
           </div>
+
+          <div class="dossier-score-box">
+            <div>
+              <div class="dossier-score-k" id="end-score-k">Legend Power</div>
+              <div class="dossier-score-v" id="end-score-v">9,840</div>
+            </div>
+            <div class="dossier-tier-wrap">
+              <span class="dossier-tier" id="end-tier">SSR</span>
+              <span class="dossier-beat" id="end-beat">Outranked 99% of lives</span>
+            </div>
+          </div>
+
+          <div class="dossier-epitaph" id="end-epitaph"></div>
+          <div class="challenge-verdict-banner is-hidden" id="end-challenge-verdict"></div>
+          <div class="dust-earn-banner is-hidden" id="end-dust-banner"></div>
+          <div class="champ-compare-bar is-hidden" id="end-champ-bar"></div>
+          <div class="challenge-code-card is-hidden" id="end-challenge-card">
+            <div class="challenge-code-label">Cross-City Same-Fate Trial (Printed on 3:4 Scroll)</div>
+            <div class="challenge-code-val" id="end-challenge-code">Global Daily Fate</div>
+            <div class="challenge-code-tip" id="end-challenge-tip">Friends pick the same Daily or numbered Trial to replay your exact 10-card draw!</div>
+          </div>
+
+          <div class="curve-card">
+            <div class="curve-title" id="end-curve-title">Lifetime Wealth &amp; Spirit Trajectory</div>
+            <canvas id="curve-canvas" width="320" height="96"></canvas>
+          </div>
+
+          <div class="highlights-card">
+            <div class="highlights-title" id="end-hi-title">Top 3 Defining Moments</div>
+            <div class="highlights-list" id="end-hi-list"></div>
+          </div>
+
+          <div class="poster-preview-card is-dark" id="poster-preview-card">
+            <button class="poster-thumb-btn" id="btn-open-poster" type="button" aria-label="Expand 3:4 Scroll">
+              <canvas class="poster-thumb-canvas" id="poster-canvas" width="720" height="960"></canvas>
+            </button>
+            <div class="poster-preview-meta">
+              <div class="poster-preview-title" id="poster-card-title">Obsidian Gold · 3:4 Legend Scroll</div>
+              <div class="poster-preview-hint" id="poster-card-hint">Tap the scroll thumbnail to enlarge, long-press to save, or share directly</div>
+              <div class="dossier-perk-row">
+                <button class="perk-pill-btn is-hidden" id="btn-post-note" type="button">Post Challenge</button>
+                <button class="perk-pill-btn is-hidden" id="btn-rank" type="button">Board</button>
+                <button class="perk-pill-btn is-hidden" id="btn-reward" type="button">Celebrate · Tip Author</button>
+                <button class="perk-pill-btn" id="btn-share" type="button">Share Text</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="growth-toast is-hidden" id="end-growth-toast"></div>
+          <div class="share-box is-hidden" id="share-box" role="textbox" aria-readonly="true"></div>
+          <div class="follow-soft-tip is-hidden" id="end-follow-tip">Enjoying Defy Fate? Tap top-right "..." to follow the creator for daily drops</div>
         </div>
 
-        <div class="growth-action-row" id="end-growth-row">
-          <button class="btn-growth-primary" id="btn-post-comment" type="button">Share Legend Poster</button>
-          <button class="btn-growth-secondary" id="btn-post-note" type="button">Post Challenge</button>
+        <div class="dossier-footer">
+          <div class="dossier-footer-primary">
+            <button class="btn-primary-gold" id="btn-reincarnate" type="button">Reincarnate (Keep 1)</button>
+            <button class="btn-growth-primary" id="btn-post-comment" type="button">Share 3:4 Scroll</button>
+          </div>
+          <div class="dossier-footer-secondary">
+            <button class="btn-poster-save is-dark" id="btn-save-poster" type="button">Save PNG</button>
+            <button class="btn-ghost is-dark-ghost" id="btn-quick-restart" type="button">Fresh Life</button>
+          </div>
         </div>
-        <div class="growth-toast is-hidden" id="end-growth-toast"></div>
-
-        <div class="share-box is-hidden" id="share-box" role="textbox" aria-readonly="true"></div>
-
-        <div class="dossier-social">
-          <button class="btn-share" id="btn-share" type="button">Share Legend Scroll</button>
-          <button class="btn-rank is-hidden" id="btn-rank" type="button">Board</button>
-          <button class="btn-reward is-hidden" id="btn-reward" type="button">Tip</button>
-          <button class="btn-rank" id="btn-end-close" type="button">View Log</button>
-        </div>
-        <div class="dossier-actions">
-          <button class="btn-primary-gold" id="btn-reincarnate" type="button">Reincarnate (Keep 1)</button>
-          <button class="btn-ghost" id="btn-quick-restart" type="button">Fresh Life</button>
-        </div>
-        <div class="follow-soft-tip is-hidden" id="end-follow-tip">Enjoying Defy Fate? Tap top-right "..." to follow the creator for daily drops</div>
       </div>
     </div>
 
@@ -295,23 +326,6 @@
       </div>
     </div>
 
-    <div class="modal-mask is-hidden" id="modal-poster">
-      <div class="sheet-card poster-modal-card">
-        <div class="sheet-head">
-          <div class="sheet-title" id="poster-modal-title">Legend Scroll · Long-Press to Save</div>
-          <button class="mini-ghost-btn" id="btn-poster-close" type="button">Close</button>
-        </div>
-        <div class="poster-img-stage">
-          <img class="poster-full-img" id="poster-full-img" alt="" />
-        </div>
-        <div class="poster-save-hint" id="poster-save-hint">Long-press the 3:4 scroll above or tap below to save &amp; share!</div>
-        <div class="poster-modal-actions">
-          <button class="btn-growth-primary" id="btn-poster-share-modal" type="button">Share Poster</button>
-          <button class="btn-growth-secondary" id="btn-poster-save-modal" type="button">Save to Album</button>
-        </div>
-      </div>
-    </div>
-
     <div class="modal-mask is-hidden" id="modal-duel-handoff">
       <div class="sheet-card duel-handoff-card">
         <div class="duel-seal-emblem">2P SAME-SEED · HANDOFF</div>
@@ -339,41 +353,21 @@
         </div>
         <div class="duel-verdict-box" id="duel-verdict-box"></div>
         <div class="poster-preview-card is-dark" id="duel-poster-card">
-          <canvas class="poster-thumb-canvas" id="duel-poster-canvas" width="720" height="960"></canvas>
+          <button class="poster-thumb-btn" id="btn-duel-poster" type="button" aria-label="Expand Showdown Scroll">
+            <canvas class="poster-thumb-canvas" id="duel-poster-canvas" width="720" height="960"></canvas>
+          </button>
           <div class="poster-preview-meta">
             <div class="poster-preview-title" id="duel-poster-title">2P Showdown · 3:4 Scroll</div>
-            <div class="poster-preview-hint" id="duel-poster-hint">HD 3:4 side-by-side comparison poster ready · Expand, save, or share</div>
+            <div class="poster-preview-hint" id="duel-poster-hint">Tap thumbnail to enlarge, long-press to save, or share directly</div>
             <div class="poster-btn-row">
-              <button class="btn-poster-open" id="btn-duel-poster" type="button">Expand</button>
+              <button class="btn-growth-primary" id="btn-duel-comment" type="button">Share Poster</button>
               <button class="btn-poster-save is-dark" id="btn-duel-save" type="button">Save PNG</button>
             </div>
           </div>
         </div>
-        <div class="growth-action-row is-dark-row" id="duel-growth-row">
-          <button class="btn-growth-primary" id="btn-duel-comment" type="button">Share Showdown Poster</button>
-        </div>
         <div class="dossier-actions">
           <button class="btn-primary-gold" id="btn-duel-rematch" type="button">Rematch Same Code</button>
           <button class="btn-ghost sheet-close-btn duel-new-btn" id="btn-duel-newseed" type="button">New Code</button>
-        </div>
-      </div>
-    </div>
-    <div class="modal-mask is-hidden" id="modal-keypad">
-      <div class="sheet-card keypad-card">
-        <div class="sheet-head">
-          <div>
-            <div class="sheet-title" id="keypad-title">Enter 4-Char Room Code</div>
-            <div class="codex-sub" id="keypad-sub">Tap 4 characters to join your live room</div>
-          </div>
-          <button class="mini-ghost-btn" id="btn-keypad-close" type="button">Close</button>
-        </div>
-        <div class="keypad-display" id="keypad-display">_ _ _ _</div>
-        <div class="keypad-error is-hidden" id="keypad-error"></div>
-        <div class="keypad-grid" id="keypad-grid"></div>
-        <div class="keypad-actions">
-          <button class="btn-ghost sheet-close-btn keypad-act-btn" id="btn-keypad-back" type="button">Del</button>
-          <button class="btn-ghost sheet-close-btn keypad-act-btn" id="btn-keypad-clear" type="button">Clear</button>
-          <button class="btn-primary-gold keypad-confirm-btn" id="btn-keypad-confirm" type="button">Join Room</button>
         </div>
       </div>
     </div>
@@ -395,9 +389,46 @@
         <button class="btn-ghost sheet-close-btn" id="btn-arena-exit" type="button">Leave Room</button>
       </div>
     </div>
+
+    <div class="modal-mask modal-elevated is-hidden" id="modal-poster">
+      <div class="sheet-card poster-modal-card">
+        <div class="sheet-head">
+          <div class="sheet-title" id="poster-modal-title">Legend Scroll · Long-Press to Save</div>
+          <button class="mini-ghost-btn" id="btn-poster-close" type="button">Close</button>
+        </div>
+        <div class="poster-img-stage">
+          <img class="poster-full-img" id="poster-full-img" alt="" />
+        </div>
+        <div class="poster-save-hint" id="poster-save-hint">Long-press the 3:4 scroll above or tap below to save &amp; share!</div>
+        <div class="poster-modal-actions">
+          <button class="btn-growth-primary" id="btn-poster-share-modal" type="button">Share Poster</button>
+          <button class="btn-growth-secondary" id="btn-poster-save-modal" type="button">Save to Album</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-mask modal-elevated is-hidden" id="modal-keypad">
+      <div class="sheet-card keypad-card">
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-title" id="keypad-title">Enter 4-Char Room Code</div>
+            <div class="codex-sub" id="keypad-sub">Tap 4 characters to join your live room</div>
+          </div>
+          <button class="mini-ghost-btn" id="btn-keypad-close" type="button">Close</button>
+        </div>
+        <div class="keypad-display" id="keypad-display">_ _ _ _</div>
+        <div class="keypad-error is-hidden" id="keypad-error"></div>
+        <div class="keypad-grid" id="keypad-grid"></div>
+        <div class="keypad-actions">
+          <button class="btn-ghost sheet-close-btn keypad-act-btn" id="btn-keypad-back" type="button">Del</button>
+          <button class="btn-ghost sheet-close-btn keypad-act-btn" id="btn-keypad-clear" type="button">Clear</button>
+          <button class="btn-primary-gold keypad-confirm-btn" id="btn-keypad-confirm" type="button">Join Room</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="./xhs-bridge.js"></script>
+  <script src="./web-bridge.js"></script>
   <script src="./online-arena.js"></script>
   <script src="./sfx.js"></script>
   <script src="./content.js"></script>

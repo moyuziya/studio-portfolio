@@ -1,6 +1,6 @@
 /*
  * Zero-Gap Sausage (Sausage Zero Tolerance) - 2.5D Gourmet Studio Canvas2D Renderer
- * Pure ES5 classic script (Chrome 61+ / iOS Safari 12+ / XHS / Douyin / Bilibili safe).
+ * Pure ES5 classic script (Chrome 61+ / iOS Safari 12+ / mobile Canvas2D safe).
  * Exposes window.ZGRenderer (and module.exports for Node syntax/unit checks).
  */
 (function (root) {
@@ -71,18 +71,21 @@
   function drawSoftShadow(ctx, x, y, rx, ry, alpha, rot) {
     if (rx <= 0.5 || ry <= 0.5) return;
     var a = alpha === undefined ? 0.28 : alpha;
+    var baseA = (ctx.globalAlpha !== undefined) ? ctx.globalAlpha : 1;
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    ctx.fillStyle = 'rgba(28,14,7,' + (a * 0.22).toFixed(3) + ')';
+    ctx.fillStyle = '#1C0E07';
+    ctx.globalAlpha = baseA * a * 0.22;
     ctx.beginPath();
     ctx.ellipse(0, 0, rx * 1.32, ry * 1.32, 0, 0, TAU);
     ctx.fill();
-    ctx.fillStyle = 'rgba(28,14,7,' + (a * 0.36).toFixed(3) + ')';
+    ctx.globalAlpha = baseA * a * 0.36;
     ctx.beginPath();
     ctx.ellipse(0, 0, rx * 1.04, ry * 1.04, 0, 0, TAU);
     ctx.fill();
-    ctx.fillStyle = 'rgba(22,10,5,' + (a * 0.52).toFixed(3) + ')';
+    ctx.fillStyle = '#160A05';
+    ctx.globalAlpha = baseA * a * 0.52;
     ctx.beginPath();
     ctx.ellipse(0, 0, rx * 0.72, ry * 0.72, 0, 0, TAU);
     ctx.fill();
@@ -94,18 +97,129 @@
     return m ? ('rgba(' + m[1] + ',' + m[2] + ',' + m[3] + ',0)') : 'rgba(255,220,160,0)';
   }
 
+  var _gradCtxList = [];
+  var _gradCacheList = [];
+
+  function getCtxGradCache(ctx) {
+    if (!ctx) return null;
+    for (var i = 0; i < _gradCtxList.length; i++) {
+      if (_gradCtxList[i] === ctx) {
+        var existing = _gradCacheList[i];
+        if (existing.count > 96) {
+          existing.map = {};
+          existing.count = 0;
+        }
+        return existing;
+      }
+    }
+    var entry = { map: {}, count: 0 };
+    if (_gradCtxList.length >= 8) {
+      _gradCtxList.shift();
+      _gradCacheList.shift();
+    }
+    _gradCtxList.push(ctx);
+    _gradCacheList.push(entry);
+    return entry;
+  }
+
+  function cachedLinearGrad(ctx, key, x0, y0, x1, y1, stops) {
+    var cache = getCtxGradCache(ctx);
+    if (cache && cache.map[key]) return cache.map[key];
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    for (var i = 0; i < stops.length; i += 2) {
+      g.addColorStop(stops[i], stops[i + 1]);
+    }
+    if (cache) {
+      cache.map[key] = g;
+      cache.count++;
+    }
+    return g;
+  }
+
+  function cachedRadialGrad(ctx, key, x0, y0, r0, x1, y1, r1, stops) {
+    var cache = getCtxGradCache(ctx);
+    if (cache && cache.map[key]) return cache.map[key];
+    var g = ctx.createRadialGradient(x0, y0, r0, x1, y1, r1);
+    for (var i = 0; i < stops.length; i += 2) {
+      g.addColorStop(stops[i], stops[i + 1]);
+    }
+    if (cache) {
+      cache.map[key] = g;
+      cache.count++;
+    }
+    return g;
+  }
+
+  var _haloSpriteCache = {};
+  var _haloSpriteKeys = [];
+
   function drawGlowHalo(ctx, x, y, r, innerRgba, outerRgba, useLighter) {
     if (r <= 1) return;
+    /* Fixed 64x64 RGB-only halo sprite cache (<= 10 tiny canvases globally, alpha via globalAlpha -> ZERO offscreen churn!) */
+    var m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?/.exec(String(innerRgba || ''));
+    var cr = m ? (Math.round(parseInt(m[1], 10) / 16) * 16) : 255;
+    var cg = m ? (Math.round(parseInt(m[2], 10) / 16) * 16) : 220;
+    var cb = m ? (Math.round(parseInt(m[3], 10) / 16) * 16) : 160;
+    if (cr > 255) cr = 255;
+    if (cg > 255) cg = 255;
+    if (cb > 255) cb = 255;
+    var alpha = (m && m[4] !== undefined) ? clamp(parseFloat(m[4]), 0, 1) : 0.45;
+    if (alpha <= 0.01) return;
+    var key = cr + ',' + cg + ',' + cb;
+    var sprite = _haloSpriteCache[key];
+    if (!sprite && typeof document !== 'undefined' && document.createElement) {
+      try {
+        var c = document.createElement('canvas');
+        var sz = 64;
+        var half = 32;
+        c.width = sz;
+        c.height = sz;
+        var gctx = c.getContext('2d');
+        if (gctx) {
+          var g0 = gctx.createRadialGradient(half, half, 0, half, half, half);
+          g0.addColorStop(0, 'rgba(' + cr + ',' + cg + ',' + cb + ',1)');
+          g0.addColorStop(0.52, 'rgba(' + cr + ',' + cg + ',' + cb + ',0.32)');
+          g0.addColorStop(1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)');
+          gctx.fillStyle = '#000000';
+          gctx.fillStyle = g0;
+          gctx.beginPath();
+          gctx.arc(half, half, half, 0, TAU);
+          gctx.fill();
+          sprite = c;
+          if (_haloSpriteKeys.length >= 10) {
+            var oldKey = _haloSpriteKeys.shift();
+            var oldCanvas = _haloSpriteCache[oldKey];
+            if (oldCanvas) {
+              oldCanvas.width = 0;
+              oldCanvas.height = 0;
+            }
+            delete _haloSpriteCache[oldKey];
+          }
+          _haloSpriteKeys.push(key);
+          _haloSpriteCache[key] = sprite;
+        }
+      } catch (e) {
+        sprite = null;
+      }
+    }
+    var prevA = (ctx.globalAlpha !== undefined) ? ctx.globalAlpha : 1;
     ctx.save();
     if (useLighter) ctx.globalCompositeOperation = 'lighter';
-    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, innerRgba);
-    g.addColorStop(0.55, outerRgba);
-    g.addColorStop(1, zeroAlphaRgba(outerRgba || innerRgba));
-    ctx.fillStyle = '#000000'; ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, TAU);
-    ctx.fill();
+    if (sprite) {
+      ctx.globalAlpha = prevA * alpha;
+      ctx.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+    } else {
+      var g = cachedRadialGrad(ctx, 'halo_' + key + '_' + Math.round(r / 16), x, y, 0, x, y, r, [
+        0, 'rgba(' + cr + ',' + cg + ',' + cb + ',1)',
+        0.55, 'rgba(' + cr + ',' + cg + ',' + cb + ',0.32)',
+        1, 'rgba(' + cr + ',' + cg + ',' + cb + ',0)'
+      ]);
+      ctx.globalAlpha = prevA * alpha;
+      ctx.fillStyle = '#000000'; ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -131,33 +245,37 @@
     return (typeof cur === 'string' && cur.length) ? cur : null;
   }
 
-  /* CN fallbacks are \u-escaped so the source file carries zero CJK glyphs */
+  /* Pure ASCII English fallback table (all localized CN/EN copy resolves from root.ZGData.STRINGS first -> zero decoded Han in renderer.js) */
   var FALLBACK = {
-    en: {
-      nearMissFmt: '{mm}mm OFF!',
-      appTitle: 'Sausage Zero Tolerance',
-      artTitle: 'Zero-Gap Masterpiece',
-      attempt: 'Attempt #4.9999',
-      heatGrade: 'GOLDEN CRISPY \u00b7 S',
-      roast: 'Michelin inspectors are speechless.',
-      michelin: 'MICHELIN'
-    },
-    cn: {
-      nearMissFmt: '\u5dee {mm}mm\uff01',
-      appTitle: '\u300a\u8fd9\u6839\u80a0\u4e0d\u5bf9\u52b2\uff1a\u96f6\u5de5\u5dee\u5927\u53a8\u300b',
-      artTitle: '\u300a\u96f6\u5de5\u5dee\u9986\u85cf\u540d\u4f5c\u300b',
-      attempt: '\u7b2c 4.9999 \u628a',
-      heatGrade: '\u91d1\u9ec4\u8106\u58f3 \u00b7 S\u7ea7\u706b\u5019',
-      roast: '\u7c73\u5176\u6797\u5bc6\u63a2\u8fde\u591c\u628a\u5361\u5c3a\u6536\u8fdb\u4e86\u516c\u6587\u5305\u3002',
-      michelin: '\u7c73\u5176\u6797'
-    }
+    nearMissFmt: '{mm}mm OFF!',
+    appTitle: 'Sausage Zero Tolerance',
+    artTitle: 'Zero-Gap Masterpiece',
+    attempt: 'Attempt #4.9999',
+    heatGrade: 'GOLDEN CRISPY \u00b7 S',
+    roast: 'Michelin inspectors are speechless.',
+    michelin: 'MICHELIN',
+    challengeFooter: 'Post your card - beat my zero-gap precision!',
+    dailyLabel: 'DAILY 5-STAGE EXHIBITION',
+    streakFmt: '{d}-DAY STREAK',
+    stageFmt: 'Stage {code}',
+    gapFmt: '{mm}mm',
+    flipsFmt: '{n}x'
   };
 
   function L(lang, key, stringsPath) {
     var fromData = stringsPath ? lookupString(stringsPath) : null;
     if (fromData) return fromData;
-    var table = FALLBACK[lang === 'en' ? 'en' : 'cn'];
-    return table[key] || '';
+    return FALLBACK[key] || '';
+  }
+
+  function fontStack(serif) {
+    var bundled = (typeof root !== 'undefined' && root && typeof root.ZGFontStack === 'string' && root.ZGFontStack.length)
+      ? (root.ZGFontStack + ',')
+      : '';
+    if (serif) {
+      return bundled + '"Songti SC","Noto Serif SC",Georgia,serif';
+    }
+    return bundled + '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
   }
 
   function normalizeChapter(ch, levelId, levelDef) {
@@ -312,13 +430,13 @@
     },
     3: {
       name: 'Sunlit Park Menagerie',
-      wallTop: '#FDEAC2',
-      wallMid: '#F5C98E',
+      wallTop: '#DDF2FA',
+      wallMid: '#F5F2DC',
       wallBot: '#94BA84',
       counterTop: '#A67950',
       counterBot: '#614127',
-      spotColor: 'rgba(255,240,180,0.26)',
-      spotZero: 'rgba(255,240,180,0)',
+      spotColor: 'rgba(255,250,224,0.22)',
+      spotZero: 'rgba(255,250,224,0)',
       moteColor: 'rgba(255,250,224,0.68)',
       accent: '#76B852'
     },
@@ -348,13 +466,13 @@
     },
     6: {
       name: 'Zero-Tolerance Hell',
-      wallTop: '#241D1A',
-      wallMid: '#171210',
-      wallBot: '#0D0A09',
+      wallTop: '#2C231E',
+      wallMid: '#1F1916',
+      wallBot: '#120E0C',
       counterTop: '#3C3128',
       counterBot: '#1C1612',
-      spotColor: 'rgba(255,204,102,0.22)',
-      spotZero: 'rgba(255,204,102,0)',
+      spotColor: 'rgba(255,212,118,0.24)',
+      spotZero: 'rgba(255,212,118,0)',
       moteColor: 'rgba(255,208,118,0.62)',
       accent: '#F0B84D'
     }
@@ -557,8 +675,8 @@
       hGrad.addColorStop(0.5, '#C98E32');
       hGrad.addColorStop(1, '#7D4E16');
       ctx.fillStyle = '#000000'; ctx.fillStyle = hGrad;
-      ctx.strokeStyle = '#2D160A';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(58,28,14,0.38)';
+      ctx.lineWidth = 1.2;
       roundRectPath(ctx, panCx - 4, railY + 11, 8, (panCy - panR) - (railY + 8), 3);
       ctx.fill();
       ctx.stroke();
@@ -566,15 +684,15 @@
       ctx.beginPath();
       ctx.arc(panCx, railY + 16, 2.1, 0, TAU);
       ctx.fill();
-      /* Outer 2.5D beveled copper rim */
+      /* Outer 2.5D beveled copper rim (soft mid-ground outline so foreground pan stays hero) */
       var outerCop = ctx.createRadialGradient(panCx - panR * 0.35, panCy - panR * 0.35, 3, panCx, panCy, panR * 1.15);
       outerCop.addColorStop(0, '#FFD2A6');
       outerCop.addColorStop(0.45, '#D4763E');
       outerCop.addColorStop(0.85, '#9C441E');
       outerCop.addColorStop(1, '#5C220D');
       ctx.fillStyle = '#000000'; ctx.fillStyle = outerCop;
-      ctx.strokeStyle = '#2B1309';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = 'rgba(58,28,14,0.42)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(panCx, panCy, panR, 0, TAU);
       ctx.fill();
@@ -619,8 +737,8 @@
         lGrad.addColorStop(0.6, '#CFA042');
         lGrad.addColorStop(1, '#7D5416');
         ctx.fillStyle = '#000000'; ctx.fillStyle = lGrad;
-        ctx.strokeStyle = '#2B160A';
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(58,28,14,0.38)';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.arc(lx, 322, 12, 0, TAU);
         ctx.fill();
@@ -686,28 +804,31 @@
     }
     ctx.restore();
 
-    /* Subtle cubicle partition rail & pastel sticky notes */
-    ctx.fillStyle = 'rgba(72,96,126,0.16)';
+    /* Subtle cubicle partition rail & muted pastel sticky notes tucked clear of right-side props */
+    ctx.fillStyle = 'rgba(72,96,126,0.14)';
     ctx.fillRect(left, 360, right - left, 132);
     ctx.fillStyle = '#6A819C';
     ctx.fillRect(left, 358, right - left, 5);
     var notes = [
-      { x: 46, y: 374, c: '#FFE87A', a: -0.06 },
-      { x: 96, y: 382, c: '#FFB3C1', a: 0.05 },
-      { x: 378, y: 372, c: '#B8F2C6', a: -0.04 },
-      { x: 422, y: 386, c: '#FFE87A', a: 0.08 }
+      { x: 24, y: 376, c: '#EFE2A8', a: -0.05 },
+      { x: 64, y: 384, c: '#E5C4CC', a: 0.04 },
+      { x: 108, y: 374, c: '#C6DFCE', a: -0.03 }
     ];
+    ctx.save();
+    ctx.globalAlpha = 0.42;
     for (var i = 0; i < notes.length; i++) {
       ctx.save();
       ctx.translate(notes[i].x, notes[i].y);
       ctx.rotate(notes[i].a);
       ctx.fillStyle = notes[i].c;
-      ctx.fillRect(0, 0, 28, 28);
-      ctx.fillStyle = 'rgba(40,56,74,0.18)';
-      ctx.fillRect(4, 8, 18, 2);
-      ctx.fillRect(4, 14, 14, 2);
+      ctx.fillRect(0, 0, 26, 26);
+      ctx.fillStyle = '#40566A';
+      ctx.globalAlpha = 0.16;
+      ctx.fillRect(4, 7, 16, 2);
+      ctx.fillRect(4, 13, 12, 2);
       ctx.restore();
     }
+    ctx.restore();
 
     /* Desktop wide cubicle wings: monitor & potted fern */
     if (isDesktop && left < -40) {
@@ -1127,40 +1248,65 @@
     var ang = Math.atan2(fy, fx);
     var mag = Math.sqrt(fx * fx + fy * fy) || 1;
     var pulse = z.pulsePeriod ? (0.5 + 0.5 * Math.sin(time * TAU / z.pulsePeriod)) : 1;
-    var activeAlpha = 0.12 + 0.14 * pulse;
 
     ctx.save();
-    roundRectPath(ctx, x - w * 0.5, y - h * 0.5, w, h, 14);
-    ctx.fillStyle = 'rgba(175,232,255,' + (activeAlpha * 0.55).toFixed(3) + ')';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(210,245,255,' + (activeAlpha * 1.4).toFixed(3) + ')';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([6, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    /* Flowing animated wind ribbons (bounded within zone without ctx.clip) */
-    ctx.fillStyle = '#000000';
+    /* Pure organic dynamic airflow streamlines + drifting dust motes (zero debug hitbox, zero alpha-bleed) */
     ctx.translate(x, y);
     ctx.rotate(ang);
-    var span = Math.min(w, h) * 0.42;
-    var speed = 70 + Math.min(120, mag * 0.25);
-    ctx.strokeStyle = 'rgba(240,252,255,' + (0.32 + 0.35 * pulse).toFixed(3) + ')';
-    ctx.lineWidth = 2.2;
+    var spanX = Math.max(40, Math.abs(Math.cos(ang)) * w + Math.abs(Math.sin(ang)) * h) * 0.44;
+    var spanY = Math.max(28, Math.abs(Math.sin(ang)) * w + Math.abs(Math.cos(ang)) * h) * 0.38;
+    var speed = 78 + Math.min(130, mag * 0.28);
+    var ribbonAlpha = 0.36 + 0.40 * pulse;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
     for (var r = -2; r <= 2; r++) {
-      var ry = r * (Math.min(w, h) * 0.16);
-      var phase = ((time * speed + r * 37) % (span * 1.4)) - span * 0.7;
+      var ry = r * (spanY * 0.42);
+      var cycle = spanX * 1.65;
+      var phase = ((time * speed + (r + 3) * 41) % cycle) - cycle * 0.5;
+      var xStart = clamp(phase - 26, -spanX, spanX);
+      var xMid = clamp(phase - 3, -spanX, spanX);
+      var xEnd = clamp(phase + 20, -spanX, spanX);
+      var wave = 5.5 * Math.sin(time * 5.2 + r * 1.4);
+
+      /* Subtle cool-slate contrast backing so wind reads clearly on sunlit Ch3 sky AND dark Ch6 walls */
+      ctx.globalAlpha = ribbonAlpha * 0.38;
+      ctx.strokeStyle = '#2B5B78';
+      ctx.lineWidth = 4.2;
       ctx.beginPath();
-      ctx.moveTo(clamp(phase - 18, -span, span), ry);
-      ctx.quadraticCurveTo(clamp(phase - 4, -span, span), ry - 5 * Math.sin(time * 6 + r), clamp(phase + 14, -span, span), ry);
+      ctx.moveTo(xStart, ry + 1);
+      ctx.quadraticCurveTo(xMid, ry - wave + 1, xEnd, ry + 1);
       ctx.stroke();
-      /* Mini directional chevron */
+
+      /* Crisp airy bright wind stream ribbon */
+      ctx.globalAlpha = ribbonAlpha;
+      ctx.strokeStyle = '#F2FCFF';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(phase + 13, ry - 4);
-      ctx.lineTo(phase + 19, ry);
-      ctx.lineTo(phase + 13, ry + 4);
+      ctx.moveTo(xStart, ry);
+      ctx.quadraticCurveTo(xMid, ry - wave, xEnd, ry);
       ctx.stroke();
+
+      /* Sleek aerodynamic chevron tip */
+      if (xEnd < spanX - 2 && xEnd > -spanX + 8) {
+        ctx.beginPath();
+        ctx.moveTo(xEnd - 5, ry - 4.2);
+        ctx.lineTo(xEnd + 2, ry);
+        ctx.lineTo(xEnd - 5, ry + 4.2);
+        ctx.stroke();
+      }
+    }
+
+    /* Drifting airborne wind dust motes */
+    ctx.fillStyle = '#FFFFFF';
+    for (var m = 0; m < 7; m++) {
+      var my = (seededRand(m * 17.3 + 2) - 0.5) * spanY * 1.7;
+      var mx = ((time * (speed * 1.18) + seededRand(m * 31.7) * spanX * 2.2) % (spanX * 2)) - spanX;
+      var edgeFade = clamp(1 - Math.abs(mx) / (spanX + 1), 0, 1);
+      ctx.globalAlpha = edgeFade * (0.28 + 0.38 * pulse);
+      ctx.beginPath();
+      ctx.arc(mx, my + Math.sin(time * 4 + m) * 3, 1.5 + (m % 2) * 0.9, 0, TAU);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -1335,7 +1481,7 @@
     if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
     if (col.angle) ctx.rotate(col.angle);
 
-    if (art && drawSpecializedArt(ctx, col, art, time, emoState, itemCenter, isTargetPrimary || hint.isFaceCollider)) {
+    if (art && drawSpecializedArt(ctx, col, art, time, emoState, itemCenter, isTargetPrimary || hint.isFaceCollider, hint.chapter)) {
       ctx.restore();
       return;
     }
@@ -1461,10 +1607,11 @@
       var baseY = h * 0.42;
       var rip = Math.sin(time * 2.6) * 3;
       drawSoftShadow(ctx, -4, baseY + 10, w * 0.62, 10, 0.24);
-      var wg = ctx.createRadialGradient(0, baseY + 4, 8, 0, baseY + 4, w * 0.72);
-      wg.addColorStop(0, 'rgba(92,188,182,0.52)');
-      wg.addColorStop(0.65, 'rgba(56,144,148,0.34)');
-      wg.addColorStop(1, 'rgba(42,112,120,0)');
+      var wg = cachedRadialGrad(ctx, 'pond_' + Math.round(w) + '_' + Math.round(baseY), 0, baseY + 4, 8, 0, baseY + 4, w * 0.72, [
+        0, 'rgba(92,188,182,0.52)',
+        0.65, 'rgba(56,144,148,0.34)',
+        1, 'rgba(42,112,120,0)'
+      ]);
       ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
       ctx.beginPath();
       ctx.ellipse(-6, baseY + 4, w * 0.72 + rip, 15, 0, 0, TAU);
@@ -1705,29 +1852,73 @@
     }
 
     if (levelArtType === 'office_chair') {
-      /* Ergonomic padded mesh office chair seat + chrome hydraulic cylinder + caster wheel base */
-      drawSoftShadow(ctx, 0, h * 0.5 + 48, w * 0.62, 9, 0.26);
-      /* Chrome pedestal & 5-star caster legs below seat */
+      /* Full sculptural ergonomic mesh office chair: contoured lumbar backrest, T-armrests, chrome cylinder & 5-star casters */
+      drawSoftShadow(ctx, 0, h * 0.5 + 48, w * 0.68, 9, 0.28);
+      /* Chrome pneumatic gas-lift column + 5-star caster legs grounded cleanly */
       ctx.fillStyle = '#9EAAB8';
       ctx.strokeStyle = '#1E2530';
       ctx.lineWidth = 2;
       ctx.fillRect(-6, h * 0.4, 12, 36);
       ctx.strokeRect(-6, h * 0.4, 12, 36);
       ctx.strokeStyle = '#2B3442';
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.46, h * 0.5 + 40);
+      ctx.lineTo(0, h * 0.5 + 31);
+      ctx.lineTo(w * 0.46, h * 0.5 + 40);
+      ctx.stroke();
+      ctx.fillStyle = '#1B212B';
+      ctx.beginPath();
+      ctx.arc(-w * 0.46, h * 0.5 + 44, 5, 0, TAU);
+      ctx.arc(0, h * 0.5 + 44, 5, 0, TAU);
+      ctx.arc(w * 0.46, h * 0.5 + 44, 5, 0, TAU);
+      ctx.fill();
+      /* Contoured S-curved mesh lumbar backrest connecting smoothly up toward headrest */
+      ctx.fillStyle = '#2C3645';
+      ctx.strokeStyle = '#181E27';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.34, -h * 0.3);
+      ctx.quadraticCurveTo(-w * 0.42, -52, -w * 0.30, -88);
+      ctx.lineTo(w * 0.34, -88);
+      ctx.quadraticCurveTo(w * 0.46, -50, w * 0.36, -h * 0.3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      /* Breathable lumbar mesh grid lines & lumbar pad */
+      ctx.strokeStyle = 'rgba(180,200,224,0.22)';
+      ctx.lineWidth = 1.2;
+      for (var my = -78; my <= -22; my += 11) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.28, my);
+        ctx.lineTo(w * 0.30, my);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#4B5A70';
+      roundRectPath(ctx, -w * 0.26, -42, w * 0.52, 16, 6);
+      ctx.fill();
+      /* Padded T-armrests flanking seat */
+      ctx.strokeStyle = '#2B3442';
       ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(-w * 0.42, h * 0.5 + 40);
-      ctx.lineTo(0, h * 0.5 + 32);
-      ctx.lineTo(w * 0.42, h * 0.5 + 40);
+      ctx.moveTo(-w * 0.42, 0);
+      ctx.lineTo(-w * 0.48, -26);
+      ctx.moveTo(w * 0.42, 0);
+      ctx.lineTo(w * 0.48, -26);
       ctx.stroke();
-      /* Backrest spine rising cleanly behind seat */
-      ctx.fillStyle = '#333D4D';
-      roundRectPath(ctx, w * 0.26, -86, 14, 92, 6);
+      ctx.fillStyle = '#3B4554';
+      ctx.strokeStyle = '#181E27';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, -w * 0.58, -32, 24, 9, 4);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, w * 0.58 - 24, -32, 24, 9, 4);
       ctx.fill();
       ctx.stroke();
       /* Cushioned seat pad */
       var ocg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      ocg.addColorStop(0, '#4E5B6E');
+      ocg.addColorStop(0, '#556478');
       ocg.addColorStop(1, '#232B38');
       ctx.fillStyle = '#000000'; ctx.fillStyle = ocg;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 8);
@@ -1771,18 +1962,208 @@
       return true;
     }
 
-    if (levelArtType === 'whiteboard_tray' && h > 40) {
-      /* Aluminum-framed glossy office dry-erase whiteboard panel */
-      var wbg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
-      wbg.addColorStop(0, '#D4DCE6');
-      wbg.addColorStop(0.5, '#FFFFFF');
-      wbg.addColorStop(1, '#BCC6D4');
-      ctx.fillStyle = '#000000'; ctx.fillStyle = wbg;
-      ctx.strokeStyle = '#4B5766';
-      ctx.lineWidth = 2.4;
+    if (levelArtType === 'whiteboard_tray') {
+      if (h > 40) {
+        /* Complete framed dry-erase office whiteboard panel extending cleanly behind the pen tray */
+        var boardW = 148;
+        ctx.fillStyle = '#F7FAFD';
+        ctx.strokeStyle = '#7A889B';
+        ctx.lineWidth = 4;
+        roundRectPath(ctx, -boardW + w * 0.5, -h * 0.5, boardW, h, 5);
+        ctx.fill();
+        ctx.stroke();
+        /* Subtle office KPI chart doodles on whiteboard surface */
+        ctx.strokeStyle = 'rgba(56,120,201,0.34)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-boardW + 22, 26);
+        ctx.lineTo(-boardW + 48, 8);
+        ctx.lineTo(-boardW + 76, 16);
+        ctx.lineTo(-boardW + 114, -22);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(224,72,72,0.32)';
+        ctx.beginPath();
+        ctx.arc(-boardW + 114, -22, 9, 0, TAU);
+        ctx.stroke();
+        /* Brushed aluminum right frame bezel matching exact collider */
+        var wbg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+        wbg.addColorStop(0, '#D4DCE6');
+        wbg.addColorStop(0.5, '#FFFFFF');
+        wbg.addColorStop(1, '#9BA6B5');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = wbg;
+        ctx.strokeStyle = '#4B5766';
+        ctx.lineWidth = 2.2;
+        roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        /* Felt magnetic whiteboard eraser stopper at left tip of tray */
+        ctx.fillStyle = '#3B6EA8';
+        ctx.strokeStyle = '#1E2D42';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#2B2B30';
+        ctx.fillRect(-w * 0.5 + 1, h * 0.15, w - 2, h * 0.32);
+      }
+      return true;
+    }
+
+    if (levelArtType === 'wooden_stairs' && h > 80) {
+      /* Carved honey-oak stair newel post with turned decorative finial cap */
+      drawSoftShadow(ctx, 0, h * 0.5 + 4, w * 0.9, 6, 0.28);
+      var npg2 = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      npg2.addColorStop(0, '#A6642D');
+      npg2.addColorStop(0.4, '#E8B174');
+      npg2.addColorStop(1, '#733F18');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = npg2;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 3);
       ctx.fill();
       ctx.stroke();
+      /* Turned finial cap on top of stair post */
+      roundRectPath(ctx, -w * 0.72, -h * 0.5 - 6, w * 1.44, 8, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.5 - 11, w * 0.48, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      return true;
+    }
+
+    if (levelArtType === 'pot_lid' && w >= 120) {
+      /* Complete seamless brushed-aluminum dome pot lid + riveted bakelite knob + gleaming stainless stockpot base (zero A-frame seams!) */
+      drawSoftShadow(ctx, 0, h * 0.5 + 22, w * 0.54, 10, 0.30);
+      /* Stockpot lower skirt below lid rim */
+      var potG = ctx.createLinearGradient(-w * 0.48, 0, w * 0.48, 0);
+      potG.addColorStop(0, '#6B7482');
+      potG.addColorStop(0.32, '#DDE5EE');
+      potG.addColorStop(0.75, '#9BA5B4');
+      potG.addColorStop(1, '#525A66');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = potG;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.47, -h * 0.3, w * 0.94, h + 16, 6);
+      ctx.fill();
+      ctx.stroke();
+      /* Side pot loop handles */
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(-w * 0.49, 4, 9, PI * 0.5, PI * 1.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w * 0.49, 4, 9, -PI * 0.5, PI * 0.5);
+      ctx.stroke();
+      /* Continuous domed brushed-aluminum pot lid arch rising cleanly to (0, -64) */
+      var domeG = ctx.createLinearGradient(-w * 0.52, -52, w * 0.52, -8);
+      domeG.addColorStop(0, '#8A95A6');
+      domeG.addColorStop(0.28, '#F4F8FC');
+      domeG.addColorStop(0.62, '#B6C1D0');
+      domeG.addColorStop(1, '#687382');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = domeG;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.52, -h * 0.25);
+      ctx.quadraticCurveTo(-w * 0.36, -64, 0, -66);
+      ctx.quadraticCurveTo(w * 0.36, -64, w * 0.52, -h * 0.25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      /* Rolled lip flange */
+      roundRectPath(ctx, -w * 0.54, -h * 0.36, w * 1.08, 10, 5);
+      ctx.fill();
+      ctx.stroke();
+      /* Curved metallic specular sheen across dome */
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.32, -26);
+      ctx.quadraticCurveTo(-w * 0.14, -52, 6, -54);
+      ctx.stroke();
+      /* Riveted bakelite top lid knob */
+      ctx.fillStyle = '#3B2316';
+      ctx.strokeStyle = '#1C0E08';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -15, -78, 30, 14, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#D9A84C';
+      ctx.beginPath();
+      ctx.arc(0, -71, 3.2, 0, TAU);
+      ctx.fill();
+      return true;
+    }
+
+    if (levelArtType === 'waffle_grid' && w <= 24) {
+      /* Raised cast-iron Belgian waffle-iron wall lip (blends cleanly with bottom waffle grid) */
+      var wwg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      wwg.addColorStop(0, '#5A3A24');
+      wwg.addColorStop(0.5, '#D99B42');
+      wwg.addColorStop(1, '#3D2414');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = wwg;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,232,175,0.45)';
+      ctx.fillRect(-w * 0.35, -h * 0.44, w * 0.7, 3);
+      return true;
+    }
+
+    if (levelArtType === 'enter_key') {
+      /* Mechanical PBT neighbor keycaps resting cleanly on brushed aluminum keyboard deck */
+      ctx.fillStyle = '#364152';
+      ctx.strokeStyle = '#1A222E';
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, -w * 0.62, 2, w * 1.24, h * 0.78, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#8F9BAC';
+      ctx.strokeStyle = '#28313E';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#E4EAF2';
+      roundRectPath(ctx, -w * 0.40, -h * 0.42, w * 0.80, h * 0.68, 4);
+      ctx.fill();
+      return true;
+    }
+
+    if (levelArtType === 'hanging_sloth' && h <= 22) {
+      /* Lush gnarled jungle tree bough with bark grooves & hanging tropical leaves */
+      var brg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      brg.addColorStop(0, '#96653C');
+      brg.addColorStop(0.5, '#6B4224');
+      brg.addColorStop(1, '#3D2312');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = brg;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -w * 0.54, -h * 0.55, w * 1.08, h * 1.15, 7);
+      ctx.fill();
+      ctx.stroke();
+      /* Vibrant jungle leaf clusters sprouting from both ends of branch */
+      ctx.fillStyle = '#4B9E4E';
+      ctx.strokeStyle = '#1D4220';
+      ctx.lineWidth = 1.8;
+      var lpos = [[-w * 0.48, -6, -0.4], [-w * 0.36, -9, -0.2], [w * 0.42, -8, 0.35], [w * 0.50, 2, 0.6]];
+      for (var li = 0; li < lpos.length; li++) {
+        ctx.save();
+        ctx.translate(lpos[li][0], lpos[li][1]);
+        ctx.rotate(lpos[li][2]);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 5.5, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
       return true;
     }
 
@@ -1854,50 +2235,92 @@
     }
 
     if (levelArtType === 'yawning_hippo' && h <= 28) {
-      /* Animated hippo upper snout & ivory fangs (replaces ugly floating gray stick!) */
-      var hug = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      hug.addColorStop(0, '#B8A8CC');
-      hug.addColorStop(1, '#75668A');
-      ctx.fillStyle = '#000000'; ctx.fillStyle = hug;
-      ctx.strokeStyle = '#2B1F33';
+      /* Juicy carved crescent watermelon slice bobbing cleanly over the hippo's hungry yawning mouth (zero floating purple skateboard!) */
+      var ww = w * 1.04;
+      var wh = Math.max(h, 20);
+      /* Deep ruby watermelon flesh wedge */
+      var wfg = ctx.createLinearGradient(0, -wh * 0.4, 0, wh * 1.2);
+      wfg.addColorStop(0, '#FF6B78');
+      wfg.addColorStop(0.65, '#E3394A');
+      wfg.addColorStop(1, '#B31D2E');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = wfg;
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.4;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 9);
+      ctx.beginPath();
+      ctx.moveTo(-ww * 0.48, -wh * 0.22);
+      ctx.quadraticCurveTo(0, -wh * 0.85, ww * 0.48, -wh * 0.22);
+      ctx.quadraticCurveTo(0, wh * 1.05, -ww * 0.48, -wh * 0.22);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      /* Twin ivory upper fangs pointing down */
-      ctx.fillStyle = '#FFF8E6';
-      roundRectPath(ctx, -w * 0.36, h * 0.32, 10, 10, 3);
-      ctx.fill();
+      /* Crisp cream pith & dark-emerald striped watermelon rind along top collision arc */
+      ctx.strokeStyle = '#F5F7DC';
+      ctx.lineWidth = 7.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-ww * 0.47, -wh * 0.20);
+      ctx.quadraticCurveTo(0, -wh * 0.82, ww * 0.47, -wh * 0.20);
       ctx.stroke();
-      roundRectPath(ctx, w * 0.20, h * 0.32, 10, 10, 3);
-      ctx.fill();
+      ctx.strokeStyle = '#26783C';
+      ctx.lineWidth = 5.5;
       ctx.stroke();
+      ctx.strokeStyle = '#174A24';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      /* Glossy dark watermelon seeds */
+      ctx.fillStyle = '#2B130B';
+      for (var ws = -2; ws <= 2; ws++) {
+        ctx.beginPath();
+        ctx.ellipse(ws * 13, 3 + (Math.abs(ws) % 2) * 3, 2.2, 3.6, ws * 0.18, 0, TAU);
+        ctx.fill();
+      }
       return true;
     }
 
     if (levelArtType === 'giraffe_horns') {
-      /* Spotted golden giraffe neck (tall) or matching giraffe horn-guards */
-      var gng = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      /* Plump naturally tapered golden giraffe neck with chestnut mane tufts (tall) or matching ossicone horn guards */
+      var gng = ctx.createLinearGradient(-w * 0.65, 0, w * 0.65, 0);
       gng.addColorStop(0, '#C78A24');
       gng.addColorStop(0.42, '#FFE084');
       gng.addColorStop(1, '#B37218');
       ctx.fillStyle = '#000000'; ctx.fillStyle = gng;
-      ctx.strokeStyle = '#38200C';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.2;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, Math.min(8, w * 0.4));
-      ctx.fill();
-      ctx.stroke();
       if (h > 80) {
-        ctx.fillStyle = '#8F4D22';
-        for (var gs = -h * 0.38; gs <= h * 0.38; gs += 24) {
+        /* Chestnut mane tufts running down right edge of neck */
+        ctx.fillStyle = '#733D19';
+        for (var gm = -h * 0.42; gm <= h * 0.40; gm += 18) {
           ctx.beginPath();
-          ctx.ellipse((Math.round(gs) % 48 === 0 ? -5 : 6), gs, 6, 8, 0.2, 0, TAU);
+          ctx.moveTo(w * 0.48, gm - 6);
+          ctx.lineTo(w * 0.86, gm);
+          ctx.lineTo(w * 0.50, gm + 7);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#000000'; ctx.fillStyle = gng;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.52, -h * 0.5);
+        ctx.lineTo(w * 0.52, -h * 0.5);
+        ctx.lineTo(w * 0.72, h * 0.5);
+        ctx.lineTo(-w * 0.72, h * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#8F4D22';
+        for (var gs = -h * 0.38; gs <= h * 0.38; gs += 22) {
+          ctx.beginPath();
+          ctx.ellipse((Math.round(gs) % 44 === 0 ? -7 : 7), gs, 7, 9, 0.2, 0, TAU);
           ctx.fill();
         }
       } else {
+        roundRectPath(ctx, -w * 0.55, -h * 0.5, w * 1.1, h, Math.min(8, w * 0.5));
+        ctx.fill();
+        ctx.stroke();
         ctx.fillStyle = '#6E3E1C';
         ctx.beginPath();
-        ctx.arc(0, -h * 0.5, 6.5, 0, TAU);
+        ctx.arc(0, -h * 0.5, 7.5, 0, TAU);
         ctx.fill();
         ctx.stroke();
       }
@@ -1905,46 +2328,68 @@
     }
 
     if (levelArtType === 'lucky_cat_arm' && h > 40) {
-      /* Porcelain-white Maneki-neko beckoning paw with rosy toe beans */
-      var lpg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      /* Sculpted curved porcelain Maneki-neko beckoning arm & plump rounded paw with gold bangle */
+      var lpg = ctx.createLinearGradient(-w * 0.7, 0, w * 0.7, 0);
       lpg.addColorStop(0, '#E3D9C8');
       lpg.addColorStop(0.45, '#FFFFFF');
       lpg.addColorStop(1, '#C9BCA8');
       ctx.fillStyle = '#000000'; ctx.fillStyle = lpg;
-      ctx.strokeStyle = '#2D180E';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.4;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, w * 0.46);
+      /* Curved forelimb tapering into a plump rounded beckoning paw */
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.45, h * 0.48);
+      ctx.quadraticCurveTo(-w * 0.72, 0, -w * 0.56, -h * 0.34);
+      ctx.arc(0, -h * 0.34, w * 0.62, PI, 0);
+      ctx.quadraticCurveTo(w * 0.66, 4, w * 0.58, h * 0.48);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      /* Festive red-and-gold wrist collar band */
+      ctx.fillStyle = '#D93B32';
+      ctx.fillRect(-w * 0.48, h * 0.24, w * 0.96, 7);
+      ctx.fillStyle = '#F7C948';
+      ctx.fillRect(-w * 0.48, h * 0.26, w * 0.96, 2.5);
+      /* Rosy curled toe-bean pads */
       ctx.fillStyle = '#F498A6';
       ctx.beginPath();
-      ctx.arc(0, -h * 0.28, 4.5, 0, TAU);
-      ctx.arc(-4.5, -h * 0.38, 2.2, 0, TAU);
-      ctx.arc(0, -h * 0.41, 2.2, 0, TAU);
-      ctx.arc(4.5, -h * 0.38, 2.2, 0, TAU);
+      ctx.arc(0, -h * 0.26, 5.2, 0, TAU);
+      ctx.arc(-5.5, -h * 0.37, 2.6, 0, TAU);
+      ctx.arc(0, -h * 0.41, 2.6, 0, TAU);
+      ctx.arc(5.5, -h * 0.37, 2.6, 0, TAU);
       ctx.fill();
       return true;
     }
 
     if (levelArtType === 'swinging_chandelier' && h > 40) {
-      /* Ornate antique-brass chandelier suspension chain & crystal drop finial */
-      var chg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
-      chg.addColorStop(0, '#9E701E');
-      chg.addColorStop(0.45, '#FFF0A8');
-      chg.addColorStop(1, '#6E4910');
-      ctx.fillStyle = '#000000'; ctx.fillStyle = chg;
-      ctx.strokeStyle = '#331D05';
-      ctx.lineWidth = 2;
-      roundRectPath(ctx, -w * 0.45, -h * 0.5 - 120, w * 0.9, h + 120, 4);
+      /* Elegant translucent gold-trimmed crystal-glass wind-guard panel (NO off-center ceiling chain!) */
+      ctx.save();
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = '#DDF4FF';
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
       ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#E5BC5A';
+      ctx.lineWidth = 2.0;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
       ctx.stroke();
-      /* Gleaming faceted crystal pendant bead at bottom */
-      ctx.fillStyle = '#E0F7FF';
+      /* Specular diagonal glass gleam + gilded top/bottom crystal finials */
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.moveTo(0, h * 0.5 - 10);
-      ctx.lineTo(6, h * 0.5);
-      ctx.lineTo(0, h * 0.5 + 10);
-      ctx.lineTo(-6, h * 0.5);
+      ctx.moveTo(-w * 0.25, -h * 0.35);
+      ctx.lineTo(w * 0.25, -h * 0.15);
+      ctx.moveTo(-w * 0.25, h * 0.10);
+      ctx.lineTo(w * 0.25, h * 0.30);
+      ctx.stroke();
+      ctx.fillStyle = '#FFE488';
+      ctx.strokeStyle = '#3B2408';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, -h * 0.5 - 6);
+      ctx.lineTo(5, -h * 0.5);
+      ctx.lineTo(0, -h * 0.5 + 5);
+      ctx.lineTo(-5, -h * 0.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
@@ -1994,13 +2439,33 @@
     }
 
     if (levelArtType === 'pan_tower') {
+      /* Three-tier brushed stainless steamer rack struts grounding each pan cleanly to the countertop */
+      var rackDrop = Math.max(40, 492 - (col.y || 300));
+      ctx.strokeStyle = '#2B221D';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.38, h * 0.4);
+      ctx.lineTo(-w * 0.38, rackDrop);
+      ctx.moveTo(w * 0.38, h * 0.4);
+      ctx.lineTo(w * 0.38, rackDrop);
+      ctx.stroke();
+      ctx.strokeStyle = '#C4CEDB';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      /* Steamer rack crossbar brace */
+      ctx.strokeStyle = '#8A96A8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.38, h * 0.5 + 28);
+      ctx.lineTo(w * 0.38, h * 0.5 + 28);
+      ctx.stroke();
       /* Stacked brushed stainless / cast-iron kitchen skillets */
       var ptg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      ptg.addColorStop(0, '#6B727D');
-      ptg.addColorStop(0.5, '#3E434B');
-      ptg.addColorStop(1, '#202328');
+      ptg.addColorStop(0, '#78808C');
+      ptg.addColorStop(0.5, '#424852');
+      ptg.addColorStop(1, '#20242A');
       ctx.fillStyle = '#000000'; ctx.fillStyle = ptg;
-      ctx.strokeStyle = '#121417';
+      ctx.strokeStyle = '#181412';
       ctx.lineWidth = 2.2;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
       ctx.fill();
@@ -2013,32 +2478,107 @@
     }
 
     if (levelArtType === 'reverse_ladle' || levelArtType === 'twin_reverse_ladle') {
-      /* Sleek stainless steel decoy serving tray on right */
-      var rtg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
-      rtg.addColorStop(0, '#EDF2F7');
-      rtg.addColorStop(0.5, '#AEB8C4');
-      rtg.addColorStop(1, '#6C7682');
-      ctx.fillStyle = '#000000'; ctx.fillStyle = rtg;
-      ctx.strokeStyle = '#252C36';
-      ctx.lineWidth = 2.2;
-      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
-      ctx.fill();
-      ctx.stroke();
+      /* Grounded warm bamboo cutting-board easel (right decoy) or carved oak shelf lip (L63 left baffle) - NO floating gray metal bars! */
+      var isLeftBaffle = ((col.x || 300) < 200);
+      if (isLeftBaffle) {
+        var obg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+        obg.addColorStop(0, '#C78A52');
+        obg.addColorStop(1, '#784620');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = obg;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 2.2;
+        roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#E6B85C';
+        ctx.beginPath();
+        ctx.arc(-w * 0.34, 0, 2.6, 0, TAU);
+        ctx.arc(w * 0.34, 0, 2.6, 0, TAU);
+        ctx.fill();
+      } else {
+        /* Grounded easel leg descending cleanly toward countertop */
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, h * 0.3);
+        ctx.lineTo(w * 0.36, 126);
+        ctx.moveTo(-w * 0.24, h * 0.3);
+        ctx.lineTo(-w * 0.32, 126);
+        ctx.stroke();
+        ctx.strokeStyle = '#9E6636';
+        ctx.lineWidth = 3.8;
+        ctx.stroke();
+        /* Warm butcher-block wooden decoy tray */
+        var btg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+        btg.addColorStop(0, '#E6BE8A');
+        btg.addColorStop(0.55, '#BF8A52');
+        btg.addColorStop(1, '#85562B');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = btg;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 2.2;
+        roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 5);
+        ctx.fill();
+        ctx.stroke();
+        /* Subtle playful decoy cross-hatch wood strips */
+        ctx.fillStyle = 'rgba(255,244,218,0.28)';
+        ctx.fillRect(-w * 0.44, -h * 0.42, w * 0.88, 3);
+      }
       return true;
     }
 
     if (levelArtType === 'tilted_mug') {
-      /* Glossy white porcelain coffee saucer */
-      ctx.fillStyle = '#FFFDF7';
-      ctx.strokeStyle = '#331E12';
+      /* Shaded fluted white porcelain coffee saucer */
+      drawSoftShadow(ctx, 0, h * 0.5 + 4, w * 0.52, 6, 0.26);
+      var scg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5);
+      scg.addColorStop(0, '#FFFFFF');
+      scg.addColorStop(0.65, '#EFE7DA');
+      scg.addColorStop(1, '#C4B8A8');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = scg;
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.2;
       roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, h * 0.45);
       ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#C99B42';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.36, -h * 0.15);
+      ctx.lineTo(w * 0.36, -h * 0.15);
       ctx.stroke();
       return true;
     }
 
     if (levelArtType === 'empty_trophy') {
+      if (h > 40) {
+        /* Lathe-turned fluted antique-gold trophy column seamlessly bridging goblet to plinth */
+        var tcg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+        tcg.addColorStop(0, '#8C5F15');
+        tcg.addColorStop(0.35, '#FFF0A8');
+        tcg.addColorStop(0.75, '#D9A538');
+        tcg.addColorStop(1, '#6E470D');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = tcg;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.46, -h * 0.5);
+        ctx.quadraticCurveTo(-w * 0.22, 0, -w * 0.62, h * 0.5);
+        ctx.lineTo(w * 0.62, h * 0.5);
+        ctx.quadraticCurveTo(w * 0.22, 0, w * 0.46, -h * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        /* Decorative central brass knops */
+        ctx.beginPath();
+        ctx.ellipse(0, -h * 0.12, w * 0.58, 7, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, h * 0.28, w * 0.64, 6, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      }
       /* Glossy ebony award plinth with brushed gold nameplate */
       var ebg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
       ebg.addColorStop(0, '#2C221E');
@@ -2102,19 +2642,50 @@
       } else {
         ctx.fillRect(-w * 0.5 + 3, -h * 0.36, 2.5, h * 0.72);
       }
-      if (levelArtType === 'rover_mast' && w > 80) {
-        /* 3 rugged Mars rover wheels beneath chassis */
-        ctx.fillStyle = '#252E3D';
-        for (var rw2 = -1; rw2 <= 1; rw2++) {
+      if (levelArtType === 'rover_mast') {
+        if (w > 80) {
+          /* Articulated Mars rover rocker-bogie titanium suspension + 3 treaded wheels with gold hubs */
+          ctx.strokeStyle = '#8FA4C2';
+          ctx.lineWidth = 4;
           ctx.beginPath();
-          ctx.arc(rw2 * (w * 0.34), h * 0.5 + 6, 11, 0, TAU);
-          ctx.fill();
+          ctx.moveTo(-w * 0.36, h * 0.5 + 14);
+          ctx.lineTo(-w * 0.16, h * 0.25);
+          ctx.lineTo(0, h * 0.5 + 14);
+          ctx.moveTo(0, h * 0.25);
+          ctx.lineTo(w * 0.36, h * 0.5 + 14);
           ctx.stroke();
-          ctx.fillStyle = '#869BB8';
-          ctx.beginPath();
-          ctx.arc(rw2 * (w * 0.34), h * 0.5 + 6, 4, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = '#252E3D';
+          /* Solar fin panels extending cleanly from rover deck */
+          ctx.fillStyle = '#20457A';
+          ctx.strokeStyle = '#75D6FF';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(-w * 0.58, -h * 0.46, 16, 10);
+          ctx.strokeRect(-w * 0.58, -h * 0.46, 16, 10);
+          ctx.fillRect(w * 0.58 - 16, -h * 0.46, 16, 10);
+          ctx.strokeRect(w * 0.58 - 16, -h * 0.46, 16, 10);
+          for (var rw2 = -1; rw2 <= 1; rw2++) {
+            var rwx = rw2 * (w * 0.36);
+            var rwy = h * 0.5 + 14;
+            ctx.fillStyle = '#202836';
+            ctx.strokeStyle = '#121A2B';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(rwx, rwy, 13, 0, TAU);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#E6B84C';
+            ctx.beginPath();
+            ctx.arc(rwx, rwy, 5.2, 0, TAU);
+            ctx.fill();
+          }
+        } else if (h > 80) {
+          /* Gold thermal Kapton foil wraps & camera cabling along rover mast */
+          ctx.fillStyle = '#E8B647';
+          ctx.fillRect(-w * 0.46, -h * 0.25, w * 0.92, 16);
+          ctx.fillRect(-w * 0.46, h * 0.14, w * 0.92, 14);
+          ctx.strokeStyle = '#121A2B';
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(-w * 0.46, -h * 0.25, w * 0.92, 16);
+          ctx.strokeRect(-w * 0.46, h * 0.14, w * 0.92, 14);
         }
       }
       return true;
@@ -2135,21 +2706,70 @@
     var isStraw = (levelArtType === 'milktea_straw');
     var isGlass = (levelArtType === 'hourglass_waist');
     var isSpace = (chapter === 5 || levelArtType === 'rocket_fin' || levelArtType === 'station_handrail');
+
+    /* Pot lid slopes are visually unified into the seamless arched dome rendered on the pot base (no A-frame seams!) */
+    if (isMetalLid) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    /* Venus marble shoulder slope blended smoothly as sculpted alabaster collarbone drape */
+    if (isMarble) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#4A4339';
+      ctx.lineWidth = thick + 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo((x1 + x2) * 0.5, (y1 + y2) * 0.5 - 3, x2, y2);
+      ctx.stroke();
+      ctx.strokeStyle = '#EFE9DD';
+      ctx.lineWidth = thick - 1;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    /* Hourglass blown-glass slope walls rendered as translucent crystalline glass rims (no opaque white X-bars!) */
+    if (isGlass) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(218,246,255,0.44)';
+      ctx.lineWidth = 5.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.strokeStyle = isGlass ? '#8C6015' : (isSpace ? '#121A2B' : '#2B160C');
+    ctx.strokeStyle = isSpace ? '#121A2B' : '#2B130B';
     ctx.lineWidth = thick + 4.5;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
     ctx.strokeStyle = (role === 'hazard') ? '#D93B2B'
-      : (isMarble ? '#F5F0E6'
-      : (isMetalLid ? '#CBD4DF'
       : (isStraw ? '#FFF7EB'
-      : (isGlass ? 'rgba(204,238,255,0.72)'
       : (isSpace ? (levelArtType === 'rocket_fin' ? '#D94330' : '#9EB4D1')
-      : (isWood ? '#C27E42' : (role === 'target' ? '#E6B24E' : '#967252')))))));
+      : (isWood ? '#C27E42' : (role === 'target' ? '#E6B24E' : '#967252'))));
     ctx.lineWidth = thick;
     ctx.stroke();
     if (isStraw) {
@@ -2163,6 +2783,13 @@
     ctx.strokeStyle = 'rgba(255,248,230,0.45)';
     ctx.lineWidth = Math.max(2, thick * 0.24);
     ctx.stroke();
+    if (levelArtType === 'reverse_ladle') {
+      /* Hanging eyelet at far end of wooden soup ladle handle */
+      ctx.fillStyle = '#361A0C';
+      ctx.beginPath();
+      ctx.arc(x2 - 4, y2 - 1, 3.2, 0, TAU);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -2211,7 +2838,7 @@
         roundRectPath(ctx, left + 10, py + 10, w - 20, Math.min(28, ph - 18), 4);
         ctx.fill();
         ctx.fillStyle = '#5CF29B';
-        ctx.font = 'bold 13px monospace';
+        ctx.font = 'bold 13px ' + fontStack(false);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('09:01', x - 4, py + 24);
@@ -2276,12 +2903,14 @@
     ctx.fillStyle = 'rgba(255,196,120,0.14)';
     ctx.fillRect(left + 4, gapBot - 5, w - 8, 4);
 
-    /* Subtle warm precision gold glint along slot edges so tolerance reads at a glance */
+    /* Subtle warm precision gold glint along slot edges (solid hex + globalAlpha avoids alpha-bleed) */
     var shimmer = 0.28 + 0.16 * Math.sin(time * 3.4);
-    ctx.fillStyle = 'rgba(255,218,130,' + shimmer.toFixed(3) + ')';
+    ctx.save();
+    ctx.globalAlpha = shimmer;
+    ctx.fillStyle = '#FFDA82';
     ctx.fillRect(left, gapTop, w, 2.5);
     ctx.fillRect(left, gapBot - 2.5, w, 2.5);
-    ctx.fillStyle = '#000000';
+    ctx.restore();
 
     /* Draw weathered 3D beveled terracotta red brick courses above and below the slot */
     drawBrickBlockSection(ctx, left, topY, w, Math.max(0, gapTop - topY), 1);
@@ -2507,13 +3136,42 @@
     if (art === 'empty_trophy' || art === 'michelin_gold_plate' || art === 'antique_scale' || art === 'royal_crown' || art === 'gramophone_horn') {
       /* Hammered antique gold chalice / scale bowl / jeweled crown / gramophone horn */
       if (art === 'empty_trophy') {
-        ctx.fillStyle = '#CFA037';
-        ctx.strokeStyle = '#3B250A';
-        ctx.lineWidth = 2.2;
-        ctx.fillRect(x - 6, y + h * 0.5, 12, 24);
-        ctx.strokeRect(x - 6, y + h * 0.5, 12, 24);
-        roundRectPath(ctx, x - 24, y + h * 0.5 + 22, 48, 11, 4);
+        /* Complete sculpted Olympic/Michelin golden goblet body + symmetrical ornate S-scroll twin handles! */
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.44, y - h * 0.15);
+        ctx.bezierCurveTo(x - w * 0.84, y - h * 0.30, x - w * 0.82, y + h * 1.15, x - w * 0.34, y + h * 1.15);
+        ctx.moveTo(x + w * 0.44, y - h * 0.15);
+        ctx.bezierCurveTo(x + w * 0.84, y - h * 0.30, x + w * 0.82, y + h * 1.15, x + w * 0.34, y + h * 1.15);
+        ctx.stroke();
+        ctx.strokeStyle = '#E8B84B';
+        ctx.lineWidth = 3.6;
+        ctx.stroke();
+        /* Deep tapered golden trophy cup bell descending cleanly to meet the fluted column */
+        var cupG = ctx.createLinearGradient(x - w * 0.46, y, x + w * 0.46, y + h * 1.5);
+        cupG.addColorStop(0, '#FFF1A8');
+        cupG.addColorStop(0.38, '#E3B042');
+        cupG.addColorStop(0.82, '#B07B1E');
+        cupG.addColorStop(1, '#6E470D');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = cupG;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.46, y - h * 0.15);
+        ctx.quadraticCurveTo(x - w * 0.44, y + h * 1.35, x - 12, y + h * 1.65);
+        ctx.lineTo(x + 12, y + h * 1.65);
+        ctx.quadraticCurveTo(x + w * 0.44, y + h * 1.35, x + w * 0.46, y - h * 0.15);
+        ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+        /* Embossed star medallion on goblet face */
+        ctx.fillStyle = '#FFF5C4';
+        ctx.beginPath();
+        ctx.arc(x, y + h * 0.65, 7, 0, TAU);
+        ctx.fill();
+        ctx.strokeStyle = '#8C5F15';
+        ctx.lineWidth = 1.4;
         ctx.stroke();
       } else if (art === 'antique_scale') {
         /* Fine golden suspension chains reaching cleanly ALL THE WAY up to the fulcrum beam (y=186) */
@@ -2556,18 +3214,39 @@
           ctx.fillStyle = '#F2C144';
         }
       } else if (art === 'gramophone_horn') {
-        /* Brass acoustic horn neck curling down into vintage turntable */
-        ctx.strokeStyle = '#3B250A';
-        ctx.lineWidth = 14;
+        /* Grand flared morning-glory hammered-brass acoustic horn bell + curved swan-neck connecting solidly into turntable */
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 15;
         ctx.beginPath();
-        ctx.moveTo(x + w * 0.25, y + h * 0.35);
-        ctx.quadraticCurveTo(x + w * 0.48, y + h * 0.9, x + 8, y + h * 1.45);
+        ctx.moveTo(x + w * 0.24, y + h * 0.40);
+        ctx.bezierCurveTo(x + w * 0.62, y + h * 1.10, x + w * 0.42, y + h * 2.15, x + 12, y + h * 2.65);
         ctx.stroke();
         ctx.strokeStyle = '#D9A538';
-        ctx.lineWidth = 9;
+        ctx.lineWidth = 10;
         ctx.stroke();
+        /* Flared scalloped brass horn cone behind trough */
+        var hbg = ctx.createLinearGradient(x - w * 0.46, y - h * 0.4, x + w * 0.46, y + h * 1.1);
+        hbg.addColorStop(0, '#FFF1AA');
+        hbg.addColorStop(0.45, '#DFAB3E');
+        hbg.addColorStop(1, '#7D5312');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = hbg;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.48, y + h * 0.08);
+        ctx.quadraticCurveTo(x - w * 0.15, y - h * 0.68, x + w * 0.44, y - h * 0.42);
+        ctx.quadraticCurveTo(x + w * 0.46, y + h * 0.55, x + w * 0.26, y + h * 0.85);
+        ctx.quadraticCurveTo(x - w * 0.10, y + h * 0.72, x - w * 0.48, y + h * 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        /* Deep dark acoustic interior throat */
+        ctx.fillStyle = '#4A2B0A';
+        ctx.beginPath();
+        ctx.ellipse(x + w * 0.06, y + h * 0.18, w * 0.26, h * 0.34, -0.35, 0, TAU);
+        ctx.fill();
       }
-      ctx.strokeStyle = '#3B250A';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = thick + 4.5;
       traceBowlPath();
       ctx.stroke();
@@ -2580,16 +3259,29 @@
       traceBowlPath();
       ctx.stroke();
     } else if (art === 'hanging_sloth') {
-      /* Woven hemp hammock cords tying up to tree branch + cozy furry hammock */
-      ctx.strokeStyle = '#7D5836';
-      ctx.lineWidth = 2.4;
+      /* Thick braided macrame hemp hammock cords tying cleanly up to the tree branch (y=152) + woven hammock */
+      var branchAnchorY = 152;
+      ctx.strokeStyle = '#4A2E1A';
+      ctx.lineWidth = 4.6;
       ctx.beginPath();
       ctx.moveTo(x - w * 0.48, y - h * 0.25);
-      ctx.lineTo(x - w * 0.56, y - 118);
+      ctx.lineTo(x - w * 0.44, branchAnchorY);
       ctx.moveTo(x + w * 0.48, y - h * 0.25);
-      ctx.lineTo(x + w * 0.56, y - 118);
+      ctx.lineTo(x + w * 0.44, branchAnchorY);
       ctx.stroke();
-      ctx.strokeStyle = '#2E1A0E';
+      ctx.strokeStyle = '#CFA878';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      /* Rope knot rings on branch */
+      ctx.fillStyle = '#B88958';
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x - w * 0.44, branchAnchorY, 4.5, 0, TAU);
+      ctx.arc(x + w * 0.44, branchAnchorY, 4.5, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = thick + 5;
       traceBowlPath();
       ctx.stroke();
@@ -2602,9 +3294,23 @@
       traceBowlPath();
       ctx.stroke();
     } else if (art === 'hamster_wheel') {
-      /* Full circular wire-and-wood hamster running wheel hoop + A-frame stand behind trough */
+      /* Full circular wire-and-wood hamster running wheel + grounded metallic triangular A-frame stand! */
       var wr = Math.max(w * 0.54, 52);
       var wy = y - wr * 0.65;
+      var standFootY = y + 36;
+      /* Grounded powder-coated metal triangular A-frame stand behind wheel */
+      ctx.strokeStyle = '#1E2530';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(x - wr * 0.68, standFootY);
+      ctx.lineTo(x, wy);
+      ctx.lineTo(x + wr * 0.68, standFootY);
+      ctx.moveTo(x - wr * 0.78, standFootY);
+      ctx.lineTo(x + wr * 0.78, standFootY);
+      ctx.stroke();
+      ctx.strokeStyle = '#8FA0B5';
+      ctx.lineWidth = 3.4;
+      ctx.stroke();
       ctx.strokeStyle = '#472B16';
       ctx.lineWidth = 7;
       ctx.beginPath();
@@ -2638,90 +3344,119 @@
       traceBowlPath();
       ctx.stroke();
     } else if (art === 'tilted_mug') {
-      /* Complete 3D glazed ceramic Americano coffee mug + curved D-handle + espresso crema + steam */
+      /* Complete 3D glazed ceramic Americano mug cleanly aligned to col.angle (zero protruding lip horns!) */
+      var mugAng = (col.angle !== undefined) ? col.angle : -0.26;
       ctx.save();
       ctx.translate(x, y + 6);
-      ctx.rotate(-0.18);
+      ctx.rotate(mugAng);
       /* Curved ceramic D-handle */
-      ctx.strokeStyle = '#331E12';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 11;
       ctx.beginPath();
-      ctx.arc(w * 0.42, 6, 15, -PI * 0.44, PI * 0.46);
+      ctx.arc(w * 0.44, 14, 15, -PI * 0.44, PI * 0.46);
       ctx.stroke();
       ctx.strokeStyle = '#FFF7EA';
       ctx.lineWidth = 6;
       ctx.stroke();
-      /* Tapered glossy ceramic mug wall */
-      var cmg = ctx.createLinearGradient(-w * 0.45, 0, w * 0.45, 0);
+      /* Tapered glossy ceramic mug wall hugging exact trough width */
+      var cmg = ctx.createLinearGradient(-w * 0.48, 0, w * 0.48, 0);
       cmg.addColorStop(0, '#D9CFC0');
       cmg.addColorStop(0.32, '#FFFFFF');
       cmg.addColorStop(0.78, '#F0E6D6');
       cmg.addColorStop(1, '#B8AC9B');
       ctx.fillStyle = '#000000'; ctx.fillStyle = cmg;
-      ctx.strokeStyle = '#331E12';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(-w * 0.46, -12);
-      ctx.lineTo(w * 0.46, -12);
-      ctx.lineTo(w * 0.38, 36);
-      ctx.quadraticCurveTo(0, 44, -w * 0.38, 36);
+      ctx.moveTo(-w * 0.48, -8);
+      ctx.lineTo(w * 0.48, -8);
+      ctx.lineTo(w * 0.40, 44);
+      ctx.quadraticCurveTo(0, 52, -w * 0.40, 44);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       /* Coffee shop warm terracotta sleeve stripe & dark Americano pool */
       ctx.fillStyle = '#C95B38';
-      ctx.fillRect(-w * 0.40, 4, w * 0.80, 14);
+      ctx.fillRect(-w * 0.42, 12, w * 0.84, 15);
+      ctx.fillStyle = '#FFF3DC';
+      ctx.fillRect(-w * 0.24, 17, w * 0.48, 5);
       ctx.fillStyle = '#3E2212';
       ctx.beginPath();
-      ctx.ellipse(0, -10, w * 0.40, 7, 0, 0, TAU);
+      ctx.ellipse(0, -6, w * 0.42, 7.5, 0, 0, TAU);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,248,236,0.52)';
       ctx.lineWidth = 2;
       for (var ms = -1; ms <= 1; ms += 2) {
         ctx.beginPath();
-        ctx.moveTo(ms * 10, -18);
-        ctx.quadraticCurveTo(ms * 10 + Math.sin(time * 3 + ms) * 5, -30, ms * 10, -40);
+        ctx.moveTo(ms * 10, -16);
+        ctx.quadraticCurveTo(ms * 10 + Math.sin(time * 3 + ms) * 5, -28, ms * 10, -38);
         ctx.stroke();
       }
       ctx.restore();
-      /* Subtle ceramic lip rim matching exact physics trough */
-      ctx.strokeStyle = '#331E12';
-      ctx.lineWidth = thick + 4;
+      /* Delicate ceramic rim contour hugging the exact physics trough */
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = thick + 2;
       traceBowlPath();
       ctx.stroke();
       ctx.strokeStyle = '#FFF9EE';
-      ctx.lineWidth = thick;
+      ctx.lineWidth = thick - 1.5;
       traceBowlPath();
       ctx.stroke();
     } else if (art === 'moon_crater_rim' || art === 'orbit_curve') {
+      if (art === 'moon_crater_rim') {
+        /* Sculpted 3D terraced lunar regolith crater mound grounding cleanly onto the moon shelf below */
+        var lcg = ctx.createLinearGradient(x - w * 0.6, y - 10, x + w * 0.6, y + 72);
+        lcg.addColorStop(0, '#CBD5E6');
+        lcg.addColorStop(0.55, '#8A97AD');
+        lcg.addColorStop(1, '#505B70');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = lcg;
+        ctx.strokeStyle = '#182236';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x - w * 0.56, y - 2);
+        ctx.quadraticCurveTo(x, y + 26, x + w * 0.56, y - 2);
+        ctx.lineTo(x + w * 0.72, y + 66);
+        ctx.lineTo(x - w * 0.72, y + 66);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        /* Lunar micro-craters on slope */
+        ctx.fillStyle = 'rgba(30,42,64,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(x - w * 0.28, y + 36, 12, 5, -0.15, 0, TAU);
+        ctx.ellipse(x + w * 0.26, y + 44, 15, 6, 0.12, 0, TAU);
+        ctx.fill();
+      }
       ctx.strokeStyle = '#182236';
       ctx.lineWidth = thick + 4.5;
       traceBowlPath();
       ctx.stroke();
-      ctx.strokeStyle = (art === 'orbit_curve') ? '#6BDFFF' : '#B3C0D6';
+      ctx.strokeStyle = (art === 'orbit_curve') ? '#6BDFFF' : '#C6D2E6';
       ctx.lineWidth = thick;
       traceBowlPath();
       ctx.stroke();
     } else {
-      /* Signature carved walnut/maple wooden soup ladle with seamless carved wooden handle! */
-      ctx.strokeStyle = '#361A0C';
-      ctx.lineWidth = 13;
-      ctx.beginPath();
-      ctx.moveTo(x + w * 0.44, y - h * 0.10);
-      ctx.lineTo(x + w * 0.44 + 44, y + 18);
-      ctx.stroke();
-      ctx.strokeStyle = '#BD783D';
-      ctx.lineWidth = 8.5;
-      ctx.stroke();
+      /* Signature carved walnut/maple wooden soup ladle (L4 already has real capsule handle collider; L63 draws attached handle) */
+      if (art !== 'reverse_ladle') {
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 13;
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.44, y - h * 0.10);
+        ctx.lineTo(x + w * 0.44 + 44, y + 18);
+        ctx.stroke();
+        ctx.strokeStyle = '#BD783D';
+        ctx.lineWidth = 8.5;
+        ctx.stroke();
+      }
 
-      ctx.strokeStyle = '#361A0C';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = thick + 5;
       traceBowlPath();
       ctx.stroke();
 
       var wg = ctx.createLinearGradient(x - w * 0.5, y - h * 0.5, x + w * 0.5, y + h * 0.5);
-      wg.addColorStop(0, '#E8AC70');
-      wg.addColorStop(0.5, '#BE7A3F');
+      wg.addColorStop(0, '#EDB376');
+      wg.addColorStop(0.5, '#C47E42');
       wg.addColorStop(1, '#7D461E');
       ctx.strokeStyle = wg;
       ctx.lineWidth = thick;
@@ -2729,7 +3464,7 @@
       ctx.stroke();
 
       /* Glossy inner carved wood sheen */
-      ctx.strokeStyle = 'rgba(255,235,200,0.42)';
+      ctx.strokeStyle = 'rgba(255,235,200,0.48)';
       ctx.lineWidth = 2.6;
       traceBowlPath();
       ctx.stroke();
@@ -2738,7 +3473,7 @@
   }
 
   /* Specialized illustrated art renderers in collider-local coordinates */
-  function drawSpecializedArt(ctx, col, art, time, emoState, itemCenter, isPrimary) {
+  function drawSpecializedArt(ctx, col, art, time, emoState, itemCenter, isPrimary, chapter) {
     var w = col.w || (col.r ? col.r * 2 : 90);
     var h = col.h || (col.r ? col.r * 2 : 24);
     var r = col.r || Math.min(w, h) * 0.5;
@@ -2753,7 +3488,7 @@
       return true;
     }
     if (art === 'bald_boss' || art === 'hell_boss_ice_dome') {
-      drawBaldBoss(ctx, w, h, time, emoState, itemCenter, col);
+      drawBaldBoss(ctx, w, h, time, emoState, itemCenter, col, chapter);
       if (art === 'hell_boss_ice_dome') {
         /* Frosted ice-glaze shimmer on the Hell icy bald boss dome! */
         ctx.fillStyle = 'rgba(170,238,255,0.34)';
@@ -2772,6 +3507,35 @@
       return true;
     }
     if (art === 'yawning_hippo') {
+      if (col.role === 'target' && col.type === 'box') {
+        /* Extended pink hippo lower jaw & tongue shelf seamlessly bridging into hippo head on right! */
+        drawSoftShadow(ctx, 0, h * 0.5 + 8, w * 0.54, 8, 0.28);
+        var jg = ctx.createLinearGradient(0, -h * 0.5, 0, h * 0.5 + 10);
+        jg.addColorStop(0, '#A595BA');
+        jg.addColorStop(0.5, '#84749A');
+        jg.addColorStop(1, '#584B6B');
+        ctx.fillStyle = '#000000'; ctx.fillStyle = jg;
+        ctx.strokeStyle = '#2B1F33';
+        ctx.lineWidth = 2.4;
+        roundRectPath(ctx, -w * 0.5, -h * 0.42, w + 18, h + 10, 9);
+        ctx.fill();
+        ctx.stroke();
+        /* Soft rosy hippo tongue pad on top landing surface */
+        ctx.fillStyle = '#E87A90';
+        roundRectPath(ctx, -w * 0.42, -h * 0.52, w * 0.88, h * 0.62, 7);
+        ctx.fill();
+        ctx.strokeStyle = '#8F364B';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        /* Twin blunt ivory lower tusks at front lip */
+        ctx.fillStyle = '#FFF8E6';
+        ctx.strokeStyle = '#2B1F33';
+        ctx.lineWidth = 1.8;
+        roundRectPath(ctx, -w * 0.46, -h * 0.72, 10, 10, 3);
+        ctx.fill();
+        ctx.stroke();
+        return true;
+      }
       drawYawningHippo(ctx, w, h, time, emoState, itemCenter, col);
       return true;
     }
@@ -2836,7 +3600,7 @@
       return true;
     }
     if (art === 'pot_lid' || art === 'pan_tower') {
-      drawPotLid(ctx, w, h);
+      drawPotLid(ctx, w, h, art, col);
       return true;
     }
     if (art === 'instant_noodle') {
@@ -2852,7 +3616,7 @@
       return true;
     }
     if (art === 'ceiling_fan' || art === 'hell_fan_duct') {
-      drawCeilingFanBlade(ctx, w, h, time);
+      drawCeilingFanBlade(ctx, w, h, time, col);
       return true;
     }
     if (art === 'milktea_straw') {
@@ -3131,14 +3895,16 @@
     }
 
     /* Sculpted feathered duck torso: warm mahogany chestnut breast + ash-silver flank + curled drake tail */
+    var dkKey = Math.round(rw) + '_' + Math.round(rh);
     ctx.save();
     ctx.translate(0, breath * 0.6);
-    var bodyG = ctx.createLinearGradient(-rw * 0.9, rh + 2, rw * 1.6, rh + 44);
-    bodyG.addColorStop(0, '#9B5836');
-    bodyG.addColorStop(0.38, '#7A3E24');
-    bodyG.addColorStop(0.55, '#CFC9BF');
-    bodyG.addColorStop(0.88, '#9E968A');
-    bodyG.addColorStop(1, '#615B54');
+    var bodyG = cachedLinearGrad(ctx, 'duck_body_' + dkKey, -rw * 0.9, rh + 2, rw * 1.6, rh + 44, [
+      0, '#9B5836',
+      0.38, '#7A3E24',
+      0.55, '#CFC9BF',
+      0.88, '#9E968A',
+      1, '#615B54'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = bodyG;
     ctx.strokeStyle = '#26140C';
     ctx.lineWidth = 2.5;
@@ -3155,10 +3921,11 @@
     ctx.stroke();
 
     /* Folded layered wing silhouette with iridescent royal-blue Mallard speculum patch */
-    var wingG = ctx.createLinearGradient(0, rh + 8, rw * 1.2, rh + 36);
-    wingG.addColorStop(0, '#A89B8C');
-    wingG.addColorStop(0.6, '#786D61');
-    wingG.addColorStop(1, '#4C433B');
+    var wingG = cachedLinearGrad(ctx, 'duck_wing_' + dkKey, 0, rh + 8, rw * 1.2, rh + 36, [
+      0, '#A89B8C',
+      0.6, '#786D61',
+      1, '#4C433B'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = wingG;
     ctx.beginPath();
     ctx.moveTo(2, rh + 12);
@@ -3201,10 +3968,11 @@
     ctx.restore();
 
     /* Organic S-curved emerald neck & sculpted curved white collar ring */
-    var neckG = ctx.createLinearGradient(-rw * 0.55, rh - 18, rw * 0.48, rh + 8);
-    neckG.addColorStop(0, '#279B74');
-    neckG.addColorStop(0.55, '#136B50');
-    neckG.addColorStop(1, '#0A3B2D');
+    var neckG = cachedLinearGrad(ctx, 'duck_neck_' + dkKey, -rw * 0.55, rh - 18, rw * 0.48, rh + 8, [
+      0, '#279B74',
+      0.55, '#136B50',
+      1, '#0A3B2D'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = neckG;
     ctx.strokeStyle = '#1E140E';
     ctx.lineWidth = 2.4;
@@ -3229,11 +3997,12 @@
     ctx.stroke();
 
     /* Sculpted anatomical Mallard head silhouette (domed flat-ish crown, brow curve, cheek feather tuft, nape) */
-    var hg = ctx.createRadialGradient(-rw * 0.28, -rh * 0.36, 4, 0, -2, rw * 1.28);
-    hg.addColorStop(0, '#44CC9C');
-    hg.addColorStop(0.45, '#1A8564');
-    hg.addColorStop(0.82, '#0F5441');
-    hg.addColorStop(1, '#092D26');
+    var hg = cachedRadialGrad(ctx, 'duck_head_' + dkKey, -rw * 0.28, -rh * 0.36, 4, 0, -2, rw * 1.28, [
+      0, '#44CC9C',
+      0.45, '#1A8564',
+      0.82, '#0F5441',
+      1, '#092D26'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.strokeStyle = '#1C130D';
     ctx.lineWidth = 2.6;
@@ -3251,15 +4020,19 @@
     ctx.fill();
     ctx.stroke();
 
-    /* Iridescent emerald-gold rim highlight along crown & brow */
-    ctx.fillStyle = 'rgba(182,255,222,0.34)';
+    /* Iridescent emerald-gold rim highlight along crown & brow (solid hex + globalAlpha avoids alpha-bleed) */
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    ctx.fillStyle = '#B6FFDE';
     ctx.beginPath();
     ctx.ellipse(-rw * 0.14, -rh * 0.62, rw * 0.46, 5.5, -0.06, 0, TAU);
     ctx.fill();
-    ctx.fillStyle = 'rgba(72,190,235,0.22)';
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = '#48BEEB';
     ctx.beginPath();
     ctx.ellipse(rw * 0.52, -rh * 0.20, rw * 0.22, rh * 0.34, 0.24, 0, TAU);
     ctx.fill();
+    ctx.restore();
 
     /* 3D contoured olive-gold spatulate duck bill integrated seamlessly into cheek */
     var billLen = Math.max(32, rw * 0.88);
@@ -3268,9 +4041,10 @@
     ctx.strokeStyle = '#26140C';
     ctx.lineWidth = 2.4;
     /* Hinged lower mandible */
-    var lg = ctx.createLinearGradient(0, 4, 0, 18 + openBill);
-    lg.addColorStop(0, '#E8AE2C');
-    lg.addColorStop(1, '#B36C12');
+    var lg = cachedLinearGrad(ctx, 'duck_lbill', 0, 4, 0, 22, [
+      0, '#E8AE2C',
+      1, '#B36C12'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = lg;
     ctx.beginPath();
     ctx.moveTo(bx0 + 4, 5);
@@ -3289,10 +4063,11 @@
       ctx.fill();
     }
     /* Upper spatulate bill with culmen curve, nostril & dark bean nail */
-    var bg = ctx.createLinearGradient(0, -10, 0, 9);
-    bg.addColorStop(0, '#FFE785');
-    bg.addColorStop(0.52, '#F7C638');
-    bg.addColorStop(1, '#D48C18');
+    var bg = cachedLinearGrad(ctx, 'duck_ubill', 0, -10, 0, 9, [
+      0, '#FFE785',
+      0.52, '#F7C638',
+      1, '#D48C18'
+    ]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.moveTo(bx0 + 6, -9);
@@ -3547,19 +4322,48 @@
     });
   }
 
-  function drawBaldBoss(ctx, w, h, time, emoState, itemCenter, col) {
+  function drawBaldBoss(ctx, w, h, time, emoState, itemCenter, col, chapter) {
     var rw = Math.max(w * 0.48, 36);
     var rh = Math.max(h * 0.58, 38);
-    drawSoftShadow(ctx, 0, rh + 36, rw * 1.35, 11, 0.32);
+    var isIceHell = (chapter === 6);
+    drawSoftShadow(ctx, 0, rh + (isIceHell ? 56 : 36), rw * 1.35, 11, 0.32);
+
+    if (isIceHell) {
+      /* Sculpted crystalline frosted ice-block sled pedestal so L68 boss glides on ice instead of floating! */
+      var iceG = ctx.createLinearGradient(-rw * 1.3, rh + 24, rw * 1.3, rh + 54);
+      iceG.addColorStop(0, '#D8F6FF');
+      iceG.addColorStop(0.45, '#7FD4F2');
+      iceG.addColorStop(1, '#3B7EA8');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = iceG;
+      ctx.strokeStyle = '#18364F';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 1.48, rh + 26);
+      ctx.lineTo(rw * 1.48, rh + 26);
+      ctx.lineTo(rw * 1.32, rh + 52);
+      ctx.lineTo(-rw * 1.32, rh + 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      /* Specular ice glaze stripes */
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 1.12, rh + 32);
+      ctx.lineTo(-rw * 0.45, rh + 32);
+      ctx.moveTo(rw * 0.20, rh + 34);
+      ctx.lineTo(rw * 0.96, rh + 34);
+      ctx.stroke();
+    }
 
     /* Tailored charcoal-navy executive blazer shoulders + lapels + crisp white dress shirt + silk tie */
     var suitG = ctx.createLinearGradient(-rw * 1.35, rh - 2, rw * 1.35, rh + 38);
-    suitG.addColorStop(0, '#3D4D66');
-    suitG.addColorStop(0.5, '#253145');
-    suitG.addColorStop(1, '#18202E');
+    suitG.addColorStop(0, isIceHell ? '#5A7396' : '#3D4D66');
+    suitG.addColorStop(0.5, isIceHell ? '#354866' : '#253145');
+    suitG.addColorStop(1, isIceHell ? '#222F45' : '#18202E');
     ctx.fillStyle = '#000000'; ctx.fillStyle = suitG;
-    ctx.strokeStyle = '#141922';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = isIceHell ? '#8AE4FF' : '#141922';
+    ctx.lineWidth = isIceHell ? 2.6 : 2.4;
     ctx.beginPath();
     ctx.moveTo(-rw * 1.32, rh + 36);
     ctx.bezierCurveTo(-rw * 1.36, rh + 10, -rw * 1.06, rh - 4, -rw * 0.42, rh - 6);
@@ -3568,6 +4372,10 @@
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    if (isIceHell) {
+      ctx.strokeStyle = '#141922';
+      ctx.lineWidth = 1.6;
+    }
 
     /* Neck & pressed V-collar white dress shirt */
     ctx.fillStyle = '#E0A47C';
@@ -3799,7 +4607,7 @@
       ctx.lineWidth = 6.5;
       ctx.stroke();
     } else {
-      /* Scalloped red bib + golden koban coin + beckoning paw */
+      /* Scalloped red bib + golden koban coin + clean ceramic left shoulder socket joining moving paw */
       ctx.fillStyle = '#D12E2E';
       ctx.beginPath();
       ctx.moveTo(-rw * 0.62, rh - 4);
@@ -3813,19 +4621,18 @@
       ctx.ellipse(0, rh + 16, 11, 14, 0, 0, TAU);
       ctx.fill();
       ctx.stroke();
-      var wave = Math.sin(time * 4.5) * 0.24;
-      ctx.save();
-      ctx.translate(-rw * 0.94, rh * 0.14);
-      ctx.rotate(-0.32 + wave);
+      /* Resting right paw curled neatly on chest */
       ctx.fillStyle = '#FCF8F0';
-      roundRectPath(ctx, -9, -26, 18, 32, 9);
+      ctx.beginPath();
+      ctx.ellipse(rw * 0.66, rh + 14, 11, 8, -0.2, 0, TAU);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#F49EA8';
+      /* Ceramic shoulder joint ring on left side where the moving beckoning arm attaches */
+      ctx.fillStyle = '#EFE6D5';
       ctx.beginPath();
-      ctx.arc(0, -17, 3.8, 0, TAU);
+      ctx.arc(-rw * 0.88, rh * 0.10, 12, 0, TAU);
       ctx.fill();
-      ctx.restore();
+      ctx.stroke();
     }
 
     /* Sculpted anatomical pointed cat ears with inner pink shell */
@@ -3946,7 +4753,7 @@
     ctx.fill();
     ctx.stroke();
 
-    /* Charming woven golden straw sun hat with navy ribbon (matches 喷嚏大爷遮阳帽 / Grandpa Hat!) */
+    /* Charming woven golden straw sun hat with navy ribbon (matches Grandpa Sun Hat!) */
     var hatG = ctx.createLinearGradient(-rw, -rh - 18, rw, -rh + 2);
     hatG.addColorStop(0, '#FFF0A8');
     hatG.addColorStop(0.5, '#E6B85C');
@@ -4107,34 +4914,55 @@
 
     /* Gnarled mossy branch with leafy twigs */
     ctx.fillStyle = '#734B2E';
-    ctx.strokeStyle = '#2B180E';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-rw - 24, -rh - 14);
-    ctx.quadraticCurveTo(0, -rh - 20, rw + 24, -rh - 12);
-    ctx.lineTo(rw + 24, -rh - 1);
-    ctx.quadraticCurveTo(0, -rh - 7, -rw - 24, -rh - 2);
+    ctx.moveTo(-rw - 30, -rh - 14);
+    ctx.quadraticCurveTo(0, -rh - 20, rw + 30, -rh - 12);
+    ctx.lineTo(rw + 30, -rh - 1);
+    ctx.quadraticCurveTo(0, -rh - 7, -rw - 30, -rh - 2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    /* Hanging furry sloth arms gripping the branch with 3 curved claws */
-    for (var as = -1; as <= 1; as += 2) {
-      ctx.fillStyle = '#8C6B4E';
+
+    /* Complete furry upside-down hanging sloth torso slung cozily under the branch + 4 limbs hugging the bough! */
+    ctx.fillStyle = '#7E5E42';
+    ctx.beginPath();
+    ctx.ellipse(0, rh * 0.42, rw * 1.18, rh * 0.68, 0, 0, TAU);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#A8896A';
+    ctx.beginPath();
+    ctx.ellipse(0, rh * 0.36, rw * 0.78, rh * 0.44, 0, 0, TAU);
+    ctx.fill();
+
+    /* 4 Shaggy sloth arms & legs reaching UP to hug the tree branch with 3 curved cream claws each */
+    var limbs = [
+      { x: -rw * 0.96, y: -rh * 0.36, rot: 0.28 },
+      { x: -rw * 0.56, y: -rh * 0.48, rot: 0.14 },
+      { x: rw * 0.56, y: -rh * 0.48, rot: -0.14 },
+      { x: rw * 0.96, y: -rh * 0.36, rot: -0.28 }
+    ];
+    for (var li = 0; li < limbs.length; li++) {
+      var lb = limbs[li];
+      ctx.fillStyle = (li === 0 || li === 3) ? '#7D5C40' : '#8C6B4E';
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(as * rw * 0.76, -rh * 0.54, 10, 22, as * 0.25, 0, TAU);
+      ctx.ellipse(lb.x, lb.y, 10, 26, lb.rot, 0, TAU);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = '#EFE3CE';
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
       for (var cl = -1; cl <= 1; cl++) {
         ctx.beginPath();
-        ctx.moveTo(as * rw * 0.78 + cl * 4, -rh - 16);
-        ctx.quadraticCurveTo(as * rw * 0.78 + cl * 5, -rh - 23, as * rw * 0.78 + cl * 3, -rh - 19);
+        ctx.moveTo(lb.x + cl * 3.8, -rh - 15);
+        ctx.quadraticCurveTo(lb.x + cl * 4.5, -rh - 24, lb.x + cl * 2.5, -rh - 19);
         ctx.stroke();
       }
-      ctx.strokeStyle = '#2B180E';
-      ctx.lineWidth = 2.4;
     }
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2.4;
 
     /* Shaggy scalloped brown sloth head contour */
     var sg = ctx.createRadialGradient(-6, -8, 4, 0, 2, rw * 1.25);
@@ -4275,33 +5103,37 @@
   }
 
   function drawGiraffeHorns(ctx, w, h, time, emoState, itemCenter, col) {
-    var rw = Math.max(w * 0.48, 34);
-    var rh = Math.max(h * 0.58, 34);
-    drawSoftShadow(ctx, 0, rh + 24, rw * 0.82, 9, 0.25);
+    var rw = Math.max(w * 0.44, 38);
+    var rh = Math.max(h * 0.62, 36);
+    drawSoftShadow(ctx, 0, rh + 24, rw * 0.85, 9, 0.25);
 
-    /* Leaf-shaped alert side ears */
-    ctx.strokeStyle = '#331E0E';
+    /* Soft natural leaf-shaped giraffe ears angled gently upward with warm pink inner ear */
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.2;
     for (var es = -1; es <= 1; es += 2) {
       ctx.fillStyle = '#E8B243';
       ctx.beginPath();
-      ctx.moveTo(es * rw * 0.72, -rh * 0.42);
-      ctx.quadraticCurveTo(es * (rw + 18), -rh * 0.64, es * (rw + 20), -rh * 0.34);
-      ctx.quadraticCurveTo(es * (rw + 6), -rh * 0.14, es * rw * 0.76, -rh * 0.18);
+      ctx.moveTo(es * rw * 0.64, -rh * 0.48);
+      ctx.quadraticCurveTo(es * (rw + 14), -rh * 0.92, es * (rw + 16), -rh * 0.52);
+      ctx.quadraticCurveTo(es * (rw + 4), -rh * 0.24, es * rw * 0.70, -rh * 0.24);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#F5B59C';
+      ctx.beginPath();
+      ctx.ellipse(es * (rw + 2), -rh * 0.52, 6, 3.2, es * -0.45, 0, TAU);
+      ctx.fill();
     }
 
-    /* Twin fuzzy ossicones (horns) */
+    /* Twin charming fuzzy ossicones (small horns) */
     for (var s = -1; s <= 1; s += 2) {
       ctx.fillStyle = '#EAB84B';
-      roundRectPath(ctx, s * 18 - 3.5, -rh - 18, 7, 22, 3);
+      roundRectPath(ctx, s * 16 - 4, -rh - 16, 8, 20, 3.5);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#6E3E1C';
       ctx.beginPath();
-      ctx.arc(s * 18, -rh - 19, 6.5, 0, TAU);
+      ctx.arc(s * 16, -rh - 18, 6.8, 0, TAU);
       ctx.fill();
       ctx.stroke();
     }
@@ -4393,6 +5225,30 @@
       ctx.beginPath();
       ctx.arc(0, -ch * 0.5 - 4, 2.6, 0, TAU);
       ctx.fill();
+
+      /* Grounded terracotta clay flower pot directly holding the cactus so it NEVER floats on empty air! */
+      var cPotW = cw * 1.65;
+      var cPotTop = ch * 0.36;
+      var cPotH = 34;
+      drawSoftShadow(ctx, 0, cPotTop + cPotH + 4, cPotW * 0.56, 6, 0.28);
+      var cpg = ctx.createLinearGradient(-cPotW * 0.5, 0, cPotW * 0.5, 0);
+      cpg.addColorStop(0, '#A84B2C');
+      cpg.addColorStop(0.35, '#E8845A');
+      cpg.addColorStop(1, '#7D331A');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cpg;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-cPotW * 0.44, cPotTop + 6);
+      ctx.lineTo(cPotW * 0.44, cPotTop + 6);
+      ctx.lineTo(cPotW * 0.34, cPotTop + cPotH);
+      ctx.lineTo(-cPotW * 0.34, cPotTop + cPotH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, -cPotW * 0.52, cPotTop, cPotW * 1.04, 10, 4);
+      ctx.fill();
+      ctx.stroke();
     } else {
       /* True tapered 3D terracotta clay pot with thick rolled rim lip + smiling glazed face */
       var pw = Math.max(w, 64);
@@ -4592,60 +5448,116 @@
       roundRectPath(ctx, -rw * 0.94, -rh * 0.62, rw * 1.88, rh * 1.60, 4);
       ctx.stroke();
 
-      /* Misty Tuscany canvas background + veiled Renaissance portrait */
+      /* Misty Da Vinci Tuscan valley canvas + winding river + Renaissance veiled portrait */
       var cvG = ctx.createLinearGradient(0, -rh * 0.55, 0, rh * 0.95);
-      cvG.addColorStop(0, '#5E726A');
-      cvG.addColorStop(0.55, '#4A4331');
+      cvG.addColorStop(0, '#7CA3A6');
+      cvG.addColorStop(0.45, '#596B5E');
       cvG.addColorStop(1, '#261D16');
       ctx.fillStyle = '#000000'; ctx.fillStyle = cvG;
       ctx.fillRect(-rw * 0.84, -rh * 0.52, rw * 1.68, rh * 1.40);
-      /* Dark veiled hair & draped gown shoulders */
-      ctx.fillStyle = '#231812';
+      /* Distant Tuscan blue-green mountain peaks & winding golden valley stream */
+      ctx.fillStyle = '#4B635A';
       ctx.beginPath();
-      ctx.moveTo(-24, rh * 0.88);
-      ctx.bezierCurveTo(-30, 8, -22, -24, 0, -24);
-      ctx.bezierCurveTo(22, -24, 30, 8, 24, rh * 0.88);
+      ctx.moveTo(-rw * 0.84, 8);
+      ctx.lineTo(-rw * 0.48, -14);
+      ctx.lineTo(-rw * 0.10, 2);
+      ctx.lineTo(rw * 0.36, -18);
+      ctx.lineTo(rw * 0.84, 6);
+      ctx.lineTo(rw * 0.84, rh * 0.88);
+      ctx.lineTo(-rw * 0.84, rh * 0.88);
       ctx.closePath();
       ctx.fill();
-      /* Sculpted portrait face */
-      ctx.fillStyle = '#E8C59E';
+      ctx.strokeStyle = 'rgba(186,214,205,0.45)';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(0, 2, 16, 20, 0, 0, TAU);
+      ctx.moveTo(-rw * 0.72, 16);
+      ctx.quadraticCurveTo(-rw * 0.36, 6, -rw * 0.14, 18);
+      ctx.stroke();
+      /* Renaissance olive-gold brocade gown & flowing chestnut curls with sheer dark veil */
+      ctx.fillStyle = '#3B2C1B';
+      ctx.beginPath();
+      ctx.moveTo(-28, rh * 0.88);
+      ctx.bezierCurveTo(-30, 20, -18, 12, 0, 14);
+      ctx.bezierCurveTo(18, 12, 30, 20, 28, rh * 0.88);
+      ctx.closePath();
       ctx.fill();
-      drawExpressiveFace(ctx, 0, 0, 0.74, emoState, itemCenter, col, {
+      ctx.fillStyle = '#6E542B';
+      ctx.beginPath();
+      ctx.moveTo(-14, 24);
+      ctx.quadraticCurveTo(0, 32, 14, 24);
+      ctx.lineTo(18, rh * 0.88);
+      ctx.lineTo(-18, rh * 0.88);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#2B1B12';
+      ctx.beginPath();
+      ctx.moveTo(-22, 26);
+      ctx.bezierCurveTo(-26, 2, -20, -24, 0, -24);
+      ctx.bezierCurveTo(20, -24, 26, 2, 22, 26);
+      ctx.closePath();
+      ctx.fill();
+      /* Warm sunlit sfumato Renaissance face + slender neck */
+      ctx.fillStyle = '#DFB68C';
+      ctx.fillRect(-6, 12, 12, 14);
+      ctx.fillStyle = '#F0CEA8';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 15.5, 19.5, 0, 0, TAU);
+      ctx.fill();
+      drawExpressiveFace(ctx, 0, -1, 0.74, emoState, itemCenter, col, {
         eyeSpan: 10.5,
-        eyeR: 4.2,
+        eyeR: 4.0,
         browColor: '#3A281A'
       });
       return;
     }
 
     var isBronze = (art === 'thinker_brow');
-    /* Classical marble / Rodin bronze draped shoulders & socle bust */
+    /* Classical marble Venus / Rodin bronze Thinker bust */
     var bg = ctx.createRadialGradient(-10, -14, 5, 0, 0, rw * 1.38);
     if (isBronze) {
-      bg.addColorStop(0, '#968762');
-      bg.addColorStop(0.52, '#5E513A');
-      bg.addColorStop(1, '#2B2318');
+      bg.addColorStop(0, '#B8A276');
+      bg.addColorStop(0.48, '#6B5C40');
+      bg.addColorStop(0.84, '#3D3526');
+      bg.addColorStop(1, '#231D15');
     } else {
       bg.addColorStop(0, '#FFFFFF');
-      bg.addColorStop(0.62, '#EAE3D5');
+      bg.addColorStop(0.62, '#EFE8DA');
       bg.addColorStop(1, '#B8AE9B');
     }
     ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.strokeStyle = isBronze ? '#1F1A12' : '#4A4339';
     ctx.lineWidth = 2.4;
 
-    /* Draped statue shoulders */
+    /* Draped statue shoulders / muscular Rodin crouched back */
     ctx.beginPath();
-    ctx.moveTo(-rw * 1.06, rh + 24);
-    ctx.bezierCurveTo(-rw * 1.04, rh - 2, -rw * 0.64, rh - 10, 0, rh - 10);
-    ctx.bezierCurveTo(rw * 0.64, rh - 10, rw * 1.04, rh - 2, rw * 1.06, rh + 24);
+    ctx.moveTo(-rw * 1.12, rh + 26);
+    ctx.bezierCurveTo(-rw * 1.12, rh - 2, -rw * 0.64, rh - 10, 0, rh - 10);
+    ctx.bezierCurveTo(rw * 0.64, rh - 10, rw * 1.12, rh - 2, rw * 1.12, rh + 26);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    /* Sculpted classical head contour + wavy coiffure */
+    if (!isBronze) {
+      /* Greco-Roman draped chiton pleats across Venus's bust + classical chignon hair bun */
+      ctx.fillStyle = '#E6DEC8';
+      ctx.beginPath();
+      ctx.arc(rw * 0.68, -rh * 0.56, 12, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(130,118,98,0.48)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.84, rh + 2);
+      ctx.quadraticCurveTo(0, rh + 16, rw * 0.84, rh + 2);
+      ctx.moveTo(-rw * 0.72, rh + 12);
+      ctx.quadraticCurveTo(0, rh + 24, rw * 0.72, rh + 12);
+      ctx.stroke();
+      ctx.strokeStyle = '#4A4339';
+      ctx.lineWidth = 2.4;
+    }
+
+    /* Sculpted classical head contour */
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.moveTo(0, -rh * 0.90);
     ctx.bezierCurveTo(rw * 0.62, -rh * 0.90, rw * 0.94, -rh * 0.50, rw * 0.86, 4);
@@ -4657,10 +5569,23 @@
     ctx.stroke();
 
     if (isBronze) {
-      /* Rodin Thinker meditative bronze knuckles resting beneath chin */
-      ctx.fillStyle = '#6E5F44';
-      roundRectPath(ctx, -16, rh * 0.62, 32, 18, 7);
+      /* Authentic Rodin Thinker crouched bronze forearm & curved contemplating hand propped directly under chin + verdigris patina! */
+      ctx.fillStyle = '#7A6949';
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.58, rh + 26);
+      ctx.quadraticCurveTo(-rw * 0.62, rh * 0.76, -12, rh * 0.64);
+      ctx.quadraticCurveTo(10, rh * 0.56, 16, rh * 0.72);
+      ctx.quadraticCurveTo(12, rh * 0.96, -14, rh * 0.92);
+      ctx.quadraticCurveTo(-rw * 0.36, rh + 12, -rw * 0.24, rh + 26);
+      ctx.closePath();
       ctx.fill();
+      ctx.stroke();
+      /* Sculpted finger folds & verdigris highlight sheen */
+      ctx.strokeStyle = 'rgba(130,178,154,0.42)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.52, -rh * 0.68);
+      ctx.quadraticCurveTo(-rw * 0.12, -rh * 0.84, rw * 0.38, -rh * 0.66);
       ctx.stroke();
     } else {
       /* Wavy Greco-Roman chiseled hair crown waves */
@@ -4721,9 +5646,28 @@
     ctx.stroke();
   }
 
-  function drawPotLid(ctx, w, h) {
+  function drawPotLid(ctx, w, h, art, col) {
+    /* On L7 pot_lid, the seamless arched aluminum dome & knob are rendered on the base pot; keep the small crown pad invisible to prevent A-frame seams */
+    if (art === 'pot_lid' && w <= 60) {
+      return;
+    }
     var rw = Math.max(w, 82);
     var rh = Math.max(h, 16);
+    if (art === 'pan_tower') {
+      /* Three-tier stainless steamer rack vertical struts grounding the top target pan cleanly */
+      var dropY = Math.max(40, 492 - ((col && col.y) || 220));
+      ctx.strokeStyle = '#2B221D';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.38, rh * 0.4);
+      ctx.lineTo(-rw * 0.38, dropY);
+      ctx.moveTo(rw * 0.38, rh * 0.4);
+      ctx.lineTo(rw * 0.38, dropY);
+      ctx.stroke();
+      ctx.strokeStyle = '#C4CEDB';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    }
     drawSoftShadow(ctx, 0, rh * 0.6 + 4, rw * 0.48, 7, 0.26);
     /* Top knob handle */
     ctx.fillStyle = '#3D2618';
@@ -4741,7 +5685,7 @@
     ctx.fillStyle = '#000000'; ctx.fillStyle = sg;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 8);
     ctx.fill();
-    ctx.strokeStyle = '#2B221D';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.4;
     ctx.stroke();
   }
@@ -4790,9 +5734,22 @@
   function drawWoodenStairTread(ctx, w, h) {
     var rw = Math.max(w, 42);
     var rh = Math.max(h, 18);
-    /* Deep shadow riser beneath oak step */
-    ctx.fillStyle = 'rgba(34,17,8,0.28)';
-    ctx.fillRect(-rw * 0.48, rh * 0.5, rw * 0.96, 12);
+    /* Structural solid oak diagonal stringer carriage beam + vertical riser board grounding every stair step! */
+    ctx.fillStyle = '#73411D';
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2.0;
+    /* Vertical oak riser descending cleanly toward next step */
+    ctx.fillRect(-rw * 0.42, rh * 0.42, rw * 0.84, 48);
+    ctx.strokeRect(-rw * 0.42, rh * 0.42, rw * 0.84, 48);
+    /* Diagonal oak stair stringer rail tying steps together */
+    ctx.beginPath();
+    ctx.moveTo(-rw * 0.46, rh * 0.42);
+    ctx.lineTo(rw * 0.52, rh * 0.42 + 48);
+    ctx.lineTo(rw * 0.52, rh * 0.42 + 64);
+    ctx.lineTo(-rw * 0.46, rh * 0.42 + 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
     /* 3D beveled honey-oak stair tread */
     var og = ctx.createLinearGradient(0, -rh * 0.5, 0, rh * 0.5);
@@ -4801,7 +5758,7 @@
     og.addColorStop(0.75, '#9E5E2A');
     og.addColorStop(1, '#733F18');
     ctx.fillStyle = '#000000'; ctx.fillStyle = og;
-    ctx.strokeStyle = '#331A0C';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 4);
     ctx.fill();
@@ -4819,29 +5776,87 @@
   }
 
   function drawWaffleGrid(ctx, w, h) {
+    if (w <= 26) {
+      /* Center crispy Belgian waffle ridge divider */
+      var dWg = ctx.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      dWg.addColorStop(0, '#B57224');
+      dWg.addColorStop(0.5, '#F5C469');
+      dWg.addColorStop(1, '#8C5216');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = dWg;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -w * 0.5, -h * 0.5, w, h, 4);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
     var rw = Math.max(w, 72);
     var rh = Math.max(h, 24);
-    drawSoftShadow(ctx, 0, rh * 0.6 + 4, rw * 0.5, 7, 0.28);
+    drawSoftShadow(ctx, 0, rh * 0.6 + 10, rw * 0.54, 8, 0.30);
+    /* Complete cast-iron Belgian waffle-iron frame pan with side handles */
+    ctx.fillStyle = '#2B2629';
+    ctx.strokeStyle = '#141112';
+    ctx.lineWidth = 2.4;
+    roundRectPath(ctx, -rw * 0.56, -rh * 0.45, rw * 1.12, rh + 12, 8);
+    ctx.fill();
+    ctx.stroke();
+    /* Left & right waffle-iron grip handles */
+    roundRectPath(ctx, -rw * 0.64, -2, 14, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    roundRectPath(ctx, rw * 0.50, -2, 14, 10, 4);
+    ctx.fill();
+    ctx.stroke();
+    /* Golden-brown crisp Belgian waffle batter grid */
     var wg = ctx.createLinearGradient(0, -rh * 0.5, 0, rh * 0.5);
     wg.addColorStop(0, '#F5C469');
     wg.addColorStop(1, '#C27D2C');
     ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
-    ctx.strokeStyle = '#4A280E';
-    ctx.lineWidth = 2.4;
-    roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 6);
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2.2;
+    roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 5);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#995D1C';
-    var cols = Math.max(3, Math.floor(rw / 18));
+    var cols = Math.max(4, Math.floor(rw / 18));
     var cellW = (rw - 12) / cols;
     for (var i = 0; i < cols; i++) {
       ctx.fillRect(-rw * 0.5 + 6 + i * cellW + 2, -rh * 0.32, cellW - 4, rh * 0.64);
     }
   }
 
-  function drawCeilingFanBlade(ctx, w, h, time) {
+  function drawCeilingFanBlade(ctx, w, h, time, col) {
     var rw = Math.max(w, 88);
     var rh = Math.max(h, 14);
+    var isCanopy = (col && col.role === 'target' && !col.motion);
+    if (isCanopy) {
+      /* Solid antique-brass ceiling downrod connecting fan canopy seamlessly ALL THE WAY to the ceiling! */
+      var rodG = ctx.createLinearGradient(-5, 0, 5, 0);
+      rodG.addColorStop(0, '#7D5312');
+      rodG.addColorStop(0.45, '#FFF0A8');
+      rodG.addColorStop(1, '#6E470D');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = rodG;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(-5, -240, 10, 236);
+      ctx.strokeRect(-5, -240, 10, 236);
+      /* Warm frosted-glass fan dome beneath motor housing */
+      ctx.fillStyle = '#FFF5D6';
+      ctx.beginPath();
+      ctx.arc(0, rh * 0.4, rw * 0.24, 0, PI);
+      ctx.fill();
+      ctx.stroke();
+      /* Brushed antique-brass motor canopy housing */
+      var cg = ctx.createLinearGradient(-rw * 0.5, -rh * 0.5, rw * 0.5, rh * 0.5);
+      cg.addColorStop(0, '#B08126');
+      cg.addColorStop(0.45, '#FFE89E');
+      cg.addColorStop(1, '#7D5312');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
+      roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, 8);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
     /* Motion-blur speed arcs behind spinning blade */
     ctx.strokeStyle = 'rgba(255,244,225,0.22)';
     ctx.lineWidth = 3;
@@ -4856,7 +5871,7 @@
     bg.addColorStop(0, '#B8814B');
     bg.addColorStop(1, '#6E4220');
     ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
-    ctx.strokeStyle = '#2B160B';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.2;
     roundRectPath(ctx, -rw * 0.5, -rh * 0.5, rw, rh, rh * 0.45);
     ctx.fill();
@@ -4993,7 +6008,20 @@
   function drawEnterKey(ctx, w, h) {
     var kw = Math.max(w, 72);
     var kh = Math.max(h, 34);
-    drawSoftShadow(ctx, 0, kh * 0.5 + 5, kw * 0.52, 8, 0.30);
+    drawSoftShadow(ctx, 0, kh * 0.5 + 16, kw * 1.45, 9, 0.30);
+    /* Complete sloped anodized aluminum mechanical keyboard deck chassis spanning beneath the keys */
+    var deckG = ctx.createLinearGradient(0, 0, 0, kh * 0.5 + 18);
+    deckG.addColorStop(0, '#4E5B6E');
+    deckG.addColorStop(1, '#222A36');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = deckG;
+    ctx.strokeStyle = '#141921';
+    ctx.lineWidth = 2.4;
+    roundRectPath(ctx, -116, 4, 232, kh * 0.72, 7);
+    ctx.fill();
+    ctx.stroke();
+    /* Crisp cyan mechanical RGB underglow accent slit */
+    ctx.fillStyle = '#62D8FF';
+    ctx.fillRect(-98, kh * 0.5 + 7, 196, 2.5);
     /* Mechanical keycap beveled skirt */
     ctx.fillStyle = '#A8B3C2';
     ctx.strokeStyle = '#28313E';
@@ -5188,38 +6216,105 @@
   }
 
   function drawSwingingChandelier(ctx, w, h, time) {
-    var cw = Math.max(w, 88);
-    var ch = Math.max(h, 18);
-    /* Hanging brass chain */
-    ctx.strokeStyle = '#D9AC48';
-    ctx.lineWidth = 3;
+    var cw = Math.max(w, 128);
+    var ch = Math.max(h, 16);
+    /* Centered ornate antique-brass suspension chain rising ALL THE WAY to ceiling! */
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 6.5;
     ctx.beginPath();
     ctx.moveTo(0, -ch * 0.5);
-    ctx.lineTo(0, -ch * 0.5 - 52);
+    ctx.lineTo(0, -260);
+    ctx.stroke();
+    ctx.strokeStyle = '#E8BE52';
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+    /* Decorative chain link medallions */
+    ctx.fillStyle = '#FFF0A8';
+    for (var cy = -28; cy >= -220; cy -= 22) {
+      ctx.beginPath();
+      ctx.ellipse(0, cy, 3.6, 5.2, 0, 0, TAU);
+      ctx.fill();
+    }
+
+    /* Upper second-tier brass crown & S-scroll candle arms */
+    ctx.strokeStyle = '#D9A63C';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -ch * 0.5 - 30);
+    ctx.bezierCurveTo(-cw * 0.16, -ch * 0.5 - 36, -cw * 0.28, -ch * 0.5 - 12, -cw * 0.24, -ch * 0.5 - 24);
+    ctx.moveTo(0, -ch * 0.5 - 30);
+    ctx.bezierCurveTo(cw * 0.16, -ch * 0.5 - 36, cw * 0.28, -ch * 0.5 - 12, cw * 0.24, -ch * 0.5 - 24);
+    ctx.stroke();
+    /* Sculpted central brass urn finial */
+    ctx.fillStyle = '#E3B042';
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, -ch * 0.5 - 22, 9, 14, 0, 0, TAU);
+    ctx.fill();
     ctx.stroke();
 
-    /* Ornate brass crossbar */
+    /* Graceful draped crystal bead garlands hanging symmetrically beneath crossbar */
+    ctx.strokeStyle = 'rgba(218,248,255,0.78)';
+    ctx.lineWidth = 2.0;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(-cw * 0.44, ch * 0.4);
+    ctx.quadraticCurveTo(-cw * 0.22, ch * 0.5 + 24, 0, ch * 0.5 + 14);
+    ctx.quadraticCurveTo(cw * 0.22, ch * 0.5 + 24, cw * 0.44, ch * 0.4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* Hanging faceted crystal prism teardrops */
+    var prismX = [-cw * 0.40, -cw * 0.20, 0, cw * 0.20, cw * 0.40];
+    for (var pi = 0; pi < prismX.length; pi++) {
+      var px2 = prismX[pi];
+      var py2 = ch * 0.5 + (pi === 2 ? 26 : (pi === 1 || pi === 3 ? 20 : 14));
+      ctx.fillStyle = '#E0F7FF';
+      ctx.strokeStyle = '#528099';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px2, py2 - 8);
+      ctx.lineTo(px2 + 4.5, py2);
+      ctx.lineTo(px2, py2 + 9);
+      ctx.lineTo(px2 - 4.5, py2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /* Ornate main antique-brass crossbar (exact target landing surface) */
     var bg = ctx.createLinearGradient(-cw * 0.5, 0, cw * 0.5, 0);
     bg.addColorStop(0, '#B08126');
     bg.addColorStop(0.5, '#FFE89E');
     bg.addColorStop(1, '#94681A');
     ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
-    ctx.strokeStyle = '#3B250A';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2.4;
     roundRectPath(ctx, -cw * 0.5, -ch * 0.5, cw, ch, 6);
     ctx.fill();
     ctx.stroke();
 
-    /* Flickering warm candle glow orbs at ends */
-    var flk = 0.8 + 0.2 * Math.sin(time * 13);
-    for (var s = -1; s <= 1; s += 2) {
-      var cx = s * (cw * 0.42);
+    /* 4 Symmetrical flickering wax candles (2 outer + 2 upper inner tier) */
+    var flk = 0.84 + 0.16 * Math.sin(time * 13);
+    var candles = [
+      { x: -cw * 0.44, y: -ch * 0.5 },
+      { x: -cw * 0.24, y: -ch * 0.5 - 22 },
+      { x: cw * 0.24, y: -ch * 0.5 - 22 },
+      { x: cw * 0.44, y: -ch * 0.5 }
+    ];
+    for (var ci = 0; ci < candles.length; ci++) {
+      var cc = candles[ci];
+      /* Brass candle bobeche dish */
+      ctx.fillStyle = '#E8BE52';
+      ctx.beginPath();
+      ctx.ellipse(cc.x, cc.y, 7, 2.5, 0, 0, TAU);
+      ctx.fill();
       ctx.fillStyle = '#FFF6DF';
-      ctx.fillRect(cx - 3, -ch * 0.5 - 12, 6, 12);
-      drawGlowHalo(ctx, cx, -ch * 0.5 - 16, 16 * flk, 'rgba(255,222,118,0.75)', 'rgba(255,148,54,0.14)', true);
+      ctx.fillRect(cc.x - 2.8, cc.y - 12, 5.6, 12);
+      drawGlowHalo(ctx, cc.x, cc.y - 16, 15 * flk, 'rgba(255,222,118,0.72)', 'rgba(255,148,54,0.12)', true);
       ctx.fillStyle = '#FFE482';
       ctx.beginPath();
-      ctx.ellipse(cx, -ch * 0.5 - 16, 3.2, 5.5 * flk, 0, 0, TAU);
+      ctx.ellipse(cc.x, cc.y - 16, 3.0, 5.2 * flk, 0, 0, TAU);
       ctx.fill();
     }
   }
@@ -5341,16 +6436,104 @@
       ctx.arc(aw * 0.28, 0, 4, 0, TAU);
       ctx.fill();
     } else if (art === 'hourglass_waist') {
-      ctx.fillStyle = '#FFE38A';
+      /* Complete magnificent antique mahogany & blown-glass Louvre hourglass framing the waist! */
+      /* Twin turned brass side pillars */
+      var pilG = ctx.createLinearGradient(-106, 0, -96, 0);
+      pilG.addColorStop(0, '#8C5F15');
+      pilG.addColorStop(0.5, '#FFF0A8');
+      pilG.addColorStop(1, '#6E470D');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = pilG;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-105, -106, 8, 194);
+      ctx.strokeRect(-105, -106, 8, 194);
+      ctx.fillRect(97, -106, 8, 194);
+      ctx.strokeRect(97, -106, 8, 194);
+
+      /* Upper & lower translucent blown-glass bulbs */
+      ctx.save();
+      ctx.globalAlpha = 0.24;
+      ctx.fillStyle = '#D8F5FF';
       ctx.beginPath();
-      ctx.moveTo(-aw * 0.35, -ah * 0.42);
-      ctx.lineTo(aw * 0.35, -ah * 0.42);
-      ctx.lineTo(0, 0);
-      ctx.lineTo(aw * 0.35, ah * 0.42);
-      ctx.lineTo(-aw * 0.35, ah * 0.42);
-      ctx.lineTo(0, 0);
+      ctx.moveTo(-98, -104);
+      ctx.bezierCurveTo(-96, -42, -56, -16, -46, -6);
+      ctx.lineTo(46, -6);
+      ctx.bezierCurveTo(56, -16, 96, -42, 98, -104);
       ctx.closePath();
       ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-46, 8);
+      ctx.bezierCurveTo(-56, 22, -96, 48, -94, 84);
+      ctx.lineTo(94, 84);
+      ctx.bezierCurveTo(96, 48, 56, 22, 46, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      /* Animated flowing golden hourglass sand: upper funnel, shimmering sand trickle & lower sand pile */
+      var sandWave = (time * 0.12) % 1;
+      ctx.fillStyle = '#F2C55C';
+      ctx.beginPath();
+      ctx.moveTo(-64, -56);
+      ctx.quadraticCurveTo(0, -48, 64, -56);
+      ctx.lineTo(36, -10);
+      ctx.lineTo(-36, -10);
+      ctx.closePath();
+      ctx.fill();
+      /* Falling golden sand stream (manual phase-offset dash segments) */
+      ctx.strokeStyle = '#FFE38A';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      var dashPeriod = 7;
+      var dashLen = 4;
+      var sandOff = (time * 42) % dashPeriod;
+      ctx.beginPath();
+      for (var sy = -8 + sandOff; sy < 74; sy += dashPeriod) {
+        var sy0 = Math.max(-8, sy);
+        var sy1 = Math.min(74, sy + dashLen);
+        if (sy1 > sy0) {
+          ctx.moveTo(0, sy0);
+          ctx.lineTo(0, sy1);
+        }
+      }
+      ctx.stroke();
+      /* Conical golden sand mound resting in lower bulb */
+      ctx.fillStyle = '#E8B342';
+      ctx.beginPath();
+      ctx.moveTo(-76, 84);
+      ctx.quadraticCurveTo(0, 34 - sandWave * 6, 76, 84);
+      ctx.closePath();
+      ctx.fill();
+
+      /* Curved glass specular arcs */
+      ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-76, -88);
+      ctx.quadraticCurveTo(-72, -52, -48, -28);
+      ctx.moveTo(-72, 68);
+      ctx.quadraticCurveTo(-68, 42, -46, 22);
+      ctx.stroke();
+
+      /* Ornate carved mahogany & brass top cap & bottom base */
+      var capG = ctx.createLinearGradient(-114, 0, 114, 0);
+      capG.addColorStop(0, '#5E2E14');
+      capG.addColorStop(0.45, '#96512A');
+      capG.addColorStop(1, '#3D1B0A');
+      ctx.fillStyle = '#000000'; ctx.fillStyle = capG;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.4;
+      roundRectPath(ctx, -114, -118, 228, 16, 5);
+      ctx.fill();
+      ctx.stroke();
+      roundRectPath(ctx, -114, 82, 228, 16, 5);
+      ctx.fill();
+      ctx.stroke();
+      /* Re-draw crisp gilded waist band on top so landing target stays razor clear */
+      ctx.fillStyle = '#000000'; ctx.fillStyle = gg;
+      roundRectPath(ctx, -aw * 0.5, -ah * 0.5, aw, ah, 7);
+      ctx.fill();
+      ctx.stroke();
     }
   }
 
@@ -5409,6 +6592,23 @@
     /* Cyan EVA strip accent */
     ctx.fillStyle = '#6CE2FF';
     ctx.fillRect(-sw * 0.36, -sh * 0.5 + 3, sw * 0.72, 2.5);
+
+    if (art === 'rover_mast') {
+      /* Cute binocular Mars rover stereo-camera masthead eyes */
+      ctx.fillStyle = '#182438';
+      ctx.strokeStyle = '#6CE2FF';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-sw * 0.20, 2, 5.5, 0, TAU);
+      ctx.arc(sw * 0.20, 2, 5.5, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#A8F0FF';
+      ctx.beginPath();
+      ctx.arc(-sw * 0.20 - 1.5, 0.5, 1.8, 0, TAU);
+      ctx.arc(sw * 0.20 - 1.5, 0.5, 1.8, 0, TAU);
+      ctx.fill();
+    }
   }
 
   function drawGenericStyledCollider(ctx, col, type, role, time, chapter, levelArtType) {
@@ -5597,51 +6797,181 @@
     return mixRgb(crispyRgb, burntRgb, (h - 0.82) / 0.18);
   }
 
-  function drawSoftBodyItem(ctx, nodes, itemId, heat, time, panInfo) {
+  function drawColorblindHeatTexture(ctx, pts, heat, time, itemId) {
+    if (!pts || pts.length < 3) return;
+    var h = clamp(heat || 0, 0, 1);
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (h < 0.28) {
+      /* Stage 1 Tender: glistening moisture/oil sheen droplets along top edge (readable in grayscale!) */
+      var dropAlpha = clamp((0.28 - h) / 0.20, 0.35, 0.85);
+      ctx.globalAlpha = dropAlpha;
+      ctx.fillStyle = '#FFFFFF';
+      for (var d = 3; d < pts.length - 3; d += 5) {
+        var dp = pts[d];
+        var dr = Math.max(1.8, (dp.r || 10) * 0.20);
+        ctx.beginPath();
+        ctx.ellipse(dp.x - dp.nx * (dp.r * 0.36), dp.y - dp.ny * (dp.r * 0.36) - 1.5, dr * 1.35, dr * 0.78, -0.35, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    /* Stage 2 Golden (0.28+): parallel diagonal caramelized sear stripes (skip sausage which draws bespoke sear bands) */
+    if (itemId !== 'sausage') {
+      var searA = clamp((h - 0.24) / 0.45, 0.25, 0.78);
+      for (var k = 2; k < pts.length - 2; k += 3) {
+        var sp = pts[k];
+        var span = (sp.r || 10) * 0.56;
+        ctx.globalAlpha = searA;
+        ctx.strokeStyle = '#3A1408';
+        ctx.lineWidth = Math.max(1.8, (sp.r || 10) * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(sp.x - sp.nx * span - sp.tx * 3, sp.y - sp.ny * span - sp.ty * 3);
+        ctx.lineTo(sp.x + sp.nx * span * 0.6 + sp.tx * 3, sp.y + sp.ny * span * 0.6 + sp.ty * 3);
+        ctx.stroke();
+        /* Stage 3 Crispy (0.65+): deep diamond cross-hatch crisp grill grid */
+        if (h >= 0.65) {
+          ctx.strokeStyle = '#280D05';
+          ctx.lineWidth = Math.max(1.5, (sp.r || 10) * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(sp.x - sp.nx * span * 0.7 + sp.tx * 3, sp.y - sp.ny * span * 0.7 + sp.ty * 3);
+          ctx.lineTo(sp.x + sp.nx * span * 0.5 - sp.tx * 3, sp.y + sp.ny * span * 0.5 - sp.ty * 3);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* Stage 3 Crispy (0.65+): raised crisp blister bubbles with dark outline ring */
+    if (h >= 0.65 && itemId !== 'sausage') {
+      var bCount = Math.min(7, Math.max(3, Math.floor((h - 0.55) * 14)));
+      for (var bi = 0; bi < bCount; bi++) {
+        var idx = Math.min(pts.length - 2, Math.max(1, Math.floor(((bi + 0.5) / bCount) * pts.length)));
+        var bp = pts[idx];
+        var side = (bi % 2 === 0 ? 1 : -1) * 0.34;
+        var br = 2.2 + 1.1 * Math.sin(time * 8 + bi * 2.1);
+        var bx = bp.x + bp.nx * (bp.r || 10) * side;
+        var by = bp.y + bp.ny * (bp.r || 10) * side - 1.5;
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = h > 0.85 ? '#FF8C36' : '#FFE4A3';
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(bx, by, Math.max(1.6, br), 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    /* Stage 4 Burnt (0.84+): glowing orange-amber ember crack zigzags + pale ash-smoke rim curls (high visibility on Ch6!) */
+    if (h >= 0.84) {
+      var ePulse = 0.68 + 0.32 * Math.sin(time * 18);
+      /* Pale ash-smoke edge curls so dark charcoal silhouettes NEVER vanish on dark chapters */
+      ctx.globalAlpha = 0.68;
+      ctx.strokeStyle = '#E6E2DC';
+      ctx.lineWidth = 2.0;
+      for (var sm = 3; sm < pts.length - 3; sm += 5) {
+        var smp = pts[sm];
+        var sw = Math.sin(time * 5 + sm) * 3;
+        ctx.beginPath();
+        ctx.moveTo(smp.x, smp.y - (smp.r || 10) * 0.7);
+        ctx.quadraticCurveTo(smp.x + sw, smp.y - (smp.r || 10) - 6, smp.x - sw * 0.6, smp.y - (smp.r || 10) - 12);
+        ctx.stroke();
+      }
+      /* Bright orange-gold glowing ember cracks */
+      ctx.globalAlpha = ePulse;
+      ctx.strokeStyle = '#FF7A24';
+      ctx.lineWidth = 2.4;
+      for (var ei = 3; ei < pts.length - 3; ei += 4) {
+        var ep = pts[ei];
+        ctx.beginPath();
+        ctx.moveTo(ep.x - ep.nx * 5.5, ep.y - ep.ny * 5.5);
+        ctx.lineTo(ep.x + ep.tx * 4.5, ep.y + ep.ty * 4.5);
+        ctx.lineTo(ep.x + ep.nx * 5.5, ep.y + ep.ny * 5.5);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#FFE478';
+      ctx.lineWidth = 1.1;
+      for (var ei2 = 3; ei2 < pts.length - 3; ei2 += 4) {
+        var ep2 = pts[ei2];
+        ctx.beginPath();
+        ctx.moveTo(ep2.x - ep2.nx * 3.5, ep2.y - ep2.ny * 3.5);
+        ctx.lineTo(ep2.x + ep2.tx * 3.2, ep2.y + ep2.ty * 3.2);
+        ctx.lineTo(ep2.x + ep2.nx * 3.5, ep2.y + ep2.ny * 3.5);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSoftBodyItem(ctx, nodes, itemId, heat, time, panInfo, chapter) {
     if (!nodes || !nodes.length) return;
     var pts = buildSpineSamples(nodes);
     if (pts.length < 2) return;
     var id = itemId || 'sausage';
     var h = clamp(heat || 0, 0, 1);
+    var ch = chapter || 1;
 
     /* Grounded ambient drop shadow beneath item centroid */
     var mid = pts[Math.floor(pts.length * 0.5)];
     var avgR = mid.r || 12;
 
+    /* Dark-chapter & burnt outer Rim Light contour so dark foods maintain >= 3.2:1 separation on Ch4/Ch5/Ch6! */
+    if (ch >= 4 || h >= 0.78) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = (ch === 5) ? '#AEEBFF' : ((h >= 0.84) ? '#E8E2D8' : '#F5D596');
+      ctx.globalAlpha = (h >= 0.84) ? 0.72 : (ch === 6 ? 0.64 : 0.46);
+      ctx.lineWidth = avgR * 2 + 8.6;
+      strokeSmoothSpine(ctx, pts);
+      ctx.restore();
+    }
+
     /* Item-specific renderers */
     if (id === 'beefball') {
-      drawBeefballSkewer(ctx, nodes, pts, h, time);
+      drawBeefballSkewer(ctx, nodes, pts, h, time, ch);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'bacon') {
       drawBaconRibbon(ctx, pts, h, time);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'mochi') {
       drawMochiCheese(ctx, pts, h, time, panInfo);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'latiao') {
       drawLatiaoStrip(ctx, pts, h, time);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'boss_pie') {
       drawBossPie(ctx, pts, h, time);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'salted_fish') {
       drawSaltedFish(ctx, pts, h, time);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
     if (id === 'flipflop') {
       drawFlipFlop(ctx, pts, h, time);
+      drawColorblindHeatTexture(ctx, pts, h, time, id);
       return;
     }
 
-    /* Default Hero: Signature Glazed Taiwanese Grilled Sausage */
-    var baseColor = heatColorMix(h, [232, 118, 86], [204, 86, 40], [138, 46, 22], [54, 28, 22]);
-    var hiColor = heatColorMix(h, [255, 174, 134], [248, 146, 78], [192, 86, 42], [92, 52, 40]);
-    var darkColor = heatColorMix(h, [156, 56, 38], [122, 38, 18], [76, 22, 12], [28, 14, 12]);
+    /* Default Hero: Signature Glazed Taiwanese Grilled Sausage (lifted burnt charcoal value for dark-backdrop readability) */
+    var baseColor = heatColorMix(h, [232, 118, 86], [204, 86, 40], [148, 52, 26], [76, 42, 34]);
+    var hiColor = heatColorMix(h, [255, 174, 134], [248, 146, 78], [206, 98, 48], [128, 76, 56]);
+    var darkColor = heatColorMix(h, [156, 56, 38], [122, 38, 18], [84, 26, 14], [42, 22, 18]);
     var thick = avgR * 2;
 
     ctx.save();
@@ -5757,6 +7087,7 @@
     ctx.stroke();
 
     ctx.restore();
+    drawColorblindHeatTexture(ctx, pts, h, time, 'sausage');
   }
 
   function drawSausageKnot(ctx, x, y, dx, dy) {
@@ -5824,8 +7155,9 @@
   }
 
   function drawMochiCheese(ctx, pts, heat, time, panInfo) {
-    var bodyCol = heatColorMix(heat, [255, 250, 236], [248, 224, 174], [214, 154, 86], [76, 48, 30]);
-    var thick = (pts[0].r || 14) * 2;
+    var bodyCol = heatColorMix(heat, [255, 251, 240], [248, 224, 174], [214, 154, 86], [96, 62, 42]);
+    var edgeCol = heatColorMix(heat, [238, 228, 206], [224, 186, 128], [176, 114, 52], [68, 42, 28]);
+    var thick = (pts[0].r || 14) * 2.05;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -5837,16 +7169,16 @@
       var pdy = mid.y - panInfo.y;
       var dist = Math.sqrt(pdx * pdx + pdy * pdy);
       if (dist > 14 && dist < 115) {
-        var pullAlpha = clamp(1 - (dist - 14) / 101, 0, 0.72);
-        ctx.strokeStyle = 'rgba(255,232,148,' + pullAlpha.toFixed(3) + ')';
-        ctx.lineWidth = 2.6 * pullAlpha + 1;
+        var pullAlpha = clamp(1 - (dist - 14) / 101, 0, 0.78);
+        ctx.strokeStyle = 'rgba(255,222,118,' + pullAlpha.toFixed(3) + ')';
+        ctx.lineWidth = 3.2 * pullAlpha + 1.2;
         for (var s = -1; s <= 1; s += 2) {
           var anchor = pts[s < 0 ? 2 : pts.length - 3];
           ctx.beginPath();
           ctx.moveTo(anchor.x, anchor.y);
           ctx.quadraticCurveTo(
             (anchor.x + panInfo.x + 64) * 0.5,
-            (anchor.y + panInfo.y) * 0.5 + 12,
+            (anchor.y + panInfo.y) * 0.5 + 14,
             panInfo.x + 64 + s * 18,
             panInfo.y - 4
           );
@@ -5855,32 +7187,80 @@
       }
     }
 
-    ctx.strokeStyle = '#4A311D';
-    ctx.lineWidth = thick + 5;
+    /* Soft square-pillowed rice cake silhouette (distinct pillowed mochi blocks instead of a round tube!) */
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = thick + 5.2;
+    ctx.lineCap = 'butt';
     strokeSmoothSpine(ctx, pts);
-    ctx.strokeStyle = bodyCol;
-    ctx.lineWidth = thick;
+    ctx.strokeStyle = edgeCol;
+    ctx.lineWidth = thick + 0.8;
     strokeSmoothSpine(ctx, pts);
 
-    /* Melted golden cheese core peek & toasted mochi blister spots */
-    ctx.strokeStyle = 'rgba(255,222,115,0.65)';
-    ctx.lineWidth = thick * 0.36;
+    /* Rounded-square soft rice cake pillow cushions seated along spine */
+    var pillowStep = Math.max(2, Math.floor((pts.length - 1) / 3));
+    for (var pi = 1; pi < pts.length - 1; pi += pillowStep) {
+      var pp = pts[pi];
+      var pang = Math.atan2(pp.ty, pp.tx);
+      ctx.save();
+      ctx.translate(pp.x, pp.y);
+      ctx.rotate(pang);
+      ctx.fillStyle = bodyCol;
+      ctx.strokeStyle = '#2B130B';
+      ctx.lineWidth = 2.2;
+      roundRectPath(ctx, -15, -thick * 0.54, 30, thick * 1.08, 7);
+      ctx.fill();
+      ctx.stroke();
+      /* Glossy rice-cake top puff highlight */
+      ctx.fillStyle = 'rgba(255,255,255,0.58)';
+      roundRectPath(ctx, -10, -thick * 0.42, 20, 5, 2.5);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* Oozing molten golden lava-cheese ribbons & drips spilling along mochi seams */
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#FFB92E';
+    ctx.lineWidth = thick * 0.34;
     strokeSmoothSpine(ctx, pts);
+    ctx.strokeStyle = '#FFF0A0';
+    ctx.lineWidth = thick * 0.14;
+    strokeSmoothSpine(ctx, pts);
+
+    /* Hanging molten cheese drips at ends/middle */
+    var dripIdx = [2, Math.floor(pts.length * 0.5), pts.length - 3];
+    ctx.fillStyle = '#FFBE36';
+    ctx.strokeStyle = '#7D420E';
+    ctx.lineWidth = 1.4;
+    for (var di = 0; di < dripIdx.length; di++) {
+      var dp = pts[clamp(dripIdx[di], 1, pts.length - 2)];
+      var dLen = 6 + 3 * Math.sin(time * 4 + di * 2.1);
+      ctx.beginPath();
+      ctx.moveTo(dp.x - 4, dp.y + thick * 0.25);
+      ctx.quadraticCurveTo(dp.x, dp.y + thick * 0.55 + dLen, dp.x + 4, dp.y + thick * 0.25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /* Toasted golden mochi blister spots (solid hex + globalAlpha eliminates alpha-bleed!) */
     if (heat > 0.22) {
-      ctx.fillStyle = 'rgba(166,94,34,' + clamp(heat * 0.85, 0, 0.8).toFixed(3) + ')';
+      ctx.save();
+      ctx.globalAlpha = clamp(heat * 0.85, 0, 0.8);
+      ctx.fillStyle = '#A65E22';
       for (var b = 2; b < pts.length - 2; b += 4) {
         ctx.beginPath();
         ctx.ellipse(pts[b].x, pts[b].y - 3, 5.5, 3.2, 0.2, 0, TAU);
         ctx.fill();
       }
-      ctx.fillStyle = '#000000';
+      ctx.restore();
     }
     ctx.restore();
   }
 
-  function drawBeefballSkewer(ctx, nodes, pts, heat, time) {
-    var ballCol = heatColorMix(heat, [154, 92, 68], [128, 66, 38], [88, 42, 24], [38, 20, 16]);
-    var hiCol = heatColorMix(heat, [196, 134, 104], [176, 108, 68], [132, 74, 46], [68, 40, 32]);
+  function drawBeefballSkewer(ctx, nodes, pts, heat, time, chapter) {
+    var darkLift = (chapter && chapter >= 4) ? 24 : 0;
+    var ballCol = heatColorMix(heat, [168 + darkLift, 102 + darkLift, 76 + darkLift], [142 + darkLift, 76 + darkLift, 46 + darkLift], [106 + darkLift, 54 + darkLift, 32 + darkLift], [66 + darkLift, 38 + darkLift, 30 + darkLift]);
+    var hiCol = heatColorMix(heat, [212, 148, 118], [194, 124, 82], [154, 90, 58], [104, 66, 52]);
     ctx.save();
     ctx.lineCap = 'round';
     /* Bamboo skewer running cleanly through spine */
@@ -5902,19 +7282,26 @@
     for (var k = 0; k < ballIndices.length; k++) {
       var nd = nodes[ballIndices[k]];
       var br = (nd.r || nd.radius || 13.5) * 1.06;
+      if (chapter && chapter >= 4) {
+        ctx.strokeStyle = (chapter === 5) ? '#AEEBFF' : '#F5D596';
+        ctx.lineWidth = 3.6;
+        ctx.beginPath();
+        ctx.arc(nd.x, nd.y, br + 1.5, 0, TAU);
+        ctx.stroke();
+      }
       var bg = ctx.createRadialGradient(nd.x - br * 0.3, nd.y - br * 0.35, 2, nd.x, nd.y, br * 1.15);
       bg.addColorStop(0, hiCol);
       bg.addColorStop(0.65, ballCol);
-      bg.addColorStop(1, '#2D140C');
+      bg.addColorStop(1, '#3D1E14');
       ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
-      ctx.strokeStyle = '#26110A';
+      ctx.strokeStyle = '#2B130B';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(nd.x, nd.y, br, 0, TAU);
       ctx.fill();
       ctx.stroke();
       /* Glossy broth highlight + tiny green scallion fleck */
-      ctx.fillStyle = 'rgba(255,244,218,0.52)';
+      ctx.fillStyle = 'rgba(255,244,218,0.56)';
       ctx.beginPath();
       ctx.ellipse(nd.x - br * 0.32, nd.y - br * 0.34, 4.2, 2.4, -0.5, 0, TAU);
       ctx.fill();
@@ -5925,12 +7312,12 @@
   }
 
   function drawLatiaoStrip(ctx, pts, heat, time) {
-    var oilCol = heatColorMix(heat, [216, 62, 24], [184, 42, 16], [134, 24, 12], [48, 16, 12]);
+    var oilCol = heatColorMix(heat, [216, 62, 24], [184, 42, 16], [142, 30, 16], [76, 30, 22]);
     var thick = (pts[0].r || 8.5) * 2;
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#361008';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = thick + 4.8;
     strokeSmoothSpine(ctx, pts);
     ctx.strokeStyle = oilCol;
@@ -5957,32 +7344,84 @@
   }
 
   function drawBossPie(ctx, pts, heat, time) {
-    var crustCol = heatColorMix(heat, [242, 198, 114], [224, 158, 56], [174, 102, 28], [58, 34, 18]);
-    var thick = (pts[0].r || 10) * 2.15;
+    /* Plump folded crispy golden scallion pancake / lattice pie disc matching its round UI pie icon (NOT a baguette!) */
+    var crustTop = heatColorMix(heat, [252, 222, 146], [238, 178, 72], [194, 118, 36], [84, 52, 30]);
+    var crustBot = heatColorMix(heat, [218, 166, 86], [192, 122, 38], [142, 76, 22], [56, 34, 20]);
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#3B220B';
-    ctx.lineWidth = thick + 5;
-    strokeSmoothSpine(ctx, pts);
-    ctx.strokeStyle = crustCol;
-    ctx.lineWidth = thick;
-    strokeSmoothSpine(ctx, pts);
-    /* Golden pie lattice scoring */
-    ctx.strokeStyle = 'rgba(136,76,22,0.55)';
-    ctx.lineWidth = 2;
-    for (var i = 2; i < pts.length - 2; i += 3) {
+
+    /* Bulging folded disc polygon tapering gently at ends with crimped pie-crust scallops */
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
       var p = pts[i];
-      var span = p.r * 0.72;
-      ctx.beginPath();
-      ctx.moveTo(p.x - p.nx * span - p.tx * 5, p.y - p.ny * span - p.ty * 5);
-      ctx.lineTo(p.x + p.nx * span + p.tx * 5, p.y + p.ny * span + p.ty * 5);
-      ctx.stroke();
+      var arch = Math.sin(clamp(p.t * 0.94 + 0.03, 0.03, 0.97) * PI);
+      var crimp = Math.sin(p.t * PI * 14) * 1.8;
+      var rad = (p.r || 10) * (0.65 + 1.08 * arch) + crimp;
+      var x1 = p.x - p.nx * rad;
+      var y1 = p.y - p.ny * rad;
+      if (i === 0) ctx.moveTo(x1, y1);
+      else ctx.lineTo(x1, y1);
     }
-    /* Brushed egg-wash specular gleam */
-    ctx.strokeStyle = 'rgba(255,248,205,0.55)';
-    ctx.lineWidth = 3;
-    strokeSmoothSpine(ctx, pts);
+    for (var j = pts.length - 1; j >= 0; j--) {
+      var p2 = pts[j];
+      var arch2 = Math.sin(clamp(p2.t * 0.94 + 0.03, 0.03, 0.97) * PI);
+      var rad2 = (p2.r || 10) * (0.55 + 0.72 * arch2);
+      ctx.lineTo(p2.x + p2.nx * rad2, p2.y + p2.ny * rad2);
+    }
+    ctx.closePath();
+
+    var mid = pts[Math.floor(pts.length * 0.5)];
+    var pg = ctx.createLinearGradient(mid.x - mid.nx * 18, mid.y - mid.ny * 18, mid.x + mid.nx * 16, mid.y + mid.ny * 16);
+    pg.addColorStop(0, crustTop);
+    pg.addColorStop(0.58, crustBot);
+    pg.addColorStop(1, '#5C3210');
+    ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.strokeStyle = '#2B130B';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    /* Crisp flaky pie-crust lattice cross-hatch scoring */
+    ctx.strokeStyle = 'rgba(136,72,18,0.62)';
+    ctx.lineWidth = 1.9;
+    for (var k = 2; k < pts.length - 2; k += 2) {
+      var sp = pts[k];
+      var span = (sp.r || 10) * 0.95;
+      ctx.beginPath();
+      ctx.moveTo(sp.x - sp.nx * span - sp.tx * 5, sp.y - sp.ny * span - sp.ty * 5);
+      ctx.lineTo(sp.x + sp.nx * span * 0.7 + sp.tx * 5, sp.y + sp.ny * span * 0.7 + sp.ty * 5);
+      ctx.stroke();
+      if (k % 4 === 0) {
+        ctx.beginPath();
+        ctx.moveTo(sp.x - sp.nx * span + sp.tx * 5, sp.y - sp.ny * span + sp.ty * 5);
+        ctx.lineTo(sp.x + sp.nx * span * 0.7 - sp.tx * 5, sp.y + sp.ny * span * 0.7 - sp.ty * 5);
+        ctx.stroke();
+      }
+    }
+
+    /* Savory chopped green scallion flecks & toasted golden sesame seeds */
+    for (var s = 2; s < pts.length - 2; s += 2) {
+      var fp = pts[s];
+      var side = (s % 4 === 0 ? -0.45 : 0.30) * (fp.r || 10);
+      ctx.fillStyle = (s % 3 === 0) ? '#4EA844' : '#FFF5D4';
+      ctx.beginPath();
+      ctx.ellipse(fp.x - fp.nx * side, fp.y - fp.ny * side, (s % 3 === 0) ? 3.2 : 2.1, (s % 3 === 0) ? 1.8 : 1.1, s * 0.7, 0, TAU);
+      ctx.fill();
+    }
+
+    /* Warm buttery egg-wash specular gloss along pie crest */
+    ctx.strokeStyle = 'rgba(255,250,218,0.58)';
+    ctx.lineWidth = 3.0;
+    ctx.beginPath();
+    for (var g = 2; g < pts.length - 2; g++) {
+      var gp = pts[g];
+      var gx = gp.x - gp.nx * 5;
+      var gy = gp.y - gp.ny * 5;
+      if (g === 2) ctx.moveTo(gx, gy);
+      else ctx.lineTo(gx, gy);
+    }
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -6099,9 +7538,31 @@
     ctx.restore();
   }
 
-  /* ---------------- Stovetop Halo, 4 Detailed Pans, Charge Arc & Chopsticks ---------------- */
+  /* ---------------- Stovetop Halo, 4 Detailed Pans, True Ballistic Arc & Chopsticks ---------------- */
 
-  function drawStoveAndPan(ctx, pan, heat, time, panIdOverride, burnWarning, gravityScale) {
+  var ITEM_GRAV_FALLBACK = {
+    sausage: 1.0,
+    bacon: 0.96,
+    mochi: 1.02,
+    beefball: 1.04,
+    latiao: 0.95,
+    boss_pie: 0.58,
+    salted_fish: 1.02,
+    flipflop: 1.04
+  };
+
+  var PAN_BOOST_FALLBACK = {
+    iron: 1.0,
+    copper: 1.02,
+    wok: 1.05,
+    maglev: 1.04
+  };
+
+  function drawStoveAndPan(ctx, pan, heat, time, panIdOverride, burnWarning, gravityScale, envInfo) {
+    var env = envInfo || {};
+    var chapter = env.chapter || 1;
+    var itemId = env.itemId || 'sausage';
+    var levelDef = env.levelDef || null;
     var px = (pan && pan.x !== undefined) ? pan.x : ((pan && pan.pivotX !== undefined) ? pan.pivotX : DEFAULT_PAN_X);
     var py = (pan && pan.y !== undefined) ? pan.y : ((pan && pan.pivotY !== undefined) ? pan.pivotY : DEFAULT_PAN_Y);
     var ang = (pan && pan.angle !== undefined) ? pan.angle : 0;
@@ -6110,8 +7571,9 @@
     var charge = clamp((pan && (pan.charge !== undefined ? pan.charge : pan.power)) || 0, 0, 1);
     var glowStrength = clamp((pan && pan.glow !== undefined ? pan.glow : 0.35) + (heat || 0) * 0.65, 0.25, 1.0);
     var grav = (gravityScale && gravityScale > 0) ? gravityScale : 1.0;
+    var isInduction = (panId === 'maglev' || chapter === 5);
 
-    /* Grounded Cast-Iron Stove Burner Grate + Multi-Ring Soft Stovetop Underglow */
+    /* Grounded Stove Burner Grate / Space Induction Ring + Multi-Ring Soft Stovetop Underglow */
     var burnerX = px + 70;
     var burnerY = py + 31;
     var pulse = 0.90 + 0.10 * Math.sin(time * (burnWarning ? 18 : 7.5));
@@ -6119,131 +7581,232 @@
     /* Soft grounded base contact shadow beneath stove grate */
     drawSoftShadow(ctx, burnerX, burnerY + 7, 56, 13, 0.34);
 
-    /* Multi-ring warm radiant stovetop underglow */
-    if (panId === 'maglev') {
-      drawGlowHalo(ctx, burnerX, burnerY, 70 * pulse, 'rgba(92,226,255,' + (0.44 * glowStrength).toFixed(3) + ')', 'rgba(46,126,255,0.08)', true);
-      drawGlowHalo(ctx, burnerX, burnerY + 2, 36 * pulse, 'rgba(190,248,255,' + (0.50 * glowStrength).toFixed(3) + ')', 'rgba(80,210,255,0.08)', true);
-    } else if (burnWarning) {
-      drawGlowHalo(ctx, burnerX, burnerY, 84 * pulse, 'rgba(255,68,28,0.68)', 'rgba(255,36,12,0.16)', true);
-      drawGlowHalo(ctx, burnerX, burnerY + 2, 42 * pulse, 'rgba(255,198,92,0.58)', 'rgba(255,80,24,0.14)', true);
-    } else {
+    /* Multi-ring radiant stovetop underglow: burnWarning ALWAYS overrides / layers on top of maglev & induction! */
+    if (isInduction) {
+      drawGlowHalo(ctx, burnerX, burnerY, 68 * pulse, 'rgba(92,226,255,' + (0.40 * glowStrength).toFixed(3) + ')', 'rgba(46,126,255,0.08)', true);
+      if (!burnWarning) {
+        drawGlowHalo(ctx, burnerX, burnerY + 2, 36 * pulse, 'rgba(190,248,255,' + (0.48 * glowStrength).toFixed(3) + ')', 'rgba(80,210,255,0.08)', true);
+      }
+    }
+    if (burnWarning) {
+      var warnFlash = 0.72 + 0.28 * Math.sin(time * 22);
+      drawGlowHalo(ctx, burnerX, burnerY, 88 * pulse, 'rgba(255,58,24,' + (0.76 * warnFlash).toFixed(3) + ')', 'rgba(255,32,10,0.18)', true);
+      drawGlowHalo(ctx, burnerX, burnerY + 2, 46 * pulse, 'rgba(255,204,88,' + (0.68 * warnFlash).toFixed(3) + ')', 'rgba(255,82,24,0.16)', true);
+    } else if (!isInduction) {
       drawGlowHalo(ctx, burnerX, burnerY, 74 * pulse, 'rgba(255,134,46,' + (0.46 * glowStrength).toFixed(3) + ')', 'rgba(255,68,20,0.09)', true);
       drawGlowHalo(ctx, burnerX, burnerY + 2, 38 * pulse, 'rgba(255,214,116,' + (0.42 * glowStrength).toFixed(3) + ')', 'rgba(255,120,38,0.10)', true);
     }
 
-    /* Grounded Cast-Iron Spider Burner Grate (solid matte charcoal rings + 6 beveled prongs) */
     ctx.save();
     ctx.translate(burnerX, burnerY + 4);
-    /* Outer heavy cast-iron drip pan base */
-    ctx.fillStyle = (panId === 'maglev') ? '#1D2940' : '#251D1A';
-    ctx.strokeStyle = '#120D0B';
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 50, 11.5, 0, 0, TAU);
-    ctx.fill();
-    ctx.stroke();
-
-    /* Inner glowing gas/ember flame ring */
-    ctx.fillStyle = (panId === 'maglev')
-      ? 'rgba(110,234,255,' + (0.42 + 0.30 * glowStrength).toFixed(3) + ')'
-      : 'rgba(255,138,44,' + (0.38 + 0.38 * glowStrength).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.ellipse(0, 0.5, 32, 6.8, 0, 0, TAU);
-    ctx.fill();
-
-    /* Center cast-iron burner cap */
-    ctx.fillStyle = '#332C2A';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 16, 3.8, 0, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = '#161110';
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    /* 6 Grounded Radial Cast-Iron Grate Prongs supporting the skillet */
-    ctx.strokeStyle = '#1B1615';
-    ctx.lineWidth = 4.2;
-    ctx.lineCap = 'round';
-    for (var gi = 0; gi < 6; gi++) {
-      var ga = (gi / 6) * TAU + 0.25;
-      var ix = Math.cos(ga) * 14;
-      var iy = Math.sin(ga) * 3.4;
-      var ox = Math.cos(ga) * 48;
-      var oy = Math.sin(ga) * 10.5;
+    if (isInduction) {
+      /* Futuristic Blue Electromagnetic Induction Ring (Ch5 Space & Maglev Pan!) */
+      ctx.fillStyle = '#182438';
+      ctx.strokeStyle = burnWarning ? '#FF5A2B' : '#4EAEE6';
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(ix, iy - 1);
-      ctx.lineTo(ox, oy + 1);
+      ctx.ellipse(0, 2, 52, 12.5, 0, 0, TAU);
+      ctx.fill();
       ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(255,214,172,0.22)';
-    ctx.lineWidth = 1.2;
-    for (var gi2 = 0; gi2 < 6; gi2++) {
-      var ga2 = (gi2 / 6) * TAU + 0.25;
+
+      /* Concentric electromagnetic induction coils */
+      ctx.strokeStyle = burnWarning
+        ? ('rgba(255,88,38,' + (0.75 + 0.25 * Math.sin(time * 20)).toFixed(3) + ')')
+        : ('rgba(104,234,255,' + (0.52 + 0.35 * glowStrength).toFixed(3) + ')');
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(ga2) * 16, Math.sin(ga2) * 3.8 - 2);
-      ctx.lineTo(Math.cos(ga2) * 44, Math.sin(ga2) * 9.5);
+      ctx.ellipse(0, 1, 38, 8.2, 0, 0, TAU);
       ctx.stroke();
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, 1, 24, 5.2, 0, 0, TAU);
+      ctx.stroke();
+      /* Subtle induction ring ticks */
+      ctx.strokeStyle = burnWarning ? '#FFD166' : '#A6F2FF';
+      ctx.lineWidth = 1.6;
+      for (var ti = 0; ti < 8; ti++) {
+        var ta = (ti / 8) * TAU + time * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ta) * 42, Math.sin(ta) * 9.2 + 1);
+        ctx.lineTo(Math.cos(ta) * 48, Math.sin(ta) * 10.6 + 1);
+        ctx.stroke();
+      }
+    } else {
+      /* Grounded Cast-Iron Spider Burner Grate (solid matte charcoal rings + 6 beveled prongs) */
+      ctx.fillStyle = '#251D1A';
+      ctx.strokeStyle = (chapter >= 4) ? '#6E5A42' : '#120D0B';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 50, 11.5, 0, 0, TAU);
+      ctx.fill();
+      ctx.stroke();
+
+      /* Inner glowing gas/ember flame ring (solid hex + globalAlpha avoids alpha-bleed) */
+      ctx.save();
+      ctx.globalAlpha = burnWarning ? 0.85 : (0.38 + 0.38 * glowStrength);
+      ctx.fillStyle = burnWarning ? '#FF481C' : '#FF8A2C';
+      ctx.beginPath();
+      ctx.ellipse(0, 0.5, 32, 6.8, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      /* Center cast-iron burner cap */
+      ctx.fillStyle = '#332C2A';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16, 3.8, 0, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = '#161110';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      /* 6 Grounded Radial Cast-Iron Grate Prongs supporting the skillet */
+      ctx.strokeStyle = '#1B1615';
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
+      for (var gi = 0; gi < 6; gi++) {
+        var ga = (gi / 6) * TAU + 0.25;
+        var ix = Math.cos(ga) * 14;
+        var iy = Math.sin(ga) * 3.4;
+        var ox = Math.cos(ga) * 48;
+        var oy = Math.sin(ga) * 10.5;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - 1);
+        ctx.lineTo(ox, oy + 1);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,214,172,0.22)';
+      ctx.lineWidth = 1.2;
+      for (var gi2 = 0; gi2 < 6; gi2++) {
+        var ga2 = (gi2 / 6) * TAU + 0.25;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ga2) * 16, Math.sin(ga2) * 3.8 - 2);
+        ctx.lineTo(Math.cos(ga2) * 44, Math.sin(ga2) * 9.5);
+        ctx.stroke();
+      }
     }
     ctx.restore();
 
-    /* Hold-Charge Power Arc + 65-75% Ballistic Flight Trajectory Preview Dots */
+    /* Hold-Charge Power Arc + True 120Hz-Aligned Ballistic Flight / Gentle Reverse-Slide Trajectory Preview */
     if (charge > 0.03) {
-      ctx.save();
-      ctx.translate(px, py);
-      var arcR = len + 18;
-      var startA = 0.22;
-      var sweep = charge * 1.15;
-      ctx.strokeStyle = 'rgba(42,20,10,0.26)';
-      ctx.lineWidth = 6.5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(0, 0, arcR, startA - 1.15, startA);
-      ctx.stroke();
+      var launchData = (root && root.ZGPhysics && typeof root.ZGPhysics.computeLaunchVelocity === 'function')
+        ? root.ZGPhysics.computeLaunchVelocity(charge, panId, itemId, levelDef)
+        : null;
+      var holdTime = charge * 0.68;
+      var isGentle = launchData ? !!launchData.isGentle : (holdTime < 0.14);
 
-      var cg = ctx.createLinearGradient(arcR, -80, arcR, 20);
-      cg.addColorStop(0, '#FF4B2B');
-      cg.addColorStop(0.5, '#FFB833');
-      cg.addColorStop(1, '#FFE680');
+      if (isGentle) {
+        /* Gentle-Tap Reverse Zone (0.03 < charge < 0.206): draw crisp reverse back-slide arc toward pan handle bottom-left! */
+        ctx.save();
+        var revStartX = px + 26;
+        var revStartY = py + 4;
+        var revProg = clamp((charge - 0.03) / 0.176, 0.2, 1.0);
+        for (var ri = 1; ri <= 6; ri++) {
+          var rf = ri / 6;
+          var rbx = revStartX - rf * 44;
+          var rby = revStartY + rf * 16 + rf * rf * 56;
+          var ra = (1 - rf * 0.55) * (0.45 + 0.45 * revProg);
+          var rrad = lerp(4.2, 2.2, rf);
+          ctx.fillStyle = 'rgba(28,16,8,' + (ra * 0.55).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(rbx, rby + 1, rrad + 1.2, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = ra;
+          ctx.fillStyle = '#6CE2FF';
+          ctx.beginPath();
+          ctx.arc(rbx, rby, rrad, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        /* Down-left reverse directional chevron */
+        var arrowX = revStartX - 46;
+        var arrowY = revStartY + 74;
+        ctx.strokeStyle = '#2B130B';
+        ctx.lineWidth = 4.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(arrowX - 6, arrowY - 7);
+        ctx.lineTo(arrowX - 2, arrowY + 4);
+        ctx.lineTo(arrowX + 9, arrowY - 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#9CEEFF';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        /* Forward Whip Charge Gauge Arc */
+        ctx.save();
+        ctx.translate(px, py);
+        var arcR = len + 18;
+        var startA = 0.22;
+        var sweep = charge * 1.15;
+        ctx.strokeStyle = 'rgba(42,20,10,0.26)';
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, arcR, startA - 1.15, startA);
+        ctx.stroke();
+
+      var cg = cachedLinearGrad(ctx, 'charge_arc_' + Math.round(arcR), arcR, -80, arcR, 20, [
+        0, '#FF4B2B',
+        0.5, '#FFB833',
+        1, '#FFE680'
+      ]);
       ctx.strokeStyle = cg;
-      ctx.lineWidth = 4.6;
-      ctx.beginPath();
-      ctx.arc(0, 0, arcR, startA - sweep, startA);
-      ctx.stroke();
-
-      var tipA = startA - sweep;
-      drawGlowHalo(ctx, Math.cos(tipA) * arcR, Math.sin(tipA) * arcR, 12, 'rgba(255,232,140,0.85)', 'rgba(255,120,40,0.12)', true);
-      ctx.restore();
-
-      /* Tapering ballistic trajectory preview (~70% of expected arc so players read launch force intuitively) */
-      var boost = (pan && pan.profile && pan.profile.launchBoost) ? pan.profile.launchBoost : 1.0;
-      var launchX = px + 68;
-      var launchY = py - 14;
-      var vx0 = (168 + charge * 250) * boost;
-      var vy0 = -(310 + charge * 395) * boost;
-      var gAcc = 960 * grav;
-      var totalPreviewT = clamp(((-vy0) / gAcc) * 1.38, 0.34, 1.08);
-      var dotCount = 13;
-      ctx.save();
-      for (var di = 1; di <= dotCount; di++) {
-        var frac = di / dotCount;
-        var dtStep = frac * totalPreviewT;
-        var bx = launchX + vx0 * dtStep;
-        var by = launchY + vy0 * dtStep + 0.5 * gAcc * dtStep * dtStep;
-        if (bx > WORLD_W + 24 || by > WORLD_H + 10) break;
-        var alpha = (1 - frac * 0.78) * clamp(charge * 2.4, 0.25, 0.92);
-        var rad = lerp(4.6, 1.8, frac);
-        ctx.fillStyle = 'rgba(42,18,8,' + (alpha * 0.55).toFixed(3) + ')';
+        ctx.lineWidth = 4.6;
         ctx.beginPath();
-        ctx.arc(bx, by + 1, rad + 1.2, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = mixRgb([255, 240, 176], [255, 134, 48], clamp(charge * 0.7 + frac * 0.3, 0, 1));
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(bx, by, rad, 0, TAU);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        ctx.arc(0, 0, arcR, startA - sweep, startA);
+        ctx.stroke();
+
+        var tipA = startA - sweep;
+        drawGlowHalo(ctx, Math.cos(tipA) * arcR, Math.sin(tipA) * arcR, 12, 'rgba(255,232,140,0.85)', 'rgba(255,120,40,0.12)', true);
+        ctx.restore();
+
+        /* True 120Hz-aligned ballistic trajectory preview (exact physics formula + item gravityScale + windX + air drag 0.9992^120) */
+        var boost = (pan && pan.profile && pan.profile.launchBoost) ? pan.profile.launchBoost : (PAN_BOOST_FALLBACK[panId] || 1.0);
+        var pNorm = clamp((charge - 0.18) / 0.82, 0.0, 1.0);
+        var vx = launchData ? launchData.vx : ((115 + 200 * pNorm) * boost);
+        var vy = launchData ? launchData.vy : (-(275 + 275 * pNorm) * boost);
+        var effGrav = launchData ? launchData.gravityScale : (grav * (ITEM_GRAV_FALLBACK[itemId] || 1.0));
+        var windAccX = (launchData && typeof launchData.windX === 'number') ? launchData.windX : 0;
+        if (!launchData && levelDef && typeof levelDef.windX === 'number') {
+          windAccX = levelDef.windX;
+        }
+        if (env.snapshot && typeof env.snapshot.windX === 'number' && Math.abs(env.snapshot.windX) > 0.01 && Math.abs(windAccX) < 0.01) {
+          windAccX = env.snapshot.windX;
+        }
+        var gAcc = 960 * Math.max(0.15, effGrav);
+        var totalPreviewT = clamp(((-vy) / gAcc) * 1.48, 0.34, 1.18);
+        var dotCount = 13;
+        var subDt = totalPreviewT / dotCount;
+        var dragPerDot = Math.pow(0.9992, 120 * subDt);
+        var bx = px + 68;
+        var by = py - 14;
+
+        ctx.save();
+        for (var di = 1; di <= dotCount; di++) {
+          /* Symplectic Euler integration with exact 120Hz air drag & windX */
+          vx = (vx + windAccX * subDt) * dragPerDot;
+          vy = (vy + gAcc * subDt) * dragPerDot;
+          bx += vx * subDt;
+          by += vy * subDt;
+          if (bx > WORLD_W + 24 || bx < -24 || by > WORLD_H + 10) break;
+          var frac = di / dotCount;
+          var alpha = (1 - frac * 0.76) * clamp(charge * 2.2, 0.32, 0.94);
+          var rad = lerp(4.6, 1.8, frac);
+          ctx.fillStyle = 'rgba(42,18,8,' + (alpha * 0.58).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(bx, by + 1, rad + 1.2, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = mixRgb([255, 240, 176], [255, 134, 48], clamp(charge * 0.7 + frac * 0.3, 0, 1));
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(bx, by, rad, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     /* Detailed 2.5D Pan: negate angle because physics.js uses +angle = UP (CCW), while Canvas2D rotate(+) is CW! */
@@ -6254,15 +7817,15 @@
     drawSoftShadow(ctx, len * 0.55, 24, len * 0.48, 8, 0.28);
 
     if (panId === 'copper') {
-      drawPanCopper(ctx, len, glowStrength);
+      drawPanCopper(ctx, len, glowStrength, chapter);
     } else if (panId === 'wok') {
-      drawPanWok(ctx, len, glowStrength);
+      drawPanWok(ctx, len, glowStrength, chapter);
     } else if (panId === 'maglev') {
-      drawPanMaglev(ctx, len, glowStrength, time);
+      drawPanMaglev(ctx, len, glowStrength, time, burnWarning);
     } else {
-      drawPanIron(ctx, len, glowStrength);
+      drawPanIron(ctx, len, glowStrength, chapter);
     }
-    drawPanRimOpening(ctx, len, panId, glowStrength);
+    drawPanRimOpening(ctx, len, panId, glowStrength, chapter);
 
     /* Pivot brass rivet glint */
     ctx.fillStyle = '#F2CA66';
@@ -6272,7 +7835,34 @@
     ctx.restore();
   }
 
-  function drawPanRimOpening(ctx, len, panId, glow) {
+  function drawPanRimOpening(ctx, len, panId, glow, chapter) {
+    var darkKey = (chapter && chapter >= 4) ? 1 : 0;
+    /* Custom flared curved opening rim for Wok so its upturned lip hugs the rim with ZERO beak gap! */
+    if (panId === 'wok') {
+      var wInner = cachedLinearGrad(ctx, 'panrim_wok_' + Math.round(len), 14, -18, len + 12, -2, [
+        0, '#1A1F29',
+        0.55, '#3E4859',
+        1, '#262E3B'
+      ]);
+      ctx.fillStyle = '#000000'; ctx.fillStyle = wInner;
+      ctx.beginPath();
+      ctx.moveTo(14, -8);
+      ctx.quadraticCurveTo(len * 0.58, -19, len + 12, -18);
+      ctx.quadraticCurveTo(len * 0.64, -3, 14, -8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = (chapter && chapter >= 4) ? '#E8C678' : '#141112';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(230,242,255,0.68)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(22, -7.5);
+      ctx.quadraticCurveTo(len * 0.62, -5.5, len + 8, -16);
+      ctx.stroke();
+      return;
+    }
+
     /* 2.5D elliptical pan opening so every pan reads as a deep skillet (never a flat blade) */
     var x0 = 14;
     var x1 = len + 6;
@@ -6280,62 +7870,64 @@
     var rx = (x1 - x0) * 0.5;
     var cy = -9.5;
     var ry = 6.2;
-    var inner = ctx.createLinearGradient(0, cy - ry, 0, cy + ry);
-    if (panId === 'copper') {
-      inner.addColorStop(0, '#5A2A12');
-      inner.addColorStop(1, '#B8693A');
-    } else if (panId === 'maglev') {
-      inner.addColorStop(0, '#1E2A40');
-      inner.addColorStop(1, '#5D7396');
-    } else if (panId === 'wok') {
-      inner.addColorStop(0, '#12151C');
-      inner.addColorStop(1, '#3A4252');
-    } else {
-      inner.addColorStop(0, '#0F0E10');
-      inner.addColorStop(1, '#3A373D');
-    }
+    var rimStops = (panId === 'copper') ? [0, '#5A2A12', 1, '#B8693A']
+      : ((panId === 'maglev') ? [0, '#1E2A40', 1, '#5D7396']
+      : (darkKey ? [0, '#262329', 1, '#595360'] : [0, '#0F0E10', 1, '#3A373D']));
+    var inner = cachedLinearGrad(ctx, 'panrim_' + panId + '_' + darkKey, 0, cy - ry, 0, cy + ry, rimStops);
     ctx.fillStyle = '#000000'; ctx.fillStyle = inner;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
     ctx.fill();
-    /* Shimmering hot oil film pooled in the pan */
-    ctx.fillStyle = 'rgba(255,196,96,' + (0.10 + 0.22 * glow).toFixed(3) + ')';
+    /* Shimmering hot oil film pooled in the pan (solid hex + globalAlpha avoids alpha-bleed) */
+    ctx.save();
+    ctx.globalAlpha = 0.12 + 0.22 * glow;
+    ctx.fillStyle = '#FFC460';
     ctx.beginPath();
     ctx.ellipse(cx + rx * 0.08, cy + ry * 0.25, rx * 0.72, ry * 0.45, 0, 0, TAU);
     ctx.fill();
+    ctx.restore();
     /* Rim outline + bright front lip highlight */
-    ctx.strokeStyle = '#141112';
+    ctx.strokeStyle = (chapter && chapter >= 4 && panId === 'iron') ? '#E8C57B' : '#141112';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
     ctx.stroke();
-    ctx.strokeStyle = (panId === 'copper') ? 'rgba(255,214,170,0.85)' : ((panId === 'maglev') ? 'rgba(170,236,255,0.85)' : 'rgba(236,228,220,0.55)');
+    ctx.strokeStyle = (panId === 'copper') ? 'rgba(255,214,170,0.85)' : ((panId === 'maglev') ? 'rgba(170,236,255,0.85)' : 'rgba(246,234,212,0.72)');
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx - 1.2, ry - 1.2, 0, 0.08 * PI, 0.92 * PI);
     ctx.stroke();
   }
 
-  function drawPanIron(ctx, len, glow) {
+  function drawPanIron(ctx, len, glow, chapter) {
+    var ch = chapter || 1;
+    var isDarkCh = (ch >= 4);
+    var holeCol = (CHAPTER_THEMES[ch] || CHAPTER_THEMES[1]).wallMid;
+    var rimStroke = (ch === 5) ? '#9CE4FF' : (isDarkCh ? '#F2CA74' : '#141112');
+
     /* Ergonomic handle extending left from pivot */
-    ctx.fillStyle = '#2B282A';
-    ctx.strokeStyle = '#141112';
-    ctx.lineWidth = 2.6;
+    ctx.fillStyle = isDarkCh ? '#4A454F' : '#2B282A';
+    ctx.strokeStyle = rimStroke;
+    ctx.lineWidth = isDarkCh ? 2.4 : 2.6;
     roundRectPath(ctx, -46, -5, 68, 13, 6);
     ctx.fill();
     ctx.stroke();
-    /* Hanging hole */
-    ctx.fillStyle = '#E8C496';
+    /* Hanging hole dynamically matched to current chapter backdrop (NEVER hardcoded Ch1 beige!) */
+    ctx.fillStyle = holeCol;
+    ctx.strokeStyle = isDarkCh ? '#C7AE82' : '#141112';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.ellipse(-34, 1.5, 4.5, 2.8, 0, 0, TAU);
     ctx.fill();
+    ctx.stroke();
 
-    /* Heavy beveled cast-iron skillet bowl (spans +16..+len) */
-    var pg = ctx.createLinearGradient(16, -8, len, 18);
-    pg.addColorStop(0, '#4E4B52');
-    pg.addColorStop(0.45, '#2E2B30');
-    pg.addColorStop(1, '#19171A');
+    /* Heavy beveled cast-iron skillet bowl (cached gradient + lifted value & rim light on Ch4/Ch5/Ch6!) */
+    var pg = cachedLinearGrad(ctx, 'pan_iron_' + Math.round(len) + '_' + (isDarkCh ? 1 : 0), 16, -8, len, 18,
+      isDarkCh ? [0, '#787280', 0.45, '#4F4A56', 1, '#312E36'] : [0, '#4E4B52', 0.45, '#2E2B30', 1, '#19171A']
+    );
     ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
+    ctx.strokeStyle = rimStroke;
+    ctx.lineWidth = isDarkCh ? 2.4 : 2.6;
     ctx.beginPath();
     ctx.moveTo(14, -8);
     ctx.lineTo(len + 6, -12);
@@ -6347,7 +7939,7 @@
     ctx.stroke();
 
     /* Warm stove ember underglow reflected along pan belly */
-    ctx.strokeStyle = 'rgba(255,120,42,' + (0.45 * glow).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(255,134,52,' + ((isDarkCh ? 0.65 : 0.45) * glow).toFixed(3) + ')';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(28, 15.5);
@@ -6355,7 +7947,7 @@
     ctx.stroke();
 
     /* Glossy seasoned oil rim highlight */
-    ctx.strokeStyle = 'rgba(255,240,210,0.34)';
+    ctx.strokeStyle = isDarkCh ? 'rgba(255,244,218,0.58)' : 'rgba(255,240,210,0.34)';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(18, -6);
@@ -6363,11 +7955,9 @@
     ctx.stroke();
   }
 
-  function drawPanCopper(ctx, len, glow) {
+  function drawPanCopper(ctx, len, glow, chapter) {
     /* Riveted brushed brass handle */
-    var hg = ctx.createLinearGradient(-46, -5, 22, 8);
-    hg.addColorStop(0, '#FFE494');
-    hg.addColorStop(1, '#A67524');
+    var hg = cachedLinearGrad(ctx, 'pan_cop_h', -46, -5, 22, 8, [0, '#FFE494', 1, '#A67524']);
     ctx.fillStyle = '#000000'; ctx.fillStyle = hg;
     ctx.strokeStyle = '#38200D';
     ctx.lineWidth = 2.4;
@@ -6376,11 +7966,7 @@
     ctx.stroke();
 
     /* Hammered rose-gold French copper saute pan */
-    var cg = ctx.createLinearGradient(16, -10, len, 18);
-    cg.addColorStop(0, '#FFB98A');
-    cg.addColorStop(0.35, '#DB7B46');
-    cg.addColorStop(0.75, '#B05226');
-    cg.addColorStop(1, '#752F14');
+    var cg = cachedLinearGrad(ctx, 'pan_cop_' + Math.round(len), 16, -10, len, 18, [0, '#FFB98A', 0.35, '#DB7B46', 0.75, '#B05226', 1, '#752F14']);
     ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
     ctx.beginPath();
     ctx.moveTo(14, -9);
@@ -6393,29 +7979,32 @@
     ctx.stroke();
 
     /* Specular copper sheen */
-    ctx.fillStyle = 'rgba(255,240,220,0.48)';
+    ctx.save();
+    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = '#FFF0DC';
     roundRectPath(ctx, 28, -4, len - 44, 4, 2);
     ctx.fill();
+    ctx.restore();
   }
 
-  function drawPanWok(ctx, len, glow) {
+  function drawPanWok(ctx, len, glow, chapter) {
+    var isDarkCh = (chapter && chapter >= 4);
     /* Warm beechwood street-food wok handle */
-    var wg = ctx.createLinearGradient(-50, -6, 18, 10);
-    wg.addColorStop(0, '#E3A464');
-    wg.addColorStop(1, '#8C4E22');
+    var wg = cachedLinearGrad(ctx, 'pan_wok_h', -50, -6, 18, 10, [0, '#E3A464', 1, '#8C4E22']);
     ctx.fillStyle = '#000000'; ctx.fillStyle = wg;
-    ctx.strokeStyle = '#2B160B';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -50, -6, 68, 14, 7);
     ctx.fill();
     ctx.stroke();
 
     /* Deep sweeping carbon-steel wok with flared front launch lip */
-    var kg = ctx.createLinearGradient(14, -12, len + 12, 22);
-    kg.addColorStop(0, '#5A6475');
-    kg.addColorStop(0.45, '#2A303D');
-    kg.addColorStop(1, '#151820');
+    var kg = cachedLinearGrad(ctx, 'pan_wok_' + Math.round(len) + '_' + (isDarkCh ? 1 : 0), 14, -12, len + 12, 22,
+      isDarkCh ? [0, '#78859C', 0.45, '#465063', 1, '#262C38'] : [0, '#5A6475', 0.45, '#2A303D', 1, '#151820']
+    );
     ctx.fillStyle = '#000000'; ctx.fillStyle = kg;
+    ctx.strokeStyle = isDarkCh ? (chapter === 5 ? '#9CE4FF' : '#F2CA74') : '#141112';
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(14, -8);
     ctx.quadraticCurveTo(len * 0.65, -4, len + 12, -18);
@@ -6434,20 +8023,17 @@
     ctx.stroke();
   }
 
-  function drawPanMaglev(ctx, len, glow, time) {
+  function drawPanMaglev(ctx, len, glow, time, burnWarning) {
     /* Sleek futuristic titanium handle */
     ctx.fillStyle = '#B8CBE0';
-    ctx.strokeStyle = '#182438';
+    ctx.strokeStyle = burnWarning ? '#FF4E24' : '#182438';
     ctx.lineWidth = 2.4;
     roundRectPath(ctx, -44, -4, 62, 11, 5);
     ctx.fill();
     ctx.stroke();
 
-    /* Brushed titanium hover pan + glowing cyan induction rail */
-    var mg = ctx.createLinearGradient(14, -10, len + 8, 16);
-    mg.addColorStop(0, '#EEF5FF');
-    mg.addColorStop(0.5, '#7E94B3');
-    mg.addColorStop(1, '#364866');
+    /* Brushed titanium hover pan + glowing induction rail (flashes crimson-orange under burnWarning!) */
+    var mg = cachedLinearGrad(ctx, 'pan_mag_' + Math.round(len), 14, -10, len + 8, 16, [0, '#EEF5FF', 0.5, '#7E94B3', 1, '#364866']);
     ctx.fillStyle = '#000000'; ctx.fillStyle = mg;
     ctx.beginPath();
     ctx.moveTo(14, -7);
@@ -6459,13 +8045,23 @@
     ctx.fill();
     ctx.stroke();
 
-    var cyGlow = 0.65 + 0.35 * Math.sin(time * 8);
-    ctx.strokeStyle = 'rgba(92,232,255,' + cyGlow.toFixed(3) + ')';
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(24, 12);
-    ctx.lineTo(len - 10, 12);
-    ctx.stroke();
+    if (burnWarning) {
+      var wPulse = 0.65 + 0.35 * Math.sin(time * 22);
+      ctx.strokeStyle = 'rgba(255,64,28,' + wPulse.toFixed(3) + ')';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(22, 12);
+      ctx.lineTo(len - 8, 12);
+      ctx.stroke();
+    } else {
+      var cyGlow = 0.65 + 0.35 * Math.sin(time * 8);
+      ctx.strokeStyle = 'rgba(92,232,255,' + cyGlow.toFixed(3) + ')';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(24, 12);
+      ctx.lineTo(len - 10, 12);
+      ctx.stroke();
+    }
   }
 
   function drawWoodenChopsticks(ctx, x, y, openAmt, alpha) {
@@ -6495,11 +8091,12 @@
       ctx.rotate(ang);
 
       /* Tapered bamboo shaft from thick lacquered butt (4.8px) to delicate gripping tip (1.6px) */
-      var cg = ctx.createLinearGradient(0, -5, len, 5);
-      cg.addColorStop(0, '#592812');
-      cg.addColorStop(0.28, '#8F4820');
-      cg.addColorStop(0.60, '#CE8E4B');
-      cg.addColorStop(1, '#F0C88C');
+      var cg = cachedLinearGrad(ctx, 'chop_' + Math.round(len / 8), 0, -5, len, 5, [
+        0, '#592812',
+        0.28, '#8F4820',
+        0.60, '#CE8E4B',
+        1, '#F0C88C'
+      ]);
       ctx.fillStyle = '#000000'; ctx.fillStyle = cg;
       ctx.strokeStyle = '#2B140A';
       ctx.lineWidth = 2.0;
@@ -6663,7 +8260,7 @@
     ctx.translate(0, -34);
     ctx.rotate(-0.08);
     ctx.scale(enter, enter);
-    ctx.font = 'bold 17px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    ctx.font = 'bold 17px ' + fontStack(false);
     var tw = Math.max(96, ctx.measureText(label).width + 26);
     ctx.fillStyle = '#FFF7EA';
     roundRectPath(ctx, -tw * 0.5, -16, tw, 32, 8);
@@ -6679,32 +8276,119 @@
     ctx.restore();
   }
 
-  function drawTargetQuoteBubble(ctx, x, y, text, alpha) {
+  function wrapLinesForMeasure(ctx, text, maxWidth, maxLines) {
+    var str = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!str) return [];
+    var isLatin = /[A-Za-z]/.test(str) && str.indexOf(' ') >= 0;
+    var lines = [];
+    var overflow = false;
+    var i, cur, test;
+
+    if (isLatin) {
+      var words = str.split(' ');
+      cur = '';
+      for (i = 0; i < words.length; i++) {
+        var w = words[i];
+        test = cur ? (cur + ' ' + w) : w;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+          lines.push(cur);
+          cur = w;
+          if (lines.length >= maxLines) {
+            overflow = true;
+            cur = '';
+            break;
+          }
+        } else {
+          cur = test;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+    } else {
+      cur = '';
+      var noStartAscii = '.,!?;:)';
+      for (i = 0; i < str.length; i++) {
+        var ch = str.charAt(i);
+        var code = str.charCodeAt(i);
+        var isClosing = (noStartAscii.indexOf(ch) >= 0) || code === 0x3002 || code === 0xFF0C || code === 0xFF01 || code === 0xFF1F || code === 0x3001 || code === 0xFF1B || code === 0xFF1A || code === 0x300B || code === 0x201D || code === 0x2019;
+        test = cur + ch;
+        if (ctx.measureText(test).width > maxWidth && cur.length > 0 && !isClosing) {
+          lines.push(cur);
+          cur = ch;
+          if (lines.length >= maxLines) {
+            overflow = true;
+            cur = '';
+            break;
+          }
+        } else {
+          cur = test;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+    }
+
+    if (overflow && lines.length > 0) {
+      var last = lines[lines.length - 1];
+      var ell = '...';
+      while (last.length > 1 && ctx.measureText(last + ell).width > maxWidth) {
+        if (isLatin && last.lastIndexOf(' ') > 0) {
+          last = last.slice(0, last.lastIndexOf(' '));
+        } else {
+          last = last.slice(0, -1);
+        }
+      }
+      lines[lines.length - 1] = last.replace(/[\s,.;:!?]+$/, '') + ell;
+    }
+    return lines;
+  }
+
+  function drawTargetQuoteBubble(ctx, x, y, text, alpha, lang, shiftUp) {
     if (!text || alpha <= 0.04) return;
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
-    ctx.font = 'bold 13px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-    var tw = Math.min(180, Math.max(66, ctx.measureText(text).width + 20));
-    var bx = clamp(x, tw * 0.5 + 12, WORLD_W - tw * 0.5 - 12);
-    var by = clamp(y - 66, 46, WORLD_H - 96);
+    ctx.font = 'bold 13px ' + fontStack(false);
+    var isEn = (lang === 'en') || (/[A-Za-z]{2,}/.test(String(text)));
+    var maxBubbleW = isEn ? 248 : 204;
+    var padX = 20;
+    var maxTextW = maxBubbleW - padX;
+    var lines = wrapLinesForMeasure(ctx, text, maxTextW, 2);
+    if (!lines.length) {
+      ctx.restore();
+      return;
+    }
+    var widest = 0;
+    for (var li = 0; li < lines.length; li++) {
+      var lw = ctx.measureText(lines[li]).width;
+      if (lw > widest) widest = lw;
+    }
+    var tw = Math.min(maxBubbleW, Math.max(70, widest + padX));
+    var bh = (lines.length > 1) ? 44 : 28;
+    var lift = shiftUp ? Math.max(0, shiftUp) : 0;
+    var bx = clamp(x, tw * 0.5 + 10, WORLD_W - tw * 0.5 - 10);
+    var by = clamp(y - 66 - lift, 34 + bh * 0.5, WORLD_H - 96);
+
     ctx.fillStyle = '#FFFDF7';
-    ctx.strokeStyle = '#331A0E';
+    ctx.strokeStyle = '#2B130B';
     ctx.lineWidth = 2.2;
-    roundRectPath(ctx, bx - tw * 0.5, by - 14, tw, 28, 12);
+    roundRectPath(ctx, bx - tw * 0.5, by - bh * 0.5, tw, bh, 12);
     ctx.fill();
     ctx.stroke();
     /* Bubble pointer */
     ctx.beginPath();
-    ctx.moveTo(bx - 6, by + 13);
-    ctx.lineTo(bx, by + 21);
-    ctx.lineTo(bx + 6, by + 13);
+    ctx.moveTo(bx - 6, by + bh * 0.5 - 1);
+    ctx.lineTo(bx, by + bh * 0.5 + 7);
+    ctx.lineTo(bx + 6, by + bh * 0.5 - 1);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#2E170D';
+    ctx.fillStyle = '#2B130B';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, bx, by + 1, tw - 14);
+    if (lines.length === 1) {
+      ctx.fillText(lines[0], bx, by + 1);
+    } else {
+      ctx.fillText(lines[0], bx, by - 8);
+      ctx.fillText(lines[1], bx, by + 9);
+    }
     ctx.restore();
   }
 
@@ -6822,11 +8506,11 @@
     ctx.fillStyle = '#2B1805';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 18px "Songti SC","Noto Serif SC",Georgia,serif';
+    ctx.font = 'bold 18px ' + fontStack(true);
     ctx.fillText(title, x + w * 0.5, subtitle ? (y + h * 0.4) : (y + h * 0.52), w - 38);
     if (subtitle) {
       ctx.fillStyle = '#4A2C0A';
-      ctx.font = '600 12px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+      ctx.font = '600 12px ' + fontStack(false);
       ctx.fillText(subtitle, x + w * 0.5, y + h * 0.72, w - 38);
     }
     ctx.restore();
@@ -7391,10 +9075,17 @@
       ctx.save();
       ctx.globalAlpha = lampAlpha;
       if (this.chapter === 1) {
-        ctx.strokeStyle = '#3B2214';
+        /* Smoothly fade pendant cord below top HUD rail so wire never cuts through buttons or title! */
+        var cordTopY = Math.max(lampTop, -6);
+        var cordGrad = cachedLinearGrad(ctx, 'lamp_cord_' + Math.round(spotTargetX) + '_' + Math.round(cordTopY), spotTargetX, cordTopY, spotTargetX, 24, [
+          0, 'rgba(59,34,20,0)',
+          0.55, 'rgba(59,34,20,0.45)',
+          1, '#3B2214'
+        ]);
+        ctx.strokeStyle = cordGrad;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.moveTo(spotTargetX, lampTop);
+        ctx.moveTo(spotTargetX, cordTopY);
         ctx.lineTo(spotTargetX, 24);
         ctx.stroke();
         drawGlowHalo(ctx, spotTargetX, 42, 62, 'rgba(255,234,168,0.44)', 'rgba(255,190,104,0.08)', true);
@@ -7402,10 +9093,11 @@
         ctx.beginPath();
         ctx.arc(spotTargetX, 42, 7.5, 0, TAU);
         ctx.fill();
-        var shadeG = ctx.createLinearGradient(spotTargetX - 34, 22, spotTargetX + 34, 42);
-        shadeG.addColorStop(0, '#5E3924');
-        shadeG.addColorStop(0.5, '#3D2215');
-        shadeG.addColorStop(1, '#24130B');
+        var shadeG = cachedLinearGrad(ctx, 'lamp_shade_' + Math.round(spotTargetX), spotTargetX - 34, 22, spotTargetX + 34, 42, [
+          0, '#5E3924',
+          0.5, '#3D2215',
+          1, '#24130B'
+        ]);
         ctx.fillStyle = '#000000'; ctx.fillStyle = shadeG;
         ctx.strokeStyle = '#1C0E08';
         ctx.lineWidth = 2.0;
@@ -7430,10 +9122,11 @@
         ctx.fillStyle = '#B8892D';
         ctx.fillRect(spotTargetX - 3.5, 16, 7, 10);
         drawGlowHalo(ctx, spotTargetX, 42, 58, 'rgba(255,232,164,0.46)', 'rgba(255,196,102,0.08)', true);
-        var canG = ctx.createLinearGradient(spotTargetX - 24, 22, spotTargetX + 24, 40);
-        canG.addColorStop(0, '#FFE89E');
-        canG.addColorStop(0.45, '#C99634');
-        canG.addColorStop(1, '#6E4810');
+        var canG = cachedLinearGrad(ctx, 'lamp_can_' + Math.round(spotTargetX), spotTargetX - 24, 22, spotTargetX + 24, 40, [
+          0, '#FFE89E',
+          0.45, '#C99634',
+          1, '#6E4810'
+        ]);
         ctx.fillStyle = '#000000'; ctx.fillStyle = canG;
         ctx.strokeStyle = '#2B1806';
         ctx.lineWidth = 2.0;
@@ -7525,7 +9218,7 @@
           primaryTargetPos = { x: col.x || 320, y: col.y || 300 };
         }
         var isFaceCol = (ci === faceColliderIdx);
-        var isTopPad = (faceColliderIdx >= 0 && ci !== faceColliderIdx && col.role === 'target' && col.type === 'box' && (col.h || 24) <= 24);
+        var isTopPad = (faceColliderIdx >= 0 && ci !== faceColliderIdx && artType !== 'yawning_hippo' && col.role === 'target' && col.type === 'box' && (col.h || 24) <= 24);
         drawColliderProp(ctx, col, artType, this.time, this.emotion, this._lastItemCenter, isPrimary, {
           isFaceCollider: isFaceCol,
           faceColliderIdx: faceColliderIdx,
@@ -7550,20 +9243,26 @@
       drawGreaseMarks(ctx, snapshot.greaseMarks);
     }
 
-    /* 7. Stovetop Heat Halo + Grounded Cast-Iron Grate + 4 Detailed Pans + Trajectory Arc (fades out cleanly during Victory Zoom!) */
+    /* 7. Stovetop Heat Halo + Grounded Grate/Induction + 4 Detailed Pans + True Trajectory Arc */
     var hidePan = !!(uiState && uiState.hidePanAndChopsticks);
     var panFade = (this.victoryActive || liveWinProg > 0.02) ? clamp(1 - liveWinProg * 2.4, 0, 1) : 1;
     if (!hidePan && panFade > 0.02) {
       ctx.save();
       if (panFade < 0.99) ctx.globalAlpha = panFade;
-      drawStoveAndPan(ctx, pan, heat, this.time, snapshot && snapshot.panId, snapshot && snapshot.burnWarning, levelDef && levelDef.gravityScale);
+      drawStoveAndPan(ctx, pan, heat, this.time, snapshot && snapshot.panId, snapshot && snapshot.burnWarning, levelDef && levelDef.gravityScale, {
+        chapter: this.chapter,
+        itemId: itemId,
+        levelDef: levelDef,
+        zones: zones,
+        snapshot: snapshot
+      });
       ctx.restore();
     }
 
-    /* 8. Mouth-Watering Soft-Body Item (All 8 Items + Real-Time Heat) */
+    /* 8. Mouth-Watering Soft-Body Item (All 8 Items + Colorblind Heat Textures + Dark Rim Light) */
     var itemHidden = !!(snapshot && (snapshot.isDead || snapshot.isBurnt || snapshot.state === 'burnt' || snapshot.state === 'respawning'));
     if (nodes && nodes.length && !itemHidden) {
-      drawSoftBodyItem(ctx, nodes, itemId, heat, this.time, pan);
+      drawSoftBodyItem(ctx, nodes, itemId, heat, this.time, pan, this.chapter);
     }
 
     /* 9. Animated Wooden Chopsticks on Drop / Respawn */
@@ -7647,9 +9346,10 @@
       ctx.restore();
     }
 
-    /* 12. Living Target Comic Speech Bubble (bonk / crowned) */
+    /* 12. Living Target Comic Speech Bubble (lifts +36px automatically when Near-Miss Caliper is active!) */
+    var hasActiveNearMiss = !!((snapshot && snapshot.nearMiss && snapshot.nearMiss.timer > 0) || this.nearMiss.timer > 0);
     if (primaryTargetPos && this.emotion.quoteTimer > 0 && this.emotion.quoteText) {
-      drawTargetQuoteBubble(ctx, primaryTargetPos.x, primaryTargetPos.y, this.emotion.quoteText, Math.min(1, this.emotion.quoteTimer * 2));
+      drawTargetQuoteBubble(ctx, primaryTargetPos.x, primaryTargetPos.y, this.emotion.quoteText, Math.min(1, this.emotion.quoteTimer * 2), lang, hasActiveNearMiss ? 36 : 0);
     }
 
     /* 13. Millimeter Near-Miss Caliper Overlay */
@@ -7685,12 +9385,108 @@
 
   /* ---------------- Louvre / Michelin Scorecard Poster Generator (User-Triggered Only!) ---------------- */
 
+  var POSTER_FRAME_THEMES = {
+    classic_gilt: {
+      wallStops: ['#5A1B27', '#380E16', '#1C060A'],
+      haloInner: 'rgba(255,226,154,0.34)',
+      haloOuter: 'rgba(220,152,64,0.08)',
+      frameStops: ['#FFF1AA', '#DEAB3E', '#B07B1E', '#6E470D'],
+      frameStroke: '#331D05',
+      matBg: '#F5ECD8',
+      matLine: '#9C7530',
+      plaqueStops: ['#F7DD8F', '#DFB048', '#B37E22', '#7D5312'],
+      plaqueStroke: '#331D05',
+      plaqueInner: 'rgba(255,248,214,0.72)',
+      titleInk: '#1F0F03',
+      subInk: '#2B1605',
+      pillBg: '#2E1807',
+      pillInk: '#FFE48C',
+      pill2Bg: '#7A1F18',
+      pill2Ink: '#FFF5DA',
+      headerInk: '#F7DC94',
+      footerInk: '#F5D68A'
+    },
+    obsidian_noir: {
+      wallStops: ['#202028', '#121218', '#08080C'],
+      haloInner: 'rgba(245,204,116,0.26)',
+      haloOuter: 'rgba(180,126,42,0.06)',
+      frameStops: ['#F2D27C', '#5C503C', '#2B2620', '#141210'],
+      frameStroke: '#0B0A08',
+      matBg: '#ECE7DC',
+      matLine: '#B58E3C',
+      plaqueStops: ['#302B26', '#211D1A', '#171412', '#0E0C0A'],
+      plaqueStroke: '#D9AE52',
+      plaqueInner: 'rgba(242,208,126,0.52)',
+      titleInk: '#FCE4A6',
+      subInk: '#E3CFA0',
+      pillBg: '#C99636',
+      pillInk: '#171108',
+      pill2Bg: '#4A2226',
+      pill2Ink: '#FCE6C2',
+      headerInk: '#F5D582',
+      footerInk: '#E0C072'
+    },
+    imperial_jade: {
+      wallStops: ['#16453C', '#0C2B25', '#061714'],
+      haloInner: 'rgba(176,245,216,0.28)',
+      haloOuter: 'rgba(74,176,138,0.07)',
+      frameStops: ['#C4F2DD', '#3E9E7D', '#226B54', '#10382C'],
+      frameStroke: '#0B241C',
+      matBg: '#F4F1E6',
+      matLine: '#B8913A',
+      plaqueStops: ['#EFF8F2', '#CBE6D8', '#9CC7B4', '#6E9E8B'],
+      plaqueStroke: '#12382C',
+      plaqueInner: 'rgba(255,252,235,0.78)',
+      titleInk: '#0D2B22',
+      subInk: '#153B30',
+      pillBg: '#12382C',
+      pillInk: '#F7DF94',
+      pill2Bg: '#8F2924',
+      pill2Ink: '#FFF5E0',
+      headerInk: '#E6F5C4',
+      footerInk: '#D4EDB8'
+    },
+    michelin_platinum: {
+      wallStops: ['#1E2C4A', '#111A30', '#080C18'],
+      haloInner: 'rgba(220,238,255,0.30)',
+      haloOuter: 'rgba(120,168,230,0.08)',
+      frameStops: ['#FFFFFF', '#DCE5F2', '#95A5BD', '#4E5D75'],
+      frameStroke: '#182236',
+      matBg: '#F7FAFD',
+      matLine: '#7E90AB',
+      plaqueStops: ['#F4F8FD', '#D8E2F0', '#B3C2D6', '#8495AE'],
+      plaqueStroke: '#1A263D',
+      plaqueInner: 'rgba(255,255,255,0.85)',
+      titleInk: '#111C33',
+      subInk: '#1A2945',
+      pillBg: '#182642',
+      pillInk: '#FFF0B8',
+      pill2Bg: '#7A2030',
+      pill2Ink: '#FFF5EB',
+      headerInk: '#EBF4FF',
+      footerInk: '#D2E4FA'
+    }
+  };
+
+  function shortenHeatLabel(heatGrade) {
+    var s = String(heatGrade || '').trim();
+    if (!s) return '';
+    /* Trim overly verbose 3-part heat strings so the poster pill stays crisp & balanced */
+    var parts = s.split('\u00b7');
+    if (parts.length > 2) {
+      return parts[0].trim() + ' \u00b7 ' + parts[parts.length - 1].trim();
+    }
+    return s;
+  }
+
   StudioRenderer.prototype.renderPoster = function (snapshot, meta) {
     if (typeof document === 'undefined') return '';
     var m = meta || {};
     var isLandscape = (m.aspect === '16:9' || m.aspect === 'landscape' || (m.width && m.height && m.width > m.height));
-    var pw = m.width || (isLandscape ? 1280 : 900);
-    var ph = m.height || (isLandscape ? 720 : 1200);
+    var designW = isLandscape ? 1280 : 900;
+    var designH = isLandscape ? 720 : 1200;
+    var pw = m.width || designW;
+    var ph = m.height || designH;
 
     if (!this._posterCanvas) {
       this._posterCanvas = document.createElement('canvas');
@@ -7702,83 +9498,141 @@
     }
     var ctx = this._posterCtx;
     var lang = detectLang(m.lang);
-    var gameTitle = m.gameTitle || (lang === 'en' ? L(lang, 'appTitle', 'appTitle') : L(lang, 'appTitle', null));
-    var artTitle = m.museumTitle || (m.levelDef && m.levelDef.museumTitle) || L(lang, 'artTitle', null);
-    var attemptText = m.attemptText || L(lang, 'attempt', null);
-    var heatGrade = m.heatGrade || L(lang, 'heatGrade', null);
-    var roastLine = m.roastLine || L(lang, 'roast', null);
+    var theme = POSTER_FRAME_THEMES[m.frameId] || POSTER_FRAME_THEMES.classic_gilt;
+    var gameTitle = m.gameTitle || L(lang, 'appTitle', 'appTitle');
+    var artTitle = m.museumTitle || (m.levelDef && m.levelDef.museumTitle) || L(lang, 'artTitle', 'victory.museumTag');
+    var attemptText = m.attemptText || L(lang, 'attempt', 'victory.attemptsLabel');
+    var heatGrade = shortenHeatLabel(m.heatGrade || L(lang, 'heatGrade', 'hud.heatGolden'));
+    var roastLine = m.roastLine || L(lang, 'roast', 'tagline');
     var rankBadge = m.rankText || '';
     if (!rankBadge) {
       var stCount = clamp(m.stars || 3, 1, 3);
       var starsStr = '';
       for (var si = 0; si < stCount; si++) starsStr += '\u2605';
-      rankBadge = L(lang, 'michelin', null) + ' ' + starsStr;
+      rankBadge = L(lang, 'michelin', 'victory.gradeLabel') + ' ' + starsStr;
     }
+    var stageCode = m.stageCode || (m.levelDef && m.levelDef.code ? L(lang, 'stageFmt', 'hud.levelFmt').replace('{code}', m.levelDef.code) : '');
+    var gapMmText = (m.gapMm !== undefined && m.gapMm !== null && m.gapMm !== '')
+      ? (String(m.gapMm).indexOf('mm') >= 0 ? String(m.gapMm) : L(lang, 'gapFmt', null).replace('{mm}', m.gapMm))
+      : '';
+    var titleBadge = m.titleBadge || '';
+    var dailySummary = m.dailySummary || null;
+    var challengeFooter = m.challengeFooter || L(lang, 'challengeFooter', 'victory.commentBtn');
 
-    /* 1. Rich Louvre Burgundy Velvet Gallery Wall + Overhead Spotlight */
-    var bg = ctx.createLinearGradient(0, 0, 0, ph);
-    bg.addColorStop(0, '#5A1B27');
-    bg.addColorStop(0.55, '#380E16');
-    bg.addColorStop(1, '#1C060A');
-    ctx.fillStyle = '#000000'; ctx.fillStyle = bg;
+    /* 1. Full-bleed Gallery Wall Fill at actual canvas pixel dimensions (zero cropping at 720x960 or any size!) */
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    var bgFull = ctx.createLinearGradient(0, 0, 0, ph);
+    bgFull.addColorStop(0, theme.wallStops[0]);
+    bgFull.addColorStop(0.55, theme.wallStops[1]);
+    bgFull.addColorStop(1, theme.wallStops[2]);
+    ctx.fillStyle = '#000000'; ctx.fillStyle = bgFull;
     ctx.fillRect(0, 0, pw, ph);
-    drawGlowHalo(ctx, pw * 0.5, ph * 0.14, pw * 0.65, 'rgba(255,226,154,0.34)', 'rgba(220,152,64,0.08)', true);
 
-    /* 2. Compute Ornate Louvre Frame & Plaque Geometry */
+    /* Proportional uniform scale from design space (900x1200 or 1280x720) to actual (pw x ph) */
+    var sc = Math.min(pw / designW, ph / designH);
+    var padX = (pw - designW * sc) * 0.5;
+    var padY = (ph - designH * sc) * 0.5;
+    ctx.translate(padX, padY);
+    ctx.scale(sc, sc);
+
+    drawGlowHalo(ctx, designW * 0.5, designH * 0.14, designW * 0.65, theme.haloInner, theme.haloOuter, true);
+
+    /* 2. Compute Ornate Louvre Frame & Plaque Geometry in Design Space */
     var frameX, frameY, frameW, frameH, plaqueX, plaqueY, plaqueW, plaqueH;
     if (isLandscape) {
-      frameX = 56;
-      frameY = 64;
-      frameW = 688;
-      frameH = 592;
-      plaqueX = 782;
-      plaqueY = 104;
-      plaqueW = 442;
-      plaqueH = 512;
+      frameX = 52;
+      frameY = 58;
+      frameW = 684;
+      frameH = 588;
+      plaqueX = 772;
+      plaqueY = 76;
+      plaqueW = 456;
+      plaqueH = 556;
     } else {
       frameX = 68;
-      frameY = 98;
+      frameY = dailySummary ? 118 : 96;
       frameW = 764;
-      frameH = 696;
-      plaqueX = 88;
-      plaqueY = 842;
-      plaqueW = 724;
-      plaqueH = 298;
+      frameH = dailySummary ? 634 : 668;
+      plaqueX = 82;
+      plaqueY = dailySummary ? 784 : 796;
+      plaqueW = 736;
+      plaqueH = 342;
     }
 
-    /* Header Gallery Brand Ribbon (portrait top) */
+    /* Header Gallery Brand Ribbon / Daily 5-Stage Summary Header (portrait top) */
     if (!isLandscape) {
-      ctx.fillStyle = '#F7DC94';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = 'bold 28px "Songti SC","Noto Serif SC",Georgia,serif';
-      ctx.fillText(gameTitle, pw * 0.5, 52);
+      if (dailySummary) {
+        var dsDate = dailySummary.dateStr || '';
+        var dsMut = dailySummary.mutatorName || '';
+        var dsFlips = dailySummary.totalFlips !== undefined ? L(lang, 'flipsFmt', null).replace('{n}', dailySummary.totalFlips) : '';
+        var dsTime = dailySummary.elapsedSec !== undefined ? (Math.round(dailySummary.elapsedSec) + 's') : '';
+        ctx.fillStyle = theme.headerInk;
+        ctx.font = 'bold 26px ' + fontStack(true);
+        ctx.fillText(L(lang, 'dailyLabel', 'menu.dailyBtn') + (dsDate ? (' \u00b7 ' + dsDate) : ''), designW * 0.5, 38, designW - 180);
+        var dsMetaLine = [dsMut, dsFlips, dsTime].filter(Boolean).join('  \u00b7  ');
+        if (dsMetaLine) {
+          ctx.fillStyle = theme.footerInk;
+          ctx.font = 'bold 19px ' + fontStack(false);
+          ctx.fillText(dsMetaLine, designW * 0.5, 76, designW - 190);
+        }
+        /* Tilted crimson/gold Daily Streak Postage Stamp at top-right */
+        if (dailySummary.streakDays && dailySummary.streakDays > 0) {
+          var streakStr = dailySummary.streakLabel || L(lang, 'streakFmt', null).replace('{d}', dailySummary.streakDays);
+          ctx.save();
+          ctx.translate(designW - 102, 62);
+          ctx.rotate(0.11);
+          ctx.fillStyle = '#9E221E';
+          ctx.strokeStyle = '#F7DC94';
+          ctx.lineWidth = 2.6;
+          roundRectPath(ctx, -68, -22, 136, 44, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FFF5D6';
+          ctx.font = 'bold 18px ' + fontStack(false);
+          ctx.fillText(streakStr, 0, 1, 124);
+          ctx.restore();
+        }
+      } else {
+        ctx.fillStyle = theme.headerInk;
+        ctx.font = 'bold 28px ' + fontStack(true);
+        ctx.fillText(gameTitle, designW * 0.5, 48, designW - 100);
+        /* Decorative museum gold hairline rules flanking title */
+        ctx.strokeStyle = 'rgba(247,220,148,0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(88, 72);
+        ctx.lineTo(designW - 88, 72);
+        ctx.stroke();
+      }
     }
 
-    /* 3. Ornate Multi-Tiered Antique-Gold Louvre Picture Frame */
+    /* 3. Ornate Multi-Tiered Louvre Picture Frame (themed by frameId!) */
     drawSoftShadow(ctx, frameX + frameW * 0.5, frameY + frameH + 14, frameW * 0.48, 18, 0.55);
     var fg = ctx.createLinearGradient(frameX, frameY, frameX + frameW, frameY + frameH);
-    fg.addColorStop(0, '#FFF1AA');
-    fg.addColorStop(0.25, '#DEAB3E');
-    fg.addColorStop(0.65, '#B07B1E');
-    fg.addColorStop(1, '#6E470D');
+    fg.addColorStop(0, theme.frameStops[0]);
+    fg.addColorStop(0.25, theme.frameStops[1]);
+    fg.addColorStop(0.65, theme.frameStops[2]);
+    fg.addColorStop(1, theme.frameStops[3]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = fg;
     roundRectPath(ctx, frameX, frameY, frameW, frameH, 14);
     ctx.fill();
-    ctx.strokeStyle = '#331D05';
+    ctx.strokeStyle = theme.frameStroke;
     ctx.lineWidth = 4;
     ctx.stroke();
 
     /* Inner baroque gilded step & cream museum linen mat */
-    ctx.strokeStyle = 'rgba(255,248,210,0.75)';
+    ctx.strokeStyle = 'rgba(255,248,210,0.72)';
     ctx.lineWidth = 2.5;
     roundRectPath(ctx, frameX + 12, frameY + 12, frameW - 24, frameH - 24, 8);
     ctx.stroke();
 
-    var matPad = 28;
-    ctx.fillStyle = '#F5ECD8';
+    var matPad = 26;
+    ctx.fillStyle = theme.matBg;
     ctx.fillRect(frameX + matPad, frameY + matPad, frameW - matPad * 2, frameH - matPad * 2);
-    ctx.strokeStyle = '#9C7530';
+    ctx.strokeStyle = theme.matLine;
     ctx.lineWidth = 3;
     ctx.strokeRect(frameX + matPad + 14, frameY + matPad + 14, frameW - (matPad + 14) * 2, frameH - (matPad + 14) * 2);
 
@@ -7863,18 +9717,18 @@
       ctx.drawImage(winCanvas, winX, winY, winW, winH);
     }
 
-    /* Dramatic overhead museum spotlight cone emerging smoothly from top inner mat edge */
+    /* Softly feathered overhead museum spotlight cone emerging smoothly from inside top mat shadow */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    drawGlowHalo(ctx, winX + winW * 0.5, winY - 8, winW * 0.36, 'rgba(255,238,176,0.34)', 'rgba(255,204,108,0.06)', true);
-    var coneG = ctx.createLinearGradient(winX + winW * 0.5, winY - 10, winX + winW * 0.5, winY + winH);
-    coneG.addColorStop(0, 'rgba(255,238,176,0.34)');
-    coneG.addColorStop(0.62, 'rgba(255,204,108,0.12)');
+    var coneG = ctx.createLinearGradient(winX + winW * 0.5, winY, winX + winW * 0.5, winY + winH);
+    coneG.addColorStop(0, 'rgba(255,238,176,0)');
+    coneG.addColorStop(0.14, 'rgba(255,234,170,0.22)');
+    coneG.addColorStop(0.62, 'rgba(255,204,108,0.09)');
     coneG.addColorStop(1, 'rgba(255,190,90,0)');
     ctx.fillStyle = '#000000'; ctx.fillStyle = coneG;
     ctx.beginPath();
-    ctx.moveTo(winX + winW * 0.34, winY - 12);
-    ctx.lineTo(winX + winW * 0.66, winY - 12);
+    ctx.moveTo(winX + winW * 0.34, winY);
+    ctx.lineTo(winX + winW * 0.66, winY);
     ctx.lineTo(winX + winW * 0.94, winY + winH);
     ctx.lineTo(winX + winW * 0.06, winY + winH);
     ctx.closePath();
@@ -7884,25 +9738,25 @@
     /* Soft museum inner frame vignette */
     var fVig = ctx.createRadialGradient(winX + winW * 0.5, winY + winH * 0.5, winW * 0.25, winX + winW * 0.5, winY + winH * 0.5, winW * 0.72);
     fVig.addColorStop(0, 'rgba(18,8,4,0)');
-    fVig.addColorStop(1, 'rgba(18,8,4,0.52)');
+    fVig.addColorStop(1, 'rgba(18,8,4,0.48)');
     ctx.fillStyle = '#000000'; ctx.fillStyle = fVig;
     ctx.fillRect(winX, winY, winW, winH);
     ctx.restore();
 
-    /* 5. Engraved Museum Brass Scorecard Plaque */
+    /* 5. Engraved Museum Scorecard Plaque (themed by frameId!) */
     drawSoftShadow(ctx, plaqueX + plaqueW * 0.5, plaqueY + plaqueH + 10, plaqueW * 0.46, 14, 0.50);
     var pg = ctx.createLinearGradient(plaqueX, plaqueY, plaqueX + plaqueW, plaqueY + plaqueH);
-    pg.addColorStop(0, '#F7DD8F');
-    pg.addColorStop(0.32, '#DFB048');
-    pg.addColorStop(0.75, '#B37E22');
-    pg.addColorStop(1, '#7D5312');
+    pg.addColorStop(0, theme.plaqueStops[0]);
+    pg.addColorStop(0.32, theme.plaqueStops[1]);
+    pg.addColorStop(0.75, theme.plaqueStops[2]);
+    pg.addColorStop(1, theme.plaqueStops[3]);
     ctx.fillStyle = '#000000'; ctx.fillStyle = pg;
     roundRectPath(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 14);
     ctx.fill();
-    ctx.strokeStyle = '#331D05';
+    ctx.strokeStyle = theme.plaqueStroke;
     ctx.lineWidth = 3.5;
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,248,214,0.72)';
+    ctx.strokeStyle = theme.plaqueInner;
     ctx.lineWidth = 2;
     roundRectPath(ctx, plaqueX + 10, plaqueY + 10, plaqueW - 20, plaqueH - 20, 9);
     ctx.stroke();
@@ -7915,7 +9769,7 @@
       [plaqueX + plaqueW - 22, plaqueY + plaqueH - 22]
     ];
     for (var ri = 0; ri < pr.length; ri++) {
-      ctx.fillStyle = '#4A2B08';
+      ctx.fillStyle = theme.plaqueStroke;
       ctx.beginPath();
       ctx.arc(pr[ri][0], pr[ri][1], 5, 0, TAU);
       ctx.fill();
@@ -7929,65 +9783,104 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    if (isLandscape) {
-      ctx.fillStyle = '#4A2B08';
-      ctx.font = 'bold 20px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-      ctx.fillText(gameTitle, cx, plaqueY + 54, plaqueW - 56);
+    /* Build secondary metadata line: stageCode + gapMm + wearable titleBadge */
+    var metaParts = [];
+    if (stageCode) metaParts.push(stageCode);
+    if (gapMmText) metaParts.push(gapMmText);
+    if (titleBadge) metaParts.push('\u2605 ' + titleBadge);
+    var metaSubLine = metaParts.join('  \u00b7  ');
 
-      ctx.fillStyle = '#241304';
-      ctx.font = 'bold 34px "Songti SC","Noto Serif SC",Georgia,serif';
-      ctx.fillText(artTitle, cx, plaqueY + 114, plaqueW - 56);
+    if (isLandscape) {
+      /* High-contrast header badge (>= 4.5:1) */
+      ctx.fillStyle = theme.pillBg;
+      roundRectPath(ctx, cx - 178, plaqueY + 30, 356, 38, 19);
+      ctx.fill();
+      ctx.fillStyle = theme.pillInk;
+      ctx.font = 'bold 19px ' + fontStack(false);
+      ctx.fillText(dailySummary ? (L(lang, 'dailyLabel', 'menu.dailyBtn') + (dailySummary.dateStr ? (' \u00b7 ' + dailySummary.dateStr) : '')) : gameTitle, cx, plaqueY + 50, 332);
+
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = 'bold 32px ' + fontStack(true);
+      ctx.fillText(artTitle, cx, plaqueY + 106, plaqueW - 56);
+
+      if (metaSubLine) {
+        ctx.fillStyle = theme.subInk;
+        ctx.font = 'bold 18px ' + fontStack(false);
+        ctx.fillText(metaSubLine, cx, plaqueY + 144, plaqueW - 56);
+      }
 
       /* Attempt hero badge */
-      ctx.fillStyle = '#2E1807';
-      roundRectPath(ctx, cx - 154, plaqueY + 158, 308, 56, 28);
+      ctx.fillStyle = theme.pillBg;
+      roundRectPath(ctx, cx - 156, plaqueY + 174, 312, 52, 26);
       ctx.fill();
-      ctx.fillStyle = '#FFE285';
-      ctx.font = 'bold 28px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-      ctx.fillText(attemptText, cx, plaqueY + 187, 284);
+      ctx.fillStyle = theme.pillInk;
+      ctx.font = 'bold 25px ' + fontStack(false);
+      ctx.fillText(attemptText, cx, plaqueY + 201, 286);
 
-      /* Heat & Michelin Rank pills */
-      ctx.fillStyle = '#3B2208';
-      ctx.font = 'bold 20px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-      ctx.fillText(heatGrade + '  \u00b7  ' + rankBadge, cx, plaqueY + 256, plaqueW - 56);
+      /* Heat & Michelin Rank pill */
+      ctx.fillStyle = theme.pill2Bg;
+      roundRectPath(ctx, cx - 176, plaqueY + 240, 352, 46, 23);
+      ctx.fill();
+      ctx.fillStyle = theme.pill2Ink;
+      ctx.font = 'bold 20px ' + fontStack(false);
+      ctx.fillText(heatGrade + '  \u00b7  ' + rankBadge, cx, plaqueY + 264, 326);
 
       /* Divider */
-      ctx.strokeStyle = 'rgba(59,34,8,0.35)';
+      ctx.strokeStyle = 'rgba(59,34,8,0.30)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(plaqueX + 46, plaqueY + 294);
-      ctx.lineTo(plaqueX + plaqueW - 46, plaqueY + 294);
+      ctx.moveTo(plaqueX + 46, plaqueY + 308);
+      ctx.lineTo(plaqueX + plaqueW - 46, plaqueY + 308);
       ctx.stroke();
 
       /* Michelin roast line */
-      ctx.fillStyle = '#2E1806';
-      ctx.font = 'italic 22px "Songti SC","Noto Serif SC",Georgia,serif';
-      drawWrappedText(ctx, '\u201c' + roastLine + '\u201d', cx, plaqueY + 356, plaqueW - 68, 32, 3);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = 'italic 22px ' + fontStack(true);
+      drawWrappedText(ctx, '\u201c' + roastLine + '\u201d', cx, plaqueY + 358, plaqueW - 68, 32, 3);
+
+      /* Social challenge footer inside lower landscape margin */
+      ctx.fillStyle = theme.footerInk;
+      ctx.font = 'bold 18px ' + fontStack(false);
+      ctx.fillText(challengeFooter, designW * 0.5, designH - 28, designW - 120);
     } else {
-      ctx.fillStyle = '#241304';
-      ctx.font = 'bold 34px "Songti SC","Noto Serif SC",Georgia,serif';
-      ctx.fillText(artTitle, cx, plaqueY + 56, plaqueW - 64);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = 'bold 33px ' + fontStack(true);
+      ctx.fillText(artTitle, cx, plaqueY + 52, plaqueW - 64);
 
-      /* Attempt + Heat + Rank Row */
-      ctx.fillStyle = '#2E1807';
-      roundRectPath(ctx, plaqueX + 44, plaqueY + 98, 250, 52, 26);
-      ctx.fill();
-      ctx.fillStyle = '#FFE285';
-      ctx.font = 'bold 26px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-      ctx.fillText(attemptText, plaqueX + 169, plaqueY + 125, 224);
+      if (metaSubLine) {
+        ctx.fillStyle = theme.subInk;
+        ctx.font = 'bold 19px ' + fontStack(false);
+        ctx.fillText(metaSubLine, cx, plaqueY + 90, plaqueW - 64);
+      }
 
-      ctx.fillStyle = '#7A1F18';
-      roundRectPath(ctx, plaqueX + 312, plaqueY + 98, 368, 52, 26);
+      /* Balanced Attempt + Heat/Rank Pill Row (matching font weight & breathing room!) */
+      var pillY = metaSubLine ? (plaqueY + 114) : (plaqueY + 100);
+      ctx.fillStyle = theme.pillBg;
+      roundRectPath(ctx, plaqueX + 36, pillY, 272, 52, 26);
       ctx.fill();
-      ctx.fillStyle = '#FFF3D1';
-      ctx.font = 'bold 21px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-      ctx.fillText(heatGrade + ' \u00b7 ' + rankBadge, plaqueX + 496, plaqueY + 125, 344);
+      ctx.fillStyle = theme.pillInk;
+      ctx.font = 'bold 22px ' + fontStack(false);
+      ctx.fillText(attemptText, plaqueX + 172, pillY + 27, 244);
+
+      ctx.fillStyle = theme.pill2Bg;
+      roundRectPath(ctx, plaqueX + 324, pillY, 376, 52, 26);
+      ctx.fill();
+      ctx.fillStyle = theme.pill2Ink;
+      ctx.font = 'bold 22px ' + fontStack(false);
+      ctx.fillText(heatGrade + ' \u00b7 ' + rankBadge, plaqueX + 512, pillY + 27, 348);
 
       /* Michelin roast line */
-      ctx.fillStyle = '#2B1605';
-      ctx.font = 'italic 24px "Songti SC","Noto Serif SC",Georgia,serif';
-      drawWrappedText(ctx, '\u201c' + roastLine + '\u201d', cx, plaqueY + 206, plaqueW - 88, 34, 2);
+      ctx.fillStyle = theme.titleInk;
+      ctx.font = 'italic 23px ' + fontStack(true);
+      drawWrappedText(ctx, '\u201c' + roastLine + '\u201d', cx, pillY + 98, plaqueW - 88, 34, 2);
+
+      /* Provocative social comment-section footer cleanly inside bottom velvet margin */
+      ctx.fillStyle = theme.footerInk;
+      ctx.font = 'bold 20px ' + fontStack(false);
+      ctx.fillText(challengeFooter, designW * 0.5, designH - 30, designW - 96);
     }
+
+    ctx.restore();
 
     try {
       return this._posterCanvas.toDataURL('image/png');
@@ -7997,21 +9890,7 @@
   };
 
   function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight, maxLines) {
-    var str = String(text || '');
-    var lines = [];
-    var cur = '';
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charAt(i);
-      var test = cur + ch;
-      if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
-        lines.push(cur);
-        cur = ch;
-        if (lines.length >= maxLines) break;
-      } else {
-        cur = test;
-      }
-    }
-    if (cur && lines.length < maxLines) lines.push(cur);
+    var lines = wrapLinesForMeasure(ctx, text, maxWidth, maxLines);
     for (var j = 0; j < lines.length; j++) {
       ctx.fillText(lines[j], cx, startY + j * lineHeight, maxWidth);
     }

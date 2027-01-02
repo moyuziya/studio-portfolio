@@ -1,5 +1,5 @@
 /* Sausage Zero Tolerance Audio Director Engine (window.ZGAudio)
- * Pure ES5 classic script (Chrome 61+ / iOS Safari 12+ / Douyin / XHS / Bilibili offline safe).
+ * Pure ES5 classic script (Chrome 61+ / iOS Safari 12+ offline safe).
  * Primary playback: pooled HTMLAudioElement loading 13 local 44.1kHz MP3 assets (./assets/audio/*.mp3).
  * Secondary safety net: lightweight WebAudio tactile micro-fallback (65ms lookahead / 30ms fade-out)
  * when an audio file is unavailable or throttled before decode.
@@ -100,8 +100,8 @@
   var waVoices = 0;
   var waPrimed = false;
 
-  // MP3 asset availability: ONLY Douyin / Bilibili / Web Hub builds ship ./assets/audio/*.mp3 and set the flag.
-  // XHS offline package ships no audio files, so we must never request them (zero 404 noise).
+  // MP3 asset availability: standalone web/host builds ship ./assets/audio/*.mp3 and set the flag.
+  // Offline light packages ship no audio files, so we must never request them (zero 404 noise).
   var hasMp3 = false;
 
   // Procedural (no-file) engine state used when hasMp3 is false
@@ -129,18 +129,18 @@
 
   function safePlayElement(el, onFail) {
     if (!el || typeof el.play !== 'function') {
-      if (onFail) onFail();
+      if (onFail) onFail(null);
       return;
     }
     try {
       var res = el.play();
       if (res && typeof res.then === 'function') {
-        res.then(function () {}, function () {
-          if (onFail) onFail();
+        res.then(function () {}, function (err) {
+          if (onFail) onFail(err);
         });
       }
     } catch (e) {
-      if (onFail) onFail();
+      if (onFail) onFail(e);
     }
   }
 
@@ -897,7 +897,7 @@
 
   function playSfx(name, volume, pitchRate) {
     if (!initialized) init();
-    if (muted || suspended || isDocHidden()) return;
+    if (!unlocked || muted || suspended || isDocHidden()) return;
     var key = resolveSfxKey(name);
     if (!key) return;
 
@@ -937,8 +937,9 @@
         el.playbackRate = rate;
         setNoPreservePitch(el);
         try { el.currentTime = 0; } catch (e) {}
-        safePlayElement(el, function () {
-          // Graceful fallback if browser blocks or asset stripped
+        safePlayElement(el, function (err) {
+          if (err && (err.name === 'AbortError' || err.name === 'NotAllowedError')) return;
+          // Graceful fallback if asset failed to decode or was stripped
           playFallbackTick(key, vol * cfg.gain, rate);
         });
         return;

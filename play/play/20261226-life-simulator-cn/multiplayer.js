@@ -1,6 +1,5 @@
-/* Defy Fate v5.0 — Tier-1 Online 2-4P Same-Fate Racing Arena + Tier-3 Offline 10-Char Challenge Code Module
- * Pure Chrome 61+ ES5, zero native text boxes, zero network APIs, zero external URLs, zero competitor names!
- * Real-time transport is dynamically discovered ONLY via global.YumoOnlineArena when injected by package_game.py.
+/* 逆天改命：开局三抽定百年 - 在线 2-4 人同命盘竞速房与 12 大固定天命局控制器
+ * Pure Chrome 61+ ES5, 零原生输入框, 零外链, 零长破折号
  */
 (function (global) {
   'use strict';
@@ -9,42 +8,41 @@
   var GAME_ID = 'life-simulator';
   var MAX_PLAYERS = 4;
 
-  var PRESET_NICKS_CN = ['青莲散修', '星海天骄', '沪上财阀', '大漠寻龙客', '墨羽书生', '紫霄剑尊'];
-  var PRESET_NICKS_EN = ['Lotus Sage', 'Starborne', 'Apex Mogul', 'Relic Seeker', 'Ink Blade', 'Jade Sovereign'];
-
-  var BOT_ROSTER_CN = [
+  var PRESET_NICKS = ['青莲散修', '星海天骄', '沪上财阀', '大漠寻龙客', '墨羽书生', '紫霄剑尊'];
+  var BOT_ROSTER = [
     { nick: '青云剑客', bias: 'xianxia', style: '稳健冲仙' },
     { nick: '沪上风投王', bias: 'finance', style: '险中爆富' },
     { nick: '星海炼丹师', bias: 'cosmos', style: '极速跃迁' }
   ];
-  var BOT_ROSTER_EN = [
-    { nick: 'Azure Blade', bias: 'xianxia', style: 'Ascension' },
-    { nick: 'Apex Mogul', bias: 'finance', style: 'High-Roller' },
-    { nick: 'Star Alchemist', bias: 'cosmos', style: 'Starship' }
-  ];
 
-  var EMOTE_TEXT_CN = { ascend: '飞升了！', rich: '爆富啦！', rip: '寄了寄了', duel: '不服来战！' };
-  var EMOTE_TEXT_EN = { ascend: 'Ascended!', rich: 'Rich!', rip: 'RIP!', duel: 'Duel me!' };
+  var EMOTE_TEXT = { ascend: '飞升了！', rich: '爆富啦！', rip: '寄了寄了', duel: '不服来战！' };
+  var EMOTE_TO_WIRE = { ascend: 'sword', rich: 'fire', rip: 'cry', duel: 'taunt' };
+  var WIRE_TO_EMOTE = {
+    sword: 'ascend',
+    fire: 'rich',
+    cry: 'rip',
+    taunt: 'duel',
+    ascend: 'ascend',
+    rich: 'rich',
+    rip: 'rip',
+    duel: 'duel'
+  };
 
+  /* 12 verified deterministic Bureau seeds (all 12 SSRs land on Row 1, slot 0-1) */
   var FATE_BUREAUS = [
-    { id: 1, num: '01', cn: '寒门逆袭', en: 'Rags to Crown', seed: 31249 },
-    { id: 2, num: '02', cn: '绝地修仙', en: 'Arcane Ascent', seed: 39168 },
-    { id: 3, num: '03', cn: '商海称王', en: 'Capital Titan', seed: 47087 },
-    { id: 4, num: '04', cn: '星海远征', en: 'Mars Horizon', seed: 55006 },
-    { id: 5, num: '05', cn: '乐圣殿堂', en: 'Virtuoso Hall', seed: 62925 },
-    { id: 6, num: '06', cn: '大漠寻龙', en: 'Relic Seeker', seed: 11844 },
-    { id: 7, num: '07', cn: '豪门试炼', en: 'Gilded Trial', seed: 19763 },
-    { id: 8, num: '08', cn: '独游封神', en: 'Indie Legend', seed: 27682 },
-    { id: 9, num: '09', cn: '锦鲤天选', en: 'Golden Koi', seed: 35601 },
-    { id: 10, num: '10', cn: '岁时狂澜', en: 'Midnight Tide', seed: 43520 },
-    { id: 11, num: '11', cn: '双骄博弈', en: 'Twin Rivals', seed: 51439 },
-    { id: 12, num: '12', cn: '百年终局', en: 'Century Apex', seed: 59358 }
+    { id: 1, num: '01', name: '寒门逆袭', targetCard: 'future_mem', seed: 5322 },
+    { id: 2, num: '02', name: '绝地修仙', targetCard: 'immortal_root', seed: 9647 },
+    { id: 3, num: '03', name: '商海称王', targetCard: 'dragon_vein', seed: 13964 },
+    { id: 4, num: '04', name: '星海远征', targetCard: 'star_blood', seed: 18291 },
+    { id: 5, num: '05', name: '乐圣殿堂', targetCard: 'symphony_ear', seed: 22608 },
+    { id: 6, num: '06', name: '大漠寻龙', targetCard: 'relic_compass', seed: 26931 },
+    { id: 7, num: '07', name: '豪门试炼', targetCard: 'dynasty_blood', seed: 31248 },
+    { id: 8, num: '08', name: '独游封神', targetCard: 'indie_soul', seed: 35571 },
+    { id: 9, num: '09', name: '锦鲤天选', targetCard: 'golden_koi', seed: 39891 },
+    { id: 10, num: '10', name: '岁时狂澜', targetCard: 'time_watch', seed: 44213 },
+    { id: 11, num: '11', name: '双骄博弈', targetCard: 'sage_heart', seed: 48538 },
+    { id: 12, num: '12', name: '百年终局', targetCard: 'siheyuan', seed: 52857 }
   ];
-
-  function isEn() {
-    var C = global.LIFE_CONTENT;
-    return !!(C && C.lang === 'en');
-  }
 
   function clearEl(el) {
     while (el && el.firstChild) el.removeChild(el.firstChild);
@@ -77,16 +75,15 @@
       : null;
   }
 
-  // ==================== SHARED CONTROLLER STATE ====================
   var hooks = null;
   var nickIdx = 0;
-  var keypadMode = 'room';
   var keypadBuf = '';
   var keypadCallback = null;
-
-  var activeBureau = null; // selected from FATE_BUREAUS (zero-code cross-city same-fate trial!)
+  var activeBureau = null;
   var lastFateStamp = '';
   var lastChallengeVerdict = '';
+  var fallbackShown = false;
+  var rematchWaiting = false;
 
   var arena = {
     active: false,
@@ -103,7 +100,6 @@
     lastReportedDecade: -1
   };
 
-  // ==================== DOM REFS ====================
   var btnModeArena = null;
   var elArenaPanel = null;
   var btnArenaNick = null;
@@ -124,7 +120,6 @@
   var elEndChallengeVerdict = null;
   var elEndChallengeCard = null;
   var elEndChallengeCode = null;
-  var elEndChallengeTip = null;
 
   var elRaceHud = null;
   var elRaceSeats = null;
@@ -151,16 +146,26 @@
   var btnArenaExit = null;
 
   function myNick() {
-    var list = isEn() ? PRESET_NICKS_EN : PRESET_NICKS_CN;
-    return list[nickIdx % list.length];
+    var seat = arena.inRoom ? arena.mySeat : 0;
+    if (seat > 0 && arena.seats[seat] && arena.seats[seat].nick && !arena.seats[seat].isBot) {
+      return arena.seats[seat].nick;
+    }
+    return PRESET_NICKS[nickIdx % PRESET_NICKS.length];
   }
 
   function updateNickButton() {
     if (!btnArenaNick) return;
-    btnArenaNick.textContent = (isEn() ? 'Alias: ' : '道号：') + myNick();
+    btnArenaNick.textContent = '道号：' + PRESET_NICKS[nickIdx % PRESET_NICKS.length];
   }
 
-  // ==================== ZERO-INPUT 4-CHAR ROOM BUTTON KEYPAD ====================
+  function clearAllEmoteTimers() {
+    var ks = Object.keys(arena.emoteTimers);
+    for (var i = 0; i < ks.length; i++) {
+      clearTimeout(arena.emoteTimers[ks[i]]);
+    }
+    arena.emoteTimers = {};
+  }
+
   function renderKeypadDisplay() {
     if (!elKeypadDisplay) return;
     var padded = keypadBuf;
@@ -198,18 +203,11 @@
   }
 
   function openKeypad(mode, onSubmit) {
-    keypadMode = 'room';
     keypadBuf = '';
     keypadCallback = onSubmit || null;
-    if (elKeypadTitle) {
-      elKeypadTitle.textContent = isEn() ? 'Enter 4-Char Room Code' : '输入 4 位在线房号';
-    }
-    if (elKeypadSub) {
-      elKeypadSub.textContent = isEn() ? 'Tap 4 characters to join your friends live!' : '点选 4 位房号直接进入同命盘竞速房';
-    }
-    if (btnKeypadConfirm) {
-      btnKeypadConfirm.textContent = isEn() ? 'Join Room' : '立即进房';
-    }
+    if (elKeypadTitle) elKeypadTitle.textContent = '输入 4 位在线房号';
+    if (elKeypadSub) elKeypadSub.textContent = '点选 4 位房号直接进入同命盘竞速房';
+    if (btnKeypadConfirm) btnKeypadConfirm.textContent = '立即进房';
     renderKeypadDisplay();
     showKeypadError('');
     if (modalKeypad) modalKeypad.classList.remove('is-hidden');
@@ -221,7 +219,7 @@
 
   function submitKeypad() {
     if (keypadBuf.length < 4) {
-      showKeypadError(isEn() ? 'Please enter all 4 characters' : '请输入完整 4 位房号');
+      showKeypadError('请输入完整 4 位房号');
       return;
     }
     var code4 = keypadBuf.slice(0, 4);
@@ -229,10 +227,9 @@
     if (typeof keypadCallback === 'function') keypadCallback(code4);
   }
 
-  // ==================== TIER-3 ZERO-CODE CROSS-CITY NAMED FATE BUREAUS (#01-#12) ====================
   function formatBureauLabel(b) {
     if (!b) return '';
-    return isEn() ? ('Trial #' + b.num + ' · ' + b.en) : ('天命第' + b.num + '局 · ' + b.cn);
+    return '天命第' + b.num + '局 · ' + b.name;
   }
 
   function renderBureauGrid() {
@@ -241,7 +238,7 @@
     for (var i = 0; i < FATE_BUREAUS.length; i++) {
       (function (b) {
         var isAct = !!(activeBureau && activeBureau.id === b.id);
-        var btn = mkEl('button', 'bureau-btn' + (isAct ? ' is-active' : ''), '#' + b.num + ' ' + (isEn() ? b.en : b.cn));
+        var btn = mkEl('button', 'bureau-btn' + (isAct ? ' is-active' : ''), '#' + b.num + ' ' + b.name);
         btn.type = 'button';
         btn.addEventListener('click', function () {
           selectFateBureau(b);
@@ -252,12 +249,9 @@
   }
 
   function renderChallengeTargetBanners() {
-    var text = '';
-    if (activeBureau) {
-      text = isEn()
-        ? ('CROSS-CITY ' + formatBureauLabel(activeBureau) + ' · Exact same 10-card draft & century seed worldwide!')
-        : ('异地零口令同盘 · 【' + formatBureauLabel(activeBureau) + '】· 好友选同一局号即共享完全相同十抽卡池！');
-    }
+    var text = activeBureau
+      ? ('异地零口令同盘 · 【' + formatBureauLabel(activeBureau) + '】· 好友选同一局号即共享完全相同十抽卡池！')
+      : '';
     if (elChallengeTargetBanner) {
       elChallengeTargetBanner.textContent = text;
       elChallengeTargetBanner.classList.toggle('is-hidden', !text);
@@ -287,23 +281,12 @@
 
   function buildRunFateStamp(info) {
     if (!info) return '';
-    if (arena.inRace) {
-      return isEn() ? 'Live 2-4P Same-Fate Race' : '在线 2–4 人同命盘竞速房';
-    }
-    if (activeBureau) {
-      return (isEn() ? 'Same-Fate ' : '异地同盘 · ') + formatBureauLabel(activeBureau);
-    }
-    if (info.mode === 'daily') {
-      return isEn()
-        ? ('Global Daily Fate · ' + (info.todayLabel || ''))
-        : ('今日全服同命盘 · ' + (info.todayLabel || ''));
-    }
-    return isEn()
-      ? ('Gen ' + (info.gen || 1) + ' Defy Fate Legend')
-      : ('第' + (info.gen || 1) + '代逆天改命 · 百年档案');
+    if (arena.inRace) return '在线 2-4 人同命盘竞速房';
+    if (activeBureau) return '异地同盘 · ' + formatBureauLabel(activeBureau);
+    if (info.mode === 'daily') return '今日全服同命盘 · ' + (info.todayLabel || '');
+    return '第' + (info.gen || 1) + '代逆天改命 · 百年封神榜';
   }
 
-  // ==================== TIER-1 ONLINE 2-4P SAME-FATE RACING ARENA ====================
   function setArenaStatus(msg) {
     if (!elArenaStatus) return;
     if (!msg) { elArenaStatus.classList.add('is-hidden'); return; }
@@ -318,8 +301,8 @@
       var p = arena.seats[s];
       var cls = 'arena-seat-chip' + (p ? ' is-filled' : '');
       var label = p
-        ? ('P' + s + ' · ' + p.nick + (s === arena.mySeat ? (isEn() ? ' (You)' : '（我）') : '') + (p.isBot ? (isEn() ? ' [AI]' : ' · 修士') : ''))
-        : ('P' + s + ' · ' + (isEn() ? 'Open Seat' : '虚位以待'));
+        ? ('P' + s + ' · ' + p.nick + (s === arena.mySeat ? '（我）' : '') + (p.isBot ? ' · 修士' : ''))
+        : ('P' + s + ' · 虚位以待');
       elArenaSeatsList.appendChild(mkEl('div', cls, label));
     }
   }
@@ -342,12 +325,12 @@
       else if (p.track === 'xianxia') cls += ' is-ascend';
       var card = mkEl('div', cls);
       var top = mkEl('div', 'race-seat-top');
-      top.appendChild(mkEl('span', '', p.nick + (p.seat === arena.mySeat ? (isEn() ? '(Me)' : '(我)') : '')));
-      top.appendChild(mkEl('span', '', (isEn() ? ('Age ' + (p.age || 0)) : ((p.age || 0) + '岁')) + (p.ended ? ' ✓' : '')));
+      top.appendChild(mkEl('span', '', p.nick + (p.seat === arena.mySeat ? '(我)' : '')));
+      top.appendChild(mkEl('span', '', (p.age || 0) + '岁' + (p.ended ? ' ✓' : '')));
       card.appendChild(top);
       var subText = p.diedEarly
-        ? (isEn() ? 'Early Fall!' : '中途暴毙！')
-        : ((p.trackLabel || (isEn() ? 'Rising' : '初入世')) + ' · ' + (isEn() ? ('W ' + (p.wealth || 0)) : ('家境' + (p.wealth || 0))) + (p.score ? (' · ' + fmtNum(p.score)) : ''));
+        ? '中途暴毙！'
+        : ((p.trackLabel || '初入世') + ' · 家境' + (p.wealth || 0) + (p.score ? (' · ' + fmtNum(p.score)) : ''));
       card.appendChild(mkEl('div', 'race-seat-sub', subText));
       if (p.emoteText) {
         card.appendChild(mkEl('span', 'race-emote-pop', p.emoteText));
@@ -363,8 +346,8 @@
   function popSeatEmote(seat, emoteId) {
     var p = arena.seats[seat];
     if (!p) return;
-    var dict = isEn() ? EMOTE_TEXT_EN : EMOTE_TEXT_CN;
-    p.emoteText = dict[emoteId] || dict.duel;
+    var mapped = WIRE_TO_EMOTE[emoteId] || emoteId;
+    p.emoteText = EMOTE_TEXT[mapped] || EMOTE_TEXT.duel;
     renderRaceHud();
     if (arena.emoteTimers[seat]) clearTimeout(arena.emoteTimers[seat]);
     arena.emoteTimers[seat] = setTimeout(function () {
@@ -393,29 +376,28 @@
   }
 
   function fillMissingSeatsWithBots() {
-    var roster = isEn() ? BOT_ROSTER_EN : BOT_ROSTER_CN;
     var bi = 0;
     for (var s = 1; s <= MAX_PLAYERS; s++) {
       if (!arena.seats[s]) {
-        var tpl = roster[bi % roster.length];
+        var tpl = BOT_ROSTER[bi % BOT_ROSTER.length];
         bi++;
         var rng = makeDetRng(arena.sharedSeed + s * 997);
         var willDieEarly = (bi === 3) ? (rng() < 0.55) : (rng() < 0.14);
         var willAscend = !willDieEarly && tpl.bias === 'xianxia';
-        var finalAge = willDieEarly ? (32 + Math.floor(rng() * 14)) : (willAscend ? (116 + Math.floor(rng() * 34)) : (78 + Math.floor(rng() * 24)));
+        var finalAge = willDieEarly ? (26 + Math.floor(rng() * 18)) : (willAscend ? (116 + Math.floor(rng() * 34)) : (78 + Math.floor(rng() * 24)));
         var track = willAscend ? 'xianxia' : tpl.bias;
         var wealthPeak = willDieEarly
-          ? (18 + Math.floor(rng() * 14))
-          : (tpl.bias === 'finance' ? (86 + Math.floor(rng() * 28)) : (48 + Math.floor(rng() * 30)));
+          ? (14 + Math.floor(rng() * 12))
+          : (tpl.bias === 'finance' ? (52 + Math.floor(rng() * 17)) : (34 + Math.floor(rng() * 24)));
         arena.seats[s] = {
           seat: s,
           nick: tpl.nick,
           isBot: true,
           age: 0,
-          wealth: 10 + Math.floor(rng() * 8),
+          wealth: 8 + Math.floor(rng() * 6),
           mood: 75,
           track: 'none',
-          trackLabel: isEn() ? 'Drafting' : '开局三抽',
+          trackLabel: '开局三抽',
           score: 0,
           ended: false,
           diedEarly: false,
@@ -426,8 +408,8 @@
             finalAge: finalAge,
             willDieEarly: willDieEarly,
             track: track,
-            wealthPeak: wealthPeak,
-            finalScore: willDieEarly ? (6800 + Math.floor(rng() * 4200)) : (willAscend ? (21500 + Math.floor(rng() * 8500)) : (17500 + Math.floor(rng() * 10500))),
+            wealthPeak: Math.min(68, wealthPeak),
+            finalScore: willDieEarly ? (4800 + Math.floor(rng() * 3800)) : (willAscend ? (21500 + Math.floor(rng() * 9500)) : (15500 + Math.floor(rng() * 11500))),
             emoteRoll: rng()
           }
         };
@@ -436,19 +418,11 @@
   }
 
   function botEndingForPlan(plan) {
-    if (plan.willDieEarly) {
-      return { name: isEn() ? 'Speedrun Encore' : '中途暴毙 · 速通重开', tier: 'C' };
-    }
-    if (plan.track === 'xianxia') {
-      return { name: isEn() ? 'Eternal Sword Sovereign' : '万古剑尊 · 羽化飞升', tier: 'SSR' };
-    }
-    if (plan.track === 'cosmos') {
-      return { name: isEn() ? 'Interstellar Navigator' : '星海领航员 · 文明先驱', tier: 'SSR' };
-    }
-    if (plan.wealthPeak >= 85) {
-      return { name: isEn() ? 'Global Capital Titan' : '资本巨擘 · 万亿首富', tier: 'S' };
-    }
-    return { name: isEn() ? 'Legendary Tycoon' : '一代宗师 · 传奇名宿', tier: 'S' };
+    if (plan.willDieEarly) return { name: '中途暴毙 · 速通重开', tier: 'C' };
+    if (plan.track === 'xianxia') return { name: '万古剑尊 · 羽化飞升', tier: 'SSR' };
+    if (plan.track === 'cosmos') return { name: '星海领航员 · 文明先驱', tier: 'SSR' };
+    if (plan.wealthPeak >= 58) return { name: '资本巨擘 · 商业传奇', tier: 'S' };
+    return { name: '一代宗师 · 传奇名宿', tier: 'S' };
   }
 
   function startBotRaceSimulation() {
@@ -456,6 +430,7 @@
     arena.botTimer = setInterval(function () {
       if (!arena.inRace) { stopBotTicker(); return; }
       var anyRunning = false;
+      var C = global.LIFE_CONTENT;
       for (var s = 1; s <= MAX_PLAYERS; s++) {
         var p = arena.seats[s];
         if (!p || !p.isBot || p.ended) continue;
@@ -463,17 +438,16 @@
         var plan = p._plan;
         p.age = Math.min(plan.finalAge, (p.age || 0) + 10);
         var ratio = Math.min(1, p.age / Math.max(1, plan.finalAge));
-        p.wealth = Math.round(10 + (plan.wealthPeak - 10) * ratio);
+        p.wealth = Math.min(68, Math.round(8 + (plan.wealthPeak - 8) * ratio));
         p.score = Math.round(plan.finalScore * ratio);
         if (p.age >= 28 && p.track === 'none') {
           p.track = plan.track;
-          var C = global.LIFE_CONTENT;
-          p.trackLabel = (C && C.UI && C.UI.trackNames && C.UI.trackNames[plan.track]) || (isEn() ? 'Rising' : '逆袭崛起');
+          p.trackLabel = (C && C.UI && C.UI.trackNames && C.UI.trackNames[plan.track]) || '逆袭崛起';
           if (plan.track === 'xianxia') {
-            setTicker(isEn() ? (p.nick + ' entered Hidden Arcane Ascension at Age ' + p.age + '!') : (p.nick + ' ' + p.age + '岁误入仙洞，踏上【修仙飞升线】！'));
+            setTicker(p.nick + ' ' + p.age + '岁误入仙洞，踏上【修仙飞升线】！');
             popSeatEmote(s, 'ascend');
-          } else if (p.wealth >= 60) {
-            setTicker(isEn() ? (p.nick + ' surged to Wealth ' + p.wealth + ' at Age ' + p.age + '!') : (p.nick + ' ' + p.age + '岁家境暴涨至 ' + p.wealth + '，冲刺首富！'));
+          } else if (p.wealth >= 45) {
+            setTicker(p.nick + ' ' + p.age + '岁家境暴涨至 ' + p.wealth + '，冲刺首富！');
             if (plan.emoteRoll > 0.5) popSeatEmote(s, 'rich');
           }
         }
@@ -481,14 +455,15 @@
           p.ended = true;
           p.diedEarly = !!plan.willDieEarly;
           var endInfo = botEndingForPlan(plan);
+          p.trackLabel = (C && C.UI && C.UI.trackNames && C.UI.trackNames[plan.track]) || p.trackLabel;
           p.endingName = endInfo.name;
           p.endingTier = endInfo.tier;
           p.score = plan.finalScore;
           if (p.diedEarly) {
-            setTicker(isEn() ? (p.nick + ' fell early at Age ' + p.age + '!') : (p.nick + ' ' + p.age + '岁中途暴毙，提前出局！'));
+            setTicker(p.nick + ' ' + p.age + '岁中途暴毙，提前出局！');
             popSeatEmote(s, 'rip');
           } else {
-            setTicker(isEn() ? (p.nick + ' finished [' + p.endingName + '] (' + fmtNum(p.score) + ')!') : (p.nick + ' 结卷【' + p.endingName + '】· ' + fmtNum(p.score) + ' 战力！'));
+            setTicker(p.nick + ' 结卷【' + p.endingName + '】· ' + fmtNum(p.score) + ' 战力！');
           }
         }
       }
@@ -500,7 +475,32 @@
     }, 2200);
   }
 
+  function applyPeerSnapshot(seatHint, snap) {
+    if (!snap || typeof snap !== 'object') return;
+    var s = seatHint || snap.seat;
+    if (!s || s === arena.mySeat) return;
+    if (!arena.seats[s]) arena.seats[s] = { seat: s, nick: snap.nick || ('道友' + s), isBot: false };
+    var cur = arena.seats[s];
+    cur.nick = snap.nick || cur.nick;
+    cur.age = snap.age || 0;
+    cur.wealth = snap.wealth || 0;
+    cur.mood = snap.mood || 0;
+    cur.track = snap.track || 'none';
+    cur.trackLabel = snap.trackLabel || cur.trackLabel;
+    cur.score = snap.score || 0;
+    cur.ended = !!snap.ended;
+    cur.diedEarly = !!snap.diedEarly;
+    cur.endingName = snap.endingName || cur.endingName;
+    cur.endingTier = snap.endingTier || cur.endingTier;
+    if (snap.eventNote) setTicker(snap.eventNote);
+    renderRaceHud();
+    if (modalArenaResult && !modalArenaResult.classList.contains('is-hidden')) {
+      renderArenaPodiumModal();
+    }
+  }
+
   function launchArenaRaceMatch(roomCode, playersArr, mySeatNum) {
+    rematchWaiting = false;
     arena.active = true;
     arena.inRoom = true;
     arena.inRace = true;
@@ -516,13 +516,13 @@
         var sn = pl.seat || (i + 1);
         nextSeats[sn] = {
           seat: sn,
-          nick: pl.nick || pl.nickname || ((isEn() ? 'Rival ' : '道友') + sn),
+          nick: pl.nick || pl.nickname || ('道友' + sn),
           isBot: false,
           age: 0,
           wealth: 10,
           mood: 70,
           track: 'none',
-          trackLabel: isEn() ? 'Drafting' : '开局三抽',
+          trackLabel: '开局三抽',
           score: 0,
           ended: false,
           diedEarly: false,
@@ -535,13 +535,13 @@
     if (!nextSeats[arena.mySeat]) {
       nextSeats[arena.mySeat] = {
         seat: arena.mySeat,
-        nick: myNick(),
+        nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length],
         isBot: false,
         age: 0,
         wealth: 10,
         mood: 70,
         track: 'none',
-        trackLabel: isEn() ? 'Drafting' : '开局三抽',
+        trackLabel: '开局三抽',
         score: 0,
         ended: false,
         diedEarly: false,
@@ -553,9 +553,11 @@
     arena.seats = nextSeats;
     fillMissingSeatsWithBots();
     if (elArenaLobby) elArenaLobby.classList.add('is-hidden');
-    setArenaStatus(isEn()
-      ? ('Room [' + arena.roomCode + '] matched! Lock your 3 Fate Cards & begin!')
-      : ('竞速房【' + arena.roomCode + '】已开盘！全房共享相同十抽卡池，快锁 3 张神卡发车！'));
+    if (btnArenaRematch) {
+      btnArenaRematch.disabled = false;
+      btnArenaRematch.textContent = '同房换盘再战';
+    }
+    setArenaStatus('竞速房【' + arena.roomCode + '】第' + arena.matchRound + '轮已开盘！全房共享相同十抽卡池！');
     renderRaceHud();
     if (hooks && typeof hooks.onArenaSeedReady === 'function') {
       hooks.onArenaSeedReady(arena.sharedSeed, arena.roomCode);
@@ -563,26 +565,26 @@
   }
 
   function buildArenaHandlers() {
-    var title = isEn() ? 'Defy Fate: 3 Draws to Legend' : '逆天改命：开局三抽定百年';
+    fallbackShown = false;
     return {
       maxPlayers: MAX_PLAYERS,
       autoStart: false,
-      gameTitle: title,
-      nickname: myNick(),
+      gameTitle: '逆天改命：开局三抽定百年',
+      nickname: PRESET_NICKS[nickIdx % PRESET_NICKS.length],
       elo: hooks && hooks.getBestScore ? hooks.getBestScore() : 1000,
-      fallbackMs: 3500,
+      fallbackMs: 2500,
       onQueued: function () {
-        setArenaStatus(isEn() ? 'Matching live rivals (3.5s auto-fill AI cultivators)...' : '正在匹配全服同命道友（3.5 秒无人将由拟真高阶修士补位）...');
+        setArenaStatus('正在匹配全服同命道友（2.5 秒无人将由拟真高阶修士补位）...');
       },
       onQuietQueue: function () {
         var A = getArena();
         if (A) A.leave();
         var simCode = 'R' + String(100 + Math.floor(Math.random() * 899));
         arena.matchRound = 1;
-        launchArenaRaceMatch(simCode, [{ seat: 1, nick: myNick() }], 1);
+        launchArenaRaceMatch(simCode, [{ seat: 1, nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length] }], 1);
       },
       onMatched: function (msg) {
-        setArenaStatus(isEn() ? ('Matched into Room [' + msg.roomCode + ']! Connecting...') : ('匹配成功！正在进入竞速房【' + msg.roomCode + '】...'));
+        setArenaStatus('匹配成功！正在进入竞速房【' + msg.roomCode + '】...');
       },
       onWaiting: function (msg) {
         arena.inRoom = true;
@@ -590,13 +592,13 @@
         arena.mySeat = msg.seat || 1;
         arena.roomCode = msg.roomCode || arena.roomCode;
         arena.seats = {};
-        arena.seats[arena.mySeat] = { seat: arena.mySeat, nick: myNick(), isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
+        arena.seats[arena.mySeat] = { seat: arena.mySeat, nick: msg.nick || PRESET_NICKS[nickIdx % PRESET_NICKS.length], isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
         if (elArenaRoomCode) elArenaRoomCode.textContent = arena.roomCode;
-        if (elArenaInvite) elArenaInvite.textContent = msg.inviteText || ((isEn() ? 'Room Code: ' : '房号：') + arena.roomCode);
+        if (elArenaInvite) elArenaInvite.textContent = msg.inviteText || ('房号：' + arena.roomCode);
         if (elArenaLobby) elArenaLobby.classList.remove('is-hidden');
         if (btnArenaStartNow) btnArenaStartNow.classList.remove('is-hidden');
         renderLobbySeats();
-        setArenaStatus(isEn() ? 'Room created! Share code or launch now with AI rivals.' : '房间已建好！发房号给好友，或直接点下方立即发车！');
+        setArenaStatus('房间已建好！发房号给好友，或直接点下方立即发车！');
       },
       onRoomJoined: function (msg) {
         arena.inRoom = true;
@@ -607,10 +609,10 @@
         var list = msg.players || [];
         for (var i = 0; i < list.length; i++) {
           var p = list[i];
-          arena.seats[p.seat] = { seat: p.seat, nick: p.nick || ('P' + p.seat), isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
+          arena.seats[p.seat] = { seat: p.seat, nick: p.nick || ('道友' + p.seat), isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
         }
         if (elArenaRoomCode) elArenaRoomCode.textContent = arena.roomCode;
-        if (elArenaInvite) elArenaInvite.textContent = (isEn() ? 'Joined Room [' : '已加入房间【') + arena.roomCode + (isEn() ? '] · Waiting for Host to launch...' : '】· 等待房主点击发车...');
+        if (elArenaInvite) elArenaInvite.textContent = '已加入房间【' + arena.roomCode + '】· 等待房主点击发车...';
         if (elArenaLobby) elArenaLobby.classList.remove('is-hidden');
         if (btnArenaStartNow) btnArenaStartNow.classList.add('is-hidden');
         renderLobbySeats();
@@ -621,69 +623,78 @@
         for (var i = 0; i < list.length; i++) {
           var p = list[i];
           if (!arena.seats[p.seat]) {
-            arena.seats[p.seat] = { seat: p.seat, nick: p.nick || ('P' + p.seat), isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
+            arena.seats[p.seat] = { seat: p.seat, nick: p.nick || ('道友' + p.seat), isBot: false, age: 0, wealth: 10, mood: 70, track: 'none', score: 0, ended: false };
           }
         }
         renderLobbySeats();
-        setArenaStatus(isEn() ? ('Player joined! (' + list.length + '/' + MAX_PLAYERS + ')') : ('道友已入座！（当前 ' + list.length + '/' + MAX_PLAYERS + ' 人）'));
+        setArenaStatus('道友已入座！（当前 ' + list.length + '/' + MAX_PLAYERS + ' 人）');
       },
       onMatchStart: function (msg) {
+        arena.matchRound = msg.round || 1;
         launchArenaRaceMatch(msg.roomCode || arena.roomCode, msg.players || [], msg.mySeat || arena.mySeat);
       },
       onStateSync: function (msg) {
         var snap = msg && msg.snapshot;
-        if (!snap || !snap.seat) return;
-        var s = snap.seat;
-        if (!arena.seats[s]) arena.seats[s] = { seat: s, nick: snap.nick || ('P' + s), isBot: false };
-        var cur = arena.seats[s];
-        cur.nick = snap.nick || cur.nick;
-        cur.age = snap.age || 0;
-        cur.wealth = snap.wealth || 0;
-        cur.mood = snap.mood || 0;
-        cur.track = snap.track || 'none';
-        cur.trackLabel = snap.trackLabel || cur.trackLabel;
-        cur.score = snap.score || 0;
-        cur.ended = !!snap.ended;
-        cur.diedEarly = !!snap.diedEarly;
-        cur.endingName = snap.endingName || cur.endingName;
-        cur.endingTier = snap.endingTier || cur.endingTier;
-        if (snap.eventNote) setTicker(snap.eventNote);
-        renderRaceHud();
-        if (modalArenaResult && !modalArenaResult.classList.contains('is-hidden')) {
-          renderArenaPodiumModal();
-        }
+        if (snap) applyPeerSnapshot(msg.fromSeat || snap.seat, snap);
       },
       onAction: function (msg) {
         var p = msg && msg.payload;
-        if (p && p.kind === 'decade' && p.note) setTicker(p.note);
+        if (!p) return;
+        if (p.kind === 'peer_sync' && p.snapshot) {
+          applyPeerSnapshot(msg.fromSeat || p.snapshot.seat, p.snapshot);
+        } else if (p.kind === 'decade' && p.note) {
+          setTicker(p.note);
+        }
       },
       onEmote: function (msg) {
-        if (msg && msg.seat) popSeatEmote(msg.seat, msg.emoteId || 'duel');
+        var s = msg && (msg.fromSeat || msg.seat);
+        if (s) popSeatEmote(s, msg.emoteId || 'duel');
       },
       onRematchStart: function (msg) {
-        arena.matchRound += 1;
+        arena.matchRound = msg.round || (arena.matchRound + 1);
         if (modalArenaResult) modalArenaResult.classList.add('is-hidden');
         launchArenaRaceMatch(msg.roomCode || arena.roomCode, msg.players || [], msg.mySeat || arena.mySeat);
       },
       onPlayerLeft: function (msg) {
-        if (msg && msg.seat && arena.seats[msg.seat]) {
-          setTicker(isEn() ? (arena.seats[msg.seat].nick + ' left the room') : (arena.seats[msg.seat].nick + ' 离开了竞速房'));
+        if (!msg) return;
+        var leftName = (msg.seat && arena.seats[msg.seat]) ? arena.seats[msg.seat].nick : ('道友' + (msg.seat || ''));
+        if (!arena.inRace && msg.seat && arena.seats[msg.seat]) {
+          delete arena.seats[msg.seat];
+        }
+        var promoted = false;
+        if (typeof msg.hostSeat === 'number') {
+          var nextIsHost = (msg.hostSeat === arena.mySeat);
+          if (!arena.isHost && nextIsHost) promoted = true;
+          arena.isHost = nextIsHost;
+          if (btnArenaStartNow) btnArenaStartNow.classList.toggle('is-hidden', !arena.isHost);
+        }
+        renderLobbySeats();
+        if (promoted) {
+          setArenaStatus('房主已离开，你已成为新房主，可随时点击发车！');
+          setTicker(leftName + ' 离开了竞速房，你已晋升为房主！');
+        } else {
+          setTicker(leftName + ' 离开了竞速房');
         }
       },
       onError: function (err) {
-        setArenaStatus((err && err.message) || (isEn() ? 'Online room unavailable; use Daily Fate, 12 Trials, or AI race.' : '联机房暂不可用，可一键 AI 竞速或切「同盘对决」12 大天命局'));
+        if (fallbackShown) return;
+        setArenaStatus((err && err.message) || '联机房暂不可用，可一键 AI 竞速或切「同盘对决」12 大天命局');
       },
       onFallback: function (err) {
+        fallbackShown = true;
         var A = getArena();
         if (A) A.leave();
         var fallbackCode = arena.roomCode || ('F' + String(100 + Math.floor(Math.random() * 899)));
         arena.matchRound = 1;
-        launchArenaRaceMatch(fallbackCode, [{ seat: 1, nick: myNick() }], 1);
-        setArenaStatus((err && err.message) || (isEn() ? 'Switched to Same-Fate 4P AI Rival Race!' : '联机线路暂不可达，已秒切同命盘 4 人拟真修士竞速！'));
+        launchArenaRaceMatch(fallbackCode, [{ seat: 1, nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length] }], 1);
+        setArenaStatus((err && err.message) || '已秒切同命盘 4 人拟真修士竞速！');
       },
       onDisconnect: function () {
-        if (arena.inRoom && !arena.inRace) {
-          setArenaStatus(isEn() ? 'Disconnected from lobby.' : '联机连接已断开，可重连或直接随机秒匹');
+        if (arena.inRace) {
+          setTicker('连接中断，当前可继续冲刺本地战力（重连中...）');
+          setArenaStatus('连接中断，当前可继续冲刺本地战力（重连中...）');
+        } else if (arena.inRoom) {
+          setArenaStatus('联机连接已断开，可重连或直接随机秒匹');
         }
       }
     };
@@ -691,6 +702,8 @@
 
   function leaveArenaRoom(silent) {
     stopBotTicker();
+    clearAllEmoteTimers();
+    rematchWaiting = false;
     var A = getArena();
     if (A) A.leave();
     arena.active = false;
@@ -701,6 +714,10 @@
     if (elArenaLobby) elArenaLobby.classList.add('is-hidden');
     if (elRaceHud) elRaceHud.classList.add('is-hidden');
     if (modalArenaResult) modalArenaResult.classList.add('is-hidden');
+    if (btnArenaRematch) {
+      btnArenaRematch.disabled = false;
+      btnArenaRematch.textContent = '同房换盘再战';
+    }
     if (!silent) setArenaStatus('');
   }
 
@@ -721,43 +738,42 @@
       return (b.score || 0) - (a.score || 0);
     });
     if (elArenaResSub) {
-      elArenaResSub.textContent = (isEn() ? 'Room [' : '房间【') + arena.roomCode + (isEn() ? '] · Same 10-Card Seed Results' : '】· 全房同命盘 2–4 人并排揭晓');
+      elArenaResSub.textContent = '房间【' + arena.roomCode + '】· 第' + arena.matchRound + '轮全房同命盘揭晓';
     }
     for (var idx = 0; idx < arr.length; idx++) {
       var r = arr[idx];
       var row = mkEl('div', 'podium-row' + (idx === 0 ? ' is-first' : ''));
       var head = mkEl('div', 'podium-row-head');
-      var rankLbl = '#' + (idx + 1) + '  ' + r.nick + (r.seat === arena.mySeat ? (isEn() ? ' (You)' : '（我）') : '');
+      var rankLbl = '#' + (idx + 1) + '  ' + r.nick + (r.seat === arena.mySeat ? '（我）' : '');
       head.appendChild(mkEl('span', 'podium-rank', rankLbl));
 
       var badgeText = '';
       var badgeCls = 'podium-badge';
       if (r.diedEarly) {
-        badgeText = isEn() ? 'Early Fall' : '中途暴毙';
+        badgeText = '中途暴毙';
         badgeCls += ' is-dead';
       } else if (r.track === 'xianxia') {
-        badgeText = isEn() ? 'Ascended First' : '飞升成仙';
+        badgeText = '飞升成仙';
         badgeCls += ' is-ascend';
       } else if ((r.wealth || 0) >= maxWealth && maxWealth >= 40) {
-        badgeText = isEn() ? 'Richest Mogul' : '爆富成首富';
+        badgeText = '爆富成首富';
         badgeCls += ' is-rich';
       } else if (idx === 0) {
-        badgeText = isEn() ? 'Century #1' : '百年封神榜首';
+        badgeText = '百年封神榜首';
       } else {
-        badgeText = r.ended ? (r.endingTier || 'A') : (isEn() ? 'Racing...' : '冲刺中');
+        badgeText = r.ended ? (r.endingTier || 'A') : '冲刺中';
       }
       head.appendChild(mkEl('span', badgeCls, badgeText));
       row.appendChild(head);
 
       var detail = r.ended
-        ? ((r.endingName || (isEn() ? 'Finished' : '已结卷')) + ' · ' + (isEn() ? ('Age ' + r.age) : ('享年' + r.age + '岁')) + ' · ' + (isEn() ? ('Wealth ' + r.wealth) : ('家境' + r.wealth)) + ' · ' + fmtNum(r.score) + (isEn() ? ' Power' : ' 战力'))
-        : ((isEn() ? ('Racing at Age ' + r.age) : ('正在冲刺 ' + r.age + ' 岁')) + ' · ' + (r.trackLabel || '') + ' · ' + (isEn() ? ('Wealth ' + r.wealth) : ('家境' + r.wealth)));
+        ? ((r.endingName || '已结卷') + ' · 享年' + r.age + '岁 · 家境' + r.wealth + ' · ' + fmtNum(r.score) + ' 战力')
+        : ('正在冲刺 ' + r.age + ' 岁 · ' + (r.trackLabel || '') + ' · 家境' + r.wealth);
       row.appendChild(mkEl('div', 'podium-meta', detail));
       elArenaPodiumList.appendChild(row);
     }
   }
 
-  // ==================== PUBLIC HOOKS CALLED BY ENGINE.JS ====================
   function init(engineHooks) {
     hooks = engineHooks || {};
     btnModeArena = document.getElementById('btn-mode-arena');
@@ -780,7 +796,6 @@
     elEndChallengeVerdict = document.getElementById('end-challenge-verdict');
     elEndChallengeCard = document.getElementById('end-challenge-card');
     elEndChallengeCode = document.getElementById('end-challenge-code');
-    elEndChallengeTip = document.getElementById('end-challenge-tip');
 
     elRaceHud = document.getElementById('arena-race-hud');
     elRaceSeats = document.getElementById('arena-race-seats');
@@ -821,7 +836,7 @@
 
     if (btnArenaNick) {
       btnArenaNick.addEventListener('click', function () {
-        nickIdx = (nickIdx + 1) % PRESET_NICKS_CN.length;
+        nickIdx = (nickIdx + 1) % PRESET_NICKS.length;
         updateNickButton();
       });
     }
@@ -831,6 +846,39 @@
       btnModeArena.classList.remove('is-hidden');
       btnModeArena.addEventListener('click', function () {
         if (hooks && typeof hooks.switchToArenaMode === 'function') hooks.switchToArenaMode();
+      });
+    }
+
+    if (A && typeof A.registerLobbyAdapter === 'function') {
+      A.registerLobbyAdapter({
+        gameId: GAME_ID,
+        gameTitle: '逆天改命：开局三抽定百年',
+        maxPlayers: MAX_PLAYERS,
+        hideFloatingFab: true,
+        anchorSelector: '#btn-mode-arena',
+        onQuickMatch: function () {
+          clearChallengeTarget();
+          if (hooks && typeof hooks.switchToArenaMode === 'function') hooks.switchToArenaMode();
+          A.quickMatch(GAME_ID, buildArenaHandlers());
+        },
+        onCreateRoom: function () {
+          clearChallengeTarget();
+          arena.matchRound = 1;
+          if (hooks && typeof hooks.switchToArenaMode === 'function') hooks.switchToArenaMode();
+          A.createRoom(GAME_ID, buildArenaHandlers());
+        },
+        onJoinRoom: function (code4) {
+          clearChallengeTarget();
+          arena.matchRound = 1;
+          if (hooks && typeof hooks.switchToArenaMode === 'function') hooks.switchToArenaMode();
+          if (code4 && String(code4).length >= 4) {
+            A.joinRoom(GAME_ID, String(code4).slice(0, 6), buildArenaHandlers());
+          } else {
+            openKeypad('room', function (c) {
+              A.joinRoom(GAME_ID, c, buildArenaHandlers());
+            });
+          }
+        }
       });
     }
 
@@ -866,11 +914,11 @@
       btnArenaStartNow.addEventListener('click', function () {
         var ar = getArena();
         var humanCnt = Object.keys(arena.seats).length;
-        if (ar && humanCnt > 1) {
+        if (ar && humanCnt > 1 && arena.isHost) {
           ar.startMatch();
         } else {
           if (ar) ar.leave();
-          launchArenaRaceMatch(arena.roomCode || 'FATE', [{ seat: arena.mySeat, nick: myNick() }], arena.mySeat);
+          launchArenaRaceMatch(arena.roomCode || 'FATE', [{ seat: arena.mySeat, nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length] }], arena.mySeat);
         }
       });
     }
@@ -886,7 +934,8 @@
             var eid = btn.getAttribute('data-emote') || 'duel';
             popSeatEmote(arena.mySeat, eid);
             var ar = getArena();
-            if (ar) ar.sendEmote(eid);
+            var wireId = EMOTE_TO_WIRE[eid] || 'taunt';
+            if (ar && typeof ar.sendEmote === 'function') ar.sendEmote(wireId);
           });
         })(btns[ei]);
       }
@@ -901,15 +950,22 @@
     if (btnArenaRematch) {
       btnArenaRematch.addEventListener('click', function () {
         var ar = getArena();
-        if (ar && arena.inRoom) ar.requestRematch();
+        if (ar && arena.inRoom) {
+          if (rematchWaiting) return;
+          rematchWaiting = true;
+          btnArenaRematch.disabled = true;
+          btnArenaRematch.textContent = '等待道友确认...';
+          setTicker('已发起再战请求，等待其他道友确认...');
+          ar.requestRematch();
+          return;
+        }
         arena.matchRound += 1;
         if (modalArenaResult) modalArenaResult.classList.add('is-hidden');
-        launchArenaRaceMatch(arena.roomCode || 'FATE', [{ seat: arena.mySeat, nick: myNick() }], arena.mySeat);
+        launchArenaRaceMatch(arena.roomCode || 'FATE', [{ seat: arena.mySeat, nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length] }], arena.mySeat);
       });
     }
     if (btnArenaPoster) {
       btnArenaPoster.addEventListener('click', function () {
-        if (modalArenaResult) modalArenaResult.classList.add('is-hidden');
         if (hooks && typeof hooks.openPoster === 'function') hooks.openPoster();
       });
     }
@@ -920,7 +976,6 @@
       });
     }
 
-    // Auto-join ?room=XXXX invite URL if online arena is available!
     if (A && typeof A.getUrlRoomCode === 'function') {
       var urlRoom = A.getUrlRoomCode();
       if (urlRoom && urlRoom.length >= 4) {
@@ -933,12 +988,7 @@
   function onModeChange(mode) {
     if (elArenaPanel) elArenaPanel.classList.toggle('is-hidden', mode !== 'arena');
     if (btnModeArena) btnModeArena.classList.toggle('is-active', mode === 'arena');
-    if (mode !== 'arena' && arena.inRoom) {
-      leaveArenaRoom(true);
-    }
-    if (mode !== 'free' && mode !== 'challenge') {
-      // keep challenge target only in challenge/free runs
-    }
+    if (mode !== 'arena' && arena.inRoom) leaveArenaRoom(true);
   }
 
   function onRaceLifeStarted() {
@@ -950,9 +1000,17 @@
     renderChallengeTargetBanners();
   }
 
+  function sendPeerSyncSnapshot(A, snap) {
+    if (!A) return;
+    if (typeof A.sendAction === 'function') {
+      A.sendAction({ kind: 'peer_sync', snapshot: snap });
+    }
+  }
+
   function onYearProgress(info) {
     if (!arena.inRace || !info) return;
     var me = arena.seats[arena.mySeat];
+    var nickNow = myNick();
     if (me) {
       me.age = info.age || 0;
       me.wealth = info.wealth || 0;
@@ -966,16 +1024,14 @@
     if (shouldBroadcast) {
       arena.lastReportedDecade = Math.max(arena.lastReportedDecade, decade);
       var note = info.majorEvent
-        ? (myNick() + ' ' + info.age + (isEn() ? 'y: ' : '岁 ') + info.majorEvent)
-        : (isEn()
-          ? (myNick() + ' hit Age ' + info.age + ' · Wealth ' + info.wealth + ' · ' + (info.trackLabel || ''))
-          : (myNick() + ' 已满 ' + info.age + ' 岁 · 家境 ' + info.wealth + ' · ' + (info.trackLabel || '')));
+        ? (nickNow + ' ' + info.age + '岁 ' + info.majorEvent)
+        : (nickNow + ' 已满 ' + info.age + ' 岁 · 家境 ' + info.wealth + ' · ' + (info.trackLabel || ''));
       setTicker(note);
       var A = getArena();
       if (A) {
-        A.syncState({
+        sendPeerSyncSnapshot(A, {
           seat: arena.mySeat,
-          nick: myNick(),
+          nick: nickNow,
           age: info.age,
           wealth: info.wealth,
           mood: info.mood,
@@ -986,7 +1042,6 @@
           diedEarly: false,
           eventNote: note
         });
-        A.sendAction({ kind: 'decade', note: note });
       }
     }
     renderRaceHud();
@@ -995,12 +1050,13 @@
   function onRunFinished(info) {
     lastFateStamp = buildRunFateStamp(info);
     lastChallengeVerdict = activeBureau
-      ? (isEn() ? ('Cleared ' + formatBureauLabel(activeBureau) + '!') : ('已通关【' + formatBureauLabel(activeBureau) + '】· 晒图叫板好友同局比拼！'))
+      ? ('已通关【' + formatBureauLabel(activeBureau) + '】· 晒图叫板好友同局比拼！')
       : '';
 
     if (arena.inRace) {
       var me = arena.seats[arena.mySeat];
-      var diedEarly = (info.age || 0) < 50;
+      var nickNow = myNick();
+      var diedEarly = (info.age || 0) < 45;
       if (me) {
         me.age = info.age || 0;
         me.wealth = info.wealth || 0;
@@ -1013,13 +1069,14 @@
         me.endingName = info.endingName || '';
         me.endingTier = info.endingTier || 'A';
       }
-      // Fast-complete remaining AI bots within 1.2s so podium feels crisp & exciting
+      var C = global.LIFE_CONTENT;
       for (var s = 1; s <= MAX_PLAYERS; s++) {
         var b = arena.seats[s];
         if (b && b.isBot && !b.ended && b._plan) {
           b.age = b._plan.finalAge;
           b.wealth = b._plan.wealthPeak;
           b.track = b._plan.track;
+          b.trackLabel = (C && C.UI && C.UI.trackNames && C.UI.trackNames[b._plan.track]) || b.trackLabel;
           b.score = b._plan.finalScore;
           b.ended = true;
           b.diedEarly = !!b._plan.willDieEarly;
@@ -1031,9 +1088,9 @@
       stopBotTicker();
       var A = getArena();
       if (A) {
-        A.syncState({
+        sendPeerSyncSnapshot(A, {
           seat: arena.mySeat,
-          nick: myNick(),
+          nick: nickNow,
           age: info.age,
           wealth: info.wealth,
           mood: info.mood,
@@ -1044,7 +1101,7 @@
           diedEarly: diedEarly,
           endingName: info.endingName,
           endingTier: info.endingTier,
-          eventNote: myNick() + (isEn() ? (' finished [' + info.endingName + ']!') : (' 封神【' + info.endingName + '】！'))
+          eventNote: nickNow + ' 封神【' + info.endingName + '】！'
         });
       }
       renderRaceHud();
@@ -1070,6 +1127,14 @@
     return 0;
   }
 
+  function setBureauSeeds(seedMap) {
+    if (!seedMap) return;
+    for (var i = 0; i < FATE_BUREAUS.length; i++) {
+      var id = FATE_BUREAUS[i].id;
+      if (seedMap[id]) FATE_BUREAUS[i].seed = seedMap[id];
+    }
+  }
+
   global.LifeMultiplayer = {
     init: init,
     onModeChange: onModeChange,
@@ -1080,6 +1145,8 @@
     openKeypad: openKeypad,
     selectFateBureau: selectFateBureau,
     clearChallengeTarget: clearChallengeTarget,
+    setBureauSeeds: setBureauSeeds,
+    getBureaus: function () { return FATE_BUREAUS.slice(); },
     getChallengeTarget: function () { return activeBureau; },
     getLastFateStamp: function () { return lastFateStamp; },
     getLastChallengeVerdict: function () { return lastChallengeVerdict; },
@@ -1089,7 +1156,7 @@
     leaveArena: function () { leaveArenaRoom(true); },
     launchDemoArena: function () {
       arena.matchRound = 1;
-      launchArenaRaceMatch('DEMO', [{ seat: 1, nick: myNick() }], 1);
+      launchArenaRaceMatch('DEMO', [{ seat: 1, nick: PRESET_NICKS[nickIdx % PRESET_NICKS.length] }], 1);
     },
     openDemoKeypad: function () {
       openKeypad('room', function () {});

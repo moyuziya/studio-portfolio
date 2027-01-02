@@ -1,7 +1,6 @@
-/* Defy Fate v4.3 Masterpiece Expansion (EN) — Pure ES5, ZERO Han characters, ZERO LLM em-dashes
- * - Brings EN event pool to 100% parity with CN (+28 culturally native English base events)
- * - Auto-retiring Seasonal Fate Tracks (2027 NYE 12/18-01/05, Lunar New Year 01/30-02/21, Evergreen auto-fallback)
- * - 3-Act Causal Echo Payoffs (explicit echoFrom links + 8 multi-decade climax events)
+/* Defy Fate v5.0 Masterpiece Expansion (EN) · Pure ES5, ZERO Han characters, ZERO em-dashes
+ * - Auto-retiring Seasonal Fate Tracks (UTC+8: 2027 NYE 12/18-01/05, Lunar New Year 01/30-02/21, Evergreen auto-fallback)
+ * - 3-Act Causal Echo Payoffs (explicit echoFrom links + 8 multi-decade climax events + seasonal callbacks)
  * - 2P Offline Same-Seed Duel (4-Rune Destiny Dial, zero free-text input, witty showdown verdicts)
  * - Ancestral Lineage Wall & Live Champion / Supporter UI strings
  */
@@ -11,41 +10,7 @@
   var C = global.LIFE_CONTENT;
   if (!C) return;
 
-  // ==================== 0. 100% EN EVENT PARITY (+28 NATIVE BASE EVENTS) ====================
-  var PARITY_EVENTS = [
-    { min: 1, max: 4, text: 'Chasing a plump orange tabby across the porch, you tumbled three times laughing and earned a lifelong feline bond.', fx: { vit: 1, mood: 4 }, kind: 'normal' },
-    { min: 4, max: 8, text: 'Forgetting your lines at the kindergarten showcase, you improvised a stand-up routine and brought down the house!', fx: { charm: 2, mood: 5 }, kind: 'good' },
-    { min: 5, max: 9, text: 'Three feverish days faded after Grandma\'s warm pear broth; you bounced back two inches taller.', fx: { vit: -1, mood: 2 }, kind: 'bad' },
-    { min: 8, max: 12, text: 'You took apart the hallway alarm clock into thirty pieces and reassembled it running smoother, with two spare screws left.', fx: { iq: 2 }, kind: 'normal' },
-    { min: 8, max: 12, text: 'Sheltering from a sudden downpour after school, you shared half your warm roll with a soaked stray kitten.', fx: { luck: 1, mood: 5 }, kind: 'good' },
-    { min: 9, max: 12, text: 'Running anchor leg in the school 400m relay, you passed three runners at the wire and beamed for a month.', fx: { vit: 2, mood: 6 }, kind: 'good' },
-    { min: 13, max: 17, text: 'Caught reading novels under a flashlight at 1 AM, your two-thousand-word detention essay won the teacher\'s secret praise.', fx: { iq: 1, vit: -1, mood: 3 }, kind: 'normal' },
-    { min: 14, max: 17, text: 'After a stormy teenage argument, you biked twenty miles to watch sunrise and came home to a steaming bowl waiting on the table.', fx: { vit: 1, mood: 5 }, kind: 'normal' },
-    { min: 19, max: 22, reqFlag: 'bizMajor', text: 'Pooling scholarship savings into a campus venture earned your first $30,000 before junior year ended.', fx: { wealth: 3, iq: 1, mood: 6 }, kind: 'epic' },
-    { min: 19, max: 22, text: 'Freshman camp left you sunburned, yet late-night sing-alongs forged friends who would back you sight unseen for life.', fx: { vit: 2, mood: 6, luck: 1 }, kind: 'good' },
-    { min: 20, max: 22, text: 'Fixing a roommate\'s laptop and optimizing their code landed you a surprise fast-track internship invite.', fx: { iq: 1, luck: 2, wealth: 1 }, kind: 'good' },
-    { min: 24, max: 40, text: 'Two weeks of nonstop overtime triggered an amber checkup alert; you joined a gym and swore off midnight energy drinks.', fx: { vit: -2, mood: -4 }, kind: 'bad' },
-    { min: 27, max: 40, reqFlag: 'marriedTrueLove', text: 'Picking fresh berries at the Saturday farmer\'s market with your partner, kitchen lights felt richer than any mansion.', fx: { mood: 10, vit: 2 }, kind: 'good' },
-    { min: 26, max: 44, text: 'You introduced a struggling young builder to a vital mentor and forgot all about it, planting extraordinary future karma.', fx: { luck: 3, mood: 6 }, kind: 'good' },
-    { min: 36, max: 75, reqTrack: 'xianxia', text: '[Arcane] Violet dawn crowned the peak as you forged a flawless Golden Core; mortal ailments could touch you no more.', fx: { vit: 6, luck: 4, charm: 3 }, kind: 'secret' },
-    { min: 70, max: 140, reqTrack: 'xianxia', text: '[Arcane] Decades turned skylines to glass while your silver hair stayed vibrant, sipping mist tea above the clouds.', fx: { vit: 5, iq: 3, mood: 12 }, kind: 'secret' },
-    { min: 45, max: 85, reqTrack: 'cosmos', text: '[Starship] Mars Outpost One beamed home the first photo of a blooming sunflower; humanity named it Starlight Day.', fx: { iq: 3, charm: 3, luck: 4, mood: 14 }, kind: 'secret' },
-    { min: 46, max: 65, reqFlag: 'masterpieceDone', text: 'Your defining work entered the Global Interactive Hall of Fame; fans wrote from across the world thanking you.', fx: { charm: 3, luck: 3, mood: 14 }, kind: 'epic' },
-    { min: 46, max: 65, reqFlag: 'bottomFisher', text: 'Assets you calmly bought during the crash now paid effortless dividends while you still wore canvas sneakers.', fx: { wealth: 5, mood: 10 }, kind: 'epic' },
-    { min: 46, max: 68, reqFlag: 'ironBody', text: 'Your fifties bloodwork beat twenty-five-year-olds; the doctor checked the chart twice in disbelief.', fx: { vit: 4, mood: 8 }, kind: 'good' },
-    { min: 47, max: 68, text: 'Walking your family down your childhood lane, the old willow still stood as you told the story of that twenty-dollar bill.', fx: { mood: 12, vit: 1 }, kind: 'good' },
-    { min: 48, max: 66, text: 'An unexpected recovery stay kept you quiet for two months; stepping back into bright sunlight made every breath feel sacred.', fx: { vit: -3, mood: -2 }, kind: 'bad' },
-    { min: 53, max: 68, reqFlag: 'dreamEstate', text: 'Your coastal sanctuary graced architectural magazines, yet its best review was old friends laughing past midnight.', fx: { mood: 14, vit: 3, charm: 2 }, kind: 'epic' },
-    { min: 54, max: 69, text: 'Invited back for your alma mater commencement speech, three thousand bright faces reminded you of your own first spark.', fx: { charm: 2, mood: 10, luck: 2 }, kind: 'good' },
-    { min: 70, max: 95, reqFlag: 'wroteMemoir', text: 'Translated into twenty languages, your honest memoir still brings handwritten postcards from readers every winter.', fx: { mood: 12, luck: 3, wealth: 2 }, kind: 'epic' },
-    { min: 70, max: 96, reqFlag: 'streetSage', text: 'Young neighbors pulled up stools around your park chess table just to hear stories from half a century of wild turns.', fx: { mood: 14, charm: 2 }, kind: 'good' },
-    { min: 72, max: 105, text: 'Beside a crackling winter hearth, grandchildren and lifelong friends raised spiced cider to a century well lived.', fx: { mood: 12, vit: 2 }, kind: 'good' },
-    { min: 74, max: 110, text: 'Your pace slowed gently, yet you never missed a thirty-minute evening walk along the seawall at golden hour.', fx: { vit: -2, mood: 6 }, kind: 'normal' }
-  ];
-
-  for (var pei = 0; pei < PARITY_EVENTS.length; pei++) C.EVENTS.push(PARITY_EVENTS[pei]);
-
-  // ==================== 1. AUTO-RETIRING SEASONAL FATE ENGINE ====================
+  // ==================== 1. AUTO-RETIRING SEASONAL FATE ENGINE (STRICT UTC+8) ====================
   var SEASONS = {
     nye27: {
       id: 'nye27',
@@ -72,9 +37,9 @@
 
   function getActiveSeason(overrideId) {
     if (overrideId && SEASONS[overrideId]) return SEASONS[overrideId];
-    var d = new Date();
-    var m = d.getMonth() + 1;
-    var day = d.getDate();
+    var d = new Date(Date.now() + 8 * 3600000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
     if ((m === 12 && day >= 18) || (m === 1 && day <= 5)) return SEASONS.nye27;
     if ((m === 1 && day >= 30) || (m === 2 && day <= 21)) return SEASONS.lny27;
     return SEASONS.evergreen;
@@ -89,7 +54,7 @@
       prompt: 'Snow drifts over the riverside bell tower with three minutes left until midnight. How do you step across the new year?',
       options: [
         {
-          label: 'Light the hilltop watch lantern & seal a letter to your 39-year-old self',
+          label: 'Light the watch lantern & seal a 10-year letter',
           hint: 'Spirit +16, Luck +4 · Seasonal SSR [Midnight Lanterns]',
           fx: { mood: 16, luck: 4, charm: 2 },
           setFlag: 'nyeKeeper',
@@ -97,7 +62,7 @@
           kind: 'secret'
         },
         {
-          label: 'Catch a midnight red-eye north to chase the first aurora of the year',
+          label: 'Catch a midnight flight north for the aurora',
           hint: 'Charm +3, Health +3 · Seasonal S [Dawn-Flight Chaser]',
           fx: { charm: 3, vit: 3, mood: 14, luck: 2 },
           setFlag: 'nyeVoyager',
@@ -105,7 +70,7 @@
           kind: 'secret'
         },
         {
-          label: 'Set up a steaming midnight broth stand for late-shift strangers',
+          label: 'Serve hot midnight broth to late-shift workers',
           hint: 'Luck +5, Wealth +3 · Radiant goodwill',
           fx: { luck: 5, wealth: 3, mood: 15 },
           setFlag: 'nyeWarmth',
@@ -118,11 +83,11 @@
       id: 'c_season_lny27',
       age: 32,
       reqSeason: 'lny27',
-      title: '[SEASONAL] Age 32 · Lanterns of the Reunion Courtyard',
+      title: '[SEASONAL] Age 32 · Lanterns of the Courtyard',
       prompt: 'Crisp winter bells echo across the old family courtyard strung with crimson silk lanterns. How do you celebrate this New Year?',
       options: [
         {
-          label: 'Revive the lost family lantern & lion-dance craft for a town parade',
+          label: 'Revive the family lantern & lion-dance parade',
           hint: 'Luck +5, Charm +3 · Seasonal SSR [Golden Lantern Heir]',
           fx: { luck: 5, charm: 3, iq: 2, mood: 16 },
           setFlag: 'lnyHeir',
@@ -130,7 +95,7 @@
           kind: 'secret'
         },
         {
-          label: 'Cook a twenty-four-dish feast welcoming three generations and old friends',
+          label: 'Cook a 24-dish reunion feast for all generations',
           hint: 'Spirit +18, Health +3 · Seasonal S [Reunion Table Master]',
           fx: { mood: 18, vit: 3, wealth: 2 },
           setFlag: 'lnyFeast',
@@ -138,7 +103,7 @@
           kind: 'secret'
         },
         {
-          label: 'Spend the quiet holiday mapping a bold ten-year blueprint for your house',
+          label: 'Map a bold 10-year blueprint for your house',
           hint: 'Mind +3, Wealth +5 · Quiet momentum',
           fx: { iq: 3, wealth: 5, mood: 10 },
           setFlag: 'lnyPlanner',
@@ -157,6 +122,12 @@
       fx: { luck: 4, mood: 16, wealth: 3 }, kind: 'secret'
     },
     {
+      min: 34, max: 60, reqSeason: 'nye27', reqFlag: 'nyeWarmth',
+      echoFrom: { age: 29, label: 'Age 29 Midnight Broth Stand' },
+      text: 'A weary coder who shared your free midnight broth now leads a public tech giant and arrived on New Year\'s Eve with a massive partnership deal!',
+      fx: { wealth: 4, luck: 4, mood: 14 }, kind: 'epic'
+    },
+    {
       min: 32, max: 58, reqSeason: 'nye27',
       text: '[Seasonal] Ten minutes before midnight, old friends flooded the chat with vintage photos, leaving you laughing with misty eyes.',
       fx: { mood: 10, luck: 2 }, kind: 'good'
@@ -166,6 +137,12 @@
       echoFrom: { age: 32, label: 'Age 32 Lantern Parade' },
       text: 'The lantern parade you revived became the city\'s proudest winter icon; travelers flew home from abroad just to walk beneath your golden glow.',
       fx: { charm: 4, luck: 4, mood: 16 }, kind: 'secret'
+    },
+    {
+      min: 40, max: 68, reqSeason: 'lny27', reqFlag: 'lnyPlanner',
+      echoFrom: { age: 32, label: 'Age 32 Dynasty Blueprint' },
+      text: 'All three ironclad rules from your Age 32 holiday blueprint paid off: your house dodged three crashes and caught two massive booms!',
+      fx: { wealth: 5, iq: 3, mood: 12 }, kind: 'epic'
     },
     {
       min: 34, max: 62, reqSeason: 'lny27',
@@ -222,12 +199,17 @@
     garageStartup: { age: 22, label: 'Age 22 Garage Bet' },
     masterpieceDone: { age: 34, label: 'Age 34 Six-Month Forge' },
     stayedIndependent: { age: 42, label: 'Age 42 Refused Buyout' },
+    freeSpirit: { age: 42, label: 'Age 42 True Craft' },
+    philanthropist: { age: 52, label: 'Age 52 Creator Grants' },
     patronLegend: { age: 42, label: 'Age 42 Creator Grants' },
     bottomFisher: { age: 34, label: 'Age 34 Contrarian Bet' },
     dreamEstate: { age: 52, label: 'Age 52 Coastal Sanctuary' },
     auroraDone: { age: 66, label: 'Age 66 Aurora Voyage' },
     wroteMemoir: { age: 66, label: 'Age 66 Candid Memoir' },
     scholarClan: { age: 30, label: 'Age 30 Seaside Library' },
+    careerForge: { age: 30, label: 'Age 30 Core Arena Stake' },
+    secondWind: { age: 38, label: 'Age 38 Midlife Surge' },
+    humbleHearth: { age: 38, label: 'Age 38 Quiet Rogue Life' },
     oceanVoyager: { age: 30, label: 'Age 30 Pacific Voyage' }
   };
 
@@ -345,7 +327,7 @@
   C.V42_UI = {
     echoBadgePrefix: 'Causal Echo · From ',
     tabLineage: 'Lineage',
-    tabDynastyShort: 'Vault',
+    tabDynastyShort: 'Relics',
     tabEndingsShort: 'Endings',
     tabTalentsShort: 'Cards',
     lineageEmpty: 'No ancestral portraits yet. Complete any lifetime to carve your ancestor seal and bloodline into the Gilded Dynasty Tree!',
@@ -354,10 +336,10 @@
       return 'Gen ' + gen + ' · ' + secretCnt + '/4 Secret Paths · Peak ' + best + ' pts';
     },
     lineageInheritFmt: function (names) {
-      return 'Inherited ➔ ' + names;
+      return 'Inherited -> ' + names;
     },
-    posterCardTitle: 'Imperial Gold · 3:4 Legend Scroll',
-    posterCardHint: '3:4 Museum Legend Scroll w/ Dynasty Stats · Expand, Save, or Share',
+    posterCardTitle: 'Obsidian Gold · 3:4 Legend Scroll',
+    posterCardHint: '3:4 Obsidian-Gold Legend Scroll w/ Dynasty Stats · Expand, Save, or Share',
     posterOpenBtn: 'Expand',
     posterSaveBtn: 'Save PNG',
     posterModalTitle: '3:4 Legend Scroll · Long-Press or Save',
@@ -370,7 +352,7 @@
     toastNoteOk: 'Challenge post ready with your 3:4 Legend Scroll!',
     toastSaveOk: '3:4 HD Legend Scroll saved!',
     toastShareOk: 'Native poster share opened!',
-    toastFallbackLightbox: 'Opened full 3:4 Legend Scroll — long-press or tap Save!',
+    toastFallbackLightbox: 'Opened full 3:4 Legend Scroll · long-press or tap Save!',
     championSetupFmt: function (nick, score, note) {
       return 'Live #1 Champion: ' + nick + ' · ' + score + (note ? (' (' + note + ')') : '');
     },

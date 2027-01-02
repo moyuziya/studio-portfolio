@@ -7,13 +7,15 @@
 
 var ZG_UI = {
     lang: 'en',
-    cue: 'HOLD TO CHARGE · RELEASE TO FLIP!',
-    cueSub: 'Hold to build power, then release',
-    cueSubCrispy: 'Sear it crispy first to spear straight through!',
-    cueSubLadle: 'Tap lightly to slide backward into the ladle!',
-    cueSubGolden: 'Sear to golden for extra grip!',
-    holdNudge: 'Hold down longer before releasing!',
-    cueFeed: 'HOLD TO CHARGE · RELEASE TO FLIP!',
+    cue: 'HOLD TO CHARGE · RELEASE!',
+    cueDesktop: '[Space] / Click & hold to charge, release to flip',
+    cueSub: 'Hold, then release',
+    cueSubCrispy: 'Sear crispy, then spear the gap!',
+    cueSubLadle: 'Tap lightly to slide into ladle!',
+    cueSubGolden: 'Sear golden for extra grip!',
+    holdNudge: 'Hold longer before releasing!',
+    cueFeed: 'HOLD & RELEASE!',
+    onlineBtn: 'Online 1v1',
     modes: { campaign: 'Stages', daily: 'Daily', endless: 'Streak', lab: 'Lab', duel: 'Duel', pantry: 'Pantry' },
     modeNames: { campaign: 'Campaign', daily: 'Daily Worldwide', endless: 'Endless Michelin', lab: 'Sandbox Lab', duel: 'Dish Duty Duel', champion: 'Champion Arena', online: 'Online 1v1 Race' },
     aria: { hub: 'Kitchen hub', hint: 'Chef tip', reset: 'Reset this try', mute: 'Toggle audio', close: 'Close', stage: 'Skillet stage. Hold to charge, release to flip' },
@@ -25,7 +27,7 @@ var ZG_UI = {
     goalsStar1: 'Land',
     goalsStar2: 'Flips≤{par}',
     trick: { heat_crispy: 'Crispy', heat_tender: 'Tender', heat_golden: 'Golden', one_shot: '1-Try', item_use: '{item}', air_juggle: 'Juggle' },
-    qbItems: { sausage: 'Sausage', bacon: 'Bacon', mochi: 'Mochi', beefball: 'Beefball', latiao: 'Latiao', boss_pie: 'Pie', salted_fish: 'Fish', flipflop: 'Sandal' },
+    qbItems: { sausage: 'Link', bacon: 'Bacon', mochi: 'Mochi', beefball: 'Balls', latiao: 'Chili', boss_pie: 'Pie', salted_fish: 'Fish', flipflop: 'Flop' },
     qbPans: { iron: 'Iron', copper: 'Copper', wok: 'Wok', maglev: 'Maglev' },
     heatShort: { tender: 'Tender', golden: 'Golden', crispy: 'Crispy', burnt: 'Charcoal!' },
     heatWarn: 'About to burn! Flip it!',
@@ -35,35 +37,42 @@ var ZG_UI = {
       replay: 'Chase 3 Stars', next: 'Next Stage →', share: 'Frame & Share', labBack: 'Lab Setup', cont: 'Continue →',
       dailyNextFmt: 'Stage {i}/{n} →', dailySummary: 'Daily Results', endlessNext: 'Next Dish →', champNext: 'Next Stage →', champResult: 'Arena Results',
       statsFmt: '{attempt} · Flips {flips}/{par} · {heat}', gradeFmt: 'Michelin Grade {g}', chapterClear: 'Chapter Cleared!', newBest: 'New Best!',
-      labTitle: 'Experiment Landed!', duelOkFmt: '{p} sticks it in {f} flips!'
+      labTitle: 'Experiment Landed!', duelOkFmt: '{p} sticks it in {f} flips!',
+      unlockedSecret: 'Secret', unlockedAch: 'Trophy', unlockedChap: 'Chapter', prologueTitle: 'Act I · First Heat',
+      prologueLines: ['5 AM. A-Qiang lights the iron skillet: miss by half a millimeter and you stay late.', 'Watch the sear, mind the gap, and earn your Zero-Gap Chef license.']
     },
     grades: { ZeroGap: 'ZERO-GAP', S: 'S', A: 'A', B: 'B', C: 'C' },
     poster: {
-      title: 'Louvre Exhibit Card', xhsComment: 'Post to Comments', xhsNote: 'Post a Note', xhsSave: 'Save to Album', biliShare: 'Share to Feed', sysShare: 'Share',
-      longPress: 'Long-press the card to save or share it', sending: 'Sending...', ok: 'Delivered!', fail: 'Not available here. Long-press the card to save it',
+      title: 'Louvre Exhibit Card', xhsComment: 'Post to Comments', xhsNote: 'Post a Note', xhsSave: 'Save to Album', xhsFriend: 'Send to Friend', biliShare: 'Share to Feed', sysShare: 'Share', copyLink: 'Copy Challenge Link', linkCopied: 'Challenge link copied!',
+      longPress: 'Long-press the card to save, or share with a friend', sending: 'Sending...', ok: 'Delivered!', fail: 'Not available here. Long-press the card to save it',
       noteTitle: 'My sausage made the Louvre',
       noteBodyFmt: 'Stage {code} "{art}" cleared on {attempt} for {stars} stars: {roast}',
-      landscape: 'Wide 16:9', portrait: 'Tall 3:4'
+      challengeFooter: 'Post your card and compare steady hands',
+      landscape: 'Wide 16:9', portrait: 'Tall 3:4', framesBtn: 'Frames'
     },
     map: { title: '72-Stage Zero-Gap Map', starsFmt: '{n}/36 stars', lockedFmt: 'Needs {n} stars or previous chapter', levelLocked: 'Clear the previous stage first', totalFmt: 'Total {n}/216 stars', hellTag: 'HELL' },
     daily: {
-      title: 'Daily Worldwide · UTC+8', sub: 'Everyone flips the same 5 stages today. No passcodes, just compare flips and time!', dateFmt: 'Today {date} (UTC+8)',
+      title: 'Daily Worldwide', sub: 'Everyone flips the same 5 stages today. No passcodes, just compare flips and time!', dateFmt: 'Today {date}', countdownFmt: 'Resets in {t}',
       stageFmt: 'Stage {i}', start: 'Play Today\'s 5 Stages', contFmt: 'Continue Stage {i}/{n}', doneTag: 'Cleared Today', flipsLbl: 'Flips Today', timeLbl: 'Time', bestLbl: 'Today\'s Best',
-      summaryTitle: 'Daily Worldwide · Complete!', scoreFmt: '{flips} flips · {sec}s', replay: 'Replay For Best', hudFmt: 'Daily {i}/{n} · {flips} flips · {sec}s', submitted: 'Score posted to the board'
+      summaryTitle: 'Daily Worldwide · Complete!', scoreFmt: '{flips} flips · {sec}s', replay: 'Replay For Best', hudFmt: 'Daily {i}/{n} · {flips} flips · {sec}s', submitted: 'Score posted to the board',
+      mutatorLbl: 'Today\'s Twist', streakFmt: '{n}-day streak', stampsTitle: 'Streak Stamps', dayUnit: 'd'
     },
     endless: {
-      title: 'Endless Michelin Streak', sub: '3 chef hearts. Random stages back to back, with more wind and moving targets as you go. Every fail costs a heart.', start: 'Start Endless Run',
-      bestFmt: 'Best streak {n}', hudFmt: 'Streak {n} · Wind {w}', over: 'Endless Run Over', overFmt: 'Streak {n} dishes · Best {best}', again: 'Run It Back', heartLost: 'Heart lost! {n} left'
+      title: 'Endless Michelin Streak', sub: '3 chef hearts. Pick 1 of 3 kitchen perks every 3 clears! Stronger wind ahead. Every fail costs a heart.', start: 'Start Endless Run',
+      bestFmt: 'Best streak {n}', hudFmt: 'Streak {n} · Wind {w}', over: 'Endless Run Over', overFmt: 'Streak {n} dishes · Best {best}', again: 'Run It Back', heartLost: 'Heart lost! {n} left',
+      perkTitle: 'Pick 1 Kitchen Perk', perkSub: 'Streak {n} reward! Grab a modifier and keep flipping', shieldSaved: 'Shield blocked 1 fumble!', perksActiveFmt: 'Perks {n}'
     },
     lab: {
-      title: 'Sandbox Flip Lab', sub: 'Any item x pan x stage x gravity x wind. Unlimited flips for clip-worthy chaos!',
+      title: 'Sandbox Flip Lab', sub: 'Any item x pan x stage x gravity x wind, plus 15 chaotic Lab Bounties!',
       item: 'Item', pan: 'Pan', level: 'Stage', gravity: 'Gravity', wind: 'Wind', autoHeat: 'Auto Heat', heatLock: 'Heat Lock',
-      preview: 'Preview', on: 'On', off: 'Off', apply: 'Fire Up The Lab', hudFmt: 'LAB · Gravity x{g} · Wind {w}', minus: 'Less', plus: 'More'
+      preview: 'Preview', on: 'On', off: 'Off', apply: 'Fire Up The Lab', hudFmt: 'LAB · Gravity x{g} · Wind {w}', minus: 'Less', plus: 'More',
+      bountiesTitle: 'Lab Bounties', bountyLoad: 'Load', bountyDone: 'Stamped'
     },
     duel: {
       tabLocal: 'Same-Screen 2P', tabOnline: 'Online 1v1', tabChamp: 'Champion Arena',
-      title: 'Who Washes The Dishes?', sub: 'Best of 3. Each round both chefs take a turn on the same stage. Land it in fewer flips to win the round (3 fails max). Loser gets a chore verdict!',
-      chore: 'Pick a zero-money chore stake', start: 'Start The Duel', p1: 'Red Skillet', p2: 'Blue Skillet',
+      title: 'Who Washes The Dishes?', sub: 'Best of 3. Pick a wild sabotage item for your rival! Fewer flips wins the round. Loser gets a chore verdict!',
+      chore: 'Pick a friendly chore dare', start: 'Start The Duel', p1: 'Red Skillet', p2: 'Blue Skillet',
+      bpP1: 'Red picks for Blue', bpP2: 'Blue picks for Red', bpNone: 'Default', bpForcedFmt: 'Rival picked: {item}',
       passFmt: '{p} is up', passSub: 'Hand the phone to {p} and tap when ready', tapStart: 'Ready, Flip!',
       hudFmt: 'Round {r}/3 · {p} · Flips {f} · Fails {x}/3', scoreFmt: '{a} : {b}',
       roundWinFmt: '{p} takes round {r}!', roundTie: 'Round tied. Nobody scrubs yet', turnFail: '{p} fumbled 3 times. No score this round',
@@ -71,7 +80,7 @@ var ZG_UI = {
       rematch: 'Rematch', close: 'Accept Verdict'
     },
     online: {
-      offline: 'This host is an offline sandbox. Live online races open on the Bilibili toy and the web build. Try Same-Screen 2P or the Champion Arena!',
+      offline: 'This host is an offline sandbox. Live online races are not available here. Try Same-Screen 2P or the Champion Arena!',
       nick: 'Pick your chef callsign', quick: '3s Quick Match', create: 'Create Room', join: 'Join With Code', keypadTitle: 'Enter 4-char room code',
       del: 'Delete', joinGo: 'Join Room', waitingFmt: 'Room {code} · Waiting for rival...', searching: 'Finding a rival...', matched: 'Matched! Starting now',
       joined: 'In the room. Waiting for kickoff...', fallback: 'Live room unreachable. Switched to the Champion Arena', rivalLbl: 'Rival', meLbl: 'You',
@@ -83,17 +92,32 @@ var ZG_UI = {
       goalFmt: 'Clear 3 stages in <= {n} total flips to dethrone them', start: 'Challenge The Champ', hudFmt: 'Arena {i}/{n} · {flips}/{goal} flips',
       winFmt: 'You dethroned {name} with just {f} flips!', loseFmt: '{name} holds the throne: you {f} flips vs champ {n}', resultTitle: 'Arena Results', again: 'Rematch The Champ'
     },
-    pantry: { free: 'Free · Unlocked with stars only', progressFmt: '{have}/{need} stars', previewOnly: 'Preview it in the Lab' },
-    diary: { lockedStory: 'Unlocks when you reach this chapter', secretsFmt: 'Found {n}/6' },
-    settings: { version: 'Current version', checking: 'Checking version locally...', changelogTitle: 'Changelog', changelog: ['v1.0.0 · All 72 stages live: 5 chapters + 12 Hell trials', 'New Sandbox Lab, Endless Michelin and Daily Worldwide', 'Dish Duty Duel, Champion Arena and Louvre exhibit cards'], on: 'On', off: 'Off', resetConfirm2: 'Tap again to wipe' },
+    pantry: { free: 'Free · Unlocked with stars only', progressFmt: '{have}/{need} stars', previewOnly: 'Preview it in the Lab', framesTab: 'Frames', equipFrame: 'Equip Frame', frameEquipped: 'Equipped' },
+    diary: { lockedStory: 'Unlocks when you reach this chapter', secretsFmt: 'Found {n}/6', equipTitle: 'Wear Title', equippedTitle: 'Equipped', clueFmt: 'Clue: {clue}' },
+    tips: {
+      title: 'Quick Guide · 3 Steps', gotIt: 'Got it, Flip!',
+      c1Title: 'Hold & Whip Forward', c1Desc: 'Hold to charge until the arc lines up, then release to launch!',
+      c2Title: 'Quick Tap Reverse', c2Desc: 'Tap lightly to slide backward into the ladle under the pan!',
+      c3Title: '4 Heat States Physics', c3Desc: 'Heat changes flex, grip, and snap. Flip before it burns!',
+      hTender: 'Tender: soft bend', hGolden: 'Golden: extra grip', hCrispy: 'Crispy: stiff spear', hBurnt: 'Charcoal: pops soon'
+    },
+    settings: {
+      version: 'Current version', checking: 'Checking version locally...', changelogTitle: 'Changelog',
+      changelog: ['v2.0.0 · Endless perks, daily twists & streaks, 15 lab bounties, frames & titles', 'Upgraded trajectory preview, onboarding cues, heat shapes & unlock badges', '2P sabotage item picks, hardened cloud save sync & online validation'],
+      on: 'On', off: 'Off', resetConfirm2: 'Tap again to wipe',
+      compliance: ['Age Rating: Suitable for ages 8+ · Free with no in-app purchases', 'Disclosure: Created with AI-assisted content']
+    },
     toasts: {
       newItemFmt: 'New item unlocked: {name}!', newPanFmt: 'New pan unlocked: {name}!', chapterFmt: 'New chapter unlocked: {name}', lockedFmt: 'Locked: {desc}',
       resetDone: 'Local save wiped', muteOn: 'Audio on', muteOff: 'Muted', cloudSynced: 'Cloud save synced', burnt: 'Charcoal! Fresh one incoming', hazard: 'Skewered! Dodge the spikes',
-      itemFmt: 'Now flipping: {name}', panFmt: 'Now using: {name}', labOnly: 'Still locked. Preview it in the Lab'
+      itemFmt: 'Now flipping: {name}', panFmt: 'Now using: {name}', labOnly: 'Still locked. Preview it in the Lab',
+      noReplayVictory: 'Cannot replay this stage in this mode. Continue to the next one!',
+      titleEquipped: 'Title equipped: {name}', frameEquipped: 'Frame equipped: {name}',
+      bountyCleared: 'Bounty stamped: {name}', perkPicked: 'Perk active: {name}'
     },
-    hotkeys: [['Space / Click', 'Hold to charge, release to flip'], ['R', 'Reset this try'], ['1-8', 'Swap item'], ['M', 'Mute'], ['Enter', 'Next stage']],
+    hotkeys: [['Space / Up / Click', 'Hold & release'], ['R', 'Reset try'], ['1-8', 'Swap item'], ['Q/W/E/T', 'Swap pan'], ['H', 'Guide'], ['M', 'Mute'], ['Enter', 'Next'], ['Esc', 'Close']],
     wing: { modes: 'Modes', level: 'Current Stage', heat: 'Heat Thermometer', items: 'Item Quick-Bar', pans: 'Pans', note: 'Chef A-Qiang\'s Note', keys: 'Hotkeys', goals: 'Star Goals' },
-    misc: { sec: 's', yes: 'OK', loading: 'Loading...', stars: ' stars' }
+    misc: { sec: 's', yes: 'OK', loading: 'Loading...', stars: ' stars', defaultFrame: 'Classic Gilt' }
   };
 
   var U = ZG_UI;
@@ -263,7 +287,13 @@ var ZG_UI = {
     pan_iron: '<path d="M1.8 12.8h6.2" stroke="#D4C3B0" stroke-width="3.2"/><path d="M7.2 9.4h14.8l-1.9 6.2a2.8 2.8 0 0 1-2.7 2h-6a2.8 2.8 0 0 1-2.7-2L7.2 9.4z" fill="#544B46" stroke="#E8D8C5" stroke-width="1.9"/><path d="M9.6 11.8h10" stroke="#B5A699" stroke-width="1.6"/>',
     pan_copper: '<path d="M1.8 12.8h6.2" stroke="#F0B84A" stroke-width="3.2"/><path d="M7.2 9.4h14.8l-1.9 6.2a2.8 2.8 0 0 1-2.7 2h-6a2.8 2.8 0 0 1-2.7-2L7.2 9.4z" fill="#DC8242" stroke="' + INK + '" stroke-width="2.1"/><path d="M9.6 11.8h9.6" stroke="#FFD8B0" stroke-width="2"/>',
     pan_wok: '<path d="M1.6 11l5.8 1.8" stroke="#C97D42" stroke-width="3.4"/><path d="M7 9.8c1.2 6.4 4.4 8.8 8.2 8.8s6.8-2.6 7.6-8.8H7z" fill="#5D646E" stroke="#E0E5EC" stroke-width="1.8"/><path d="M9.8 12c1.4 3.2 4.6 4 8.2 2.6" stroke="#B8C2CF" stroke-width="1.7"/>',
-    pan_maglev: '<path d="M1.8 12h6" stroke="#75D6FF" stroke-width="2.8"/><path d="M7.2 9h14.8l-1.9 5.6a2.6 2.6 0 0 1-2.6 1.8h-6a2.6 2.6 0 0 1-2.6-1.8L7.2 9z" fill="#2A4259" stroke="#75D6FF" stroke-width="2.1"/><path d="M9 19.6c3.2 1 8.2 1 11.2 0" stroke="#75D6FF" stroke-width="2.4"/>'
+    pan_maglev: '<path d="M1.8 12h6" stroke="#75D6FF" stroke-width="2.8"/><path d="M7.2 9h14.8l-1.9 5.6a2.6 2.6 0 0 1-2.6 1.8h-6a2.6 2.6 0 0 1-2.6-1.8L7.2 9z" fill="#2A4259" stroke="#75D6FF" stroke-width="2.1"/><path d="M9 19.6c3.2 1 8.2 1 11.2 0" stroke="#75D6FF" stroke-width="2.4"/>',
+
+    /* 4 Heat State Icons (colorblind-friendly shapes + uniform warm-ink outline) */
+    heat_tender: '<circle cx="12" cy="12" r="8" fill="#F29E91" stroke="' + INK + '" stroke-width="2.2"/><path d="M12 6.5c1.8 2.8 3.2 4.6 3.2 6.2a3.2 3.2 0 1 1-6.4 0c0-1.6 1.4-3.4 3.2-6.2z" fill="#FFF3EE" stroke="' + INK + '" stroke-width="1.5"/>',
+    heat_golden: '<circle cx="12" cy="12" r="8" fill="#F7C454" stroke="' + INK + '" stroke-width="2.2"/><path d="M7.5 14.5l4.5-6M11.5 15.8l4.5-6" stroke="' + INK + '" stroke-width="2.1"/>',
+    heat_crispy: '<circle cx="12" cy="12" r="8" fill="#B8561F" stroke="' + INK + '" stroke-width="2.2"/><path d="M7.5 9l9 6M7.5 15l9-6M12 6.5v11" stroke="#FFE09C" stroke-width="1.8"/>',
+    heat_burnt: '<circle cx="12" cy="12" r="8" fill="#3B241A" stroke="' + INK + '" stroke-width="2.2"/><path d="M8 7.5l3 4-2 5M15.5 8l-2 4.5 2.5 3.5" stroke="#FF8438" stroke-width="2"/><circle cx="16.5" cy="6.8" r="1.4" fill="#FFD25A"/>'
   };
 
   /* Alias map for semantic badge/emote keys from ZGData */
@@ -302,15 +332,19 @@ var ZG_UI = {
 
   function defaultSave() {
     return {
-      v: 1,
+      v: 2,
       levels: {},
       stats: {
         one_shot_total: 0, crispy_clears: 0, tender_clears: 0, golden_clears: 0, burnt_total: 0, near_miss_total: 0,
         max_attempts_single: 0, living_bonks: 0, hazard_pops: 0, daily_cleared: 0, duel_wins: 0, endless_best: 0,
         duck_bonks: 0, total_flips: 0
       },
+      oneShotLevels: {},
       ach: {},
       secrets: {},
+      labBounties: {},
+      equippedTitle: '',
+      equippedFrame: 'classic_gilt',
       item: 'sausage',
       pan: 'iron',
       muted: false,
@@ -319,6 +353,7 @@ var ZG_UI = {
       lastLevel: 1,
       seenStory: {},
       daily: { date: '', idx: 0, flips: 0, ms: 0, done: false, bestFlips: 0, bestMs: 0, counted: false },
+      dailyStreak: { count: 0, lastDate: '', dates: {} },
       nick: 0,
       ts: 0
     };
@@ -328,11 +363,17 @@ var ZG_UI = {
     if (!src || typeof src !== 'object') return base;
     var k;
     for (k in src) {
-      if (!src.hasOwnProperty(k)) continue;
-      if (base[k] && typeof base[k] === 'object' && !(base[k] instanceof Array) && src[k] && typeof src[k] === 'object') {
-        mergeInto(base[k], src[k]);
-      } else if (src[k] !== undefined) {
-        base[k] = src[k];
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      var bv = base[k];
+      var sv = src[k];
+      if (bv && typeof bv === 'object' && !(bv instanceof Array)) {
+        if (sv && typeof sv === 'object' && !(sv instanceof Array)) {
+          mergeInto(bv, sv);
+        }
+      } else if (sv !== undefined && sv !== null) {
+        if (bv !== undefined && bv !== null && typeof bv !== 'object' && typeof sv !== typeof bv) continue;
+        base[k] = sv;
       }
     }
     return base;
@@ -349,6 +390,78 @@ var ZG_UI = {
 
   var save = loadSave();
   var cloudTimer = null;
+  var cloudReady = false;
+  var cloudDirtyPending = false;
+
+  function mergeRemoteIntoObj(target, remote) {
+    if (!target || !remote || typeof remote !== 'object') return false;
+    var changed = false;
+    var id;
+    if (remote.levels && typeof remote.levels === 'object') {
+      target.levels = target.levels || {};
+      for (id in remote.levels) {
+        if (!Object.prototype.hasOwnProperty.call(remote.levels, id) || id === '__proto__' || id === 'constructor' || id === 'prototype') continue;
+        var r = remote.levels[id] || {};
+        var l = target.levels[id];
+        if (!l) { target.levels[id] = deepClone(r); changed = true; continue; }
+        if ((r.stars || 0) > (l.stars || 0)) { l.stars = r.stars; changed = true; }
+        if (r.cleared && !l.cleared) { l.cleared = true; changed = true; }
+        if (r.bestFlips && (!l.bestFlips || r.bestFlips < l.bestFlips)) { l.bestFlips = r.bestFlips; changed = true; }
+      }
+    }
+    if (remote.stats && typeof remote.stats === 'object') {
+      target.stats = target.stats || {};
+      for (id in remote.stats) {
+        if (Object.prototype.hasOwnProperty.call(remote.stats, id) && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' && typeof remote.stats[id] === 'number' && remote.stats[id] > (target.stats[id] || 0)) {
+          target.stats[id] = remote.stats[id];
+          changed = true;
+        }
+      }
+    }
+    var maps = ['ach', 'secrets', 'seenStory', 'oneShotLevels', 'labBounties'];
+    for (var m = 0; m < maps.length; m++) {
+      var mk = maps[m];
+      var src = remote[mk];
+      if (!src || typeof src !== 'object') continue;
+      target[mk] = target[mk] || {};
+      for (id in src) {
+        if (Object.prototype.hasOwnProperty.call(src, id) && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' && src[id] && !target[mk][id]) {
+          target[mk][id] = src[id];
+          changed = true;
+        }
+      }
+    }
+    if ((remote.lastLevel || 0) > (target.lastLevel || 0)) { target.lastLevel = remote.lastLevel; changed = true; }
+    if (remote.daily && remote.daily.date && (!target.daily || remote.daily.date > target.daily.date || (remote.daily.date === target.daily.date && (remote.daily.idx || 0) > (target.daily.idx || 0)))) {
+      target.daily = deepClone(remote.daily);
+      changed = true;
+    }
+    if (remote.dailyStreak && typeof remote.dailyStreak === 'object') {
+      target.dailyStreak = target.dailyStreak || { count: 0, lastDate: '', dates: {} };
+      if ((remote.dailyStreak.count || 0) > (target.dailyStreak.count || 0)) { target.dailyStreak.count = remote.dailyStreak.count; changed = true; }
+      if (remote.dailyStreak.lastDate && remote.dailyStreak.lastDate > (target.dailyStreak.lastDate || '')) { target.dailyStreak.lastDate = remote.dailyStreak.lastDate; changed = true; }
+      if (remote.dailyStreak.dates && typeof remote.dailyStreak.dates === 'object') {
+        target.dailyStreak.dates = target.dailyStreak.dates || {};
+        for (id in remote.dailyStreak.dates) {
+          if (Object.prototype.hasOwnProperty.call(remote.dailyStreak.dates, id) && id !== '__proto__' && id !== 'constructor' && id !== 'prototype' && remote.dailyStreak.dates[id] && !target.dailyStreak.dates[id]) {
+            target.dailyStreak.dates[id] = remote.dailyStreak.dates[id];
+            changed = true;
+          }
+        }
+      }
+    }
+    return changed;
+  }
+
+  function mergeRemote(remote) {
+    return mergeRemoteIntoObj(save, remote);
+  }
+
+  function mergeRemoteIntoCopy(remote, local) {
+    var out = deepClone(local || save);
+    mergeRemoteIntoObj(out, remote);
+    return out;
+  }
 
   function persist(toCloud) {
     save.ts = Date.now();
@@ -356,54 +469,19 @@ var ZG_UI = {
       if (W.localStorage) W.localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     } catch (e) {}
     if (toCloud && B && typeof B.saveCloudState === 'function') {
+      if (!cloudReady) {
+        cloudDirtyPending = true;
+        return;
+      }
       if (cloudTimer) clearTimeout(cloudTimer);
       cloudTimer = setTimeout(function () {
         cloudTimer = null;
         try {
-          var p = B.saveCloudState(CLOUD_COL, CLOUD_KEY, save);
+          var p = B.saveCloudState(CLOUD_COL, CLOUD_KEY, save, mergeRemoteIntoCopy);
           if (p && typeof p.then === 'function') p.then(function () {}, function () {});
         } catch (e) {}
       }, 900);
     }
-  }
-
-  function mergeRemote(remote) {
-    if (!remote || typeof remote !== 'object') return false;
-    var changed = false;
-    var id;
-    if (remote.levels) {
-      for (id in remote.levels) {
-        if (!remote.levels.hasOwnProperty(id)) continue;
-        var r = remote.levels[id] || {};
-        var l = save.levels[id];
-        if (!l) { save.levels[id] = deepClone(r); changed = true; continue; }
-        if ((r.stars || 0) > (l.stars || 0)) { l.stars = r.stars; changed = true; }
-        if (r.cleared && !l.cleared) { l.cleared = true; changed = true; }
-        if (r.bestFlips && (!l.bestFlips || r.bestFlips < l.bestFlips)) { l.bestFlips = r.bestFlips; changed = true; }
-      }
-    }
-    if (remote.stats) {
-      for (id in remote.stats) {
-        if (remote.stats.hasOwnProperty(id) && typeof remote.stats[id] === 'number' && remote.stats[id] > (save.stats[id] || 0)) {
-          save.stats[id] = remote.stats[id];
-          changed = true;
-        }
-      }
-    }
-    var maps = ['ach', 'secrets', 'seenStory'];
-    for (var m = 0; m < maps.length; m++) {
-      var src = remote[maps[m]];
-      if (!src) continue;
-      for (id in src) {
-        if (src.hasOwnProperty(id) && !save[maps[m]][id]) { save[maps[m]][id] = src[id]; changed = true; }
-      }
-    }
-    if ((remote.lastLevel || 0) > (save.lastLevel || 0)) { save.lastLevel = remote.lastLevel; changed = true; }
-    if (remote.daily && remote.daily.date && (remote.daily.date > save.daily.date || (remote.daily.date === save.daily.date && (remote.daily.idx || 0) > (save.daily.idx || 0)))) {
-      save.daily = deepClone(remote.daily);
-      changed = true;
-    }
-    return changed;
   }
 
   /* ======================= Progress queries ======================= */
@@ -499,6 +577,8 @@ var ZG_UI = {
     levelFlips: 0,
     burnStreak: 0,
     lastMeltText: '',
+    lastNearMissMm: null,
+    mechCueMode: '',
     timeScale: 1,
     slowTimer: 0,
     paused: false,
@@ -514,15 +594,93 @@ var ZG_UI = {
     heatState: '',
     settleShown: false,
     inFlight: false,
-    daily: { ids: [], idx: 0, flips: 0, ms: 0 },
-    endless: { hearts: 3, streak: 0, wind: 0, seed: 1 },
-    lab: { item: 'sausage', pan: 'iron', levelId: 1, grav: 1, wind: 0, autoHeat: true, heatLock: 'golden' },
+    daily: { ids: [], idx: 0, flips: 0, ms: 0, mutator: null },
+    endless: { hearts: 3, streak: 0, wind: 0, seed: 1, perks: [], mods: { frictionAdd: 0, goldenExpand: 1, windScale: 1, bonusMult: 1, forceRandomItem: false }, shield: 0 },
+    lab: { item: 'sausage', pan: 'iron', levelId: 1, grav: 1, wind: 0, autoHeat: true, heatLock: 'golden', bountyId: '' },
     duel: null,
     champ: null,
     online: null,
+    onlinePending: null,
     duelGate: false,
-    lastPoster: ''
+    lastPoster: '',
+    timers: {}
   };
+
+  function clearManagedTimer(key) {
+    if (G.timers && G.timers[key]) {
+      clearTimeout(G.timers[key]);
+      G.timers[key] = null;
+    }
+  }
+
+  function setManagedTimer(key, fn, ms) {
+    clearManagedTimer(key);
+    G.timers[key] = setTimeout(function () {
+      G.timers[key] = null;
+      fn();
+    }, ms);
+  }
+
+  function clearModeTimers() {
+    var keys = ['endlessOver', 'onlineProg', 'onlineFinish', 'duelTurn', 'starChime', 'champLoad', 'meltBadge', 'perkModal'];
+    for (var i = 0; i < keys.length; i++) clearManagedTimer(keys[i]);
+  }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = (h * 16777619) & 0x7fffffff;
+    }
+    return Math.abs(h);
+  }
+
+  function currentDailyMutator() {
+    var list = D.DAILY_MUTATORS || [];
+    if (!list.length) return null;
+    var date = (save.daily && save.daily.date) ? save.daily.date : todayUtc8();
+    return list[hashStr('zg_mut_' + date) % list.length];
+  }
+
+  function formatCountdownToUtc8Midnight() {
+    var now = Date.now() + 8 * 3600 * 1000;
+    var d = new Date(now);
+    var next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 0, 0, 0);
+    var sec = Math.max(0, Math.floor((next - now) / 1000));
+    var hh = Math.floor(sec / 3600);
+    var mm = Math.floor((sec % 3600) / 60);
+    var ss = sec % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+  }
+
+  function equippedTitleLabel() {
+    if (!save.equippedTitle) return '';
+    var list = D.ICEBERG_SECRETS || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === save.equippedTitle && save.secrets[list[i].id]) {
+        return list[i].rewardTitle || list[i].title || '';
+      }
+    }
+    return '';
+  }
+
+  function posterFramesList() {
+    return D.POSTER_FRAMES || [{ id: 'classic_gilt', starsNeeded: 0, name: U.misc.defaultFrame, desc: '', outer: '#D9A74A', inner: '#63222A' }];
+  }
+
+  function posterFrameById(id) {
+    var list = posterFramesList();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return list[0];
+  }
+
+  function activeFrameId() {
+    var f = posterFrameById(save.equippedFrame || 'classic_gilt');
+    if (totalStars() >= (f.starsNeeded || 0)) return f.id;
+    return 'classic_gilt';
+  }
 
   var renderer = null;
   var canvas = null;
@@ -592,12 +750,14 @@ var ZG_UI = {
   var toastBusy = false;
   var toastShowTimer = null;
   var toastHideTimer = null;
+  var toastPopTimer = null;
 
   function clearToasts() {
     toastQueue.length = 0;
     toastBusy = false;
     if (toastShowTimer) { clearTimeout(toastShowTimer); toastShowTimer = null; }
     if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    if (toastPopTimer) { clearTimeout(toastPopTimer); toastPopTimer = null; }
     var host = $('toastHost');
     if (host) clearNode(host);
   }
@@ -621,7 +781,8 @@ var ZG_UI = {
     toastHideTimer = setTimeout(function () {
       toastHideTimer = null;
       n.className = n.className.replace(' show', '') + ' hide';
-      setTimeout(function () {
+      toastPopTimer = setTimeout(function () {
+        toastPopTimer = null;
         if (n.parentNode) n.parentNode.removeChild(n);
         nextToast();
       }, 260);
@@ -633,12 +794,20 @@ var ZG_UI = {
   function buildLevelDef(base) {
     var def = {};
     var k;
-    for (k in base) if (base.hasOwnProperty(k)) def[k] = base[k];
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) def[k] = base[k];
     def.zones = (base.zones || []).slice();
     var g = 1;
     var wind = 0;
-    if (G.mode === 'lab') { g = G.lab.grav; wind = G.lab.wind; }
-    else if (G.mode === 'endless') { wind = G.endless.wind; }
+    if (G.mode === 'lab') {
+      g = G.lab.grav;
+      wind = G.lab.wind;
+    } else if (G.mode === 'endless') {
+      var ws = (G.endless.mods && G.endless.mods.windScale) ? G.endless.mods.windScale : 1;
+      wind = G.endless.wind * ws;
+    } else if (G.mode === 'daily' && G.daily.mutator) {
+      if (typeof G.daily.mutator.gravityMul === 'number') g = G.daily.mutator.gravityMul;
+      if (typeof G.daily.mutator.windAdd === 'number') wind = G.daily.mutator.windAdd;
+    }
     if (Math.abs(g - 1) > 0.001) def.gravityScale = (base.gravityScale || 1) * g;
     if (Math.abs(wind) > 0.001) {
       def.zones.push({ id: 'zg_global_wind', type: 'wind', anchor: 'topleft', x: 0, y: 0, w: 480, h: 540, fx: wind * 340, fy: 0 });
@@ -649,10 +818,63 @@ var ZG_UI = {
   function cueSubForLevel(lv) {
     if (!lv) return U.cueSub;
     var art = String(lv.artType || '');
-    if (art.indexOf('ladle') >= 0) return U.cueSubLadle;
-    if (art.indexOf('brick') >= 0 || lv.recommendedHeat === 'crispy') return U.cueSubCrispy;
+    if (lv.id === 4 || art.indexOf('ladle') >= 0) return U.cueSubLadle;
+    if (lv.id === 3 || art.indexOf('brick') >= 0 || lv.recommendedHeat === 'crispy') return U.cueSubCrispy;
     if (lv.recommendedHeat === 'golden') return U.cueSubGolden;
     return U.cueSub;
+  }
+
+  function isFirstGoldenStage(lv) {
+    if (!lv || lv.recommendedHeat !== 'golden' || isCleared(lv.id)) return false;
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].recommendedHeat === 'golden') return LEVELS[i].id === lv.id;
+    }
+    return false;
+  }
+
+  function determineMechCue(lv) {
+    if (!lv || G.mode !== 'campaign') return '';
+    if (lv.id === 1 && !G.firstFlipDone) return 'first_flip';
+    if ((lv.id === 3 || String(lv.artType || '').indexOf('brick') >= 0) && !isCleared(lv.id)) return 'crispy';
+    if ((lv.id === 4 || String(lv.artType || '').indexOf('ladle') >= 0) && !isCleared(lv.id)) return 'ladle';
+    if (isFirstGoldenStage(lv)) return 'golden';
+    return '';
+  }
+
+  function applyOpeningCue(lv) {
+    var cue = $('cue');
+    var cm = $('cueMain');
+    var cs = $('cueSub');
+    if (!cue || !cm || !cs) return;
+    var mode = determineMechCue(lv);
+    G.mechCueMode = mode;
+    if (mode === 'first_flip') {
+      cm.textContent = isDesktop ? U.cueDesktop : (isFeed ? U.cueFeed : U.cue);
+      cs.textContent = U.cueSub;
+      cue.className = 'cue';
+    } else if (mode === 'crispy') {
+      cm.textContent = U.cueSubCrispy;
+      cs.textContent = lv.code + ' \u00B7 ' + U.heatShort.crispy;
+      cue.className = 'cue';
+    } else if (mode === 'ladle') {
+      cm.textContent = U.cueSubLadle;
+      cs.textContent = lv.code;
+      cue.className = 'cue';
+    } else if (mode === 'golden') {
+      cm.textContent = U.cueSubGolden;
+      cs.textContent = lv.code + ' \u00B7 ' + U.heatShort.golden;
+      cue.className = 'cue';
+    } else {
+      cm.textContent = isDesktop ? U.cueDesktop : (isFeed ? U.cueFeed : U.cue);
+      cs.textContent = cueSubForLevel(lv);
+      cue.className = G.firstFlipDone ? 'cue cue-out' : 'cue';
+    }
+  }
+
+  function dismissMechCue() {
+    G.mechCueMode = '';
+    var cue = $('cue');
+    if (cue) cue.className = 'cue cue-out';
   }
 
   function startLevel(levelId, opts) {
@@ -660,7 +882,22 @@ var ZG_UI = {
     var base = getLevel(levelId);
     G.level = base;
     G.def = buildLevelDef(base);
-    G.world = P.createWorld(G.def, { itemId: currentItem(), panId: currentPan(), seed: 20261227 + base.id * 7 + (opts.seedSalt || 0) });
+    var useItem = opts.forceItem || currentItem();
+    G.world = P.createWorld(G.def, { itemId: useItem, panId: currentPan(), seed: 20261227 + base.id * 7 + (opts.seedSalt || 0) });
+    if (G.world && typeof G.world.setFirstFlipSafeCap === 'function') {
+      G.world.setFirstFlipSafeCap(G.mode === 'campaign' && base.id === 1 && !isCleared(1));
+    }
+    if (G.world && typeof G.world.setEndlessPerkMods === 'function') {
+      if (G.mode === 'endless' && G.endless.mods) {
+        G.world.setEndlessPerkMods({
+          frictionAdd: G.endless.mods.frictionAdd || 0,
+          goldenExpand: G.endless.mods.goldenExpand || 1,
+          windScale: G.endless.mods.windScale || 1
+        });
+      } else {
+        G.world.setEndlessPerkMods({ frictionAdd: 0, goldenExpand: 1, windScale: 1 });
+      }
+    }
     G.snap = G.world.getSnapshot();
     if (renderer) renderer.setLevel(G.def);
     G.levelAttempts = 1;
@@ -669,18 +906,23 @@ var ZG_UI = {
     G.burnStreak = 0;
     G.shortTaps = 0;
     G.lastMeltText = '';
+    G.lastNearMissMm = null;
     G.victory = false;
     G.victoryT = 0;
     G.victoryShown = false;
     G.victoryInfo = null;
     G.inputDown = false;
+    activePointerId = null;
     G.heatState = '';
     G.slowTimer = 0;
     G.timeScale = 1;
     uiState.museumTitle = base.museumTitle || '';
     uiState.plaqueSub = '';
-    var cs = $('cueSub');
-    if (cs) cs.textContent = cueSubForLevel(base);
+    applyOpeningCue(base);
+    if (base.id !== 1 || G.mode !== 'campaign' || G.firstFlipDone) {
+      var bmHide = $('brandMark');
+      if (bmHide) { clearManagedTimer('brandFade'); bmHide.className = 'brand-mark hidden'; }
+    }
     var hr = $('holdRing');
     if (hr) hr.className = 'hold-ring hidden';
     hideVictory();
@@ -706,12 +948,26 @@ var ZG_UI = {
 
   function resetAttempt() {
     if (!G.world || G.victory || G.paused) return;
-    G.inputDown = false;
-    G.world.setInput(false);
-    G.world.resetAttempt();
+    cancelPress();
+    if (G.mode === 'endless' || G.mode === 'duel') {
+      G.world.resetAttempt({ reason: 'manual' });
+    } else {
+      G.world.resetAttempt();
+    }
   }
 
   /* ======================= Input ======================= */
+
+  var activePointerId = null;
+  var PAN_HOTKEY_MAP = { KeyQ: 'iron', KeyW: 'copper', KeyE: 'wok', KeyT: 'maglev' };
+
+  function fadeBrandMark() {
+    var bm = $('brandMark');
+    if (!bm || bm.className.indexOf('hidden') >= 0) return;
+    clearManagedTimer('brandFade');
+    bm.className = 'brand-mark fade-out';
+    setManagedTimer('brandFade', function () { bm.className = 'brand-mark hidden'; }, 420);
+  }
 
   function blocked() {
     return G.paused || !G.world;
@@ -719,6 +975,7 @@ var ZG_UI = {
 
   function pressStart() {
     unlockAudio();
+    fadeBrandMark();
     if (blocked() || G.victory || G.inputDown) return;
     G.inputDown = true;
     G.world.setInput(true);
@@ -727,7 +984,18 @@ var ZG_UI = {
   function pressEnd() {
     if (!G.inputDown) return;
     G.inputDown = false;
+    activePointerId = null;
     if (G.world) G.world.setInput(false);
+  }
+
+  function cancelPress() {
+    var hadInput = G.inputDown;
+    G.inputDown = false;
+    activePointerId = null;
+    if (G.world) {
+      if (typeof G.world.cancelCharge === 'function') G.world.cancelCharge();
+      else if (hadInput) G.world.setInput(false);
+    }
   }
 
   function bindInput() {
@@ -736,25 +1004,45 @@ var ZG_UI = {
     if (usePointer) {
       wrap.addEventListener('pointerdown', function (e) {
         if (e.button !== undefined && e.button > 0) return;
+        if (activePointerId !== null) return;
         if (e.preventDefault) e.preventDefault();
+        activePointerId = (e.pointerId !== undefined) ? e.pointerId : null;
+        if (activePointerId !== null && typeof wrap.setPointerCapture === 'function') {
+          try { wrap.setPointerCapture(activePointerId); } catch (err) {}
+        }
         pressStart();
       });
-      W.addEventListener('pointerup', pressEnd);
-      W.addEventListener('pointercancel', pressEnd);
+      wrap.addEventListener('lostpointercapture', function (e) {
+        if (activePointerId === null || e.pointerId === undefined || e.pointerId === activePointerId) {
+          cancelPress();
+        }
+      });
+      W.addEventListener('pointerup', function (e) {
+        if (activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+        if (activePointerId !== null && typeof wrap.releasePointerCapture === 'function') {
+          try { wrap.releasePointerCapture(activePointerId); } catch (err) {}
+        }
+        pressEnd();
+      });
+      W.addEventListener('pointercancel', function (e) {
+        if (activePointerId === null || e.pointerId === undefined || e.pointerId === activePointerId) {
+          cancelPress();
+        }
+      });
     } else {
       wrap.addEventListener('touchstart', function (e) {
         if (e.cancelable) e.preventDefault();
         pressStart();
       }, { passive: false });
       W.addEventListener('touchend', pressEnd);
-      W.addEventListener('touchcancel', pressEnd);
+      W.addEventListener('touchcancel', cancelPress);
       wrap.addEventListener('mousedown', function (e) {
         if (e.button > 0) return;
         pressStart();
       });
       W.addEventListener('mouseup', pressEnd);
     }
-    W.addEventListener('blur', pressEnd);
+    W.addEventListener('blur', cancelPress);
     document.addEventListener('contextmenu', function (e) {
       if (e.target && e.target.tagName === 'CANVAS') e.preventDefault();
     });
@@ -764,23 +1052,42 @@ var ZG_UI = {
       var c = e.code || '';
       var code = e.keyCode || 0;
       unlockAudio();
+      fadeBrandMark();
       if (c === 'Escape' || k === 'Escape' || code === 27) {
         if (modalOpen) closeModal();
         return;
       }
-      if (modalOpen) return;
-      if (c === 'Space' || k === ' ' || k === 'Spacebar' || code === 32) {
+      if (modalOpen) {
+        if (c === 'KeyH' || k === 'h' || k === 'H') closeModal();
+        return;
+      }
+      if (c === 'Space' || k === ' ' || k === 'Spacebar' || code === 32 || c === 'ArrowUp' || k === 'ArrowUp' || code === 38) {
         e.preventDefault();
         if (!e.repeat) pressStart();
         return;
       }
-      if (c === 'KeyR' || k === 'r' || k === 'R' || code === 82) { resetAttempt(); return; }
+      if (c === 'KeyR' || k === 'r' || k === 'R' || code === 82) {
+        if (G.victory) {
+          if (G.mode === 'campaign' || G.mode === 'lab') restartLevel();
+          else toast(U.toasts.noReplayVictory, 'warn', 1600);
+        } else {
+          resetAttempt();
+        }
+        return;
+      }
+      if (c === 'KeyH' || k === 'h' || k === 'H' || code === 72) { showTips(); return; }
       if (c === 'KeyM' || k === 'm' || k === 'M' || code === 77) { setMuted(!save.muted); toast(save.muted ? U.toasts.muteOff : U.toasts.muteOn); return; }
       if (c === 'Enter' || c === 'NumpadEnter' || k === 'Enter' || code === 13) {
         e.preventDefault();
         if (G.victory && G.victoryShown && G.primaryAction) G.primaryAction();
         return;
       }
+      if (PAN_HOTKEY_MAP[c]) { equipPan(PAN_HOTKEY_MAP[c], true); return; }
+      var kl = k.toLowerCase();
+      if (kl === 'q') { equipPan('iron', true); return; }
+      if (kl === 'w') { equipPan('copper', true); return; }
+      if (kl === 'e') { equipPan('wok', true); return; }
+      if (kl === 't') { equipPan('maglev', true); return; }
       var dm = /^(?:Digit|Numpad)([1-8])$/.exec(c);
       var num = dm ? parseInt(dm[1], 10) : parseInt(k, 10);
       if (num >= 1 && num <= 8) selectItemByIndex(num - 1);
@@ -788,9 +1095,9 @@ var ZG_UI = {
     document.addEventListener('keyup', function (e) {
       var k = e.key || '';
       var c = e.code || '';
-      if (c === 'Space' || k === ' ' || k === 'Spacebar' || e.keyCode === 32) pressEnd();
+      if (c === 'Space' || k === ' ' || k === 'Spacebar' || e.keyCode === 32 || c === 'ArrowUp' || k === 'ArrowUp' || e.keyCode === 38) pressEnd();
     });
-    var unlockOnce = function () { unlockAudio(); };
+    var unlockOnce = function () { unlockAudio(); fadeBrandMark(); };
     document.addEventListener('touchstart', unlockOnce, { passive: true });
     document.addEventListener('mousedown', unlockOnce);
   }
@@ -803,6 +1110,7 @@ var ZG_UI = {
 
   function equipItem(id, announce) {
     var def = itemDef(id);
+    cancelPress();
     if (G.mode === 'lab') {
       G.lab.item = id;
     } else {
@@ -821,6 +1129,7 @@ var ZG_UI = {
 
   function equipPan(id, announce) {
     var def = panDef(id);
+    cancelPress();
     if (G.mode === 'lab') {
       G.lab.pan = id;
     } else {
@@ -865,11 +1174,16 @@ var ZG_UI = {
         case 'fall_out':
           break;
         case 'respawn':
+          clearToasts();
           sfx('chopstick', 0.8);
           G.levelAttempts++;
           G.attemptFlips = 0;
-          if (G.mode !== 'lab') onAttemptFailed('respawn');
+          if (G.mode !== 'lab') {
+            save.stats.max_attempts_single = Math.max(save.stats.max_attempts_single || 0, G.levelAttempts);
+            if (!e.manual) onAttemptFailed('respawn');
+          }
           meltdownTick();
+          checkAchievements();
           refreshHud();
           break;
         case 'victory': onVictory(e); break;
@@ -888,9 +1202,11 @@ var ZG_UI = {
     if (G.mode === 'duel' && G.duel) G.duel.turnFlips++;
     if (!G.firstFlipDone) {
       G.firstFlipDone = true;
-      var cue = $('cue');
-      if (cue) cue.className = 'cue cue-out';
+      if (!G.mechCueMode || G.mechCueMode === 'first_flip') dismissMechCue();
     }
+    if (G.mechCueMode === 'ladle' && e.isGentleTap) dismissMechCue();
+    else if (G.mechCueMode === 'crispy' && G.heatState === 'crispy' && !e.isGentleTap) dismissMechCue();
+    else if (G.mechCueMode === 'golden' && G.heatState === 'golden' && !e.isGentleTap) dismissMechCue();
     if (G.level && G.level.id === 1 && e.isGentleTap) {
       G.shortTaps = (G.shortTaps || 0) + 1;
       if (G.shortTaps >= 2 && !G.victory) {
@@ -902,6 +1218,7 @@ var ZG_UI = {
           cs2.textContent = U.cueSub;
           cueEl.className = 'cue';
           G.firstFlipDone = false;
+          G.mechCueMode = 'first_flip';
         }
       }
     } else if (!e.isGentleTap) {
@@ -944,8 +1261,10 @@ var ZG_UI = {
     G.timeScale = 0.35;
     sfx('near_miss', 1);
     haptic('heavy');
-    save.stats.near_miss_total++;
-    if ((e.gapMm || 9) <= 0.3) unlockSecretByTrigger('near_miss_03mm');
+    var gap = (typeof e.gapMm === 'number' && isFinite(e.gapMm)) ? e.gapMm : 9;
+    G.lastNearMissMm = gap;
+    if (gap < 1.0) save.stats.near_miss_total++;
+    if (gap <= 0.3) unlockSecretByTrigger('near_miss_03mm');
     checkAchievements();
   }
 
@@ -958,7 +1277,10 @@ var ZG_UI = {
       var badge = $('hudAttempt');
       if (badge) {
         badge.className = 'attempt-badge melt';
-        setTimeout(function () { badge.className = 'attempt-badge'; }, 700);
+        setManagedTimer('meltBadge', function () {
+          var b2 = $('hudAttempt');
+          if (b2) b2.className = 'attempt-badge';
+        }, 700);
       }
     }
     G.lastMeltText = m.displayText;
@@ -977,6 +1299,12 @@ var ZG_UI = {
 
   function onAttemptFailed(reason) {
     if (G.mode === 'endless') {
+      if (G.endless.shield > 0) {
+        G.endless.shield--;
+        toast(U.endless.shieldSaved, 'gold', 1500);
+        refreshHud();
+        return;
+      }
       G.endless.hearts--;
       if (G.endless.hearts <= 0) {
         G.endless.hearts = 0;
@@ -1043,9 +1371,11 @@ var ZG_UI = {
     if (G.victory) return;
     G.victory = true;
     clearToasts();
+    dismissMechCue();
     G.victoryT = 0;
     G.victoryShown = false;
     G.inputDown = false;
+    activePointerId = null;
     G.burnStreak = 0;
     G.victorySnap = deepClone(G.world.getSnapshot());
     var hr = $('holdRing');
@@ -1062,20 +1392,27 @@ var ZG_UI = {
     var info = {
       levelId: lv.id, stars: stars, s1: true, s2: s2, s3: s3, grade: grade, heatState: hs, oneShot: oneShot,
       flips: G.attemptFlips, attempts: G.levelAttempts, roast: pickVictoryRoast(grade, currentItem()), airJuggles: e.airJuggles || 0,
-      newItems: [], newPans: [], chapterClear: null, isNewBest: false
+      lastGapMm: G.lastNearMissMm,
+      newItems: [], newPans: [], newSecrets: [], newAchievements: [], newChapters: [], chapterClear: null, isNewBest: false
     };
     G.victoryInfo = info;
-    uiState.plaqueSub = attemptText(G.levelAttempts) + ' · ' + (U.heatShort[hs] || '') + ' · ' + (U.grades[grade] || grade);
+    uiState.plaqueSub = attemptText(G.levelAttempts) + ' \u00B7 ' + (U.heatShort[hs] || '') + ' \u00B7 ' + (U.grades[grade] || grade);
 
     if (G.mode !== 'lab') {
       if (hs === 'crispy') save.stats.crispy_clears++;
       else if (hs === 'tender') save.stats.tender_clears++;
       else if (hs === 'golden') save.stats.golden_clears++;
-      if (oneShot) save.stats.one_shot_total++;
+      if (oneShot) {
+        save.stats.one_shot_total++;
+        save.oneShotLevels = save.oneShotLevels || {};
+        save.oneShotLevels[lv.id] = 1;
+      }
       save.stats.max_attempts_single = Math.max(save.stats.max_attempts_single || 0, G.levelAttempts);
     }
 
-    if (G.mode === 'campaign') {
+    if (G.mode === 'lab') {
+      checkLabBountyClear(lv, hs);
+    } else if (G.mode === 'campaign') {
       var prevStars = totalStars();
       var prevChUnlocked = [];
       for (var ci = 0; ci < CHAPTERS.length; ci++) prevChUnlocked.push(chapterUnlocked(ci));
@@ -1099,17 +1436,20 @@ var ZG_UI = {
         info.chapterClear = (D.CHAPTER_STORIES || [])[lv.chapterIndex] || null;
       }
       for (ci = 0; ci < CHAPTERS.length; ci++) {
-        if (!prevChUnlocked[ci] && chapterUnlocked(ci)) toast(fmt(U.toasts.chapterFmt, { name: CHAPTERS[ci].name }), 'gold', 2400);
+        if (!prevChUnlocked[ci] && chapterUnlocked(ci)) info.newChapters.push(CHAPTERS[ci]);
       }
       if (lv.id === 1 && ((G.stage1DuckBonks || 0) >= 5 || save.stats.duck_bonks >= 5)) {
-        unlockSecretByTrigger('bonk_duck_5');
+        unlockSecretByTrigger('bonk_duck_5', info.newSecrets);
       }
       if ((lv.id === 4 || lv.artType === 'reverse_ladle') && oneShot) {
-        unlockSecretByTrigger('clear_4_oneshot');
-        unlockSecretByTrigger('clear_6_oneshot');
+        unlockSecretByTrigger('clear_4_oneshot', info.newSecrets);
       }
-      if ((lv.id === 14 || lv.id === 68 || lv.artType === 'bald_boss') && currentItem() === 'mochi') unlockSecretByTrigger('mochi_on_boss');
-      if (lv.id === 60 && hs === 'golden' && currentItem() === 'sausage') unlockSecretByTrigger('clear_60_golden_sausage');
+      if ((lv.id === 14 || lv.id === 68 || lv.artType === 'bald_boss') && currentItem() === 'mochi') {
+        unlockSecretByTrigger('mochi_on_boss', info.newSecrets);
+      }
+      if (lv.id === 60 && hs === 'golden' && currentItem() === 'sausage') {
+        unlockSecretByTrigger('clear_60_golden_sausage', info.newSecrets);
+      }
       submitScore(BOARD_STARS, nowStars, nowStars + '\u2605');
       syncPass(nowStars);
     } else if (G.mode === 'daily') {
@@ -1117,7 +1457,8 @@ var ZG_UI = {
       G.daily.idx++;
       saveDailyProgress();
     } else if (G.mode === 'endless') {
-      G.endless.streak++;
+      var gain = (G.endless.mods && G.endless.mods.bonusMult) ? G.endless.mods.bonusMult : 1;
+      G.endless.streak += gain;
       if (G.endless.streak > (save.stats.endless_best || 0)) {
         save.stats.endless_best = G.endless.streak;
         info.isNewBest = true;
@@ -1131,8 +1472,8 @@ var ZG_UI = {
       G.online.idx++;
       onlineSendProgress();
     }
+    checkAchievements(info.newAchievements);
     persist(true);
-    checkAchievements();
     refreshHud();
     refreshWing();
   }
@@ -1151,19 +1492,23 @@ var ZG_UI = {
         var p = B.syncSharedPass(SLUG, score);
         if (p && p.then) p.then(function () {}, function () {});
       }
-      if (W.BiliGrowth && typeof W.BiliGrowth.syncSharedPass === 'function') {
-        var q = W.BiliGrowth.syncSharedPass(SLUG, score);
-        if (q && q.then) q.then(function () {}, function () {});
-      }
     } catch (e) {}
   }
 
   /* ======================= Victory sheet ======================= */
 
   function hideVictory() {
+    clearManagedTimer('starChime');
     var vs = $('victorySheet');
     if (vs) { vs.className = 'victory-sheet hidden'; clearNode(vs); }
     G.primaryAction = null;
+  }
+
+  function makeUnlockBadge(iconName, label, onTap) {
+    var b = btn('vs-badge', '', onTap);
+    b.appendChild(svgIcon(iconName, 14));
+    b.appendChild(el('span', '', label));
+    return b;
   }
 
   function showVictorySheet() {
@@ -1190,7 +1535,7 @@ var ZG_UI = {
         starRow.appendChild(st);
       }
       head.appendChild(starRow);
-      if (info.stars >= 1) setTimeout(function () { sfx('star_chime', 0.8); }, 260);
+      if (info.stars >= 1) setManagedTimer('starChime', function () { sfx('star_chime', 0.8); }, 260);
     }
     vs.appendChild(head);
     var stats = el('div', 'vs-stats', fmt(U.victory.statsFmt, { attempt: attemptText(info.attempts), flips: info.flips, par: lv.parFlips, heat: U.heatShort[info.heatState] || '' }));
@@ -1202,13 +1547,46 @@ var ZG_UI = {
       vs.appendChild(gradeLine);
     }
     if (info.isNewBest) vs.appendChild(el('div', 'vs-note gold', U.victory.newBest));
-    if (info.newItems && info.newItems.length) vs.appendChild(el('div', 'vs-note gold', fmt(U.toasts.newItemFmt, { name: info.newItems[0].name })));
-    if (info.newPans && info.newPans.length) vs.appendChild(el('div', 'vs-note gold', fmt(U.toasts.newPanFmt, { name: info.newPans[0].name })));
+
+    var unlocks = el('div', 'vs-unlocks');
+    var ui;
+    for (ui = 0; ui < (info.newItems || []).length; ui++) {
+      unlocks.appendChild(makeUnlockBadge('item_' + info.newItems[ui].id, fmt(U.toasts.newItemFmt, { name: info.newItems[ui].shortName || info.newItems[ui].name }), function () { openPantry('items'); }));
+    }
+    for (ui = 0; ui < (info.newPans || []).length; ui++) {
+      unlocks.appendChild(makeUnlockBadge('pan_' + info.newPans[ui].id, fmt(U.toasts.newPanFmt, { name: info.newPans[ui].shortName || info.newPans[ui].name }), function () { openPantry('pans'); }));
+    }
+    for (ui = 0; ui < (info.newChapters || []).length; ui++) {
+      (function (ch) {
+        unlocks.appendChild(makeUnlockBadge('campaign', U.victory.unlockedChap + ': ' + ch.name, function () { openMap(); }));
+      })(info.newChapters[ui]);
+    }
+    for (ui = 0; ui < (info.newSecrets || []).length; ui++) {
+      (function (sec) {
+        unlocks.appendChild(makeUnlockBadge('diary', U.victory.unlockedSecret + ': ' + sec.title, function () { openDiary('secrets'); }));
+      })(info.newSecrets[ui]);
+    }
+    for (ui = 0; ui < (info.newAchievements || []).length; ui++) {
+      (function (ach) {
+        unlocks.appendChild(makeUnlockBadge('trophy', U.victory.unlockedAch + ': ' + ach.name, function () { openAchievements(); }));
+      })(info.newAchievements[ui]);
+    }
+    if (unlocks.firstChild) vs.appendChild(unlocks);
+
     if (info.chapterClear && info.chapterClear.clearLines) {
       var cc = el('div', 'vs-chapter');
       cc.appendChild(el('b', '', U.victory.chapterClear + ' ' + (info.chapterClear.actLabel || '')));
       cc.appendChild(el('p', '', info.chapterClear.clearLines.join(' ')));
       vs.appendChild(cc);
+    }
+    if (G.mode === 'campaign' && lv.id === 1 && !info.chapterClear) {
+      var ch1 = (D.CHAPTER_STORIES || [])[0];
+      var pLines = (ch1 && ch1.introLines && ch1.introLines.length >= 2) ? ch1.introLines.slice(0, 2) : U.victory.prologueLines;
+      var pro = el('div', 'vs-prologue');
+      pro.appendChild(el('b', '', (ch1 && ch1.actLabel) || U.victory.prologueTitle));
+      pro.appendChild(el('div', '', pLines[0]));
+      if (pLines[1]) pro.appendChild(el('div', '', pLines[1]));
+      vs.appendChild(pro);
     }
     if (G.mode === 'duel' && G.duel) {
       vs.appendChild(el('div', 'vs-note', fmt(U.victory.duelOkFmt, { p: duelName(G.duel.turn), f: info.flips })));
@@ -1281,17 +1659,34 @@ var ZG_UI = {
     var info = G.victoryInfo || {};
     var lv = G.level;
     var gradeTxt = U.grades[info.grade] || info.grade || 'S';
-    return {
+    var gapVal = (typeof info.lastGapMm === 'number' && isFinite(info.lastGapMm)) ? info.lastGapMm : (typeof G.lastNearMissMm === 'number' ? G.lastNearMissMm : null);
+    var meta = {
       aspect: isDesktop ? '16:9' : '3:4',
       lang: LANG,
       levelDef: lv,
       gameTitle: str('appTitle', document.title),
       museumTitle: lv.museumTitle,
+      stageCode: lv.code,
+      gapMm: gapVal,
+      titleBadge: equippedTitleLabel(),
+      frameId: activeFrameId(),
+      challengeFooter: U.poster.challengeFooter,
       attemptText: attemptText(info.attempts || 1),
       heatGrade: heatLabel(info.heatState || 'golden') + ' \u00B7 ' + gradeTxt,
       roastLine: info.roast || '',
       stars: info.stars || 1
     };
+    if (G.mode === 'daily') {
+      var mut = G.daily.mutator || currentDailyMutator();
+      meta.dailySummary = {
+        dateStr: (save.daily && save.daily.date) || todayUtc8(),
+        totalFlips: G.daily.flips || (save.daily && save.daily.flips) || info.flips || 0,
+        elapsedSec: Math.round(G.runClock || ((save.daily && save.daily.ms) || 0) / 1000),
+        mutatorName: mut ? mut.name : '',
+        streakDays: (save.dailyStreak && save.dailyStreak.count) || 0
+      };
+    }
+    return meta;
   }
 
   function openPoster(forceAspect) {
@@ -1312,8 +1707,10 @@ var ZG_UI = {
     var aspRow = el('div', 'seg-row');
     aspRow.appendChild(btn('seg ' + (meta.aspect === '3:4' ? 'on' : ''), U.poster.portrait, function () { openPoster('3:4'); }));
     aspRow.appendChild(btn('seg ' + (meta.aspect === '16:9' ? 'on' : ''), U.poster.landscape, function () { openPoster('16:9'); }));
+    aspRow.appendChild(btn('seg', U.poster.framesBtn, function () { openPantry('frames'); }));
     body.appendChild(aspRow);
     var status = el('div', 'poster-status', U.poster.longPress);
+    body.appendChild(status);
     var actions = el('div', 'modal-actions');
     var isXhs = !!(B && B.isXhsContainer && B.isXhsContainer());
     var isBili = !!(W.toy && typeof W.toy.sharePicture === 'function');
@@ -1338,6 +1735,11 @@ var ZG_UI = {
         var bodyTxt = fmt(U.poster.noteBodyFmt, { code: G.level.code, art: String(G.level.museumTitle || '').replace(/[\u300a\u300b"]/g, ''), attempt: attemptText(info.attempts), stars: info.stars, roast: info.roast });
         runShare(function () { return B.postChallengeNote(U.poster.noteTitle, bodyTxt, url); });
       }));
+      if (typeof B.shareImagePoster === 'function') {
+        actions.appendChild(btn('btn ghost', U.poster.xhsFriend, function () {
+          runShare(function () { return B.shareImagePoster(url); });
+        }));
+      }
       actions.appendChild(btn('btn ghost', U.poster.xhsSave, function () {
         runShare(function () { return B.savePosterToAlbum(url); });
       }));
@@ -1345,15 +1747,34 @@ var ZG_UI = {
       actions.appendChild(btn('btn primary', U.poster.biliShare, function () {
         runShare(function () { return B.shareImagePoster(url); });
       }));
+    } else {
+      var shareCaption = fmt(U.poster.noteBodyFmt, { code: G.level.code, art: String(G.level.museumTitle || '').replace(/[\u300a\u300b"]/g, ''), attempt: attemptText(G.victoryInfo.attempts), stars: G.victoryInfo.stars, roast: G.victoryInfo.roast });
+      if (W.navigator && typeof W.navigator.share === 'function') {
+        actions.appendChild(btn('btn primary', U.poster.sysShare, function () {
+          runShare(function () {
+            return W.navigator.share({
+              title: document.title,
+              text: shareCaption,
+              url: (W.location && W.location.href) ? String(W.location.href) : ''
+            }).then(function () { return { ok: true }; }, function () { return { ok: false }; });
+          });
+        }));
+      }
+      var capBox = el('div', 'poster-status', shareCaption);
+      capBox.style.webkitUserSelect = 'text';
+      capBox.style.userSelect = 'text';
+      body.appendChild(capBox);
     }
     body.appendChild(actions);
-    body.appendChild(status);
     openModal(U.poster.title, body, 'poster');
   }
 
   /* ======================= Achievements & secrets ======================= */
 
   function achValue(a) {
+    if (a.id === 'ach_one_shot_15' || a.id === 'ach_one_shot_40') {
+      return objCount(save.oneShotLevels || {});
+    }
     switch (a.conditionType) {
       case 'levels_cleared': return clearedCount(1, 72);
       case 'chapter_cleared': return chapterAllCleared(a.targetVal - 1) ? a.targetVal : 0;
@@ -1369,11 +1790,11 @@ var ZG_UI = {
 
   function objCount(o) {
     var c = 0;
-    for (var k in o) if (o.hasOwnProperty(k) && o[k]) c++;
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && o[k]) c++;
     return c;
   }
 
-  function checkAchievements() {
+  function checkAchievements(outArr) {
     var list = D.ACHIEVEMENTS || [];
     var got = false;
     for (var i = 0; i < list.length; i++) {
@@ -1382,7 +1803,8 @@ var ZG_UI = {
       if (achValue(a) >= a.targetVal) {
         save.ach[a.id] = Date.now();
         got = true;
-        toast(fmt(str('misc.toastAchUnlocked', '{name}'), { name: a.name }), 'gold', 2300);
+        if (outArr) outArr.push(a);
+        if (!G.victory) toast(fmt(str('misc.toastAchUnlocked', '{name}'), { name: a.name }), 'gold', 2300);
       }
     }
     if (got) {
@@ -1391,15 +1813,16 @@ var ZG_UI = {
     }
   }
 
-  function unlockSecretByTrigger(trigger) {
+  function unlockSecretByTrigger(trigger, outArr) {
     var list = D.ICEBERG_SECRETS || [];
     for (var i = 0; i < list.length; i++) {
       var s = list[i];
       if (s.triggerType === trigger && !save.secrets[s.id]) {
         save.secrets[s.id] = Date.now();
-        toast(fmt(str('misc.toastSecretFound', '{title}'), { title: s.title }), 'gold', 2600);
+        if (outArr) outArr.push(s);
+        if (!G.victory) toast(fmt(str('misc.toastSecretFound', '{title}'), { title: s.title }), 'gold', 2600);
         persist(true);
-        checkAchievements();
+        checkAchievements(G.victoryInfo ? G.victoryInfo.newAchievements : null);
       }
     }
   }
@@ -1432,18 +1855,39 @@ var ZG_UI = {
 
   function openModal(title, bodyNode, kind, onClose) {
     clearToasts();
+    cancelPress();
     var m = $('modal');
     $('modalTitle').textContent = title || '';
     var body = $('modalBody');
+    var foot = $('modalFoot');
     clearNode(body);
+    if (foot) clearNode(foot);
+    // Pin primary action bar into sticky footer so CTA stays visible on 375x667 & short landscape
+    var sticky = null;
+    if (foot && bodyNode && bodyNode.lastChild) {
+      var lc = bodyNode.lastChild;
+      if (lc.className && String(lc.className).indexOf('modal-actions') >= 0) {
+        sticky = lc;
+      } else if (lc.className && String(lc.className).indexOf('duel-pane') >= 0 && lc.lastChild && lc.lastChild.className && String(lc.lastChild.className).indexOf('modal-actions') >= 0) {
+        sticky = lc.lastChild;
+      }
+      if (sticky && sticky.parentNode) sticky.parentNode.removeChild(sticky);
+    }
     body.appendChild(bodyNode);
+    if (foot) {
+      if (sticky) {
+        foot.appendChild(sticky);
+        foot.className = 'modal-foot';
+      } else {
+        foot.className = 'modal-foot hidden';
+      }
+    }
     body.scrollTop = 0;
     m.className = 'modal show modal-' + (kind || 'default');
     document.body.classList.add('modal-open');
     modalOpen = true;
     modalOnClose = onClose || null;
     G.paused = true;
-    pressEnd();
   }
 
   function closeModal() {
@@ -1452,6 +1896,8 @@ var ZG_UI = {
     m.className = 'modal hidden';
     document.body.classList.remove('modal-open');
     clearNode($('modalBody'));
+    var foot = $('modalFoot');
+    if (foot) { clearNode(foot); foot.className = 'modal-foot hidden'; }
     modalOpen = false;
     G.paused = false;
     G.lastT = 0;
@@ -1481,13 +1927,13 @@ var ZG_UI = {
       ['diary', U.hub.diary, function () { openDiary('story'); }],
       ['frame', U.hub.share, function () { closeModal(); openPoster(); }],
       ['hint', U.hub.tips, function () { closeModal(); showTips(); }],
-      ['settings', U.hub.settings, function () { openSettings(); }]
+      ['settings', U.hub.settings, function () { openSettings(); }, true]
     ];
     for (var i = 0; i < items.length; i++) {
       (function (it) {
-        var b = btn('hub-btn', '', it[2]);
+        var b = btn('hub-btn' + (it[3] ? ' hub-wide' : ''), '', it[2]);
         var ic = el('b', '');
-        ic.appendChild(svgIcon(it[0], 26));
+        ic.appendChild(svgIcon(it[0], it[3] ? 22 : 26));
         b.appendChild(ic);
         b.appendChild(el('span', '', it[1]));
         body.appendChild(b);
@@ -1499,8 +1945,54 @@ var ZG_UI = {
   }
 
   function showTips() {
-    var tips = S.tutorials || [];
-    for (var i = 0; i < tips.length; i++) toast(tips[i], 'chef', 2800);
+    var wrap = el('div', 'tips-wrap');
+    var grid = el('div', 'tips-grid');
+    function makeTipSvg(raw) {
+      var holder = document.createElement('div');
+      holder.className = 'tip-svg';
+      holder.innerHTML = '<svg viewBox="0 0 88 56" width="84" height="54" fill="none" stroke-linecap="round" stroke-linejoin="round">' + raw + '</svg>';
+      return holder;
+    }
+    var c1 = el('div', 'tip-card');
+    c1.appendChild(makeTipSvg('<path d="M6 38h16" stroke="#D4C3B0" stroke-width="4"/><path d="M21 31h32l-4 11a4 4 0 0 1-3.8 3H28.8a4 4 0 0 1-3.8-3L21 31z" fill="#544B46" stroke="#2C1810" stroke-width="2.2"/><path d="M30 28c6-18 22-22 44-16" stroke="#FFCC5C" stroke-width="3" stroke-dasharray="4 4"/><path d="M69 7l7 5-8 3" stroke="#FFCC5C" stroke-width="2.8"/><ellipse cx="36" cy="27" rx="8" ry="4" transform="rotate(-18 36 27)" fill="#E65A38" stroke="#2C1810" stroke-width="2"/>'));
+    var t1 = el('div', 'tip-text');
+    t1.appendChild(el('div', 'tip-num', '1'));
+    t1.appendChild(el('div', 'tip-title', U.tips.c1Title));
+    t1.appendChild(el('div', 'tip-desc', U.tips.c1Desc));
+    c1.appendChild(t1);
+    grid.appendChild(c1);
+
+    var c2 = el('div', 'tip-card');
+    c2.appendChild(makeTipSvg('<path d="M38 30h34l-3 10a4 4 0 0 1-3.8 3H44.8a4 4 0 0 1-3.8-3L38 30z" fill="#544B46" stroke="#2C1810" stroke-width="2.2"/><path d="M24 30h14" stroke="#D4C3B0" stroke-width="3.6"/><ellipse cx="20" cy="43" rx="11" ry="5" fill="#D48E48" stroke="#2C1810" stroke-width="2.2"/><path d="M48 25c-10-4-19 2-26 12" stroke="#75D6FF" stroke-width="3" stroke-dasharray="4 3"/><path d="M21 31l1 7 7-2" stroke="#75D6FF" stroke-width="2.6"/><ellipse cx="52" cy="25" rx="7" ry="3.8" fill="#E65A38" stroke="#2C1810" stroke-width="2"/>'));
+    var t2 = el('div', 'tip-text');
+    t2.appendChild(el('div', 'tip-num', '2'));
+    t2.appendChild(el('div', 'tip-title', U.tips.c2Title));
+    t2.appendChild(el('div', 'tip-desc', U.tips.c2Desc));
+    c2.appendChild(t2);
+    grid.appendChild(c2);
+
+    var c3 = el('div', 'tip-card');
+    var leg = el('div', 'heat-legend');
+    var hItems = [['heat_tender', U.tips.hTender], ['heat_golden', U.tips.hGolden], ['heat_crispy', U.tips.hCrispy], ['heat_burnt', U.tips.hBurnt]];
+    for (var hi = 0; hi < hItems.length; hi++) {
+      var hl = el('div', 'heat-leg-item');
+      hl.appendChild(svgIcon(hItems[hi][0], 18));
+      hl.appendChild(el('span', '', hItems[hi][1]));
+      leg.appendChild(hl);
+    }
+    var t3 = el('div', 'tip-text');
+    t3.appendChild(el('div', 'tip-num', '3'));
+    t3.appendChild(el('div', 'tip-title', U.tips.c3Title));
+    t3.appendChild(el('div', 'tip-desc', U.tips.c3Desc));
+    c3.appendChild(t3);
+    c3.appendChild(leg);
+    grid.appendChild(c3);
+
+    wrap.appendChild(grid);
+    var actions = el('div', 'modal-actions');
+    actions.appendChild(btn('btn primary', U.tips.gotIt, function () { closeModal(); }));
+    wrap.appendChild(actions);
+    openModal(U.tips.title, wrap, 'tips');
   }
 
   /* ======================= Level map ======================= */
@@ -1547,7 +2039,7 @@ var ZG_UI = {
           startLevel(id);
         });
         b.appendChild(el('b', 'lv-code', lv.code));
-        b.appendChild(el('span', 'lv-name', lv.name));
+        b.appendChild(el('span', 'lv-name', (LANG === 'en' && lv.shortName) ? lv.shortName : lv.name));
         var stEl = el('i', 'lv-stars');
         if (open) stEl.textContent = '\u2605\u2605\u2605'.slice(0, stars) + '\u2606\u2606\u2606'.slice(0, 3 - stars);
         else stEl.appendChild(svgIcon('lock', 14));
@@ -1565,6 +2057,7 @@ var ZG_UI = {
 
   function setMode(mode) {
     if (G.mode === 'online' && mode !== 'online') leaveOnline();
+    clearModeTimers();
     G.mode = mode;
     G.runClock = 0;
     document.body.setAttribute('data-mode', mode);
@@ -1595,19 +2088,41 @@ var ZG_UI = {
     }
   }
 
+  function updateDailyStreakOnClear() {
+    var today = todayUtc8();
+    save.dailyStreak = save.dailyStreak || { count: 0, lastDate: '', dates: {} };
+    var ds = save.dailyStreak;
+    ds.dates = ds.dates || {};
+    if (ds.lastDate === today) return;
+    var y = new Date(Date.now() + 8 * 3600 * 1000 - 24 * 3600 * 1000);
+    var ym = y.getUTCMonth() + 1;
+    var yd = y.getUTCDate();
+    var yesterday = y.getUTCFullYear() + '-' + (ym < 10 ? '0' : '') + ym + '-' + (yd < 10 ? '0' : '') + yd;
+    ds.count = (ds.lastDate === yesterday) ? ((ds.count || 0) + 1) : 1;
+    ds.lastDate = today;
+    ds.dates[today] = 1;
+  }
+
   function openDaily() {
     ensureDailyDate();
     var ids = dailyIds();
     var d = save.daily;
+    var mut = currentDailyMutator();
     var body = el('div', 'mode-panel');
     body.appendChild(el('p', 'mode-sub', U.daily.sub));
-    body.appendChild(el('div', 'mode-date', fmt(U.daily.dateFmt, { date: d.date })));
+    body.appendChild(el('div', 'mode-date', fmt(U.daily.dateFmt, { date: d.date }) + ' \u00B7 ' + fmt(U.daily.countdownFmt, { t: formatCountdownToUtc8Midnight() })));
+    if (mut) {
+      var mb = el('div', 'mutator-banner');
+      mb.appendChild(el('div', 'mutator-name', U.daily.mutatorLbl + ': ' + mut.name));
+      mb.appendChild(el('div', 'mutator-desc', mut.desc || ''));
+      body.appendChild(mb);
+    }
     var list = el('div', 'stage-list');
     for (var i = 0; i < ids.length; i++) {
       var lv = getLevel(ids[i]);
       var row = el('div', 'stage-row' + (i < d.idx || d.done ? ' done' : (i === d.idx ? ' next' : '')));
       row.appendChild(el('b', '', fmt(U.daily.stageFmt, { i: i + 1 })));
-      row.appendChild(el('span', '', lv.code + ' \u00B7 ' + lv.name));
+      row.appendChild(el('span', '', lv.code + ' \u00B7 ' + (LANG === 'en' && lv.shortName ? lv.shortName : lv.name)));
       row.appendChild(el('i', '', (i < d.idx || d.done) ? '\u2714' : ''));
       list.appendChild(row);
     }
@@ -1617,6 +2132,18 @@ var ZG_UI = {
     stats.appendChild(kv(U.daily.timeLbl, Math.round((d.ms || 0) / 1000) + U.misc.sec));
     stats.appendChild(kv(U.daily.bestLbl, d.bestFlips ? fmt(U.daily.scoreFmt, { flips: d.bestFlips, sec: Math.round(d.bestMs / 1000) }) : '-'));
     body.appendChild(stats);
+    var streakCount = (save.dailyStreak && save.dailyStreak.count) || 0;
+    var stamps = D.STREAK_STAMPS || [{ days: 3, name: '3' }, { days: 7, name: '7' }, { days: 14, name: '14' }, { days: 30, name: '30' }];
+    body.appendChild(el('div', 'sec-title', U.daily.stampsTitle + ' \u00B7 ' + fmt(U.daily.streakFmt, { n: streakCount })));
+    var sr = el('div', 'streak-row');
+    for (var si = 0; si < stamps.length; si++) {
+      var st = stamps[si];
+      var got = streakCount >= st.days;
+      var sc = el('div', 'streak-stamp' + (got ? ' got' : ''));
+      sc.textContent = st.days + U.daily.dayUnit + (got ? ' \u2714' : '');
+      sr.appendChild(sc);
+    }
+    body.appendChild(sr);
     var actions = el('div', 'modal-actions');
     if (d.done) {
       actions.appendChild(el('div', 'pill-tag gold', U.daily.doneTag));
@@ -1640,6 +2167,7 @@ var ZG_UI = {
     closeModal();
     setMode('daily');
     G.daily.ids = dailyIds();
+    G.daily.mutator = currentDailyMutator();
     if (fresh || save.daily.done) {
       G.daily.idx = 0;
       G.daily.flips = 0;
@@ -1678,6 +2206,7 @@ var ZG_UI = {
     d.idx = G.daily.ids.length;
     if (!G.daily.fresh) { d.flips = flips; d.ms = ms; }
     if (!d.counted) { d.counted = true; save.stats.daily_cleared++; }
+    updateDailyStreakOnClear();
     var score = Math.max(1, 100000 - flips * 1000 - Math.min(999, Math.round(ms / 1000)));
     submitScore(BOARD_DAILY, score, fmt(U.daily.scoreFmt, { flips: flips, sec: Math.round(ms / 1000) }));
     syncPass(totalStars());
@@ -1685,11 +2214,15 @@ var ZG_UI = {
     checkAchievements();
     var body = el('div', 'mode-panel result');
     body.appendChild(el('div', 'result-big', fmt(U.daily.scoreFmt, { flips: flips, sec: Math.round(ms / 1000) })));
-    body.appendChild(el('div', 'mode-date', fmt(U.daily.dateFmt, { date: d.date })));
+    body.appendChild(el('div', 'mode-date', fmt(U.daily.dateFmt, { date: d.date }) + ' \u00B7 ' + fmt(U.daily.streakFmt, { n: (save.dailyStreak && save.dailyStreak.count) || 1 })));
     if (better) body.appendChild(el('div', 'pill-tag gold', U.victory.newBest));
     body.appendChild(el('p', 'mode-sub', U.daily.submitted));
     var actions = el('div', 'modal-actions');
-    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () { closeModal(); openPoster(); }, 16));
+    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () {
+      modalOnClose = null;
+      closeModal();
+      openPoster();
+    }, 16));
     actions.appendChild(btn('btn primary', U.daily.replay, function () { beginDaily(true); }));
     body.appendChild(actions);
     openModal(U.daily.summaryTitle, body, 'daily', function () {
@@ -1737,16 +2270,83 @@ var ZG_UI = {
     G.endless.hearts = 3;
     G.endless.streak = 0;
     G.endless.wind = 0;
+    G.endless.perks = [];
+    G.endless.perkStageMark = 0;
+    G.endless.mods = { frictionAdd: 0, goldenExpand: 1, windScale: 1, bonusMult: 1, forceRandomItem: false };
+    G.endless.shield = 0;
     G.endless.seed = (Date.now() & 0xffff) + 1;
     startLevel(endlessLevelFor(0));
   }
 
-  function nextEndless() {
+  function applyEndlessPerk(perk) {
+    if (!perk) return;
+    var m = perk.mod || {};
+    var cur = G.endless.mods;
+    if (typeof m.frictionAdd === 'number') cur.frictionAdd += m.frictionAdd;
+    if (typeof m.goldenExpand === 'number') cur.goldenExpand *= m.goldenExpand;
+    if (typeof m.windScale === 'number') cur.windScale *= m.windScale;
+    if (typeof m.bonusMult === 'number' && m.bonusMult > cur.bonusMult) cur.bonusMult = m.bonusMult;
+    if (m.forceRandomItem) cur.forceRandomItem = true;
+    if (m.shieldNearMiss) G.endless.shield = (G.endless.shield || 0) + 1;
+    if (m.healHeart) G.endless.hearts = Math.min(4, (G.endless.hearts || 0) + m.healHeart);
+    G.endless.perks.push(perk.id);
+    toast(fmt(U.toasts.perkPicked, { name: perk.name }), 'gold', 1700);
+  }
+
+  function openEndlessPerkModal(onPicked) {
+    var pool = (D.ENDLESS_PERKS || []).slice();
+    if (!pool.length) { onPicked(); return; }
+    var rng = P.createRng(G.endless.seed + G.endless.streak * 3571);
+    var choices = [];
+    while (choices.length < 3 && pool.length) {
+      var idx = Math.floor(rng() * pool.length);
+      choices.push(pool.splice(idx, 1)[0]);
+    }
+    var body = el('div', 'mode-panel');
+    body.appendChild(el('p', 'mode-sub', fmt(U.endless.perkSub, { n: G.endless.streak })));
+    var grid = el('div', 'perk-grid');
+    for (var i = 0; i < choices.length; i++) {
+      (function (pk) {
+        var c = btn('perk-card', '', function () {
+          applyEndlessPerk(pk);
+          modalOnClose = null;
+          closeModal();
+          onPicked();
+        });
+        var h = el('div', 'perk-head');
+        if (pk.badge) h.appendChild(el('span', 'perk-badge', pk.badge));
+        h.appendChild(el('span', 'perk-name', pk.name));
+        c.appendChild(h);
+        c.appendChild(el('div', 'perk-desc', pk.desc || ''));
+        grid.appendChild(c);
+      })(choices[i]);
+    }
+    body.appendChild(grid);
+    openModal(U.endless.perkTitle, body, 'perk', function () {
+      if (G.mode === 'endless') onPicked();
+    });
+  }
+
+  function launchNextEndlessStage() {
     var s = G.endless.streak;
     var mag = Math.min(1, s * 0.09);
     var rng = P.createRng(G.endless.seed + s * 104729);
     G.endless.wind = (rng() < 0.5 ? -1 : 1) * mag;
-    startLevel(endlessLevelFor(s), { seedSalt: s });
+    var forceItem = null;
+    if (G.endless.mods && G.endless.mods.forceRandomItem && D.ITEMS.length) {
+      forceItem = D.ITEMS[Math.floor(rng() * D.ITEMS.length)].id;
+    }
+    startLevel(endlessLevelFor(s), { seedSalt: s, forceItem: forceItem });
+  }
+
+  function nextEndless() {
+    var s = G.endless.streak;
+    if (s > 0 && Math.floor(s / 3) > (G.endless.perkStageMark || 0) && D.ENDLESS_PERKS && D.ENDLESS_PERKS.length) {
+      G.endless.perkStageMark = Math.floor(s / 3);
+      openEndlessPerkModal(launchNextEndlessStage);
+      return;
+    }
+    launchNextEndlessStage();
   }
 
   function endlessOver() {
@@ -1759,7 +2359,8 @@ var ZG_UI = {
     actions.appendChild(btn('btn ghost', U.hub.map, function () { closeModal(); openMap(); }));
     actions.appendChild(btn('btn primary', U.endless.again, function () { beginEndless(); }));
     body.appendChild(actions);
-    setTimeout(function () {
+    setManagedTimer('endlessOver', function () {
+      if (G.mode !== 'endless' || G.endless.hearts > 0) return;
       openModal(U.endless.over, body, 'endless', function () {
         if (G.mode === 'endless' && G.endless.hearts <= 0) backToCampaign();
       });
@@ -1786,10 +2387,62 @@ var ZG_UI = {
     return row;
   }
 
+  function checkLabBountyClear(lv, hs) {
+    var list = D.LAB_BOUNTIES || [];
+    save.labBounties = save.labBounties || {};
+    var changed = false;
+    for (var i = 0; i < list.length; i++) {
+      var bt = list[i];
+      if (save.labBounties[bt.id]) continue;
+      var okLv = !bt.levelId || bt.levelId === lv.id;
+      var okItem = !bt.itemId || bt.itemId === G.lab.item;
+      var okPan = !bt.panId || bt.panId === G.lab.pan;
+      var okHeat = !bt.lockHeat || bt.lockHeat === hs || (!G.lab.autoHeat && G.lab.heatLock === bt.lockHeat);
+      if (okLv && okItem && okPan && okHeat) {
+        save.labBounties[bt.id] = Date.now();
+        changed = true;
+        toast(fmt(U.toasts.bountyCleared, { name: bt.name }), 'gold', 2200);
+      }
+    }
+    if (changed) persist(true);
+  }
+
   function openLab() {
     var L = G.lab;
     var body = el('div', 'mode-panel lab');
     body.appendChild(el('p', 'mode-sub', U.lab.sub));
+    var bounties = D.LAB_BOUNTIES || [];
+    if (bounties.length) {
+      save.labBounties = save.labBounties || {};
+      var doneCnt = objCount(save.labBounties);
+      body.appendChild(el('div', 'sec-title', U.lab.bountiesTitle + ' (' + doneCnt + '/' + bounties.length + ')'));
+      var bl = el('div', 'bounty-list');
+      for (var bi = 0; bi < bounties.length; bi++) {
+        (function (bt) {
+          var isDone = !!save.labBounties[bt.id];
+          var br = el('div', 'bounty-row' + (isDone ? ' done' : ''));
+          var biBox = el('div', 'bounty-info');
+          biBox.appendChild(el('div', 'bounty-name', (isDone ? '\u2714 ' : '') + bt.name));
+          biBox.appendChild(el('div', 'bounty-desc', bt.desc || ''));
+          br.appendChild(biBox);
+          br.appendChild(btn('btn small ' + (isDone ? 'ghost' : 'primary'), isDone ? U.lab.bountyDone : U.lab.bountyLoad, function () {
+            L.bountyId = bt.id;
+            if (bt.itemId) L.item = bt.itemId;
+            if (bt.panId) L.pan = bt.panId;
+            if (bt.levelId) L.levelId = bt.levelId;
+            if (typeof bt.gravity === 'number') L.grav = bt.gravity;
+            if (typeof bt.wind === 'number') L.wind = bt.wind;
+            if (bt.lockHeat) { L.autoHeat = false; L.heatLock = bt.lockHeat; }
+            else { L.autoHeat = true; }
+            closeModal();
+            setMode('lab');
+            startLevel(L.levelId);
+          }));
+          bl.appendChild(br);
+        })(bounties[bi]);
+      }
+      body.appendChild(bl);
+    }
     body.appendChild(el('div', 'sec-title', U.lab.item));
     var ig = el('div', 'chip-grid');
     for (var i = 0; i < D.ITEMS.length; i++) {
@@ -1822,7 +2475,7 @@ var ZG_UI = {
     var maxLv = maxUnlockedLevel();
     if (L.levelId > maxLv) L.levelId = maxLv;
     var lvDef = getLevel(L.levelId);
-    body.appendChild(stepper(U.lab.level, lvDef.code + ' ' + lvDef.name, function () { L.levelId = L.levelId <= 1 ? maxLv : L.levelId - 1; openLab(); }, function () { L.levelId = L.levelId >= maxLv ? 1 : L.levelId + 1; openLab(); }, L.levelId / maxLv));
+    body.appendChild(stepper(U.lab.level, lvDef.code + ' ' + ((LANG === 'en' && lvDef.shortName) ? lvDef.shortName : lvDef.name), function () { L.levelId = L.levelId <= 1 ? maxLv : L.levelId - 1; openLab(); }, function () { L.levelId = L.levelId >= maxLv ? 1 : L.levelId + 1; openLab(); }, L.levelId / maxLv));
     body.appendChild(stepper(U.lab.gravity, '\u00D7' + L.grav.toFixed(1), function () { L.grav = Math.max(0.4, Math.round((L.grav - 0.1) * 10) / 10); openLab(); }, function () { L.grav = Math.min(1.5, Math.round((L.grav + 0.1) * 10) / 10); openLab(); }, (L.grav - 0.4) / 1.1));
     body.appendChild(stepper(U.lab.wind, signed(L.wind), function () { L.wind = Math.max(-1, Math.round((L.wind - 0.1) * 10) / 10); openLab(); }, function () { L.wind = Math.min(1, Math.round((L.wind + 0.1) * 10) / 10); openLab(); }, (L.wind + 1) / 2));
     var heatRow = el('div', 'toggle-row');
@@ -1853,12 +2506,13 @@ var ZG_UI = {
   /* ---------- Duel / Online / Champion hub ---------- */
 
   function openDuel(tab) {
+    var hasArena = arenaReady();
+    if (tab === 'online' && !hasArena) tab = 'local';
     var body = el('div', 'mode-panel duel');
-    body.appendChild(tabs([
-      { id: 'local', label: U.duel.tabLocal },
-      { id: 'online', label: U.duel.tabOnline },
-      { id: 'champ', label: U.duel.tabChamp }
-    ], tab, function (id) { openDuel(id); }));
+    var tDefs = [{ id: 'local', label: U.duel.tabLocal }];
+    if (hasArena) tDefs.push({ id: 'online', label: U.duel.tabOnline });
+    tDefs.push({ id: 'champ', label: U.duel.tabChamp });
+    body.appendChild(tabs(tDefs, tab, function (id) { openDuel(id); }));
     var pane = el('div', 'duel-pane');
     body.appendChild(pane);
     if (tab === 'local') buildLocalDuelPane(pane);
@@ -1868,9 +2522,36 @@ var ZG_UI = {
   }
 
   var duelChore = 0;
+  var duelBanForP2 = '';
+  var duelBanForP1 = '';
 
   function buildLocalDuelPane(pane) {
     pane.appendChild(el('p', 'mode-sub', U.duel.sub));
+    var bpBox1 = el('div', 'bp-box');
+    bpBox1.appendChild(el('div', 'bp-label', U.duel.bpP1));
+    var bpG1 = el('div', 'chip-grid four');
+    var pickOpts = [''].concat(['sausage', 'bacon', 'mochi', 'beefball', 'latiao', 'boss_pie', 'salted_fish', 'flipflop']);
+    for (var pi = 0; pi < pickOpts.length; pi++) {
+      (function (pid) {
+        var lbl = pid ? ((U.qbItems && U.qbItems[pid]) || itemDef(pid).shortName) : U.duel.bpNone;
+        bpG1.appendChild(btn('pick-chip text' + (duelBanForP2 === pid ? ' on' : ''), lbl, function () { duelBanForP2 = pid; openDuel('local'); }));
+      })(pickOpts[pi]);
+    }
+    bpBox1.appendChild(bpG1);
+    pane.appendChild(bpBox1);
+
+    var bpBox2 = el('div', 'bp-box');
+    bpBox2.appendChild(el('div', 'bp-label', U.duel.bpP2));
+    var bpG2 = el('div', 'chip-grid four');
+    for (pi = 0; pi < pickOpts.length; pi++) {
+      (function (pid) {
+        var lbl = pid ? ((U.qbItems && U.qbItems[pid]) || itemDef(pid).shortName) : U.duel.bpNone;
+        bpG2.appendChild(btn('pick-chip text' + (duelBanForP1 === pid ? ' on' : ''), lbl, function () { duelBanForP1 = pid; openDuel('local'); }));
+      })(pickOpts[pi]);
+    }
+    bpBox2.appendChild(bpG2);
+    pane.appendChild(bpBox2);
+
     pane.appendChild(el('div', 'sec-title', U.duel.chore));
     var grid = el('div', 'chip-grid two');
     var chores = D.CHORE_VERDICTS || [];
@@ -1903,7 +2584,8 @@ var ZG_UI = {
     }
     G.duel = {
       ids: ids, round: 0, turn: 0, wins: [0, 0], totals: [0, 0], scores: [[], []],
-      turnFlips: 0, turnFails: 0, turnOver: false, chore: (D.CHORE_VERDICTS || [])[duelChore] || null
+      turnFlips: 0, turnFails: 0, turnOver: false, chore: (D.CHORE_VERDICTS || [])[duelChore] || null,
+      forcedItems: [duelBanForP1 || '', duelBanForP2 || '']
     };
     duelPassGate();
   }
@@ -1913,6 +2595,11 @@ var ZG_UI = {
     var body = el('div', 'mode-panel pass');
     body.appendChild(el('div', 'pass-big ' + (d.turn === 0 ? 'p1' : 'p2'), fmt(U.duel.passFmt, { p: duelName(d.turn) })));
     body.appendChild(el('p', 'mode-sub', fmt(U.duel.passSub, { p: duelName(d.turn) })));
+    var forced = d.forcedItems && d.forcedItems[d.turn];
+    if (forced) {
+      var fn = (U.qbItems && U.qbItems[forced]) || itemDef(forced).shortName;
+      body.appendChild(el('div', 'pill-tag gold', fmt(U.duel.bpForcedFmt, { item: fn })));
+    }
     body.appendChild(el('div', 'duel-score', duelName(0) + '  ' + fmt(U.duel.scoreFmt, { a: d.wins[0], b: d.wins[1] }) + '  ' + duelName(1)));
     var actions = el('div', 'modal-actions');
     actions.appendChild(btn('btn primary', U.duel.tapStart, function () { closeModal(); }));
@@ -1927,7 +2614,8 @@ var ZG_UI = {
     d.turnFlips = 0;
     d.turnFails = 0;
     d.turnOver = false;
-    startLevel(d.ids[d.round], { seedSalt: d.round });
+    var forced = d.forcedItems && d.forcedItems[d.turn];
+    startLevel(d.ids[d.round], { seedSalt: d.round, forceItem: forced || null });
   }
 
   function endDuelTurn(success) {
@@ -1939,7 +2627,7 @@ var ZG_UI = {
     d.totals[d.turn] += success ? d.turnFlips : 12;
     if (!success) {
       toast(fmt(U.duel.turnFail, { p: duelName(d.turn) }), 'warn', 1800);
-      setTimeout(function () { if (G.mode === 'duel' && G.duel === d) duelAdvance(); }, 900);
+      setManagedTimer('duelTurn', function () { if (G.mode === 'duel' && G.duel === d) duelAdvance(); }, 900);
     }
   }
 
@@ -2044,13 +2732,12 @@ var ZG_UI = {
     function finish(c) {
       if (done) return;
       done = true;
+      clearManagedTimer('champLoad');
       cb(c);
     }
-    setTimeout(function () { finish(npcChampion()); }, 2500);
+    setManagedTimer('champLoad', function () { finish(npcChampion()); }, 2500);
     try {
-      var p = null;
-      if (W.BiliGrowth && typeof W.BiliGrowth.getTopChampion === 'function') p = W.BiliGrowth.getTopChampion(BOARD_DAILY);
-      else if (B && B.getTopChampion) p = B.getTopChampion(BOARD_DAILY);
+      var p = (B && B.getTopChampion) ? B.getTopChampion(BOARD_DAILY) : null;
       if (p && p.then) {
         p.then(function (res) {
           if (res && res.ok && res.nickname) {
@@ -2094,7 +2781,11 @@ var ZG_UI = {
     body.appendChild(cr);
     body.appendChild(el('div', 'result-big', win ? fmt(U.champ.winFmt, { f: c.flips, name: c.info.name }) : fmt(U.champ.loseFmt, { f: c.flips, name: c.info.name, n: c.info.flips })));
     var actions = el('div', 'modal-actions');
-    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () { closeModal(); openPoster(); }, 16));
+    actions.appendChild(iconBtn('btn ghost', 'frame', U.victory.share, function () {
+      modalOnClose = null;
+      closeModal();
+      openPoster();
+    }, 16));
     actions.appendChild(btn('btn primary', U.champ.again, function () { beginChampion(c.info); }));
     body.appendChild(actions);
     openModal(U.champ.resultTitle, body, 'champ', function () {
@@ -2197,11 +2888,14 @@ var ZG_UI = {
   }
 
   function onlineFallback(o) {
-    if (o.fellBack || G.mode === 'online') return;
+    if (!o || o.fellBack || o.cancelled || G.mode === 'online' || G.onlinePending !== o) return;
     o.fellBack = true;
     toast(U.online.fallback, 'warn', 2400);
     try { if (W.YumoOnlineArena && W.YumoOnlineArena.leave) W.YumoOnlineArena.leave(); } catch (e) {}
-    loadChampion(function (c) { beginChampion(c); });
+    loadChampion(function (c) {
+      if (o.cancelled || G.mode === 'online') return;
+      beginChampion(c);
+    });
   }
 
   function onlineQuick() {
@@ -2224,10 +2918,14 @@ var ZG_UI = {
     try { W.YumoOnlineArena.joinRoom(SLUG, keypadCode, onlineHandlers()); } catch (e) { onlineFallback({ fellBack: false }); }
   }
 
+  function isValidInt(v, lo, hi) {
+    return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi;
+  }
+
   function startOnlineRace(m) {
     if (modalOpen) closeModal();
     setMode('online');
-    G.online = { ids: champIds(), idx: 0, flips: 0, done: false, rival: { stage: 0, flips: 0, done: false }, finished: false };
+    G.online = { ids: champIds(), idx: 0, flips: 0, done: false, rival: { stage: 0, flips: 0, done: false }, finished: false, startedAt: nowMs() };
     toast(U.online.matched, 'gold', 1400);
     startOnlineStage();
   }
@@ -2248,19 +2946,30 @@ var ZG_UI = {
       o.done = true;
       onlineFinish(!o.rival.done, false);
     } else {
-      setTimeout(function () { if (G.mode === 'online' && G.online === o) startOnlineStage(); }, 1300);
+      setManagedTimer('onlineProg', function () {
+        if (G.mode === 'online' && G.online === o && !o.finished) startOnlineStage();
+      }, 1300);
     }
     refreshHud();
   }
 
   function onlineRivalAction(p) {
     var o = G.online;
-    if (!o) return;
-    if (typeof p.stage === 'number') o.rival.stage = p.stage;
-    if (typeof p.flips === 'number') o.rival.flips = p.flips;
+    if (!o || !p || typeof p !== 'object' || o.finished) return;
+    var total = o.ids.length;
+    if (p.stage !== undefined) {
+      if (!isValidInt(p.stage, 0, total) || p.stage < o.rival.stage || p.stage > o.rival.stage + 1) return;
+      o.rival.stage = p.stage;
+    }
+    if (p.flips !== undefined && isValidInt(p.flips, 0, 999) && p.flips >= o.rival.flips) {
+      o.rival.flips = p.flips;
+    }
     if (p.t === 'done') {
-      o.rival.done = true;
-      if (!o.done) onlineFinish(false, false);
+      var elapsed = nowMs() - (o.startedAt || 0);
+      if (o.rival.stage >= total && o.rival.flips >= total && elapsed >= 3500) {
+        o.rival.done = true;
+        if (!o.done) onlineFinish(false, false);
+      }
     }
     refreshHud();
   }
@@ -2269,6 +2978,7 @@ var ZG_UI = {
     var o = G.online;
     if (!o || o.finished) return;
     o.finished = true;
+    clearManagedTimer('onlineProg');
     if (win) {
       save.stats.duel_wins = (save.stats.duel_wins || 0) + 1;
       persist(true);
@@ -2282,7 +2992,8 @@ var ZG_UI = {
     actions.appendChild(btn('btn ghost', U.online.toChamp, function () { closeModal(); openDuel('champ'); }));
     actions.appendChild(btn('btn primary', U.online.toLocal, function () { closeModal(); openDuel('local'); }));
     body.appendChild(actions);
-    setTimeout(function () {
+    setManagedTimer('onlineFinish', function () {
+      if (G.mode !== 'online' || G.online !== o) return;
       openModal(U.online.resultTitle, body, 'online', function () {
         if (G.mode === 'online') backToCampaign();
       });
@@ -2290,7 +3001,11 @@ var ZG_UI = {
   }
 
   function leaveOnline() {
+    if (G.onlinePending) G.onlinePending.cancelled = true;
+    G.onlinePending = null;
     G.online = null;
+    clearManagedTimer('onlineProg');
+    clearManagedTimer('onlineFinish');
     try { if (W.YumoOnlineArena && W.YumoOnlineArena.leave) W.YumoOnlineArena.leave(); } catch (e) {}
   }
 
@@ -2335,10 +3050,62 @@ var ZG_UI = {
 
   function openPantry(tab) {
     var body = el('div', 'pantry');
-    body.appendChild(tabs([{ id: 'items', label: str('collection.itemsTab', U.lab.item) }, { id: 'pans', label: str('collection.pansTab', U.lab.pan) }], tab, function (id) { openPantry(id); }));
+    body.appendChild(tabs([
+      { id: 'items', label: str('collection.itemsTab', U.lab.item) },
+      { id: 'pans', label: str('collection.pansTab', U.lab.pan) },
+      { id: 'frames', label: U.pantry.framesTab }
+    ], tab, function (id) { openPantry(id); }));
     body.appendChild(el('div', 'pill-tag', U.pantry.free));
-    var list = tab === 'pans' ? D.PANS : D.ITEMS;
     var have = totalStars();
+    if (tab === 'frames') {
+      var frames = posterFramesList();
+      for (var fi = 0; fi < frames.length; fi++) {
+        (function (fr) {
+          var need = fr.starsNeeded || 0;
+          var open = have >= need;
+          var equipped = activeFrameId() === fr.id;
+          var card = el('div', 'pantry-card' + (open ? '' : ' locked') + (equipped ? ' equipped' : ''));
+          var head = el('div', 'pc-head');
+          var sw = el('div', 'frame-swatch');
+          sw.style.borderColor = fr.outer || '#D9A74A';
+          sw.style.background = fr.inner || '#63222A';
+          head.appendChild(sw);
+          var tt = el('div', 'pc-title');
+          tt.appendChild(el('div', 'pc-name', fr.name));
+          tt.appendChild(el('div', 'pc-tag', need > 0 ? fmt(U.pantry.progressFmt, { have: Math.min(have, need), need: need }) : U.pantry.free));
+          head.appendChild(tt);
+          card.appendChild(head);
+          if (fr.desc) card.appendChild(el('p', 'pc-lore', fr.desc));
+          var foot = el('div', 'pc-foot');
+          if (open) {
+            if (equipped) foot.appendChild(el('span', 'pill-tag gold', U.pantry.frameEquipped));
+            else foot.appendChild(btn('btn small primary', U.pantry.equipFrame, function () {
+              save.equippedFrame = fr.id;
+              persist(true);
+              toast(fmt(U.toasts.frameEquipped, { name: fr.name }), 'gold', 1400);
+              openPantry('frames');
+            }));
+          } else {
+            var prog = el('div', 'unlock-prog');
+            var bar = el('i', '');
+            var fill = el('b', '');
+            fill.style.width = Math.round(clamp(have / Math.max(1, need), 0, 1) * 100) + '%';
+            bar.appendChild(fill);
+            prog.appendChild(bar);
+            var sp = el('span', 'inline-ico');
+            sp.appendChild(svgIcon('lock', 13));
+            sp.appendChild(el('span', '', fmt(U.pantry.progressFmt, { have: Math.min(have, need), need: need })));
+            prog.appendChild(sp);
+            foot.appendChild(prog);
+          }
+          card.appendChild(foot);
+          body.appendChild(card);
+        })(frames[fi]);
+      }
+      openModal(str('collection.title', U.hub.pantry), body, 'pantry');
+      return;
+    }
+    var list = tab === 'pans' ? D.PANS : D.ITEMS;
     for (var i = 0; i < list.length; i++) {
       (function (def, idx) {
         var open = unlockedBy(def);
@@ -2437,16 +3204,32 @@ var ZG_UI = {
       var secrets = D.ICEBERG_SECRETS || [];
       body.appendChild(el('div', 'pill-tag gold', fmt(U.diary.secretsFmt, { n: objCount(save.secrets) })));
       for (var k = 0; k < secrets.length; k++) {
-        var s = secrets[k];
-        var found = !!save.secrets[s.id];
-        var c = el('div', 'diary-card' + (found ? ' found' : ' locked'));
-        c.appendChild(el('div', 'diary-act', s.code + (found ? ' \u00B7 ' + (s.rewardTitle || '') : '')));
-        var stt = el('div', 'diary-title inline-ico');
-        if (!found) stt.appendChild(svgIcon('lock', 14));
-        stt.appendChild(el('span', '', found ? s.title : '???'));
-        c.appendChild(stt);
-        c.appendChild(el('p', '', found ? s.diaryEntry : fmt(str('diary.lockedDiary', '{hint}'), { hint: s.triggerHint })));
-        body.appendChild(c);
+        (function (s) {
+          var found = !!save.secrets[s.id];
+          var equipped = save.equippedTitle === s.id;
+          var c = el('div', 'diary-card' + (found ? ' found' : ' locked'));
+          c.appendChild(el('div', 'diary-act', s.code + (found ? ' \u00B7 ' + (s.rewardTitle || '') : '')));
+          var stt = el('div', 'diary-title inline-ico');
+          if (!found) stt.appendChild(svgIcon('lock', 14));
+          stt.appendChild(el('span', '', found ? s.title : '???'));
+          c.appendChild(stt);
+          c.appendChild(el('p', '', found ? s.diaryEntry : fmt(str('diary.lockedDiary', '{hint}'), { hint: s.triggerHint })));
+          if (!found && s.clue) {
+            c.appendChild(el('div', 'diary-clue', fmt(U.diary.clueFmt, { clue: s.clue })));
+          }
+          if (found && s.rewardTitle) {
+            var df = el('div', 'diary-foot');
+            if (equipped) df.appendChild(el('span', 'pill-tag gold', U.diary.equippedTitle));
+            else df.appendChild(btn('btn small primary', U.diary.equipTitle, function () {
+              save.equippedTitle = s.id;
+              persist(true);
+              toast(fmt(U.toasts.titleEquipped, { name: s.rewardTitle }), 'gold', 1500);
+              openDiary('secrets');
+            }));
+            c.appendChild(df);
+          }
+          body.appendChild(c);
+        })(secrets[k]);
       }
     }
     openModal(str('diary.title', U.hub.diary), body, 'diary');
@@ -2477,7 +3260,7 @@ var ZG_UI = {
     var checkBtn = btn('btn ghost', str('settings.checkUpdateBtn', 'Check'), function () {
       verStatus.textContent = U.settings.checking;
       checkBtn.disabled = true;
-      setTimeout(function () {
+      setManagedTimer('verCheck', function () {
         verStatus.textContent = str('settings.upToDate', 'OK') + ' \u00B7 ' + str('settings.offlineChecked', '');
         verStatus.className = 'version-status gold';
         logs.className = 'changelog';
@@ -2488,6 +3271,13 @@ var ZG_UI = {
     ver.appendChild(el('div', 'sec-title', U.settings.changelogTitle));
     ver.appendChild(logs);
     body.appendChild(ver);
+    if (U.settings.compliance && U.settings.compliance.length) {
+      var comp = el('div', 'compliance-note');
+      for (var ci = 0; ci < U.settings.compliance.length; ci++) {
+        comp.appendChild(el('div', '', U.settings.compliance[ci]));
+      }
+      body.appendChild(comp);
+    }
     var actions = el('div', 'modal-actions');
     actions.appendChild(btn('btn ghost', str('settings.tutorialBtn', U.hub.tips), function () { closeModal(); showTips(); }));
     var resetBtn = btn('btn danger', resetArm ? U.settings.resetConfirm2 : str('settings.resetProgressBtn', 'Reset'), function () {
@@ -2495,9 +3285,10 @@ var ZG_UI = {
         resetArm = true;
         resetBtn.textContent = U.settings.resetConfirm2;
         toast(str('settings.resetConfirm', U.settings.resetConfirm2), 'warn');
-        setTimeout(function () { resetArm = false; }, 4000);
+        setManagedTimer('resetArm', function () { resetArm = false; }, 4000);
         return;
       }
+      clearManagedTimer('resetArm');
       resetArm = false;
       var keepMute = save.muted;
       save = defaultSave();
@@ -2519,6 +3310,10 @@ var ZG_UI = {
     if (G.mode === 'lab') return fmt(U.lab.hudFmt, { g: G.lab.grav.toFixed(1), w: signed(G.lab.wind) });
     var rec = levelRec(lv.id);
     var stars = rec ? rec.stars : 0;
+    var vw = W.innerWidth || 390;
+    if ((isFeed && vw <= 420) || (!isDesktop && vw <= 380)) {
+      return '\u2605' + stars + '/3 \u00B7 ' + trickLabel(lv);
+    }
     var parts = [U.goalsStar1, fmt(U.goalsStar2, { par: lv.parFlips }), trickLabel(lv)];
     var out = [];
     for (var i = 0; i < 3; i++) out.push((i < stars ? '\u2605' : '\u2606') + parts[i]);
@@ -2566,7 +3361,7 @@ var ZG_UI = {
     var lv = G.level;
     if (!lv) return;
     var vw = W.innerWidth || 390;
-    var titleName = (!isDesktop && vw <= 430 && lv.shortName) ? lv.shortName : lv.name;
+    var titleName = ((LANG === 'en' || (!isDesktop && vw <= 430)) && lv.shortName) ? lv.shortName : lv.name;
     $('hudLevel').textContent = fmt(U.stageFmt, { code: lv.code, name: titleName });
     $('hudGoals').textContent = goalsLine(lv);
     $('hudAttempt').textContent = badgeText(G.levelAttempts);
@@ -2598,7 +3393,14 @@ var ZG_UI = {
     var hs = s.heatState || 'tender';
     if (hs !== G.heatState) {
       G.heatState = hs;
-      $('heatText').textContent = heatLabel(hs);
+      var ht = $('heatText');
+      if (ht) {
+        clearNode(ht);
+        var hico = svgIcon('heat_' + hs, 14);
+        hico.setAttribute('class', 'zgi heat-pill-ico');
+        ht.appendChild(hico);
+        ht.appendChild(document.createTextNode(heatLabel(hs)));
+      }
       $('heatPill').className = 'heat-pill heat-' + hs + (s.burnWarning ? ' warn' : '');
       var wh = $('wingHeat');
       if (wh) wh.className = 'thermo heat-' + hs;
@@ -2639,16 +3441,8 @@ var ZG_UI = {
       if (sec !== lastModeSec) { lastModeSec = sec; renderModeChip($('modeChip')); }
     }
     var hr = $('holdRing');
-    var hra = $('holdRingArc');
-    if (hr && hra) {
-      var charging = !!(s.pan && s.pan.isCharging && !G.victory && G.level && (G.level.id <= 2 || (G.shortTaps || 0) >= 2));
-      if (charging) {
-        hr.className = 'hold-ring';
-        var ch = clamp(s.pan.charge || 0, 0, 1);
-        hra.setAttribute('stroke-dashoffset', (163.36 * (1 - ch)).toFixed(1));
-      } else if (hr.className.indexOf('hidden') < 0) {
-        hr.className = 'hold-ring hidden';
-      }
+    if (hr && hr.className.indexOf('hidden') < 0) {
+      hr.className = 'hold-ring hidden';
     }
   }
 
@@ -2695,6 +3489,9 @@ var ZG_UI = {
     var hubRow = el('div', 'wing-row');
     hubRow.appendChild(iconBtn('btn small ghost', 'trophy', U.hub.trophies, function () { openAchievements(); }, 16));
     hubRow.appendChild(iconBtn('btn small ghost', 'diary', U.hub.diary, function () { openDiary('story'); }, 16));
+    if (arenaReady()) {
+      hubRow.appendChild(iconBtn('btn small primary', 'duel', U.onlineBtn, function () { openDuel('online'); }, 15));
+    }
     var setB = iconBtn('btn small ghost', 'settings', '', function () { openSettings(); }, 18);
     setB.setAttribute('aria-label', U.hub.settings);
     hubRow.appendChild(setB);
@@ -2892,11 +3689,20 @@ var ZG_UI = {
     $('btnReset').addEventListener('click', function () {
       sfx('ui_tap');
       if (G.victory) {
-        if (G.mode !== 'duel' && G.mode !== 'online') restartLevel();
+        if (G.mode === 'campaign' || G.mode === 'lab') restartLevel();
+        else toast(U.toasts.noReplayVictory, 'warn', 1600);
       } else {
         resetAttempt();
       }
     });
+    if (arenaReady() && $('hudSub') && !$('btnOnlineFirst')) {
+      var op = iconBtn('btn-online-pill', 'duel', U.onlineBtn, function () {
+        unlockAudio();
+        openDuel('online');
+      }, 14);
+      op.id = 'btnOnlineFirst';
+      $('hudSub').appendChild(op);
+    }
     $('btnMute').addEventListener('click', function () {
       unlockAudio();
       setMuted(!save.muted);
@@ -2942,7 +3748,13 @@ var ZG_UI = {
       G.timeScale = G.slowTimer > 0 ? 0.35 : 1;
     }
     var simDt = G.paused ? 0 : dt * G.timeScale;
-    if (G.mode === 'lab' && !G.lab.autoHeat && G.world && !G.victory) G.world.setHeat(HEAT_FIXED[G.lab.heatLock] || 0.46);
+    if (G.world && !G.victory) {
+      if (G.mode === 'lab' && !G.lab.autoHeat) {
+        G.world.setHeat(HEAT_FIXED[G.lab.heatLock] || 0.46);
+      } else if (G.mode === 'daily' && G.daily.mutator && G.daily.mutator.forceHeat && HEAT_FIXED[G.daily.mutator.forceHeat]) {
+        G.world.setHeat(HEAT_FIXED[G.daily.mutator.forceHeat]);
+      }
+    }
     if (G.world) {
       G.snap = G.world.step(simDt);
       var evts = G.world.drainEvents();
@@ -3000,20 +3812,66 @@ var ZG_UI = {
         return '';
       });
     }
+    if (W.YumoOnlineArena && typeof W.YumoOnlineArena.registerLobbyAdapter === 'function') {
+      try {
+        W.YumoOnlineArena.registerLobbyAdapter({
+          gameId: SLUG,
+          gameTitle: str('appTitle', document.title),
+          gameTitleEn: 'Sausage Zero Tolerance',
+          maxPlayers: 2,
+          onQuickMatch: function () { openDuel('online'); onlineQuick(); },
+          onCreateRoom: function () { openDuel('online'); onlineCreate(); },
+          onJoinRoom: function (code) {
+            keypadCode = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+            openDuel('online');
+            if (keypadCode.length === 4) onlineJoin();
+          }
+        });
+      } catch (e) {}
+    }
+    if (!isDesktop && $('brandMark') && G.mode === 'campaign' && G.level && G.level.id === 1 && !G.firstFlipDone) {
+      $('brandMark').className = 'brand-mark';
+      setManagedTimer('brandFade', fadeBrandMark, 1800);
+    } else if ($('brandMark')) {
+      $('brandMark').className = 'brand-mark hidden';
+    }
     if (B && B.loadCloudState) {
+      var cloudTimedOut = false;
+      setManagedTimer('cloudGate', function () {
+        if (!cloudReady) {
+          cloudTimedOut = true;
+          cloudReady = true;
+          if (cloudDirtyPending) { cloudDirtyPending = false; persist(true); }
+        }
+      }, 4000);
       try {
         var p = B.loadCloudState(CLOUD_COL, CLOUD_KEY);
         if (p && p.then) {
           p.then(function (res) {
+            clearManagedTimer('cloudGate');
             if (res && res.ok && res.data && mergeRemote(res.data)) {
               persist(false);
               refreshHud();
               refreshWing();
               toast(U.toasts.cloudSynced, '', 1500);
             }
-          }, function () {});
+            cloudReady = true;
+            if (!cloudTimedOut && cloudDirtyPending) { cloudDirtyPending = false; persist(true); }
+          }, function () {
+            clearManagedTimer('cloudGate');
+            cloudReady = true;
+            if (cloudDirtyPending) { cloudDirtyPending = false; persist(true); }
+          });
+        } else {
+          clearManagedTimer('cloudGate');
+          cloudReady = true;
         }
-      } catch (e) {}
+      } catch (e) {
+        clearManagedTimer('cloudGate');
+        cloudReady = true;
+      }
+    } else {
+      cloudReady = true;
     }
     if (B && B.enableCloseRetention) {
       try { B.enableCloseRetention(); } catch (e) {}
@@ -3021,13 +3879,13 @@ var ZG_UI = {
     checkAchievements();
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
-        pressEnd();
+        cancelPress();
         G.lastT = 0;
       } else {
         G.lastT = 0;
       }
     });
-    W.addEventListener('pagehide', pressEnd);
+    W.addEventListener('pagehide', cancelPress);
     W.requestAnimationFrame(frame);
   }
 

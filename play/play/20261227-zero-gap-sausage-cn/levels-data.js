@@ -258,7 +258,7 @@
       "targetQuotes": {
         "idle": "嘎。第一关就拿我开涮？",
         "bonk": "嘎！打我嘴上了兄弟",
-        "crowned": "嘎...挺香，夜宵正式开张！"
+        "crowned": "嘎…挺香，夜宵正式开张！"
       }
     },
     {
@@ -461,7 +461,7 @@
       "chefNote": "90%的新手都在往右边猛甩，结果人家目标安安静静藏在自己脚底下。",
       "targetQuotes": {
         "idle": "喂，往下看！我在这呢",
-        "bonk": "右边那个是假台子啦",
+        "bonk": "锅底老木勺接驾，稳！",
         "crowned": "脑筋急转弯满分大厨！"
       }
     },
@@ -613,7 +613,7 @@
       "targetQuotes": {
         "idle": "盘子热好了，来吧",
         "bonk": "哎哟砸盘边上了",
-        "crowned": "漂亮，夜宵正式开张！"
+        "crowned": "白瓷配油光，街坊都馋哭了"
       }
     },
     {
@@ -847,7 +847,7 @@
           "pulsePeriod": 0
         }
       ],
-      "trickHint": "借着吊扇上升气流，瞄准顶部稳固电机罩落稳，别被扇叶抽飞！",
+      "trickHint": "借上升气流瞄准顶部电机罩！三星：锅上先空中回颠1次再出手！",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -984,7 +984,7 @@
         "kind": "heat_tender",
         "value": 1
       },
-      "museumTitle": "《刀锋上的情书：刀锋毫米平衡术》",
+      "museumTitle": "《刀锋上的情书：毫米平衡术》",
       "chefNote": "据说这是前任主厨寄来的绝交信，阿强决定把烤肠稳稳骑在信封脊背上。",
       "targetQuotes": {
         "idle": "我只有一张纸厚，你确定？",
@@ -1181,7 +1181,7 @@
       "targetQuotes": {
         "idle": "小伙子，格局打开点",
         "bonk": "谁拿香肠砸我天灵盖！",
-        "crowned": "嗯...这顶新发型挺保暖"
+        "crowned": "嗯…这顶新发型挺保暖"
       }
     },
     {
@@ -1920,9 +1920,9 @@
       "museumTitle": "《大橘为重：弹性毛绒高地》",
       "chefNote": "公园长椅霸主「咪总」，睡着时肚子一呼一吸，自带超强减震回弹。",
       "targetQuotes": {
-        "idle": "呼噜呼噜...勿扰",
+        "idle": "呼噜呼噜…勿扰",
         "bonk": "喵！谁蹦我肚腩！",
-        "crowned": "呼噜...梦里闻到肉香了"
+        "crowned": "呼噜…梦里闻到肉香了"
       }
     },
     {
@@ -2051,7 +2051,7 @@
       "museumTitle": "《阿嚏之后的两秒风平浪静》",
       "chefNote": "晨练大爷中气十足，一个阿嚏能把两米外的烤肠直接吹回锅里。",
       "targetQuotes": {
-        "idle": "鼻子有点痒...阿嚏！",
+        "idle": "鼻子有点痒…阿嚏！",
         "bonk": "哎哟！谁掉毛毛虫啦",
         "crowned": "帽子怎么变重变香了？"
       }
@@ -2130,7 +2130,7 @@
       "museumTitle": "《午后哈欠中的精准空投》",
       "chefNote": "动物园明星河马「大宽」，张嘴像车库门，闭嘴像防盗门，抓准节奏！",
       "targetQuotes": {
-        "idle": "啊呜...困死我了",
+        "idle": "啊呜…困死我了",
         "bonk": "砸我大门牙上了",
         "crowned": "嗯？嘴里突然多根小零食"
       }
@@ -2203,9 +2203,9 @@
       "museumTitle": "《0.5倍速摇曳毛绒吊床》",
       "chefNote": "它晃一下要三秒钟，掉下去一根肠它明天中午才能反应过来。",
       "targetQuotes": {
-        "idle": "慢...点...扔...不...急...",
-        "bonk": "哎...哟...三秒后才疼",
-        "crowned": "暖...烘...烘...好...舒...服"
+        "idle": "慢…点…扔…不…急…",
+        "bonk": "哎…哟…三秒后才疼",
+        "crowned": "暖…烘…烘…好…舒…服"
       }
     },
     {
@@ -2346,7 +2346,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "气球像巨型弹珠一样弹力十足！避开它们直接飞顶篮，或借力二段弹跳！",
+      "trickHint": "借气球弹进顶篮或高飞越过！三星：锅上先空中回颠1次再出手！",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -2926,7 +2926,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "高抛精准贴上 薄如纸背薄金框顶，看看她那抹神秘微笑会不会破防！",
+      "trickHint": "高抛精准贴上薄如纸背的鎏金框顶，看看她那抹神秘微笑会不会破防！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -3365,7 +3365,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "先越过前玻璃壁，再把嫩软烤肠稳稳骑在 薄如纸背的后玻璃沿上！",
+      "trickHint": "先越过前玻璃壁，再把嫩软烤肠稳稳骑在薄如纸背的后玻璃沿上！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -3789,8 +3789,8 @@
       "gravityScale": 0.55,
       "parFlips": 3,
       "difficulty": 4,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedItem": "flipflop",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -3823,7 +3823,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "前方的气闸门在匀速旋转，趁它横卧放行的瞬间飘进舱内餐台！",
+      "trickHint": "气闸门匀速旋转，推荐【蓝白拖】趁横卧金黄放行瞬间飘进舱内餐台！",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -3854,7 +3854,7 @@
       "gravityScale": 0.5,
       "parFlips": 2,
       "difficulty": 3,
-      "recommendedItem": "sausage",
+      "recommendedItem": "salted_fish",
       "recommendedHeat": "tender",
       "facePos": {
         "x": 358,
@@ -3900,7 +3900,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "好奇小绿人在半空慢悠悠漂浮，把烤肠卡在它两根信号天线中间！",
+      "trickHint": "外星小绿人半空慢飘，推荐嫩软【梦想咸鱼】头重甩尾卡进双天线中间！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -4019,7 +4019,7 @@
           "angle": -0.25
         }
       ],
-      "trickHint": "轻抛落向中下方弹跳陨石，借宇宙蹦床一跃冲上高空探测站！",
+      "trickHint": "轻抛落向弹跳陨石借力上高台！三星：锅上先空中回颠1次再出手！",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -4397,7 +4397,7 @@
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -4432,7 +4432,7 @@
           "power": 120
         }
       ],
-      "trickHint": "主线收官！借引力绕过星核，把烤肠精准送入 一指宽星际零工差闸门！",
+      "trickHint": "主线收官！煎至金黄稳过星核引力，把烤肠精准送入一指宽星际零工差闸门！",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -4497,7 +4497,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "先穿第一道高窗，再落进后墙 毫米级极限红砖缝！必须煎脆拉直线！",
+      "trickHint": "先穿第一道高窗，再落进后墙毫米级极限红砖缝！必须煎脆拉直线！",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -4668,7 +4668,7 @@
         "value": 1
       },
       "museumTitle": "《反手倒车入库科目二满分》",
-      "chefNote": "第一把就往右甩的朋友，恭喜触发经典盲人摸象成就。",
+      "chefNote": "第一把就往右甩的朋友，恭喜触发经典盲人摸象名场面。",
       "targetQuotes": {
         "idle": "斜板下面最左角才是真勺",
         "bonk": "卡在挡板外面掉下去啦",
@@ -4717,7 +4717,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "薄如纸背薄如刀片还带高速左右漂移！预判折返停顿点，嫩软挂脊背！",
+      "trickHint": "薄如刀片还带高速左右漂移！预判折返停顿点，嫩软挂脊背！",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -4818,13 +4818,13 @@
           "angle": 0.26
         }
       ],
-      "trickHint": "中间高墙直接封死直飞！先砸左下蹦床飞越高墙，顺势接弹稳上高台！",
+      "trickHint": "先砸左下蹦床飞越高墙！三星：锅上先空中回颠1次再出手！",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
       },
       "museumTitle": "《台球一杆清台的厨艺变奏》",
-      "chefNote": "把平底锅玩成斯诺克球杆，换【弹力牛肉丸】能打出惊天连弹！",
+      "chefNote": "把平底锅玩成斯诺克球杆，换【手打牛丸】能打出惊天连弹！",
       "targetQuotes": {
         "idle": "墙翻不过？踩蹦床飞！",
         "bonk": "咚！正面撞墙了兄弟",
@@ -4849,7 +4849,7 @@
       "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "flipflop",
       "recommendedHeat": "golden",
       "facePos": {
         "x": 250,
@@ -4895,7 +4895,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "左右两尊高刺仙人掌夹出一条窄峡谷！高抛垂直落进正中 掌心宽安全台！",
+      "trickHint": "双仙人掌夹出窄峡谷！推荐【蓝白拖】煎至金黄厚底垂直空降正中安全台！",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -4991,7 +4991,7 @@
           "pulsePeriod": 2.8
         }
       ],
-      "trickHint": "两台对转吊扇配脉冲上升风！乘风直上避开扇叶，降落在顶层排风架！",
+      "trickHint": "两台吊扇配脉冲风，避叶落顶架！三星：锅上先空中回颠1次再出手！",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -5049,7 +5049,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "摩擦力低到 0.08 还会左右巡视！普通肠根本站不住，快掏出【拉丝年糕】糊顶上！",
+      "trickHint": "摩擦力低到 0.08 还会左右巡视！普通肠根本站不住，快掏出【芝士年糕】糊顶上！",
       "trickRule": {
         "kind": "item_use",
         "value": "mochi"
@@ -5080,8 +5080,8 @@
       "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedItem": "salted_fish",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -5132,7 +5132,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "两把高速旋转锯齿绕着中央小金台巡航！一碰即炸，掐表钻进圆心！",
+      "trickHint": "双锯齿绕中央金台高速巡航！推荐金黄【梦想咸鱼】掐表钻进安全圆心！",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -5163,7 +5163,7 @@
       "gravityScale": 0.42,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "flipflop",
       "recommendedHeat": "crispy",
       "facePos": null,
       "colliders": [
@@ -5190,7 +5190,7 @@
           "power": 120
         }
       ],
-      "trickHint": "下方引力井会把轨迹往下拽！煎脆拉直，略微抬高抛物线穿进 微米级微缝！",
+      "trickHint": "引力井会把轨迹往下拽！推荐【蓝白拖】搭紫铜锅煎脆拉直，抬高穿进微米级窄缝！",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -5221,7 +5221,7 @@
       "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "salted_fish",
       "recommendedHeat": "golden",
       "facePos": {
         "x": 356,
@@ -5287,7 +5287,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "咱们的老朋友绿头鸭站在高速跷跷板上！双重摇晃里精准扣顶，封神就在眼前！",
+      "trickHint": "老友绿头鸭站在高速跷跷板上！推荐金黄【梦想咸鱼】头重压稳双重摇晃！",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -5478,7 +5478,7 @@
     {
       "id": "latiao",
       "unlockType": "stars",
-      "unlockValue": 44,
+      "unlockValue": 36,
       "colorHint": "#c73a1a",
       "stats": {
         "flex": 4,
@@ -5489,14 +5489,14 @@
       "name": "怀旧大刀红油辣条",
       "shortName": "大辣条",
       "badge": "超长搭桥",
-      "unlockDesc": "累计 44★ 解锁",
+      "unlockDesc": "累计 36★ 解锁",
       "physicsTag": "超长身段 · 跨缝搭桥容错翻倍",
       "lore": "童年小卖部社交硬通货，又长又韧红油闪亮，轻松横跨两根立柱。"
     },
     {
       "id": "boss_pie",
       "unlockType": "stars",
-      "unlockValue": 58,
+      "unlockValue": 44,
       "colorHint": "#e0a24b",
       "stats": {
         "flex": 2,
@@ -5507,7 +5507,7 @@
       "name": "老板画的酥脆大饼",
       "shortName": "老板大饼",
       "badge": "轻盈滑翔",
-      "unlockDesc": "累计 58★ 解锁",
+      "unlockDesc": "累计 44★ 解锁",
       "physicsTag": "0.58 超低重力 · 借风飘浮滑翔机",
       "lore": "看着金黄厚实，实际轻得像空气。遇上吊扇和上升风直接化身滑翔翼。"
     },
@@ -5555,51 +5555,59 @@
       "unlockValue": 0,
       "heatRate": 1,
       "launchBoost": 1,
-      "panFriction": 0.42,
+      "panFriction": 0.34,
       "name": "传家老铸铁平底锅",
       "shortName": "老铁锅",
       "unlockDesc": "初始自带",
-      "perkTag": "标准火候 · 均衡出锅",
-      "lore": "阿强从城中村带出来的老伙计，锅底磨得锃亮，每一丝回弹都写满肌肉记忆。"
+      "perkTag": "均衡火候 · 经典手感稳出锅",
+      "lore": "阿强从城中村带出来的老伙计，锅底磨得锃亮，每一丝回弹都写满肌肉记忆。",
+      "goldenExpand": 1,
+      "juggleWindow": 1
     },
     {
       "id": "copper",
       "unlockType": "stars",
       "unlockValue": 20,
-      "heatRate": 1.38,
-      "launchBoost": 1,
-      "panFriction": 0.38,
+      "heatRate": 0.9,
+      "launchBoost": 1.02,
+      "panFriction": 0.32,
       "name": "法式手工紫铜煎锅",
       "shortName": "紫铜锅",
       "unlockDesc": "累计 20★ 解锁",
-      "perkTag": "导热 +38% · 秒速脆皮",
-      "lore": "闪闪发光的高档铜锅，眨眼就能把肠煎到金黄脆硬，小心别一走神烤成炭！"
+      "perkTag": "金黄容错区加宽 35% · 慢煎更从容",
+      "lore": "厚底紫铜导热匀称，金黄防滑舒适区间加宽 35%，再也不怕一眨眼煎过头！",
+      "goldenExpand": 1.35,
+      "juggleWindow": 1
     },
     {
       "id": "wok",
       "unlockType": "stars",
       "unlockValue": 48,
       "heatRate": 1.12,
-      "launchBoost": 1.18,
-      "panFriction": 0.36,
+      "launchBoost": 1.05,
+      "panFriction": 0.3,
       "name": "大排档爆火大铁勺",
       "shortName": "爆火炒锅",
       "unlockDesc": "累计 48★ 解锁",
-      "perkTag": "颠勺爆发 +18% · 专治高空",
-      "lore": "自带猛火灶魂的弯弧炒锅，专治长颈鹿双角、吊灯和十级逆风楼梯。"
+      "perkTag": "爆火高弹 +5% · 空中连颠窗口 +50%",
+      "lore": "自带猛火灶魂的弯弧炒锅，出锅更有爆发力，空中回锅连颠判定宽松整整一半！",
+      "goldenExpand": 1,
+      "juggleWindow": 1.5
     },
     {
       "id": "maglev",
       "unlockType": "stars",
       "unlockValue": 80,
-      "heatRate": 0.92,
-      "launchBoost": 1.06,
-      "panFriction": 0.12,
+      "heatRate": 0.85,
+      "launchBoost": 1.04,
+      "panFriction": 0.16,
       "name": "轨道零摩擦磁浮锅",
       "shortName": "磁浮锅",
       "unlockDesc": "累计 80★ 解锁",
-      "perkTag": "锅面超滑 0.12 · 反手滑落天花板",
-      "lore": "空间站研发的黑科技不粘磁浮涂层，轻点锅柄丝滑反手滑勺，控火更从容。"
+      "perkTag": "反手丝滑 · 静止居中稳锅不乱滑",
+      "lore": "超低摩擦 0.16 打造反手滑勺天花板，不按时自动温和居中稳锅，长辣条也乖乖升温！",
+      "goldenExpand": 1.15,
+      "juggleWindow": 1.25
     }
   ],
   "ACHIEVEMENTS": [
@@ -6021,7 +6029,8 @@
       "title": "炭烤哲学手记",
       "triggerHint": "在同一关里故意烤糊 3 根食材",
       "diaryEntry": "第 17 夜：前主厨骂我把肠烤黑像块炭。可城中村的环卫阿姨说，焦一点才最香最顶饿。完美或许从来不是没有焦痕。",
-      "rewardTitle": "焦糖哲学家"
+      "rewardTitle": "焦糖哲学家",
+      "clue": "铁锅里忘了翻面，闻到焦烟时别急着切关…"
     },
     {
       "id": "sec_bonk_duck",
@@ -6030,7 +6039,8 @@
       "title": "绿头鸭观察日记",
       "triggerHint": "在第 1 关连续轻敲绿头鸭 5 次再过关",
       "diaryEntry": "第 42 夜：那只绿头鸭其实认识我。半年前我失业坐在湖边哭，它默默把捡来的半片吐司推到我鞋边。今天换我请它戴冠。",
-      "rewardTitle": "鸭界荣誉长老"
+      "rewardTitle": "鸭界荣誉长老",
+      "clue": "开局那位绿头鸭街坊似乎很耐敲，多逗逗它。"
     },
     {
       "id": "sec_reverse_genius",
@@ -6039,7 +6049,8 @@
       "title": "反手颠勺失传心法",
       "triggerHint": "仅用 1 次操作直接通关第 4 关反手木饭勺",
       "diaryEntry": "第 63 夜：人生有时候就像那把藏在锅底的木饭勺。拼命往前猛冲未必有路，回头轻轻一滑，反而稳稳接住自己。",
-      "rewardTitle": "反手宗师"
+      "rewardTitle": "反手宗师",
+      "clue": "有些木勺藏在手腕后方，一击顺滑才算真宗师。"
     },
     {
       "id": "sec_01mm_heartbreak",
@@ -6048,7 +6059,8 @@
       "title": "0.3毫米卡尺怨念",
       "triggerHint": "触发一次误差 <= 0.3mm 的极限擦边镜头",
       "diaryEntry": "第 88 夜：游标卡尺告诉我刚才只差 0.3 毫米。但正是这 0.3 毫米，让下一把稳稳落定时的尖叫声响彻整条街。",
-      "rewardTitle": "毫米心跳收藏家"
+      "rewardTitle": "毫米心跳收藏家",
+      "clue": "游标卡尺弹出来的瞬间，最接近心碎也最接近封神。"
     },
     {
       "id": "sec_mochi_boss",
@@ -6057,7 +6069,8 @@
       "title": "反光头顶防滑实验",
       "triggerHint": "用【芝士年糕】通关第 14 关或第 68 关老板地中海",
       "diaryEntry": "第 104 夜：其实那位地中海老板凌晨两点躲在楼梯间给女儿录睡前故事。这颗拉丝芝士年糕，算阿强送给打拼大叔的一份软甜。",
-      "rewardTitle": "职场治愈师"
+      "rewardTitle": "职场治愈师",
+      "clue": "听说反光头顶和软糯拉丝甜点意外地合拍。"
     },
     {
       "id": "sec_space_epilogue",
@@ -6066,7 +6079,8 @@
       "title": "给深夜十一点的自己",
       "triggerHint": "用经典【脆皮肠】在【金黄】火候下通关第 60 关",
       "diaryEntry": "终章手记：如果屏幕前的你今天也很累，别忘了给自己煎点热乎的。哪怕全世界都在挑你误差，你依然值得那束金色聚光灯。",
-      "rewardTitle": "聚光灯主角"
+      "rewardTitle": "聚光灯主角",
+      "clue": "回到最初那根肠，在最温暖的火色里穿过终门。"
     }
   ],
   "MELTDOWN_QUIPS": [
@@ -6083,7 +6097,7 @@
     {
       "minAttempt": 3,
       "displayText": "第 3 把",
-      "quip": "手感正在苏醒..."
+      "quip": "手感正在苏醒…"
     },
     {
       "minAttempt": 4,
@@ -6357,7 +6371,7 @@
       "onlineJoinBtn": "点选房号进房",
       "onlineOfflineTip": "当前为纯离线模式，已为你切换每日全服同题与同屏双人对决！",
       "roomCodeLabel": "房间号",
-      "waitingRival": "等待对手入灶...",
+      "waitingRival": "等待对手入灶…",
       "rematchBtn": "不服再来一局"
     },
     "collection": {
@@ -6421,7 +6435,377 @@
       "confirm": "确认",
       "cancel": "取消"
     }
-  }
+  },
+  "ENDLESS_PERKS": [
+    {
+      "id": "wax_grip",
+      "name": "铁锅涂蜡防滑",
+      "desc": "台面与食材摩擦力 +0.08，薄边更好站",
+      "badge": "防滑+",
+      "mod": {
+        "frictionAdd": 0.08
+      }
+    },
+    {
+      "id": "golden_expand",
+      "name": "黄金火候拉长",
+      "desc": "金黄防滑区间加宽 40%，控火稳如钟表",
+      "badge": "金黄+",
+      "mod": {
+        "goldenExpand": 1.4
+      }
+    },
+    {
+      "id": "near_miss_shield",
+      "name": "擦边免扣心护盾",
+      "desc": "极限擦边失败不扣厨心，保命翻盘利器",
+      "badge": "护盾",
+      "mod": {
+        "shieldNearMiss": true
+      }
+    },
+    {
+      "id": "mom_soup",
+      "name": "老妈递热汤",
+      "desc": "立刻恢复 1 颗厨心，满血继续死磕连胜",
+      "badge": "回心",
+      "mod": {
+        "healHeart": 1
+      }
+    },
+    {
+      "id": "wind_baffle",
+      "name": "油烟机挡风板",
+      "desc": "全场侧风与逆风威力降至 55%",
+      "badge": "削风",
+      "mod": {
+        "windScale": 0.55
+      }
+    },
+    {
+      "id": "chaos_double",
+      "name": "奇葩食材双倍分",
+      "desc": "每关随机换奇葩食材，连胜积分直接翻倍",
+      "badge": "双倍",
+      "mod": {
+        "bonusMult": 2,
+        "forceRandomItem": true
+      }
+    },
+    {
+      "id": "steady_rim",
+      "name": "铸铁加厚稳边",
+      "desc": "摩擦力 +0.05 且金黄区间同步加宽 20%",
+      "badge": "稳边",
+      "mod": {
+        "frictionAdd": 0.05,
+        "goldenExpand": 1.2
+      }
+    },
+    {
+      "id": "window_crack",
+      "name": "后厨窗关一半",
+      "desc": "风力削至 72% 并顺手回 1 颗厨心",
+      "badge": "全能",
+      "mod": {
+        "windScale": 0.72,
+        "healHeart": 1
+      }
+    }
+  ],
+  "DAILY_MUTATORS": [
+    {
+      "id": "breeze_sear",
+      "name": "微风轻煎日",
+      "desc": "全天附带轻微顺风，顺势多飞半寸",
+      "gravityMul": 1,
+      "windAdd": 0.25,
+      "forceHeat": null
+    },
+    {
+      "id": "space_half_g",
+      "name": "太空半重力日",
+      "desc": "重力降至 0.78 倍，全关飘出优雅长弧",
+      "gravityMul": 0.78,
+      "windAdd": 0,
+      "forceHeat": null
+    },
+    {
+      "id": "crispy_needle",
+      "name": "地狱脆硬穿针日",
+      "desc": "锁定脆硬火候，专享直来直往硬核穿缝",
+      "gravityMul": 1,
+      "windAdd": 0,
+      "forceHeat": "crispy"
+    },
+    {
+      "id": "backhand_soft",
+      "name": "锅柄轻手挑战日",
+      "desc": "嫩软贴边配轻柔微风，考验细腻控腕",
+      "gravityMul": 0.94,
+      "windAdd": -0.2,
+      "forceHeat": "tender"
+    },
+    {
+      "id": "golden_feast",
+      "name": "金黄防滑狂欢日",
+      "desc": "锁定黄金火候，黏住高台一发稳赢",
+      "gravityMul": 1.04,
+      "windAdd": 0.15,
+      "forceHeat": "golden"
+    },
+    {
+      "id": "alley_headwind",
+      "name": "晚风小巷逆吹日",
+      "desc": "轻柔逆风拂面，多蓄一点力道刚刚好",
+      "gravityMul": 1,
+      "windAdd": -0.35,
+      "forceHeat": null
+    },
+    {
+      "id": "classic_iron",
+      "name": "纯享老铁锅日",
+      "desc": "无额外干扰，最纯粹的毫米手稳比拼",
+      "gravityMul": 1,
+      "windAdd": 0,
+      "forceHeat": null
+    }
+  ],
+  "POSTER_FRAMES": [
+    {
+      "id": "classic_gilt",
+      "starsNeeded": 0,
+      "name": "经典鎏金",
+      "desc": "卢浮宫深夜馆藏默认暖金雕花框",
+      "outer": "#6B421A",
+      "inner": "#E5B95C",
+      "plaqueBg": "#FFF4DA",
+      "textCol": "#2B1609"
+    },
+    {
+      "id": "obsidian_noir",
+      "starsNeeded": 120,
+      "name": "午夜黑金",
+      "desc": "累计 120★ 解锁 · 高定暗金画廊裱框",
+      "outer": "#181412",
+      "inner": "#D8AD58",
+      "plaqueBg": "#231D18",
+      "textCol": "#F7E7C4"
+    },
+    {
+      "id": "imperial_jade",
+      "starsNeeded": 150,
+      "name": "翡翠御膳",
+      "desc": "累计 150★ 解锁 · 温润青玉宫廷金边",
+      "outer": "#143D32",
+      "inner": "#56B894",
+      "plaqueBg": "#EFFAF5",
+      "textCol": "#133128"
+    },
+    {
+      "id": "michelin_platinum",
+      "starsNeeded": 216,
+      "name": "铂金零工差",
+      "desc": "216★ 满星传说 · 零误差宗师至高荣誉",
+      "outer": "#2D3440",
+      "inner": "#DCE4EE",
+      "plaqueBg": "#F6F8FB",
+      "textCol": "#1E2530"
+    }
+  ],
+  "LAB_BOUNTIES": [
+    {
+      "id": "lb_01",
+      "name": "低重蓝拖走钢丝",
+      "desc": "0.58G 用蓝白拖挂上火漆薄信封",
+      "levelId": 11,
+      "itemId": "flipflop",
+      "panId": "iron",
+      "gravity": 0.58,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_02",
+      "name": "逆风大饼进砖缝",
+      "desc": "吹着顺风用老板大饼穿第 3 关红砖",
+      "levelId": 3,
+      "itemId": "boss_pie",
+      "panId": "wok",
+      "gravity": 0.85,
+      "wind": 0.45,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_03",
+      "name": "磁浮辣条溜木勺",
+      "desc": "磁浮锅把超长大辣条反手溜进锅底勺",
+      "levelId": 4,
+      "itemId": "latiao",
+      "panId": "maglev",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_04",
+      "name": "咸鱼扣鸭仪式感",
+      "desc": "紫铜锅煎咸鱼稳扣呆滞绿头鸭脑门",
+      "levelId": 1,
+      "itemId": "salted_fish",
+      "panId": "copper",
+      "gravity": 1,
+      "wind": 0.3,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_05",
+      "name": "超重年糕贴秃顶",
+      "desc": "1.25G 用芝士年糕死死粘住老板地中海",
+      "levelId": 14,
+      "itemId": "mochi",
+      "panId": "copper",
+      "gravity": 1.25,
+      "wind": -0.25,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_06",
+      "name": "牛丸三连弹砖门",
+      "desc": "强弹牛丸带微风打进双层红砖穿心缝",
+      "levelId": 61,
+      "itemId": "beefball",
+      "panId": "wok",
+      "gravity": 1,
+      "wind": 0.2,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_07",
+      "name": "逆风培根挂名画",
+      "desc": "逆风吹拂下用培根贴蒙娜丽莎鎏金顶",
+      "levelId": 39,
+      "itemId": "bacon",
+      "panId": "copper",
+      "gravity": 0.9,
+      "wind": -0.45,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_08",
+      "name": "大饼飘落仙人掌",
+      "desc": "借 0.72G 轻盈大饼空降针锋峡谷中心",
+      "levelId": 66,
+      "itemId": "boss_pie",
+      "panId": "iron",
+      "gravity": 0.72,
+      "wind": 0.15,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_09",
+      "name": "辣条横跨长颈鹿",
+      "desc": "爆火炒锅甩辣条搭桥长颈鹿双角之间",
+      "levelId": 34,
+      "itemId": "latiao",
+      "panId": "wok",
+      "gravity": 0.95,
+      "wind": 0.3,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_10",
+      "name": "磁浮拖鞋滑气闸",
+      "desc": "用磁浮锅与蓝白拖轻巧滑过旋转气闸",
+      "levelId": 51,
+      "itemId": "flipflop",
+      "panId": "maglev",
+      "gravity": 0.5,
+      "wind": 0,
+      "lockHeat": null
+    },
+    {
+      "id": "lb_11",
+      "name": "咸鱼太空穿针眼",
+      "desc": "微重力逆风下煎脆咸鱼直穿光伏微缝",
+      "levelId": 53,
+      "itemId": "salted_fish",
+      "panId": "copper",
+      "gravity": 0.5,
+      "wind": -0.2,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_12",
+      "name": "双勺反手大挑战",
+      "desc": "用最滑培根配磁浮锅倒车进双反手勺",
+      "levelId": 63,
+      "itemId": "bacon",
+      "panId": "maglev",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_13",
+      "name": "牛丸狂风过阶梯",
+      "desc": "顶着 0.5 级逆风用牛丸弹上魔鬼阶梯",
+      "levelId": 62,
+      "itemId": "beefball",
+      "panId": "wok",
+      "gravity": 0.95,
+      "wind": -0.5,
+      "lockHeat": null
+    },
+    {
+      "id": "lb_14",
+      "name": "冰面拖鞋奇迹站",
+      "desc": "零摩擦漂移地中海上强粘功夫蓝白拖",
+      "levelId": 68,
+      "itemId": "flipflop",
+      "panId": "copper",
+      "gravity": 1.05,
+      "wind": 0,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_15",
+      "name": "终极圣殿全明星",
+      "desc": "经典铁锅与脆皮肠 1.0G 零风正面封神",
+      "levelId": 72,
+      "itemId": "sausage",
+      "panId": "iron",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "crispy"
+    }
+  ],
+  "STREAK_STAMPS": [
+    {
+      "days": 3,
+      "id": "stamp_3",
+      "name": "三日烟火邮戳",
+      "desc": "连续 3 天完成今日同题 · 热灶新手认证"
+    },
+    {
+      "days": 7,
+      "id": "stamp_7",
+      "name": "七日铁锅邮戳",
+      "desc": "连续 7 天完成今日同题 · 巷口常驻主厨"
+    },
+    {
+      "days": 14,
+      "id": "stamp_14",
+      "name": "半月金黄邮戳",
+      "desc": "连续 14 天完成今日同题 · 准点颠勺达人"
+    },
+    {
+      "days": 30,
+      "id": "stamp_30",
+      "name": "满月零工差印",
+      "desc": "连续 30 天完成今日同题 · 传世深夜灶神"
+    }
+  ]
 };
 
   var levelMap = {};

@@ -35,7 +35,7 @@
   var HEAT_THRESHOLDS = {
     tenderMax: 0.28,
     goldenMax: 0.65,
-    crispyWarn: 0.88,
+    crispyWarn: 0.80,
     crispyMax: 0.92,
     burntAt: 1.0
   };
@@ -175,31 +175,43 @@
   var PAN_PROFILES = {
     iron: {
       id: 'iron',
-      heatRate: 1.0,
-      launchBoost: 1.0,
-      friction: 0.28,
-      restitution: 0.16
+      heatRate: 1.00,
+      launchBoost: 1.00,
+      friction: 0.34,
+      restitution: 0.16,
+      goldenExpand: 1.00,
+      juggleWindow: 1.00,
+      gentleCentering: false
     },
     copper: {
       id: 'copper',
-      heatRate: 1.38,
+      heatRate: 0.90,
       launchBoost: 1.02,
-      friction: 0.26,
-      restitution: 0.16
+      friction: 0.32,
+      restitution: 0.16,
+      goldenExpand: 1.35,
+      juggleWindow: 1.00,
+      gentleCentering: false
     },
     wok: {
       id: 'wok',
-      heatRate: 1.08,
-      launchBoost: 1.18,
-      friction: 0.24,
-      restitution: 0.20
+      heatRate: 1.12,
+      launchBoost: 1.05,
+      friction: 0.30,
+      restitution: 0.20,
+      goldenExpand: 1.00,
+      juggleWindow: 1.50,
+      gentleCentering: false
     },
     maglev: {
       id: 'maglev',
-      heatRate: 0.92,
+      heatRate: 0.85,
       launchBoost: 1.04,
-      friction: 0.12,
-      restitution: 0.14
+      friction: 0.16,
+      restitution: 0.14,
+      goldenExpand: 1.15,
+      juggleWindow: 1.25,
+      gentleCentering: true
     }
   };
 
@@ -217,11 +229,74 @@
     };
   }
 
-  function computeHeatState(heat) {
+  function computeGoldenThresholds(goldenExpand) {
+    var exp = (goldenExpand !== undefined && goldenExpand !== null && isFinite(+goldenExpand) && +goldenExpand > 0)
+      ? clamp(+goldenExpand, 0.5, 2.0)
+      : 1.0;
+    var extra = (HEAT_THRESHOLDS.goldenMax - HEAT_THRESHOLDS.tenderMax) * (exp - 1.0);
+    return {
+      tenderMax: clamp(HEAT_THRESHOLDS.tenderMax - extra * 0.45, 0.16, 0.40),
+      goldenMax: clamp(HEAT_THRESHOLDS.goldenMax + extra * 0.55, 0.52, 0.78)
+    };
+  }
+
+  function computeHeatState(heat, goldenExpand) {
     if (heat >= HEAT_THRESHOLDS.burntAt) return 'burnt';
+    if (goldenExpand !== undefined && goldenExpand !== null && +goldenExpand !== 1.0) {
+      var gt = computeGoldenThresholds(goldenExpand);
+      if (heat >= gt.goldenMax) return 'crispy';
+      if (heat >= gt.tenderMax) return 'golden';
+      return 'tender';
+    }
     if (heat >= HEAT_THRESHOLDS.goldenMax) return 'crispy';
     if (heat >= HEAT_THRESHOLDS.tenderMax) return 'golden';
     return 'tender';
+  }
+
+  function computeLaunchVelocity(charge, panId, itemId, levelDef) {
+    var ch = clamp(+charge || 0, 0, 1);
+    var holdTime = ch * 0.68;
+    var isGentle = holdTime < 0.14;
+    var pProfile = PAN_PROFILES[panId] || PAN_PROFILES.iron;
+    var iProfile = ITEM_PROFILES[itemId] || ITEM_PROFILES.sausage;
+    var lvGrav = (levelDef && levelDef.gravityScale !== undefined && isFinite(+levelDef.gravityScale))
+      ? +levelDef.gravityScale
+      : 1.0;
+    var effGravScale = lvGrav * iProfile.gravityScale;
+    var windX = 0;
+    if (levelDef && levelDef.zones && levelDef.zones.length) {
+      var zi, z;
+      for (zi = 0; zi < levelDef.zones.length; zi++) {
+        z = levelDef.zones[zi];
+        if (z && z.type === 'wind' && z.fx) {
+          var dutyScale = (z.pulsePeriod && z.pulsePeriod > 0.001)
+            ? (z.duty !== undefined ? +z.duty : 0.45)
+            : 1.0;
+          windX += (+z.fx) * iProfile.windLift * dutyScale;
+        }
+      }
+      if (levelDef.windScale !== undefined && isFinite(+levelDef.windScale)) {
+        windX *= +levelDef.windScale;
+      }
+    }
+    if (isGentle) {
+      return {
+        isGentle: true,
+        vx: 0,
+        vy: 0,
+        gravityScale: effGravScale,
+        windX: windX
+      };
+    }
+    var pNorm = clamp((ch - 0.18) / 0.82, 0.0, 1.0);
+    var boost = pProfile.launchBoost;
+    return {
+      isGentle: false,
+      vx: (115 + 200 * pNorm) * boost,
+      vy: -(275 + 275 * pNorm) * boost,
+      gravityScale: effGravScale,
+      windX: windX
+    };
   }
 
   function getPanSurfaceHeight(s, bowlFlatEnd, bowlEnd, lipRise) {
@@ -655,6 +730,17 @@
     var heatState = 'tender';
     var sizzleIntensity = 0;
     var sizzleEventTimer = 0;
+    var firstFlipSafeCap = false;
+    var pendingHazardPop = false;
+    var perkMods = {
+      frictionAdd: 0,
+      goldenExpand: 1.0,
+      windScale: 1.0
+    };
+
+    function getEffectiveGoldenExpand() {
+      return (panProfile.goldenExpand || 1.0) * (perkMods.goldenExpand || 1.0);
+    }
 
     /* Settlement & Outcome State */
     var settleTimer = 0;
@@ -880,16 +966,29 @@
             var da2 = col.angle - col.baseAngle;
             var c2 = Math.cos(da2);
             var s2 = Math.sin(da2);
-            var mx = (col.baseX1 + col.baseX2) * 0.5;
-            var my = (col.baseY1 + col.baseY2) * 0.5;
-            var r1x = col.baseX1 - mx;
-            var r1y = col.baseY1 - my;
-            var r2x = col.baseX2 - mx;
-            var r2y = col.baseY2 - my;
-            col.x1 = mx + dx + r1x * c2 - r1y * s2;
-            col.y1 = my + dy + r1x * s2 + r1y * c2;
-            col.x2 = mx + dx + r2x * c2 - r2y * s2;
-            col.y2 = my + dy + r2x * s2 + r2y * c2;
+            if (col.motion && col.motion.pivotX !== undefined && col.motion.pivotY !== undefined) {
+              var epPx = +col.motion.pivotX;
+              var epPy = +col.motion.pivotY;
+              var e1x = col.baseX1 - epPx;
+              var e1y = col.baseY1 - epPy;
+              var e2x = col.baseX2 - epPx;
+              var e2y = col.baseY2 - epPy;
+              col.x1 = epPx + e1x * c2 - e1y * s2;
+              col.y1 = epPy + e1x * s2 + e1y * c2;
+              col.x2 = epPx + e2x * c2 - e2y * s2;
+              col.y2 = epPy + e2x * s2 + e2y * c2;
+            } else {
+              var mx = (col.baseX1 + col.baseX2) * 0.5;
+              var my = (col.baseY1 + col.baseY2) * 0.5;
+              var r1x = col.baseX1 - mx;
+              var r1y = col.baseY1 - my;
+              var r2x = col.baseX2 - mx;
+              var r2y = col.baseY2 - my;
+              col.x1 = mx + dx + r1x * c2 - r1y * s2;
+              col.y1 = my + dy + r1x * s2 + r1y * c2;
+              col.x2 = mx + dx + r2x * c2 - r2y * s2;
+              col.y2 = my + dy + r2x * s2 + r2y * c2;
+            }
           } else {
             col.x1 = col.baseX1 + dx;
             col.y1 = col.baseY1 + dy;
@@ -947,15 +1046,29 @@
       pan.charge = 0;
       pan.state = 'idle';
       pan.phaseTime = 0;
+      pan.whipPower = 0;
       pan.whipImpulseApplied = false;
       updatePanSegments();
     }
 
     function spawnItem(opts) {
       opts = opts || {};
+      var isManual = !!(opts && opts.reason === 'manual');
       if (!opts.keepAttempt) {
         attempt += 1;
       }
+      if (isManual) {
+        accum = 0;
+        greaseMarks.length = 0;
+        var cIdx;
+        for (cIdx = 0; cIdx < colliders.length; cIdx++) {
+          colliders[cIdx].dynAngle = colliders[cIdx].baseAngle;
+          colliders[cIdx].dynOmega = 0;
+          colliders[cIdx].seesawTorque = 0;
+          colliders[cIdx].bonkTimer = 0;
+        }
+      }
+      pendingHazardPop = false;
       itemProfile = ITEM_PROFILES[itemId] || ITEM_PROFILES.sausage;
       panProfile = PAN_PROFILES[panId] || PAN_PROFILES.iron;
 
@@ -1072,7 +1185,8 @@
           type: 'respawn',
           x: dropBaseX,
           y: dropBaseY,
-          attempt: attempt
+          attempt: attempt,
+          manual: isManual
         });
       }
     }
@@ -1147,6 +1261,24 @@
           launchWhip(ch, false);
         }
       }
+    }
+
+    function cancelCharge() {
+      pan.inputDown = false;
+      pan.holdTime = 0;
+      pan.charge = 0;
+      if (pan.state === 'charging') {
+        if (Math.abs(pan.angle) < 0.004 && Math.abs(pan.x - panBaseX) < 0.25 && Math.abs(pan.y - panBaseY) < 0.25) {
+          pan.angle = 0;
+          pan.x = panBaseX;
+          pan.y = panBaseY;
+          pan.state = 'idle';
+        } else {
+          pan.state = 'recovering';
+          pan.phaseTime = 0;
+        }
+      }
+      return getSnapshot();
     }
 
     function triggerInstantFlip(power) {
@@ -1755,17 +1887,16 @@
       if (hazardHit >= 0 && state !== 'hazard' && state !== 'victory') {
         state = 'hazard';
         respawnTimer = 0.42;
+        pan.inputDown = false;
+        pan.holdTime = 0;
+        pan.charge = 0;
+        pendingHazardPop = true;
         emitEvent({
           type: 'hazard_pop',
           x: hazardX,
           y: hazardY,
           colliderId: colliders[hazardHit].id
         });
-        /* Comic recoil pop */
-        for (k = 0; k < nodeCount; k++) {
-          vx[k] = (rng() - 0.5) * 260;
-          vy[k] = -180 - rng() * 140;
-        }
       }
     }
 
@@ -1782,16 +1913,30 @@
       var pnx = -sa;
       var pny = -ca;
 
+      /* Expand mid-air catch/juggle envelope by pan juggleWindow (wok=1.50, maglev=1.25, iron=1.00) */
+      var jw = wasAirborneSincePan ? (panProfile.juggleWindow || 1.0) : 1.0;
+      var sPad = (jw - 1.0) * 14.0;
+      var hEligMax = 26 * jw;
+      var hEligMin = -18 * (1.0 + (jw - 1.0) * 0.5);
+      var hApplyMax = 36 * jw;
+      var hApplyMin = -22 * (1.0 + (jw - 1.0) * 0.5);
+
       /* Check how many nodes are on or immediately inside pan launch envelope */
       var eligible = 0;
+      var avgY = 0;
+      var inBowlCnt = 0;
       var k, dx, dy, s, h;
       for (k = 0; k < nodeCount; k++) {
         dx = nx[k] - pan.x;
         dy = ny[k] - pan.y;
         s = dx * tx + dy * ty;
         h = dx * pnx + dy * pny - getPanSurfaceHeight(clamp(s, panBowlStart, panBowlEnd), panBowlFlatEnd, panBowlEnd, panLipRise) - rad[k] - PAN_THICK;
-        if (s >= panBowlStart - 12 && s <= panBowlEnd + 16 && h <= 26 && h >= -18) {
+        if (s >= panBowlStart - 12 - sPad && s <= panBowlEnd + 16 + sPad && h <= hEligMax && h >= hEligMin) {
           eligible += 1;
+          if (panMask[k] === 1 || (s >= panBowlStart - 6 && s <= panBowlEnd + 8 && h <= 16 && h >= -16)) {
+            avgY += ny[k];
+            inBowlCnt += 1;
+          }
         }
       }
       if (eligible === 0) return;
@@ -1808,28 +1953,25 @@
       var midS = (panBowlStart + panBowlEnd) * 0.5;
       var halfSpan = (panBowlEnd - panBowlStart) * 0.5;
 
-      /* For crispy launches, level out slight cocking tilt cleanly along the flat bowl */
-      var avgY = 0;
-      var eligCnt = 0;
-      for (k = 0; k < nodeCount; k++) {
-        avgY += ny[k];
-        eligCnt += 1;
+      /* Only average nodes actually contacting inside the pan bowl so overhanging tips are never teleported */
+      if (inBowlCnt > 0) {
+        avgY /= inBowlCnt;
       }
-      avgY /= Math.max(1, eligCnt);
 
       for (k = 0; k < nodeCount; k++) {
         dx = nx[k] - pan.x;
         dy = ny[k] - pan.y;
         s = dx * tx + dy * ty;
         h = dx * pnx + dy * pny - getPanSurfaceHeight(clamp(s, panBowlStart, panBowlEnd), panBowlFlatEnd, panBowlEnd, panLipRise) - rad[k] - PAN_THICK;
-        if (s >= panBowlStart - 18 && s <= panBowlEnd + 24 && h <= 36 && h >= -22) {
+        if (s >= panBowlStart - 18 - sPad && s <= panBowlEnd + 24 + sPad && h <= hApplyMax && h >= hApplyMin) {
           var lever = clamp((s - midS) / halfSpan, -1, 1);
           /* Asymmetric mass (salted_fish) naturally adds lively whip torque */
           var massSpin = (invMass[k] - 1.0) * 0.22;
           var nodeVx = baseVx * (1.0 - lever * flopSpin * 0.22 + massSpin * 0.35);
           var nodeVy = baseVy * (1.0 + lever * flopSpin + massSpin);
-          /* Clean vertical liftoff clearance above pan surface */
-          if (heatState === 'crispy' && !wasAirborneSincePan) {
+          var inBowlNode = (panMask[k] === 1 || (s >= panBowlStart - 6 && s <= panBowlEnd + 8 && h <= 16 && h >= -16));
+          /* Clean vertical liftoff clearance above pan surface without stretching overhanging nodes */
+          if (heatState === 'crispy' && !wasAirborneSincePan && inBowlCnt > 0 && inBowlNode) {
             ny[k] = avgY - 8.0;
           } else {
             ny[k] -= 8.0;
@@ -1889,7 +2031,7 @@
               inZone = (Math.abs(nx[k] - z.x) <= z.w * 0.5 && Math.abs(ny[k] - z.y) <= z.h * 0.5);
             }
             if (inZone) {
-              var wMul = itemProfile.windLift * z.activeFactor;
+              var wMul = itemProfile.windLift * z.activeFactor * perkMods.windScale;
               fx += z.fx * wMul;
               fy += z.fy * wMul;
             }
@@ -2017,14 +2159,14 @@
         /* Combine material friction & restitution */
         if (cIsPan[k] === 1) {
           /* On pan, respect pan friction (crucial for maglev low-friction reverse slide!) */
-          mu = panProfile.friction * (0.65 + itemProfile.friction * 0.45);
+          mu = clamp((panProfile.friction + perkMods.frictionAdd) * (0.65 + itemProfile.friction * 0.45), 0.04, 0.99);
           if (pan.state === 'tilting') {
             /* Hot oil-film sliding during gentle reverse tilt so starter iron pan achieves crisp 1-tap reverse-ladle drops (while maglev stays even slicker) */
-            mu = panProfile.friction * 0.20;
+            mu = clamp((panProfile.friction + perkMods.frictionAdd) * 0.20, 0.02, 0.45);
           }
           rest = Math.min(itemRest, panProfile.restitution);
         } else {
-          mu = clamp(Math.sqrt(itemFric * cFric[k]) + (itemProfile.stickyBonus || 0), 0.05, 0.995);
+          mu = clamp(Math.sqrt(itemFric * cFric[k]) + (itemProfile.stickyBonus || 0) + perkMods.frictionAdd, 0.05, 0.995);
           if (itemRest >= 0.55 || cRest[k] >= 0.75) {
             /* High-bounce pinball items (beefball) or bouncy asteroids preserve lively rebound */
             rest = Math.max(itemRest * 0.92, cRest[k]);
@@ -2137,6 +2279,40 @@
         }
       }
 
+      if (pan.state === 'idle' && (panProfile.gentleCentering || itemProfile.length > (panBowlEnd - panBowlStart) * 0.95) && Math.abs(pan.angle) < 0.04) {
+        var panNodes = 0;
+        var sumS = 0;
+        var sumVxPan = 0;
+        var pCa = Math.cos(pan.angle);
+        var pSa = Math.sin(pan.angle);
+        for (k = 0; k < nodeCount; k++) {
+          if (cIsPan[k] === 1) {
+            panNodes += 1;
+          }
+          sumS += (nx[k] - pan.x) * pCa + (ny[k] - pan.y) * (-pSa);
+          sumVxPan += vx[k];
+        }
+        var avgVxPan = sumVxPan / nodeCount;
+        /* Only gently center when item is idle/resting (never fight an active post-tap reverse-ladle slide!) */
+        if (panNodes >= 2 && (!hasLaunched || avgVxPan > -18)) {
+          var sCenter = (panBowlStart + panBowlFlatEnd) * 0.5;
+          var sOffset = (sumS / nodeCount) - sCenter;
+          var dampPan = Math.exp(-6.0 * dt);
+          var kPull = panProfile.gentleCentering ? 24.0 : 18.0;
+          var pullAcc = clamp(-sOffset * kPull, -260, 260);
+          var posPull = clamp(-sOffset * 0.025, -0.35, 0.35);
+          for (k = 0; k < nodeCount; k++) {
+            vx[k] = vx[k] * dampPan + pCa * pullAcc * dt;
+            if (Math.abs(sOffset) > 1.5) {
+              nx[k] += pCa * posPull;
+            }
+            if (Math.abs(sOffset) < 2.5 && Math.abs(vx[k]) < 10.0) {
+              vx[k] *= 0.65;
+            }
+          }
+        }
+      }
+
       /* Emit impact, target_bonk, and persistent grease_mark events */
       if (strongestImpact > 95 && impactCooldown <= 0) {
         impactCooldown = 0.085;
@@ -2210,7 +2386,10 @@
       if (panContactNodes >= 2) {
         var rate = (1.0 / 6.0) * panProfile.heatRate * itemProfile.heatSensitivity;
         heat = Math.min(1.0, heat + rate * dt);
-        heatState = computeHeatState(heat);
+        if (firstFlipSafeCap && flips === 0 && heat > 0.62) {
+          heat = 0.62;
+        }
+        heatState = computeHeatState(heat, getEffectiveGoldenExpand());
         sizzleIntensity = clamp(0.35 + heat * 0.65, 0.35, 1.0);
 
         sizzleEventTimer += dt;
@@ -2307,14 +2486,13 @@
           nearY = curNearY;
           nearTargetId = curNearId;
         }
-        if (targetContactNodes > 0) {
+        if (targetContactNodes > 0 || pocketContactNodes > 0) {
           touchedTargetFlight = true;
         }
-        /* Emit millimeter near-miss when item came within threshold (12.5px L1-5, 10.5px L6-72) and bounced away */
-        if (!nearMissEmitted && nearMissCooldown <= 0 && settleProgress < 0.35) {
-          if (minTargetDist <= nearMissThresh && curMinDist > minTargetDist + 10.0 && targetContactNodes === 0) {
-            var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
-            var gapMm = +Math.max(0.1, Math.min(1.8, gapRaw * 0.14)).toFixed(1);
+        /* Emit millimeter near-miss only when item truly passed without touching any target and missed away */
+        if (!nearMissEmitted && !touchedTargetFlight && nearMissCooldown <= 0 && settleProgress < 0.35) {
+          if (minTargetDist > 0.05 && minTargetDist <= nearMissThresh && curMinDist > minTargetDist + 10.0 && targetContactNodes === 0) {
+            var gapMm = +Math.max(0.1, Math.min(1.8, minTargetDist * 0.14)).toFixed(1);
             nearMissEmitted = true;
             nearMissCooldown = 0.85;
             emitEvent({
@@ -2370,9 +2548,9 @@
           if (dist > maxDrift) maxDrift = dist;
         }
 
-        /* Relative centroid velocity against target collider */
-        var relVx = avgVx - tCol.vx;
-        var relVy = avgVy - tCol.vy;
+        /* Relative centroid velocity against target collider (including angular velocity lever arm) */
+        var relVx = avgVx - (tCol.vx - tCol.omega * dy);
+        var relVy = avgVy - (tCol.vy + tCol.omega * dx);
         var relSpeed = Math.sqrt(relVx * relVx + relVy * relVy);
 
         /* Progressive spine-wide settle damping when cradled stably on target */
@@ -2475,15 +2653,14 @@
       var outLeft = cx < -140;
       var outRight = cx > WORLD_W + 140;
       if (outBottom || outLeft || outRight) {
-        /* Last chance near-miss check if we grazed within threshold before falling out */
-        if (!nearMissEmitted && minTargetDist <= nearMissThresh && nearMissCooldown <= 0) {
-          var gapRaw = minTargetDist > 0.05 ? minTargetDist : 1.8;
+        /* Last chance near-miss check only when item truly grazed without touching any target */
+        if (!nearMissEmitted && !touchedTargetFlight && minTargetDist > 0.05 && minTargetDist <= nearMissThresh && nearMissCooldown <= 0) {
           nearMissEmitted = true;
           emitEvent({
             type: 'near_miss',
             x: +nearX.toFixed(1),
             y: +nearY.toFixed(1),
-            gapMm: +Math.max(0.1, Math.min(1.8, gapRaw * 0.14)).toFixed(1),
+            gapMm: +Math.max(0.1, Math.min(1.8, minTargetDist * 0.14)).toFixed(1),
             distPx: +minTargetDist.toFixed(2),
             targetId: nearTargetId
           });
@@ -2629,8 +2806,19 @@
       /* 6. Velocity derivation, friction, restitution & concave micro-damping */
       applyPostSolveVelocities(dt);
 
+      /* 6b. Apply comic hazard recoil AFTER post-solve velocity derivation so it is never overwritten */
+      if (pendingHazardPop) {
+        pendingHazardPop = false;
+        for (k = 0; k < nodeCount; k++) {
+          vx[k] = (rng() - 0.5) * 260;
+          vy[k] = -180 - rng() * 140;
+        }
+      }
+
       /* 7. Apply forward pan whip envelope cleanly on active upward stroke */
-      applyPanWhipVelocities();
+      if (state !== 'hazard') {
+        applyPanWhipVelocities();
+      }
 
       /* 8. Update swept pan side flags & contact counts */
       updateAbovePanFlags();
@@ -2858,14 +3046,36 @@
       if (PAN_PROFILES[newPanId]) {
         panId = newPanId;
         panProfile = PAN_PROFILES[panId];
+        heatState = computeHeatState(heat, getEffectiveGoldenExpand());
       }
       return getSnapshot();
     }
 
     function setHeat(val) {
       heat = clamp(+val || 0, 0, 0.999);
-      heatState = computeHeatState(heat);
+      heatState = computeHeatState(heat, getEffectiveGoldenExpand());
       return heatState;
+    }
+
+    function setFirstFlipSafeCap(enabled) {
+      firstFlipSafeCap = !!enabled;
+      if (firstFlipSafeCap && flips === 0 && heat > 0.62) {
+        heat = 0.62;
+        heatState = computeHeatState(heat, getEffectiveGoldenExpand());
+      }
+    }
+
+    function setEndlessPerkMods(mods) {
+      if (!mods || typeof mods !== 'object') {
+        perkMods.frictionAdd = 0;
+        perkMods.goldenExpand = 1.0;
+        perkMods.windScale = 1.0;
+      } else {
+        perkMods.frictionAdd = (mods.frictionAdd !== undefined && isFinite(+mods.frictionAdd)) ? +mods.frictionAdd : 0;
+        perkMods.goldenExpand = (mods.goldenExpand !== undefined && isFinite(+mods.goldenExpand) && +mods.goldenExpand > 0) ? +mods.goldenExpand : 1.0;
+        perkMods.windScale = (mods.windScale !== undefined && isFinite(+mods.windScale) && +mods.windScale >= 0) ? +mods.windScale : 1.0;
+      }
+      heatState = computeHeatState(heat, getEffectiveGoldenExpand());
     }
 
     function getStats() {
@@ -2887,11 +3097,14 @@
 
     return {
       setInput: setInput,
+      cancelCharge: cancelCharge,
       triggerInstantFlip: triggerInstantFlip,
       resetAttempt: resetAttempt,
       setItem: setItem,
       setPan: setPan,
       setHeat: setHeat,
+      setFirstFlipSafeCap: setFirstFlipSafeCap,
+      setEndlessPerkMods: setEndlessPerkMods,
       step: step,
       stepFixed: stepFixed,
       getSnapshot: getSnapshot,
@@ -2914,6 +3127,7 @@
     PAN_PROFILES: PAN_PROFILES,
     createRng: createRng,
     computeHeatState: computeHeatState,
+    computeLaunchVelocity: computeLaunchVelocity,
     createWorld: createWorld
   };
 

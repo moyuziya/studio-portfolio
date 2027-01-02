@@ -335,9 +335,9 @@
       "museumTitle": "Monument to Self-Control (Canine & Pork)",
       "chefNote": "Stage 2 star! Biscuit clocks in every night at 11 sharp. Zero thoughts, pure devotion.",
       "targetQuotes": {
-        "idle": "Is that for me? Asking for a friend.",
+        "idle": "For me? Asking for a friend.",
         "bonk": "Oof! Right in the snoot!",
-        "crowned": "I am a statue. Give treats now."
+        "crowned": "Pure statue. Treats now."
       }
     },
     {
@@ -387,7 +387,7 @@
       "targetQuotes": {
         "idle": "One brick wide. Good luck.",
         "bonk": "Splat. Pure brickwork.",
-        "crowned": "Flush to the millimeter. Architect crying."
+        "crowned": "Zero gap! Architects weeping."
       }
     },
     {
@@ -461,7 +461,7 @@
       "chefNote": "Nine out of ten chefs yeet straight right before realizing the wooden spoon is hiding by their shoes.",
       "targetQuotes": {
         "idle": "Psst. Look down here!",
-        "bonk": "Wrong direction, genius.",
+        "bonk": "Caught clean under the pan!",
         "crowned": "Big-brain backslide! Respect."
       }
     },
@@ -552,9 +552,9 @@
       "museumTitle": "Triumph Over Four Stair Treads",
       "chefNote": "Steep walk-up stairs. Too much juice turns dinner into a staircase tumble montage.",
       "targetQuotes": {
-        "idle": "Any step counts. Just stop bouncing.",
+        "idle": "Any step. Just stop bouncing.",
         "bonk": "Thump, thump, thump... gone.",
-        "crowned": "Parked on the oak! Handbrake hero."
+        "crowned": "Parked on oak! Smooth brake."
       }
     },
     {
@@ -612,8 +612,8 @@
       "chefNote": "After those viral stunts, enjoy a classic porcelain plate to catch your breath.",
       "targetQuotes": {
         "idle": "Plate is warm. Send it.",
-        "bonk": "Rimshot. Respect the porcelain.",
-        "crowned": "Clean drop. Night shift is open!"
+        "bonk": "Rimshot! Watch the porcelain.",
+        "crowned": "Porcelain glow. Night shift!"
       }
     },
     {
@@ -699,7 +699,7 @@
       "chefNote": "Heirloom lid from 1998. Slippery enough to humble an overconfident flip.",
       "targetQuotes": {
         "idle": "Top knob is prime real estate.",
-        "bonk": "Whoops, straight down the slide!",
+        "bonk": "Whoa, straight down the dome!",
         "crowned": "Locked down the lid!"
       }
     },
@@ -781,7 +781,7 @@
       "targetQuotes": {
         "idle": "Pick a square and commit.",
         "bonk": "Clipped the waffle wall!",
-        "crowned": "Grid-aligned brunch perfection."
+        "crowned": "Grid-aligned brunch perfection"
       }
     },
     {
@@ -847,7 +847,7 @@
           "pulsePeriod": 0
         }
       ],
-      "trickHint": "Ride the fan updraft onto the steady motor hub while dodging the spinning blades!",
+      "trickHint": "Ride the fan updraft to the hub. 3-star: Pan-juggle once mid-air, then score!",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -987,8 +987,8 @@
       "museumTitle": "Tightrope Over a Crimson Wax Seal",
       "chefNote": "A formal dismissal letter standing straight on edge. Drape dinner across its razor spine.",
       "targetQuotes": {
-        "idle": "Paper-thin wide. Bold choice.",
-        "bonk": "Slipped straight off the paper.",
+        "idle": "Paper-thin edge. Bold choice.",
+        "bonk": "Slid right off the wax edge!",
         "crowned": "Balanced on a knife-edge!"
       }
     },
@@ -1059,7 +1059,7 @@
       "targetQuotes": {
         "idle": "Penthouse pan awaits.",
         "bonk": "Stuck on floor two!",
-        "crowned": "Summit claimed! Alley legend born."
+        "crowned": "Summit claimed! Alley legend!"
       }
     },
     {
@@ -1120,7 +1120,7 @@
       "targetQuotes": {
         "idle": "Drop something warm in here.",
         "bonk": "Clanged off the handle!",
-        "crowned": "Coffee and sausage. Unstoppable."
+        "crowned": "Coffee + link. Unstoppable."
       }
     },
     {
@@ -1171,7 +1171,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Mirror-waxed low friction! Sear to golden grip or equip sticky Mochi to cling on!",
+      "trickHint": "Mirror-waxed low friction! Sear to golden grip or equip Cheese Mochi to cling on!",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -1180,8 +1180,8 @@
       "chefNote": "Polished under fluorescent boardroom lights to Olympic curling-ice smoothness.",
       "targetQuotes": {
         "idle": "Let us circle back on synergy.",
-        "bonk": "HR! Who threw pork at my crown?!",
-        "crowned": "Honestly, great scalp coverage."
+        "bonk": "HR! Pork on my shiny crown!",
+        "crowned": "Honestly? Great scalp styling."
       }
     },
     {
@@ -1250,8 +1250,8 @@
       "chefNote": "This giant Enter key has shipped three hundred panicked hotfixes. Springs like a trampoline.",
       "targetQuotes": {
         "idle": "Hit me to push live.",
-        "bonk": "CLACK! Rejected in code review.",
-        "crowned": "Merged cleanly! Weekend unlocked."
+        "bonk": "CLACK! Failed code review.",
+        "crowned": "Merged cleanly! Weekend time."
       }
     },
     {
@@ -1324,9 +1324,9 @@
       "museumTitle": "Peace Treaty Beside Forty Needles",
       "chefNote": "Bought to absorb monitor radiation; mostly just skewers reckless snacks.",
       "targetQuotes": {
-        "idle": "Use the clay ledge. Do not hug me.",
+        "idle": "Hit the clay. Do not hug me.",
         "bonk": "Instant kabob!",
-        "crowned": "Zero punctures. Terracotta luxury."
+        "crowned": "Zero spikes! Terracotta king."
       }
     },
     {
@@ -1451,7 +1451,7 @@
       "targetQuotes": {
         "idle": "Slide 88 of 140 loading...",
         "bonk": "Knocked the focus ring!",
-        "crowned": "Giant sausage on the screen! Meeting adjourned!"
+        "crowned": "Huge link! Meeting adjourned!"
       }
     },
     {
@@ -1715,9 +1715,9 @@
       "museumTitle": "Undercover Dry-Erase Marker",
       "chefNote": "Every marker in this conference room is dry anyway. At least a sausage leaves bold lines.",
       "targetQuotes": {
-        "idle": "Pretend you are a brown marker.",
+        "idle": "Act like a brown marker.",
         "bonk": "Bounced onto the carpet!",
-        "crowned": "Day 4: They still think I am a marker."
+        "crowned": "Stealth 100. Best red marker."
       }
     },
     {
@@ -1789,7 +1789,7 @@
       "targetQuotes": {
         "idle": "Fill this hollow glory!",
         "bonk": "CLANG! Rim out!",
-        "crowned": "Swish! Worthy of the trophy case."
+        "crowned": "Swish! Straight to the case."
       }
     },
     {
@@ -1855,7 +1855,7 @@
       "targetQuotes": {
         "idle": "Thin envelope, fast feet!",
         "bonk": "Better luck next fiscal year!",
-        "crowned": "Pinned it! Out of office forever."
+        "crowned": "Pinned it! OOO forever."
       }
     },
     {
@@ -1920,9 +1920,9 @@
       "museumTitle": "Nap Interrupted by Elastic Meat",
       "chefNote": "Park bench landlord Sir Marmalade. Breathing softly, rebounding violently.",
       "targetQuotes": {
-        "idle": "Purrrr... leave snacks, go away.",
+        "idle": "Purr… leave snacks, leave me.",
         "bonk": "MROW! Watch the belly!",
-        "crowned": "Purrrr... dreaming of deli trays."
+        "crowned": "Purr… dreaming of deli meat."
       }
     },
     {
@@ -1981,7 +1981,7 @@
       "targetQuotes": {
         "idle": "Hurry, the steam is escaping!",
         "bonk": "You flipped the foil!",
-        "crowned": "Sealed tight. Dinner in 3 minutes."
+        "crowned": "Sealed tight! Dinner in 3 min."
       }
     },
     {
@@ -2051,9 +2051,9 @@
       "museumTitle": "Two Seconds of Peace Between Sneezes",
       "chefNote": "Pollen season hits hard. One mega-achoo blows mid-air sausages straight back to the stove.",
       "targetQuotes": {
-        "idle": "Uh oh... feel a tickle... ACHOO!",
+        "idle": "Tickly nose… here it comes!",
         "bonk": "Hey! Watch the glasses!",
-        "crowned": "My sun hat smells delicious today."
+        "crowned": "My sun hat smells delicious."
       }
     },
     {
@@ -2346,7 +2346,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Balloons rebound like pinball bumpers! Clear them high or bank off one into the basket!",
+      "trickHint": "Clear or bank off balloons into the hoop. 3-star: Pan-juggle once mid-air, then score!",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -2415,7 +2415,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Slippery ice hat rocking side to side! Golden sear grip or sticky Mochi works wonders!",
+      "trickHint": "Slippery ice hat rocking side to side! Golden sear grip or Cheese Mochi works wonders!",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -2490,9 +2490,9 @@
       "museumTitle": "Zen Stillness Inside a Cardio Wheel",
       "chefNote": "Nugget the hamster is logging 10K steps an hour. Dodge the axle spoke on entry.",
       "targetQuotes": {
-        "idle": "Cardio never stops! Time the spoke!",
+        "idle": "Keep running! Time the spoke!",
         "bonk": "Whacked by the crossbar!",
-        "crowned": "Tucked safely inside the wheel!"
+        "crowned": "Tucked cozy inside the wheel!"
       }
     },
     {
@@ -2575,7 +2575,7 @@
       "museumTitle": "Three-Pointer From Street Level",
       "chefNote": "Tallest snack shelf in the zoo. Clear the left horn and let the right horn catch you.",
       "targetQuotes": {
-        "idle": "Weather is great up here. Reach me.",
+        "idle": "Thin air up here. Reach me.",
         "bonk": "Doinked off the goalpost!",
         "crowned": "Field goal is GOOD!"
       }
@@ -2722,9 +2722,9 @@
       "museumTitle": "Archimedes Proud of This Lunch",
       "chefNote": "Chapter 3 finale! Nail the fulcrum balance and pack your skillet for Paris.",
       "targetQuotes": {
-        "idle": "Hit the pivot or take the slide.",
+        "idle": "Hit the pivot or slide off.",
         "bonk": "Weeeee! Off the plank!",
-        "crowned": "Center of mass nailed! Paris calls."
+        "crowned": "Center nailed! Paris awaits."
       }
     },
     {
@@ -2871,8 +2871,8 @@
       "museumTitle": "Pondering Dinner Since 1904",
       "chefNote": "A century of brooding silence, solved by one well-placed tube of sizzling pork.",
       "targetQuotes": {
-        "idle": "Deep in thought. Do not distract.",
-        "bonk": "Hey! You broke my train of thought!",
+        "idle": "Deep thought. No distractions.",
+        "bonk": "Hey! Broke my whole thesis!",
         "crowned": "Eureka! Midnight hot dogs!"
       }
     },
@@ -2934,7 +2934,7 @@
       "museumTitle": "The Enigmatic Smile Explained",
       "chefNote": "Art historians debated that smirk for 500 years. Turns out she was just hungry.",
       "targetQuotes": {
-        "idle": "Smiling politely while watching you miss.",
+        "idle": "Smiling as I watch you miss.",
         "bonk": "Security! Grease on the glass!",
         "crowned": "Now that is a genuine smile."
       }
@@ -2985,7 +2985,7 @@
       "chefNote": "Roman masons built these columns to last ages. Now they hold a millimeter-fitted snack.",
       "targetQuotes": {
         "idle": "Rigid form required.",
-        "bonk": "Smacked straight into antiquity!",
+        "bonk": "Bonked straight into history!",
         "crowned": "Structural integrity: 100%."
       }
     },
@@ -3060,8 +3060,8 @@
       "chefNote": "Four hundred crystals chiming overhead. One reckless lob and museum insurance cancels.",
       "targetQuotes": {
         "idle": "Catch me at the apex!",
-        "bonk": "That crystal costs twelve grand!",
-        "crowned": "Brightest centerpiece in the hall."
+        "bonk": "Careful! That crystal costs!",
+        "crowned": "Brightest star in the hall."
       }
     },
     {
@@ -3159,7 +3159,7 @@
       "targetQuotes": {
         "idle": "Right golden pan only!",
         "bonk": "Wrong pan! Recalibrating.",
-        "crowned": "Exact weight: one glorious snack."
+        "crowned": "Exact weight: one fine snack."
       }
     },
     {
@@ -3244,7 +3244,7 @@
       "targetQuotes": {
         "idle": "Tuned to concert pitch. Go.",
         "bonk": "TWANG! Low C string!",
-        "crowned": "Standing ovation at the symphony!"
+        "crowned": "Bravo! Symphony on its feet!"
       }
     },
     {
@@ -3305,7 +3305,7 @@
       "targetQuotes": {
         "idle": "The royal velvet awaits.",
         "bonk": "Clipped a ruby spike!",
-        "crowned": "Long live the Sizzling Sovereign!"
+        "crowned": "Hail the Sizzling Sovereign!"
       }
     },
     {
@@ -3365,12 +3365,12 @@
         }
       ],
       "zones": [],
-      "trickHint": "Clear the front glass wall and drape softly onto the razor-thin razor-thin back edge!",
+      "trickHint": "Clear the front glass wall and drape softly onto the razor-thin back edge!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
       },
-      "museumTitle": "Razor-Thin of Tempered Nerve",
+      "museumTitle": "A Hair's Breadth of Nerve",
       "chefNote": "An empty display case waiting for its masterpiece. Balance on the back rim to complete it.",
       "targetQuotes": {
         "idle": "Back glass rim only!",
@@ -3477,7 +3477,7 @@
       "museumTitle": "Time Halted by One Sizzling Plug",
       "chefNote": "Sand stops flowing the second your sausage wedges across the hourglass throat.",
       "targetQuotes": {
-        "idle": "Clock is ticking. Aim for the waist!",
+        "idle": "Tick-tock. Aim for the waist!",
         "bonk": "Slid down the lower cone!",
         "crowned": "Time frozen! Masterpiece!"
       }
@@ -3538,7 +3538,7 @@
       "museumTitle": "Vinyl Crackle Meets Skillet Sizzle",
       "chefNote": "An antique brass horn built for opera, now amplifying pure crispy acoustics.",
       "targetQuotes": {
-        "idle": "Open brass bell. Shoot your shot.",
+        "idle": "Brass bell open. Shoot clean.",
         "bonk": "CLANG! Bricked off the rim!",
         "crowned": "Nothing but brass! Encore!"
       }
@@ -3635,9 +3635,9 @@
       "museumTitle": "Permanent Collection: Golden Skillet Plating",
       "chefNote": "Chapter 4 climax! Your old Michelin boss is sitting in row one. Silence the whole room.",
       "targetQuotes": {
-        "idle": "Twin shields active. Precision only.",
-        "bonk": "ALARM! Clipped the security orb!",
-        "crowned": "Permanent exhibit! Standing ovation!"
+        "idle": "Twin shields up. Stay sharp.",
+        "bonk": "ALARM! Clipped the guard orb!",
+        "crowned": "Permanent exhibit! Encore!"
       }
     },
     {
@@ -3707,7 +3707,7 @@
       "targetQuotes": {
         "idle": "Microgravity live. Easy touch.",
         "bonk": "Overshot into the cupola!",
-        "crowned": "Docking complete! Houston cheers!"
+        "crowned": "Docked! Houston goes wild!"
       }
     },
     {
@@ -3789,8 +3789,8 @@
       "gravityScale": 0.55,
       "parFlips": 3,
       "difficulty": 4,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedItem": "flipflop",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -3823,7 +3823,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Wait for the spinning blast door to turn horizontal, then glide right onto the berth!",
+      "trickHint": "Airlock rotates steadily! Time a golden Flip-Flop slip right onto the cabin tray!",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -3831,9 +3831,9 @@
       "museumTitle": "Zero-G Delivery Past Blast Door 4",
       "chefNote": "No late-delivery penalty in orbit, just mild embarrassment when a hatch swats dinner.",
       "targetQuotes": {
-        "idle": "Airlock cycling. Watch the door.",
+        "idle": "Airlock cycling. Watch it!",
         "bonk": "Swatted by titanium!",
-        "crowned": "Inside the airlock! Seal confirmed."
+        "crowned": "Inside airlock! Seal locked."
       }
     },
     {
@@ -3854,7 +3854,7 @@
       "gravityScale": 0.5,
       "parFlips": 2,
       "difficulty": 3,
-      "recommendedItem": "sausage",
+      "recommendedItem": "salted_fish",
       "recommendedHeat": "tender",
       "facePos": {
         "x": 358,
@@ -3900,7 +3900,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "He floats in a lazy figure-bob. Cradle the sausage right between his twin antennae!",
+      "trickHint": "Alien drifts softly! Lob a tender Salted Fish heavy-head-first between its antennas!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -3908,9 +3908,9 @@
       "museumTitle": "First Contact via Street Food",
       "chefNote": "Crossed four galaxies just to ask A-Qiang if the sauce comes extra spicy.",
       "targetQuotes": {
-        "idle": "Beep! Is that an Earth cylinder?",
+        "idle": "Beep! Tasty Earth signal?",
         "bonk": "Bzzzt! Bent my receiver!",
-        "crowned": "Signal crystal clear! Delicious!"
+        "crowned": "Signal crisp! Tasty contact!"
       }
     },
     {
@@ -3958,7 +3958,7 @@
       "museumTitle": "Photovoltaic Precision Docking",
       "chefNote": "Half gravity changes every arc. Feather the pan and spear the gold wings cleanly.",
       "targetQuotes": {
-        "idle": "Solar wings deployed. Narrow slot.",
+        "idle": "Solar wings out. Tight slot.",
         "bonk": "Scuffed a photovoltaic cell!",
         "crowned": "Full power! Millimeter lock!"
       }
@@ -4019,7 +4019,7 @@
           "angle": -0.25
         }
       ],
-      "trickHint": "Drop softly onto the angled asteroid trampoline to catapult right onto the high probe!",
+      "trickHint": "Bounce off the asteroid to the probe. 3-star: Pan-juggle once mid-air, then score!",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -4094,7 +4094,7 @@
       "targetQuotes": {
         "idle": "Slingshot over the pole!",
         "bonk": "Trapped in eternal orbit!",
-        "crowned": "Textbooks will cite that curve!"
+        "crowned": "Textbooks will teach that arc!"
       }
     },
     {
@@ -4233,7 +4233,7 @@
       "targetQuotes": {
         "idle": "Scanning horizon for life...",
         "bonk": "Dust on the lens!",
-        "crowned": "Confirmed: organic grilled snack!"
+        "crowned": "Confirmed: grilled life found!"
       }
     },
     {
@@ -4317,7 +4317,7 @@
       "targetQuotes": {
         "idle": "Avoid the plume! Use the fin!",
         "bonk": "Flash-incinerated!",
-        "crowned": "Thermal tile grip! Ready for launch."
+        "crowned": "Heat tile gripped! Liftoff!"
       }
     },
     {
@@ -4373,9 +4373,9 @@
       "museumTitle": "Smelling Street Food Through Gold Visor",
       "chefNote": "He cannot eat it outside the airlock, yet his eyes have never shown purer joy.",
       "targetQuotes": {
-        "idle": "Floating by. Do not crack my visor!",
+        "idle": "Drifting by. Mind the visor!",
         "bonk": "BONK! Echoed inside the suit!",
-        "crowned": "Best spacewalk hood ornament ever."
+        "crowned": "Peak spacewalk hood ornament."
       }
     },
     {
@@ -4397,7 +4397,7 @@
       "parFlips": 3,
       "difficulty": 5,
       "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -4432,7 +4432,7 @@
           "power": 120
         }
       ],
-      "trickHint": "Grand Finale! Curve gently around the star core and spear the one-finger Zero-Gap Gate!",
+      "trickHint": "Finale! Sear golden, curve past the star core, and glide cleanly through the Star Gate!",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -4441,8 +4441,8 @@
       "chefNote": "From a rainy alley pan to orbit, A-Qiang finally knows: zero-tolerance love is the finest cuisine.",
       "targetQuotes": {
         "idle": "Star Gate aligned. Final flip.",
-        "bonk": "So close! Recalculate orbital wrist!",
-        "crowned": "ZERO-GAP FINALE! Welcome home, Chef A-Qiang!"
+        "bonk": "So close! Tune orbital wrist!",
+        "crowned": "ZERO-GAP! Welcome home, Chef!"
       }
     },
     {
@@ -4497,7 +4497,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Thread the front masonry window AND spear the tight snug rear brick slot! Crispy mandatory!",
+      "trickHint": "Thread the front masonry window AND spear the snug rear brick slot! Crispy mandatory!",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -4598,7 +4598,7 @@
       "chefNote": "Narrower steps plus an industrial wind tunnel aimed straight at your skillet.",
       "targetQuotes": {
         "idle": "Headwind roaring. Push harder.",
-        "bonk": "Blown right back to square one!",
+        "bonk": "Blown back to square one!",
         "crowned": "Anchored against the gale!"
       }
     },
@@ -4670,7 +4670,7 @@
       "museumTitle": "Parallel Parking in Reverse Gear",
       "chefNote": "An angled shelf guards the under-pan spoon. Use gentle heel finesse, zero ego.",
       "targetQuotes": {
-        "idle": "Way down left under the baffle!",
+        "idle": "Down left, under the baffle!",
         "bonk": "Missed the backslide chute!",
         "crowned": "Backwards bank-shot wizard!"
       }
@@ -4717,7 +4717,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Razor-thin wide and skating horizontally! Catch it at the turnaround pause with a tender drape!",
+      "trickHint": "Razor-thin and skating horizontally! Catch the turnaround pause with a tender drape!",
       "trickRule": {
         "kind": "heat_tender",
         "value": 1
@@ -4725,7 +4725,7 @@
       "museumTitle": "The Most Evasive Piece of Mail Alive",
       "chefNote": "This trial pushed A-Qiang to attempt 4.9999. Wait for the turnaround slowdown.",
       "targetQuotes": {
-        "idle": "Razor-thin wide and moving!",
+        "idle": "Razor-thin and on the move!",
         "bonk": "Missed by a paper cut!",
         "crowned": "Read the drift like a psychic!"
       }
@@ -4818,7 +4818,7 @@
           "angle": 0.26
         }
       ],
-      "trickHint": "Center barrier blocks direct shots! Bounce off the lower trampolines to vault onto the top ledge!",
+      "trickHint": "Vault the center wall via trampolines. 3-star: Pan-juggle once mid-air, then score!",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -4826,9 +4826,9 @@
       "museumTitle": "Trick-Shot Billiards With Hot Meat",
       "chefNote": "Swap in Bouncy Beefballs for maximum pinball drama over the center wall.",
       "targetQuotes": {
-        "idle": "Direct path denied. Use the pads!",
+        "idle": "Wall blocked. Use the pads!",
         "bonk": "Straight into the concrete!",
-        "crowned": "Three-cushion trick-shot glory!"
+        "crowned": "Three-cushion trick-shot win!"
       }
     },
     {
@@ -4849,7 +4849,7 @@
       "gravityScale": 1,
       "parFlips": 3,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "flipflop",
       "recommendedHeat": "golden",
       "facePos": {
         "x": 250,
@@ -4895,7 +4895,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Twin spiky cacti flank a narrow safe plinth! Drop vertically straight into the middle gap!",
+      "trickHint": "Twin spiky cacti frame a narrow drop! Parachute a golden Flip-Flop dead center!",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -4903,7 +4903,7 @@
       "museumTitle": "Parachute Drop Between Twin Needles",
       "chefNote": "Left is kebab. Right is kebab. Dead center is glory.",
       "targetQuotes": {
-        "idle": "Spikes left, spikes right. Pick center.",
+        "idle": "Spikes flank it. Drop center.",
         "bonk": "Skewered on entry!",
         "crowned": "Surgical drop! Not a scratch!"
       }
@@ -4991,7 +4991,7 @@
           "pulsePeriod": 2.8
         }
       ],
-      "trickHint": "Counter-rotating fans plus pulsing updraft! Ride the lift between blades onto the top shelf!",
+      "trickHint": "Ride the lift between dual fan blades. 3-star: Pan-juggle once mid-air, then score!",
       "trickRule": {
         "kind": "air_juggle",
         "value": 1
@@ -4999,7 +4999,7 @@
       "museumTitle": "Gliding Past Dual Industrial Blades",
       "chefNote": "Pro tip: Boss Empty Pie glides like a paper plane on this updraft.",
       "targetQuotes": {
-        "idle": "Dual blades hot! Ride the lift!",
+        "idle": "Dual blades hot! Ride lift!",
         "bonk": "Double-slapped mid-air!",
         "crowned": "Aerodynamic chef legend!"
       }
@@ -5049,7 +5049,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Friction 0.08 AND pacing horizontally! Regular links skate off; bring Sticky Mochi!",
+      "trickHint": "Friction 0.08 AND pacing horizontally! Regular links skate off; bring Cheese Mochi!",
       "trickRule": {
         "kind": "item_use",
         "value": "mochi"
@@ -5057,7 +5057,7 @@
       "museumTitle": "Adhesion Impossible on Moving Chrome",
       "chefNote": "He just got ceramic nano-coating at the spa. Even dust slides off this dome.",
       "targetQuotes": {
-        "idle": "Ceramic-coated scalp. Good luck.",
+        "idle": "Mirror-waxed dome. Good luck.",
         "bonk": "Skated right off the edge!",
         "crowned": "Impossible cling! Respect!"
       }
@@ -5080,8 +5080,8 @@
       "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
-      "recommendedHeat": "crispy",
+      "recommendedItem": "salted_fish",
+      "recommendedHeat": "golden",
       "facePos": null,
       "colliders": [
         {
@@ -5132,7 +5132,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Two lethal saw-orbs circle a tiny golden plinth! Slip straight through the gap to center!",
+      "trickHint": "Twin saws orbit the tiny plinth! Thread a golden Salted Fish into the calm eye!",
       "trickRule": {
         "kind": "one_shot",
         "value": 1
@@ -5140,9 +5140,9 @@
       "museumTitle": "Calm Center Inside Spinning Blades",
       "chefNote": "Pure ice-water nerves. Wait till the blades sit top-and-bottom, then spear left-to-center.",
       "targetQuotes": {
-        "idle": "Twin hazards orbiting. Wait for it.",
+        "idle": "Twin blades orbit. Wait now.",
         "bonk": "Instantly julienned!",
-        "crowned": "Untouched in the eye of the storm!"
+        "crowned": "Calm right in the blade eye!"
       }
     },
     {
@@ -5163,7 +5163,7 @@
       "gravityScale": 0.42,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "flipflop",
       "recommendedHeat": "crispy",
       "facePos": null,
       "colliders": [
@@ -5190,7 +5190,7 @@
           "power": 120
         }
       ],
-      "trickHint": "A lower gravity well tugs your arc down! Aim slightly high, crispy-straight, into a hairline slot!",
+      "trickHint": "Gravity well pulls low! Crisp a Flip-Flop (Copper pan helps) straight into the slot!",
       "trickRule": {
         "kind": "heat_crispy",
         "value": 1
@@ -5198,9 +5198,9 @@
       "museumTitle": "Threading a Hairline Orbital Needle",
       "chefNote": "Barely wider than the sausage itself. Clear this and apply to NASA.",
       "targetQuotes": {
-        "idle": "Barely a whisker of clearance. Breathe.",
+        "idle": "Whisker-thin gap. Breathe.",
         "bonk": "Pulled one millimeter low!",
-        "crowned": "Orbital needle threaded! Unbelievable."
+        "crowned": "Orbital needle threaded! Wild."
       }
     },
     {
@@ -5221,7 +5221,7 @@
       "gravityScale": 1,
       "parFlips": 4,
       "difficulty": 5,
-      "recommendedItem": "sausage",
+      "recommendedItem": "salted_fish",
       "recommendedHeat": "golden",
       "facePos": {
         "x": 356,
@@ -5287,7 +5287,7 @@
         }
       ],
       "zones": [],
-      "trickHint": "Our deadpan mallard is now riding a fast seesaw! Nail the double-rocking duck crown!",
+      "trickHint": "Our duck rides a fast seesaw! Drop a golden Salted Fish heavy-head-first to stick!",
       "trickRule": {
         "kind": "heat_golden",
         "value": 1
@@ -5396,9 +5396,9 @@
       "museumTitle": "Grand Sanctum: Top 0.01% Precision",
       "chefNote": "Stage 72, the final peak. Stick this shot and wear the Zero-Tolerance Crown forever.",
       "targetQuotes": {
-        "idle": "The Final Slot. Prove your wrist.",
+        "idle": "Final Slot. Prove your wrist.",
         "bonk": "One breath away! Run it back!",
-        "crowned": "ALL 72 CLEARED! Zero-Tolerance Legend!"
+        "crowned": "ALL 72! Zero-Gap Legend!"
       }
     }
   ],
@@ -5478,7 +5478,7 @@
     {
       "id": "latiao",
       "unlockType": "stars",
-      "unlockValue": 44,
+      "unlockValue": 36,
       "colorHint": "#c73a1a",
       "stats": {
         "flex": 4,
@@ -5489,14 +5489,14 @@
       "name": "Extra-Long Chili Strip",
       "shortName": "Chili Strip",
       "badge": "Long Reach",
-      "unlockDesc": "Unlock at 44 Stars",
+      "unlockDesc": "Unlock at 36 Stars",
       "physicsTag": "Extra-long span · Bridges wide gaps easily",
       "lore": "Glistening chili-oil ribbon that stretches across twin horns and narrow ledges with ease."
     },
     {
       "id": "boss_pie",
       "unlockType": "stars",
-      "unlockValue": 58,
+      "unlockValue": 44,
       "colorHint": "#e0a24b",
       "stats": {
         "flex": 2,
@@ -5507,7 +5507,7 @@
       "name": "Boss Empty Promise Pie",
       "shortName": "Empty Pie",
       "badge": "Air Glider",
-      "unlockDesc": "Unlock at 58 Stars",
+      "unlockDesc": "Unlock at 44 Stars",
       "physicsTag": "0.58 low gravity · Catches every wind updraft",
       "lore": "Looks huge in Q4 slides, weighs literally nothing. Glides across wind tunnels like a kite."
     },
@@ -5555,51 +5555,59 @@
       "unlockValue": 0,
       "heatRate": 1,
       "launchBoost": 1,
-      "panFriction": 0.42,
+      "panFriction": 0.34,
       "name": "Heirloom Cast-Iron Pan",
       "shortName": "Cast Iron",
       "unlockDesc": "Unlocked from start",
-      "perkTag": "Balanced heat · Classic snap",
-      "lore": "Seasoned through a thousand midnight shifts. Predictable wrist feel with zero gimmicks."
+      "perkTag": "Balanced heat · Classic snap & grip",
+      "lore": "Seasoned through a thousand midnight shifts. Predictable wrist feel with zero gimmicks.",
+      "goldenExpand": 1,
+      "juggleWindow": 1
     },
     {
       "id": "copper",
       "unlockType": "stars",
       "unlockValue": 20,
-      "heatRate": 1.38,
-      "launchBoost": 1,
-      "panFriction": 0.38,
+      "heatRate": 0.9,
+      "launchBoost": 1.02,
+      "panFriction": 0.32,
       "name": "Artisan Copper Skillet",
       "shortName": "Copper Pan",
       "unlockDesc": "Unlock at 20 Stars",
-      "perkTag": "+38% heat speed · Fast crispy sear",
-      "lore": "Conducts heat like lightning. Hits crispy spear mode fast, just do not blink into charcoal."
+      "perkTag": "Golden zone +35% wider · Forgiving sear",
+      "lore": "Even copper warmth stretches the golden sweet spot by 35% for calm, unhurried flips.",
+      "goldenExpand": 1.35,
+      "juggleWindow": 1
     },
     {
       "id": "wok",
       "unlockType": "stars",
       "unlockValue": 48,
       "heatRate": 1.12,
-      "launchBoost": 1.18,
-      "panFriction": 0.36,
+      "launchBoost": 1.05,
+      "panFriction": 0.3,
       "name": "Street-Wok Cannon",
       "shortName": "Turbo Wok",
       "unlockDesc": "Unlock at 48 Stars",
-      "perkTag": "+18% launch boost · High-altitude specialist",
-      "lore": "Built for roaring alley flames and sky-high lobs over giraffes, chandeliers, and gale winds."
+      "perkTag": "Launch +5% · Air-juggle window +50%",
+      "lore": "Roaring alley wok with punchy lift and a 50% wider mid-air pan-juggle catch window.",
+      "goldenExpand": 1,
+      "juggleWindow": 1.5
     },
     {
       "id": "maglev",
       "unlockType": "stars",
       "unlockValue": 80,
-      "heatRate": 0.92,
-      "launchBoost": 1.06,
-      "panFriction": 0.12,
+      "heatRate": 0.85,
+      "launchBoost": 1.04,
+      "panFriction": 0.16,
       "name": "Zero-Friction Maglev Pan",
       "shortName": "Maglev Pan",
       "unlockDesc": "Unlock at 80 Stars",
-      "perkTag": "0.12 slick surface · Reverse-slide master",
-      "lore": "Orbital non-stick tech that lets sausages glide backwards off the heel like silk."
+      "perkTag": "Silky backslide · Gentle idle centering",
+      "lore": "Ultra-slick 0.16 glide for effortless backslides, with gentle idle centering so long strips stay put.",
+      "goldenExpand": 1.15,
+      "juggleWindow": 1.25
     }
   ],
   "ACHIEVEMENTS": [
@@ -6021,7 +6029,8 @@
       "title": "Notes on Honest Char",
       "triggerHint": "Burn 3 items to charcoal in a single stage",
       "diaryEntry": "Night 17: Fine dining calls char a mistake. The midnight street sweeper smiled and said the crispy burnt edge is the best bite.",
-      "rewardTitle": "Charcoal Poet"
+      "rewardTitle": "Charcoal Poet",
+      "clue": "Forget to flip when smoke curls up… curiosity pays."
     },
     {
       "id": "sec_bonk_duck",
@@ -6030,7 +6039,8 @@
       "title": "The Mallard Secret",
       "triggerHint": "Bonk the Stage 1 Mallard 5 times before crowning it",
       "diaryEntry": "Night 42: That duck remembers me. The evening I got fired, he waddled over and dropped half a baguette by my shoe. Today he wears the crown.",
-      "rewardTitle": "Duck Confidant"
+      "rewardTitle": "Duck Confidant",
+      "clue": "The Stage 1 mallard seems oddly patient with taps."
     },
     {
       "id": "sec_reverse_genius",
@@ -6039,7 +6049,8 @@
       "title": "The Art of Stepping Back",
       "triggerHint": "Clear Stage 4 Reverse Ladle in a single attempt",
       "diaryEntry": "Night 63: Sometimes charging forward hits a wall. Tilt back half an inch and the right wooden spoon has been waiting underneath all along.",
-      "rewardTitle": "Backslide Sage"
+      "rewardTitle": "Backslide Sage",
+      "clue": "Trust the wooden spoon behind your wrist in one try."
     },
     {
       "id": "sec_01mm_heartbreak",
@@ -6048,7 +6059,8 @@
       "title": "Ode to 0.3 Millimeters",
       "triggerHint": "Trigger a slow-mo near-miss of 0.3mm or closer",
       "diaryEntry": "Night 88: Missing by 0.3mm hurts like stubbing a toe. Yet without that heartbreak, the next clean landing would never feel like thunder.",
-      "rewardTitle": "Caliper Romantic"
+      "rewardTitle": "Caliper Romantic",
+      "clue": "When the calipers gasp closest, heartbreak logs itself."
     },
     {
       "id": "sec_mochi_boss",
@@ -6057,16 +6069,18 @@
       "title": "The Stairwell Voice Note",
       "triggerHint": "Clear Stage 14 or 68 Bald Boss using Cheese Mochi",
       "diaryEntry": "Night 104: Caught the scary glossy-headed VP recording a bedtime story in the stairwell at 2 AM. That warm cheese mochi is on the house.",
-      "rewardTitle": "Secret Softie"
+      "rewardTitle": "Secret Softie",
+      "clue": "Word is a mirror-shiny dome softens for warm sweets."
     },
     {
       "id": "sec_space_epilogue",
       "code": "LOG-06",
       "triggerType": "clear_60_golden_sausage",
       "title": "Note to Anyone Awake Late",
-      "triggerHint": "Clear Stage 60 with Classic Sausage in Golden heat",
+      "triggerHint": "Clear Stage 60 with Classic Link in Golden heat",
       "diaryEntry": "Final Entry: If today felt rough, make yourself something warm. Even when the world grades you to the millimeter, you still deserve the spotlight.",
-      "rewardTitle": "Spotlight Keeper"
+      "rewardTitle": "Spotlight Keeper",
+      "clue": "Bring your first link, seared warm gold, to the Gate."
     }
   ],
   "MELTDOWN_QUIPS": [
@@ -6337,14 +6351,14 @@
     "modes": {
       "dailyTitle": "Daily Worldwide Sync (UTC+8)",
       "dailySub": "Same 5 stages worldwide every day. Zero passcodes needed to compare runs!",
-      "dailyStartBtn": "Play Today 5 Stages →",
+      "dailyStartBtn": "Play Today's 5 Stages →",
       "dailyRoundFmt": "Daily Stage {i}/5",
       "endlessTitle": "Endless Zero-Gap Run",
       "endlessSub": "Random high-wire stages with 3 Chef Hearts. How long can your streak live?",
       "endlessStartBtn": "Start Endless Run →",
       "endlessStreakFmt": "Current Streak: {n}",
       "duelTitle": "2P Kitchen Duel · Fun Chore Stakes",
-      "duelSub": "Best of 3! Loser takes a hilarious zero-money chore stamp.",
+      "duelSub": "Best of 3! Loser takes a friendly chore dare.",
       "tabLocalFace": "Tabletop 2P",
       "tabLocalRelay": "Pass & Flip",
       "tabOnline": "Online 1v1",
@@ -6400,7 +6414,7 @@
     "updateDialog": {
       "title": "New Version v{ver} Ready",
       "subtitle": "Fresh polish and crisp physics tweaks are live in the kitchen!",
-      "notesHeading": "What is New",
+      "notesHeading": "What's New",
       "updateNowBtn": "Update Now",
       "laterBtn": "Later",
       "skipBtn": "Skip Version",
@@ -6422,7 +6436,377 @@
       "confirm": "OK",
       "cancel": "Cancel"
     }
-  }
+  },
+  "ENDLESS_PERKS": [
+    {
+      "id": "wax_grip",
+      "name": "Waxed Rim Grip",
+      "desc": "Adds +0.08 surface grip for slick edges",
+      "badge": "GRIP+",
+      "mod": {
+        "frictionAdd": 0.08
+      }
+    },
+    {
+      "id": "golden_expand",
+      "name": "Wide Golden Window",
+      "desc": "Stretches the golden sear sweet spot by 40%",
+      "badge": "GOLD+",
+      "mod": {
+        "goldenExpand": 1.4
+      }
+    },
+    {
+      "id": "near_miss_shield",
+      "name": "Near-Miss Halo",
+      "desc": "Hairline misses spare your Chef Heart",
+      "badge": "SHIELD",
+      "mod": {
+        "shieldNearMiss": true
+      }
+    },
+    {
+      "id": "mom_soup",
+      "name": "Mom's Hot Broth",
+      "desc": "Restores 1 Chef Heart right on the spot",
+      "badge": "+HEART",
+      "mod": {
+        "healHeart": 1
+      }
+    },
+    {
+      "id": "wind_baffle",
+      "name": "Hood Wind Baffle",
+      "desc": "Cuts all crosswind and headwind to 55%",
+      "badge": "CALM",
+      "mod": {
+        "windScale": 0.55
+      }
+    },
+    {
+      "id": "chaos_double",
+      "name": "Wild Pantry x2",
+      "desc": "Random quirky item each round for 2x streak",
+      "badge": "2x PTS",
+      "mod": {
+        "bonusMult": 2,
+        "forceRandomItem": true
+      }
+    },
+    {
+      "id": "steady_rim",
+      "name": "Heavy Iron Rim",
+      "desc": "+0.05 grip plus a 20% wider golden window",
+      "badge": "STEADY",
+      "mod": {
+        "frictionAdd": 0.05,
+        "goldenExpand": 1.2
+      }
+    },
+    {
+      "id": "window_crack",
+      "name": "Half-Shut Window",
+      "desc": "Wind drops to 72% and restores 1 Chef Heart",
+      "badge": "MIX",
+      "mod": {
+        "windScale": 0.72,
+        "healHeart": 1
+      }
+    }
+  ],
+  "DAILY_MUTATORS": [
+    {
+      "id": "breeze_sear",
+      "name": "Gentle Breeze Fry",
+      "desc": "Light tailwind carries your arc a touch further",
+      "gravityMul": 1,
+      "windAdd": 0.25,
+      "forceHeat": null
+    },
+    {
+      "id": "space_half_g",
+      "name": "Half-G Orbit Day",
+      "desc": "0.78x gravity turns every stage into a long float",
+      "gravityMul": 0.78,
+      "windAdd": 0,
+      "forceHeat": null
+    },
+    {
+      "id": "crispy_needle",
+      "name": "Crispy Needle Day",
+      "desc": "Locked to crispy sear for razor-straight spears",
+      "gravityMul": 1,
+      "windAdd": 0,
+      "forceHeat": "crispy"
+    },
+    {
+      "id": "backhand_soft",
+      "name": "Soft-Wrist Dare",
+      "desc": "Tender drape physics with a faint headwind",
+      "gravityMul": 0.94,
+      "windAdd": -0.2,
+      "forceHeat": "tender"
+    },
+    {
+      "id": "golden_feast",
+      "name": "Golden Grip Rush",
+      "desc": "Locked golden grip for satisfying high-rim sticks",
+      "gravityMul": 1.04,
+      "windAdd": 0.15,
+      "forceHeat": "golden"
+    },
+    {
+      "id": "alley_headwind",
+      "name": "Alley Headwind",
+      "desc": "Cool night breeze pushes back; charge slightly more",
+      "gravityMul": 1,
+      "windAdd": -0.35,
+      "forceHeat": null
+    },
+    {
+      "id": "classic_iron",
+      "name": "Pure Cast-Iron Day",
+      "desc": "Zero modifiers. Pure wrist precision worldwide",
+      "gravityMul": 1,
+      "windAdd": 0,
+      "forceHeat": null
+    }
+  ],
+  "POSTER_FRAMES": [
+    {
+      "id": "classic_gilt",
+      "starsNeeded": 0,
+      "name": "Classic Gilt",
+      "desc": "Signature midnight gallery warm gold frame",
+      "outer": "#6B421A",
+      "inner": "#E5B95C",
+      "plaqueBg": "#FFF4DA",
+      "textCol": "#2B1609"
+    },
+    {
+      "id": "obsidian_noir",
+      "starsNeeded": 120,
+      "name": "Midnight Noir",
+      "desc": "Unlock at 120 Stars · Obsidian & brushed brass",
+      "outer": "#181412",
+      "inner": "#D8AD58",
+      "plaqueBg": "#231D18",
+      "textCol": "#F7E7C4"
+    },
+    {
+      "id": "imperial_jade",
+      "starsNeeded": 150,
+      "name": "Imperial Jade",
+      "desc": "Unlock at 150 Stars · Carved jade gallery trim",
+      "outer": "#143D32",
+      "inner": "#56B894",
+      "plaqueBg": "#EFFAF5",
+      "textCol": "#133128"
+    },
+    {
+      "id": "michelin_platinum",
+      "starsNeeded": 216,
+      "name": "Zero-Gap Platinum",
+      "desc": "Unlock at 216 Stars · Grandmaster brushed steel",
+      "outer": "#2D3440",
+      "inner": "#DCE4EE",
+      "plaqueBg": "#F6F8FB",
+      "textCol": "#1E2530"
+    }
+  ],
+  "LAB_BOUNTIES": [
+    {
+      "id": "lb_01",
+      "name": "Low-G Flip-Flop Wire",
+      "desc": "Drape a Flip-Flop on the wax envelope at 0.58G",
+      "levelId": 11,
+      "itemId": "flipflop",
+      "panId": "iron",
+      "gravity": 0.58,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_02",
+      "name": "Empty Pie Brick Shot",
+      "desc": "Glide an Empty Pie into the Stage 3 brick slot",
+      "levelId": 3,
+      "itemId": "boss_pie",
+      "panId": "wok",
+      "gravity": 0.85,
+      "wind": 0.45,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_03",
+      "name": "Maglev Chili Backslide",
+      "desc": "Slide a Chili Strip backwards off the Maglev pan",
+      "levelId": 4,
+      "itemId": "latiao",
+      "panId": "maglev",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_04",
+      "name": "Copper Fish Coronation",
+      "desc": "Crown the Stage 1 mallard with a Salted Fish",
+      "levelId": 1,
+      "itemId": "salted_fish",
+      "panId": "copper",
+      "gravity": 1,
+      "wind": 0.3,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_05",
+      "name": "Heavy-G Mochi Crown",
+      "desc": "Stick Cheese Mochi on the boss dome at 1.25G",
+      "levelId": 14,
+      "itemId": "mochi",
+      "panId": "copper",
+      "gravity": 1.25,
+      "wind": -0.25,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_06",
+      "name": "Beefball Double Needle",
+      "desc": "Bank Beefballs straight through Stage 61 bricks",
+      "levelId": 61,
+      "itemId": "beefball",
+      "panId": "wok",
+      "gravity": 1,
+      "wind": 0.2,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_07",
+      "name": "Headwind Bacon Smile",
+      "desc": "Drape Smoked Bacon atop the Mona frame in wind",
+      "levelId": 39,
+      "itemId": "bacon",
+      "panId": "copper",
+      "gravity": 0.9,
+      "wind": -0.45,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_08",
+      "name": "Glider Pie Cactus Drop",
+      "desc": "Float an Empty Pie safely between twin cacti",
+      "levelId": 66,
+      "itemId": "boss_pie",
+      "panId": "iron",
+      "gravity": 0.72,
+      "wind": 0.15,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_09",
+      "name": "Chili Bridge on Giraffe",
+      "desc": "Span the giraffe horns with a Turbo Wok Chili",
+      "levelId": 34,
+      "itemId": "latiao",
+      "panId": "wok",
+      "gravity": 0.95,
+      "wind": 0.3,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_10",
+      "name": "Maglev Airlock Sandal",
+      "desc": "Slip a Flip-Flop inside the spinning airlock",
+      "levelId": 51,
+      "itemId": "flipflop",
+      "panId": "maglev",
+      "gravity": 0.5,
+      "wind": 0,
+      "lockHeat": null
+    },
+    {
+      "id": "lb_11",
+      "name": "Orbital Fish Solar Slot",
+      "desc": "Thread a crispy Salted Fish into Stage 53",
+      "levelId": 53,
+      "itemId": "salted_fish",
+      "panId": "copper",
+      "gravity": 0.5,
+      "wind": -0.2,
+      "lockHeat": "crispy"
+    },
+    {
+      "id": "lb_12",
+      "name": "Twin-Ladle Bacon Drift",
+      "desc": "Reverse-park Smoked Bacon in the double ladle",
+      "levelId": 63,
+      "itemId": "bacon",
+      "panId": "maglev",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "tender"
+    },
+    {
+      "id": "lb_13",
+      "name": "Beefball Gale Stairs",
+      "desc": "Climb the gale stairs against -0.5 headwind",
+      "levelId": 62,
+      "itemId": "beefball",
+      "panId": "wok",
+      "gravity": 0.95,
+      "wind": -0.5,
+      "lockHeat": null
+    },
+    {
+      "id": "lb_14",
+      "name": "Chrome Dome Sandal",
+      "desc": "Land a Flip-Flop on the moving 0.08 wax dome",
+      "levelId": 68,
+      "itemId": "flipflop",
+      "panId": "copper",
+      "gravity": 1.05,
+      "wind": 0,
+      "lockHeat": "golden"
+    },
+    {
+      "id": "lb_15",
+      "name": "Purist Sanctuary Clear",
+      "desc": "Clear Stage 72 on classic Cast Iron, zero wind",
+      "levelId": 72,
+      "itemId": "sausage",
+      "panId": "iron",
+      "gravity": 1,
+      "wind": 0,
+      "lockHeat": "crispy"
+    }
+  ],
+  "STREAK_STAMPS": [
+    {
+      "days": 3,
+      "id": "stamp_3",
+      "name": "3-Day Hearth Stamp",
+      "desc": "Clear 3 Daily Worldwide runs in a row"
+    },
+    {
+      "days": 7,
+      "id": "stamp_7",
+      "name": "7-Day Skillet Stamp",
+      "desc": "7 consecutive days of razor-sharp morning flips"
+    },
+    {
+      "days": 14,
+      "id": "stamp_14",
+      "name": "14-Day Golden Stamp",
+      "desc": "Two full weeks on the alley griddle clock"
+    },
+    {
+      "days": 30,
+      "id": "stamp_30",
+      "name": "30-Day Zero-Gap Seal",
+      "desc": "A full month of flawless midnight mastery"
+    }
+  ]
 };
 
   var levelMap = {};
