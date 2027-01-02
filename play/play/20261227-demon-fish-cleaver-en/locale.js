@@ -31,8 +31,8 @@
       epithet: 'Midnight Drift Champion',
       traitShort: 'Slick slime coat sends it drifting across smooth wood',
       counterHint: 'Slice lemon to strip slime, scatter coarse salt, or carve deep wood grooves',
-      tameShort: 'Slice lemon first, then veggies/gentle tap',
-      tameHint: 'Cut fresh lemon to rinse away its grime, then tap gently with the Bamboo Heart blade',
+      tameShort: 'Slice lemon first, then veggies or Bamboo pat',
+      tameHint: 'Slice fresh lemon to rinse away its slime, then chop garnishes or tap gently with Bamboo Heart',
       loreTitle: 'Fish Ledger 02: Gutter Drifter',
       loreStory: 'Before the alley was repaved, this loach lived in a mechanic shop drain, wearing motor oil like armor just to survive. Once scrubbed clean with lemon, it turned out to be a gentle soul who loved late-night radio dramas.',
       releaseQuote: 'Squeaky clean at last! If anyone skips their tab, I will trip them.',
@@ -53,8 +53,8 @@
       epithet: 'Most Dramatic Scales in the Alley',
       traitShort: 'Bolts when chased, creeps under your blade when ignored',
       counterHint: 'Stop chasing! Chop veggies calmly or fake sleep until its ego brings it over',
-      tameShort: 'Never chase fish; chop scallion platter',
-      tameHint: 'Never swing at the fish; chop a full five-flavor platter for its royal tasting',
+      tameShort: 'Never chase fish; chop 4-flavor platter',
+      tameHint: 'Never chase or swing at the fish; chop a full four-flavor garnish platter for its royal tasting',
       loreTitle: 'Fish Ledger 03: Former Window Star',
       loreStory: 'Guests praised its gilded scales in a teahouse lobby tank for three whole years until the shutters came down for good. It darts beneath the cleaver only because it misses hearing someone call it dazzling.',
       releaseQuote: 'Sharp eye, Old Chen. Front-and-center glass in your backyard belongs to me.',
@@ -96,7 +96,7 @@
       name: 'Disco Diva Rainbow Fish',
       epithet: 'Red-Skirt Plaza Dance Royalty',
       traitShort: 'Dons a ruffled crimson skirt and red flower for a mocking Music! dance',
-      counterHint: 'Strike during its 0.3s freeze pose, or interrupt with chili/garlic for 7s SUPER FEVER',
+      counterHint: 'Strike during its 0.85s freeze pose, or interrupt with chili or garlic for 7s SUPER FEVER',
       tameShort: 'Watch 3 full red-skirt dances intact',
       tameHint: 'Never interrupt its groove; let it finish three full dance sets in peace',
       loreTitle: 'Fish Ledger 05: Alleyway Lead Dancer',
@@ -119,8 +119,8 @@
       epithet: 'Honorable Duelist with a Green Foil',
       traitShort: 'Wields a board scallion like a rapier to parry frontal cleaver strikes',
       counterHint: 'Slice from the flank to sever the scallion, or smash garlic to disarm it',
-      tameShort: 'Disarm scallion sword, then slice ginger',
-      tameHint: 'Disarm its scallion blade without harming the fish, then slice fresh ginger in salute',
+      tameShort: 'Garlic-smash sword unharmed, then slice ginger',
+      tameHint: 'Disarm its scallion blade with Garlic Smash without wounding the fish, then slice fresh ginger in salute',
       loreTitle: 'Fish Ledger 06: Back-Alley Swordsman',
       loreStory: 'Raised in a washbasin beneath an open-air kung-fu cinema screen, this bass swore every blade deserved a worthy rival. Its sword is only a two-buck scallion, yet its stance never once slouched.',
       releaseQuote: 'Fine steel, Old Chen. Keep the scallion for your wok; I await a rematch out back!',
@@ -162,9 +162,9 @@
       name: 'Parasol Splash Grouper',
       epithet: 'Rain-Alley Gent with a Paper Umbrella',
       traitShort: 'Blocks vertical chops with a mini parasol and splashes away board gouges',
-      counterHint: 'Angle horizontal slashes past the canopy, or use ice and salt against its splash',
-      tameShort: 'Spare umbrella; scatter salt & chop veggies',
-      tameHint: 'Keep its paper umbrella intact and draw a sheltered salt ring in the corner',
+      counterHint: 'Swipe horizontally or angle slashes past the canopy, or chill its splash with ice and salt',
+      tameShort: 'Keep umbrella intact; scatter salt & chop veggies',
+      tameHint: 'Scatter coarse salt and chop veggies to win it over, or gently strip its parasol with Bamboo Heart',
       loreTitle: 'Fish Ledger 08: Rain-Shelter Wanderer',
       loreStory: 'Old Chen\'s awning always leaked during summer storms, and this grouper once weathered a downpour beneath a forgotten paper parasol. It carries the canopy everywhere so it never feels stranded in the rain again.',
       releaseQuote: 'Patched the awning? Then I can fold my parasol and listen to rain out back.',
@@ -185,8 +185,8 @@
       epithet: 'Helmeted Bully of the Seafood Row',
       traitShort: 'Mini iron pot-lid deflects light chops and charges across the board',
       counterHint: 'Shatter or knock off the lid with Heavy Bone Cleaver or smashed garlic',
-      tameShort: 'Garlic-smash lid off, then chop garnishes',
-      tameHint: 'Pop the lid off without hurting the fish, then smash a festive garlic dip',
+      tameShort: 'Garlic-smash iron lid off, then chop garnishes',
+      tameHint: 'Pop both layers of its iron lid off with Garlic Smash without hurting the fish, then chop garlic dip',
       loreTitle: 'Fish Ledger 09: Heavy-Metal Veteran',
       loreStory: 'It survived three bustling summer seasons behind a grill stall under a dented mini pot-lid. Bracing like iron for years made it forget how fast and light swimming feels without armor.',
       releaseQuote: 'Feels ten pounds lighter without that lid! I will stand guard by your tank!',
@@ -207,8 +207,8 @@
       epithet: 'Hotpot-Powered Speed Demon',
       traitShort: 'Reverse rule! Chili boosts its speed; only ice and dark vinegar slow it down',
       counterHint: 'Do NOT feed it chili! Chill its tail with ice cubes and dark soy vinegar',
-      tameShort: 'No chili! Cool with ice + soy/lemon',
-      tameHint: 'Cool its fiery temper with ice and vinegar, then offer a crisp scallion',
+      tameShort: 'No chili! Cool with ice + scallions/soy',
+      tameHint: 'No chili! Cool its fiery temper with crushed ice and dark soy, then chop crisp scallions to tame it',
       loreTitle: 'Fish Ledger 10: Hotpot Alley Native',
       loreStory: 'Born in a live tank next to a roaring peppercorn hotpot kitchen, it grew up loud, fiery, and unstoppable. Secretly its stomach ached every midnight for one cool sip of iced vinegar.',
       releaseQuote: 'Ahh, iced vinegar hits the spot! Old Chen really knows how to cool a temper.',
@@ -229,8 +229,8 @@
       epithet: 'Quick-Change Star Switching Scripts Every 8s',
       traitShort: 'Cycles Disco Skirt, Shades Clones, Paper Parasol, and Scallion Foil every 8s',
       counterHint: 'Counter the active act: ginger for clones, garlic for dance, side-cut for parasol',
-      tameShort: 'Counter all 4 acts peacefully via veggies',
-      tameHint: 'Answer all four acts peacefully without striking the fish, giving the star a standing ovation',
+      tameShort: 'Spare fish; chop veggies to applaud each role',
+      tameHint: 'Never wound the fish; chop garnishes during each act to applaud all four costumes for a peaceful encore',
       loreTitle: 'Fish Ledger 11: Ghost of the Old Theater',
       loreStory: 'When the alley opera house closed, this mandarin fish memorized every costume and cue in the repertoire. It keeps switching acts because it fears that once it stops, nobody on the street will remember stage lights.',
       releaseQuote: 'A true star finally found its audience! The backyard tank is my new stage!',
@@ -250,9 +250,9 @@
       name: 'Homebound Destiny Koi',
       epithet: 'An Old Friend Returning After Thirty Years',
       traitShort: 'Three-phase finale: tide wash, quick-change arts, and a Golden Waltz showdown',
-      counterHint: 'Combine board gouges and eight-flavor traps; strike the Golden Waltz freeze or fake sleep',
-      tameShort: 'Chop scallion, garlic, ginger & lemon feast',
-      tameHint: 'Use the Bamboo Heart blade or prepare the four-flavor reunion (scallion, garlic, ginger, lemon)',
+      counterHint: 'Combine board gouges and nine-flavor traps; strike the Golden Waltz freeze or fake sleep',
+      tameShort: 'Chop 4 distinct flavors (scallion, garlic, ginger, lemon)',
+      tameHint: 'Chop four distinct reunion flavors (scallion, garlic, ginger, lemon) to awaken the thirty-year promise',
       loreTitle: 'Fish Ledger 12: Promise of Thirty Years',
       loreStory: 'Thirty years ago on opening night, Old Chen netted a palm-sized red-and-white koi with starlight in its eyes and quietly set it free in the river. Now that the alley faces demolition, it led eleven stubborn fish back to keep his midnight lamp burning one last time.',
       releaseQuote: 'Thirty years ago you gave me the sea; tonight all twelve of us keep your light awake till dawn.',
@@ -292,7 +292,7 @@
       name: 'Willow Sashimi Blade',
       shortName: 'Willow',
       tagline: 'Silver flash, paper-thin ribbons',
-      perkDesc: 'Ultra-fast swing recovery and double slice yield during Fever Time',
+      perkDesc: 'Ultra-fast swing recovery with bonus initial fillets and high Fever slice score',
       cost: 300,
       unlockHint: 'Forge for 300 Coins'
     },
@@ -310,7 +310,7 @@
       name: 'Carbon Garlic Smasher',
       shortName: 'Garlic',
       tagline: 'Flat-palm slam shakes every garnish',
-      perkDesc: 'Huge smash radius; garlic and chili bursts trigger board-wide aroma blasts',
+      perkDesc: 'Huge smash radius; garlic and chili bursts send wide shockwaves with boosted Fever score after stun kills',
       cost: 420,
       unlockHint: 'Forge for 420 Coins'
     },
@@ -319,7 +319,7 @@
       name: 'Twin Cross-Shears',
       shortName: 'Shears',
       tagline: 'Two intersecting lines, zero exits',
-      perkDesc: 'Every strike carves a crossed X-slash that traps agile escapers',
+      perkDesc: 'Every strike carves a crossed X-slash that stays active during Fever Slicing',
       cost: 500,
       unlockHint: 'Forge for 500 Coins'
     },
@@ -328,16 +328,16 @@
       name: 'Bamboo Heart Blunt',
       shortName: 'Bamboo',
       tagline: 'Mercy in the wrist, friend in the tank',
-      perkDesc: 'Sanctuary specialist: gentle forehead taps spare the fish and surge Tame progress',
-      cost: 450,
-      unlockHint: 'Forge for 450 Coins or tame 1 fish'
+      perkDesc: 'Tame helper blade: gentle forehead pats boost bond without wounding; pair with stage veggies to tame',
+      cost: 0,
+      unlockHint: 'Free story gift: peacefully tame your 1st fish'
     },
     {
       id: 'wok_spatula',
       name: 'Red-Hot Wok Cleaver',
       shortName: 'Wok',
       tagline: 'Carry wok-hei right onto the board',
-      perkDesc: 'Chopping scallion, garlic, or chili ignites sizzling Aroma Fog that blinds and slows fish',
+      perkDesc: 'Chopping scallion, garlic, or chili ignites sizzling Aroma Fog with top-tier Fever multiplier',
       cost: 580,
       unlockHint: 'Forge for 580 Coins'
     }
@@ -348,14 +348,14 @@
       id: 'camphor_wood',
       name: 'Aged Camphor Block',
       tagline: 'Chews deep, smells like warm timber',
-      perkDesc: 'Soft aged grain holds permanent knife gouges with double anti-slip traction',
+      perkDesc: 'Soft aged grain holds deep permanent knife gouges with strong anti-slip traction',
       cost: 0
     },
     {
       id: 'bluestone_slab',
       name: 'River Bluestone Slab',
       tagline: 'Cool mineral sheen built for traps',
-      perkDesc: 'Resists deep gouges, but doubles sticky drag from salt, lemon, and dark soy',
+      perkDesc: 'Resists deep gouges, but doubles sticky drag from sea salt, lemon, and dark soy',
       cost: 180
     },
     {
@@ -386,7 +386,7 @@
       id: 'garlic',
       name: 'Solo Garlic Clove',
       shortName: 'Garlic',
-      shortEffect: 'Smashed zest makes fish sneeze and stun for 0.65s',
+      shortEffect: 'Smashed zest makes fish sneeze and stun for 0.85s',
       comboHint: 'Carbon Garlic Smasher blasts half the board'
     },
     {
@@ -501,7 +501,7 @@
     { id: 'ach_lemon_master', name: 'Citrus Scrub', desc: 'Strip oily slime shields with fresh lemon 2 times', rewardCoins: 40, secret: false },
     { id: 'ach_salt_warden', name: 'Salt Warden', desc: 'Scatter coarse sea salt traction zones 3 times', rewardCoins: 40, secret: false },
     { id: 'ach_frost_keeper', name: 'Tail Freezer', desc: 'Chill fish tails with crushed ice 3 times', rewardCoins: 45, secret: false },
-    { id: 'ach_ink_detective', name: 'Soy Detective', desc: 'Expose real fish targets using dark soy vinegar 2 times', rewardCoins: 50, secret: false },
+    { id: 'ach_ink_detective', name: 'Soy Detective', desc: 'Expose the real fish with dark soy vinegar while shadow clones are active 2 times', rewardCoins: 50, secret: false },
     { id: 'ach_wok_fog', name: 'Midnight Wok-Hei', desc: 'Ignite a sizzling full-board Aroma Fog combo', rewardCoins: 65, secret: false },
     { id: 'ach_fever_10', name: 'Swift Steel', desc: 'Slice at least 10 fillets in a single Fever window', rewardCoins: 45, secret: false },
     { id: 'ach_fever_20', name: 'Blurry Cleaver', desc: 'Slice 20 or more ivory-ring fillets in one Fever window', rewardCoins: 90, secret: false },
@@ -523,8 +523,8 @@
     { id: 'ach_armor_breaker', name: 'Pop the Lid', desc: 'Knock off Wok-Lid Iron Tank\'s metal helmet', rewardCoins: 55, secret: false },
     { id: 'ach_leek_disarm', name: 'Snapped Stalk', desc: 'Sever Scallion-Fencer Bass\'s green foil mid-duel', rewardCoins: 55, secret: false },
     { id: 'ach_umbrella_flank', name: 'Side-Door Slash', desc: 'Flank past the Parasol Grouper\'s paper canopy', rewardCoins: 55, secret: false },
-    { id: 'ach_spicy_invert', name: 'Cool the Heat', desc: 'Counter Chili-Turbo Koi\'s fiery reverse rule with ice', rewardCoins: 65, secret: false },
-    { id: 'ach_watch_dance', name: 'Rhythm Partner', desc: 'Let the Disco Diva finish a full dance without interrupting', rewardCoins: 55, secret: true },
+    { id: 'ach_spicy_invert', name: 'Cool the Heat', desc: 'Cool Chili-Turbo Koi with crushed ice or dark soy while it is enraged by chili', rewardCoins: 65, secret: false },
+    { id: 'ach_watch_dance', name: 'Rhythm Partner', desc: 'Let the Disco Diva finish 1 full dance routine without interrupting', rewardCoins: 55, secret: true },
     { id: 'ach_thousand_cuts', name: '888 Wood Cuts', desc: 'Carve 888 lifetime chops across the alley boards', rewardCoins: 140, secret: true }
   ];
 
@@ -557,7 +557,7 @@
     SS: {
       rank: 'SS',
       title: 'Mythic Night-Stall Master',
-      roast: 'Eight flavors bent to your will; all twelve demon fish bow in silence.'
+      roast: 'Nine flavors bent to your will; all twelve demon fish bow in silence.'
     },
     TAMED: {
       rank: 'ZEN',
@@ -590,7 +590,7 @@
   var DFCLocale = {
     LANG: 'en',
     TITLE: 'Cleaver vs. Demon Fish',
-    SUBTITLE: 'Midnight Alley Board · 12 Rogue Fish · 8-Flavor Chaos',
+    SUBTITLE: 'Midnight Alley Board · 12 Rogue Fish · 9-Flavor Chaos',
     STORY_INTRO: {
       chefName: 'Old Chen',
       stallName: 'Old Chen\'s Midnight Fish Stall',
@@ -608,13 +608,13 @@
       feverTitle: 'FEVER SLICING!',
       superFeverTitle: 'DANCE BREAK FEVER! x2',
       feverSec: '{s}s',
-      feverStats: '{c} chops · {p} cuts',
+      feverStats: '{c} chop · {p} slice',
       sleepBait: 'Zzz Fake Sleep',
       danceBreak: 'STRIKE WINDOW!',
       aromaFog: 'AROMA FOG!',
       skipFever: 'Skip',
       feverFinishBanner: 'Cleaver Down · Tallying Your Haul...',
-      resultWaitCue: 'Rest your hand to check the scorecard — buttons appearing...',
+      resultWaitCue: 'Rest your hand to check the scorecard: buttons appearing...',
       perkWaitCue: 'Catch your breath before picking a perk...',
       starTargetShort: '★★★{score}',
       starReached: '★★★ CLEAR!',
@@ -630,7 +630,8 @@
       resume: 'Resume',
       soundOn: 'Audio On',
       soundOff: 'Muted',
-      versionLabel: 'Build v1.3.0',
+      defeatTitle: 'Shift Time Up!',
+      versionLabel: 'Build v1.4.0',
       checkUpdate: 'Check Updates',
       dailyStreakLabel: 'Streak',
       RARITY_LABELS: {
@@ -655,7 +656,7 @@
       roguelike: {
         name: 'Midnight Chef',
         short: 'Roguelike',
-        desc: '36 wild chef perks across 5 builds against duo & boss waves'
+        desc: 'Timed wave gauntlet! 36 chef perks across 5 builds against duo and boss waves'
       },
       daily: {
         name: 'Daily Chop',
@@ -727,8 +728,8 @@
       sleepTrap: 'Hold still or tap Fake Sleep, then ambush when it peeks!',
       danceInterrupt: 'Hit the red-skirt freeze pose or use chili for 7s SUPER FEVER!',
       tameGuide: 'Spare the fish: chop favorite veggies or tap gently with Bamboo Heart!',
-      desktopControls: 'Left-Click Chop · Right-Click/Space Smash · Q Fake Sleep · 1-8 Gear',
-      mobileControls: 'Tap to Chop · Hold to Garlic Smash · Pause 1.8s to Fake Sleep',
+      desktopControls: 'Left-Click Chop · Right-Click/Space Smash · Q Fake Sleep · 1-8 Switch Knife',
+      mobileControls: 'Tap to Chop · Tap Smash for Shockwave · Pause 3.8s to Fake Sleep',
       versusChef: 'Chef: chop wood, slice traps, and land one clean hit to enter Fever!',
       versusFish: 'Demon Fish: dodge strikes, splash gouges clean, and Disco Taunt to 100 pts or survive 45s!',
       aromaCombo: 'Sizzling Aroma Fog! Fish vision blurs and speed drops!'
@@ -797,8 +798,8 @@
         { id: 'mod_slick', name: 'Damp Rainy Night', desc: 'Extra slick board; carve grooves or scatter coarse salt early' },
         { id: 'mod_spicy', name: 'Sichuan Chili Rush', desc: 'Loaded with chilies for wild control, just beware Stage 10 Koi' },
         { id: 'mod_fever', name: 'Midnight Overtime', desc: 'Fever Slicing lasts +2.0s longer for massive fillet stacks' },
-        { id: 'mod_zen', name: 'Quiet Alley Breeze', desc: 'Fake Sleep triggers faster with doubled ambush payout' },
-        { id: 'mod_feast', name: 'Eight-Flavor Spread', desc: 'All eight garnishes start on deck for wild chain combos' },
+        { id: 'mod_zen', name: 'Quiet Alley Breeze', desc: 'Fake Sleep triggers faster with boosted ambush payout' },
+        { id: 'mod_feast', name: 'Nine-Flavor Spread', desc: 'All nine garnishes start on deck for wild chain combos' },
         { id: 'mod_dance', name: 'Disco Encore', desc: 'Fish love strutting in red skirts; snipe the pose for Super Fever' }
       ],
       submitPoster: 'Export Daily Scorecard',
@@ -812,11 +813,20 @@
       pickBoard: 'Choose Board',
       dropIng: 'Drop Garnish',
       clearGouges: 'Sand Board',
-      refillTable: 'Full 8-Flavor Set',
+      refillTable: 'Full 9-Flavor Set',
       chaosMode: 'Disco Dance Party'
+    },
+    FORGE: {
+      masteryBtn: 'Mastery Lv.{lv}',
+      masteryMax: 'Mastery MAX',
+      freeGiftTag: 'Free 1st-Tame Gift'
     },
     POSTER: {
       brand: 'Cleaver vs. Demon Fish',
+      brandTag: 'Moyu AI Studio',
+      searchCta: 'Play Cleaver vs. Demon Fish',
+      savedOk: 'Scorecard saved! Share to flex your rank!',
+      shareFallback: 'Scorecard ready: save image to share!',
       stampBlade: 'BLADE SEAL',
       stampTamed: 'MERCY SEAL',
       dateLabel: 'Night Shift',
@@ -825,21 +835,22 @@
       sliceLabel: 'Fever Slices',
       tameLabel: 'Tank Friends',
       verdictLabel: 'Fish\'s Roast',
-      footerNote: 'Tap to Chop · 12 Demon Fish & 8-Flavor Chaos',
+      footerNote: 'Tap to Chop · 12 Demon Fish & 9-Flavor Chaos',
       saveHint: 'Hold or screenshot this 3:4 Midnight Scorecard to flex your rank'
     },
     COMPARE: {
-      beatHeadline: 'Outsliced {pct}% of Players!',
+      beatHeadline: 'Outscored {pct}% of Night-Stall Benchmarks',
       topBadge: 'TOP {top}%',
-      tamedRare: 'Only {top}% spared & tamed this fish',
+      liveRankBadge: 'Live Rank #{rank}',
+      tamedRare: 'Only {top}% of benchmarks tamed this fish',
       pbNew: 'NEW PB +{diff} pts',
       pbFirst: 'First Clear Recorded!',
       pbUp: '+{diff} pts over last run',
       pbClose: '{diff} pts shy of your PB',
-      vsAvgWin: '{ratio}x Global Avg (+{diff})',
-      vsAvgLose: '{diff} pts below global avg',
-      kitchenFlex: '{cps} chops/s ({ratio}x chef pace) · {dishes} full platters',
-      tamedFlex: 'Zero-harm peaceful tame · Ultra-rare ending',
+      vsAvgWin: '{ratio}x Bench Avg (+{diff})',
+      vsAvgLose: '{diff} pts below bench avg',
+      kitchenFlex: '{cps} chop/s ({ratio}x chef pace) · Platter haul: {dishes}',
+      tamedFlex: 'Zero-harm peaceful tame · Rare alley ending',
       nextGap: '+{gap} pts to crack Top {nextTop}%!',
       rulerAvg: 'Avg 50%',
       ruler3Star: '3★ 86%',
@@ -853,19 +864,22 @@
       god_5: { title: 'Midnight Street Cleaver God', tag: 'Left almost every night-stall chef in the dust' },
       master_15: { title: 'Alleyway Fast-Blade Master', tag: 'Razor rhythm sitting high in the elite bracket' },
       pro_35: { title: 'Seasoned Night-Stall Chef', tag: 'Solid steel; push one notch faster for Top 15%' },
-      rookie_60: { title: 'Rising Stall Apprentice', tag: 'Cleared the global median; try a Dance Break x2' },
-      novice: { title: 'Outplayed by a Fish', tag: 'Most players sliced faster; run it back now!' }
+      rookie_60: { title: 'Rising Stall Apprentice', tag: 'Cleared the stall median; try a Dance Break x2' },
+      novice: { title: 'Outplayed by a Fish', tag: 'Below the stall benchmark; run it back now!' }
     },
     VERSION_MODAL: {
-      version: '1.3.0',
-      title: 'Midnight Stall Release Notes v1.3.0',
+      version: '1.4.0',
+      title: 'Midnight Stall Release Notes v1.4.0',
       notes: [
-        'Added live global percentile ranking (Beat XX.X% of Players!), visual rank ruler, PB vs. global-average contrast cards, and upgraded flex posters',
-        'Escalated 12-stage difficulty curve with multi-phase 2-HP and 3-HP boss fishes from Stage 6 onward, sharper dodges, and phase-break counter surges',
-        'Complete with raised 3-Star score mastery bars, rebuilt Backyard Aquarium, and lush scallion confetti'
+        'Rebuilt 12-stage combat feel, wood-gouge friction, and boss counter pacing; added Forge Knife Mastery upgrades and made Bamboo Heart a free 1st-tame story gift',
+        'Upgraded 3D cleaver silhouette, bespoke late-stage boss props, Backyard Aquarium polish, and 3:4 share scorecards with honest night-stall benchmarks and live rank support',
+        'Remastered clean single-source seamless BGM loops, balanced SFX loudness, lazy Blob audio loading, and added required music credits and age-rating disclosures'
       ],
-      upToDate: 'You are on the latest v1.3.0 build (100% playable offline)',
-      offlineSafeNote: 'Tuned for both portrait phones and widescreen desktops with auto-save'
+      upToDate: 'You are on the latest v1.4.0 build (100% playable offline)',
+      offlineSafeNote: 'Tuned for both portrait phones and widescreen desktops with auto-save',
+      audioCredits: 'Music Credits: PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)',
+      ageTip: 'Recommended Ages 8+',
+      aiNote: 'Selected audio tracks assisted by AI tools and manually mastered'
     },
     FISHES: FISHES,
     KNIVES: KNIVES,

@@ -113,7 +113,7 @@ window.AQUA_LOCALE = {
     p1Right: "BLUE R",
     p2Left: "RED L",
     p2Right: "RED R",
-    sabChargeFmt: function (pct) { return pct >= 100 ? "⚡FOAM!" : ("VALVE " + pct + "%"); },
+    sabChargeFmt: function (pct) { return pct >= 100 ? "FOAM READY!" : ("VALVE " + pct + "%"); },
     coach: "First to 5 wins! Gold = 2 pts · Full Valve = Foam Blast!",
     stealPop: "KNOCKED OFF!",
     stealToast: function (who) { return who + " lane-blasted a rival ring off the peg!"; },

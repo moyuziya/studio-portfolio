@@ -701,7 +701,7 @@ body.lang-en .prompt-word { font-size: 23px; letter-spacing: 0.03em; }
 .slots-area.slots-ultra .slot-col .slot-box { width: 100%; max-width: 15px; margin: 0 0 2px 0; }
 .slots-area.slots-ultra .slot-legend-col { margin-right: 3px; }
 .slots-area.slots-ultra .slot-row-label { height: 18px; line-height: 18px; font-size: 8.5px; margin-bottom: 2px; }
-.slots-area.slots-ultra .slot-sym { font-size: 6px; top: 0; right: 0.5px; }
+.slots-area.slots-ultra .slot-sym { display: none; }
 @media (max-width: 380px) {
   .slots-area.slots-ultra .slot-box { width: 13px; height: 17px; font-size: 8px; }
   .slots-area.slots-ultra .slot-col { margin: 0 0.4px 1px; flex: 0 1 13.5px; }
@@ -2347,9 +2347,9 @@ body.in-online-race .word-head { margin-bottom: 4px; }
 }
 .blackout-tag {
   position: absolute;
-  top: 6px;
-  left: 10px;
-  right: 10px;
+  top: -15px;
+  left: 16px;
+  right: 16px;
   z-index: 12;
   pointer-events: none;
   text-align: center;

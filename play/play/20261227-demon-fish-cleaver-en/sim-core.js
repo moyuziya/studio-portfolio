@@ -15,7 +15,8 @@
   var GRID_SIZE = GRID_COLS * GRID_ROWS;
   var SPINE_SEGS = 14;
   var MAX_GOUGES = 220;
-  var MAX_FILLETS = 32;
+  var MAX_FILLETS = 48;
+  var MAX_INGREDIENTS = 28;
   var MAX_ING_PIECES = 64;
   var MAX_STAINS = 36;
   var MAX_FOOTPRINTS = 24;
@@ -119,14 +120,14 @@
 
   /* All windup+slam <= 95ms (iron_cleaver = 45+30 = 75ms!) for ultra-snappy tactile feel */
   var KNIFE_DEFS = [
-    { id: 'iron_cleaver', cost: 0, windupSec: 0.045, slamSec: 0.030, recoverSec: 0.14, chopLen: 132, gougeBoost: 0.032, gougeWidth: 6.5, stunRadius: 24, feverMult: 1.0, sliceBonus: 1.0, extraInitialFillets: 0, tamePower: 0.45, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 1.0, nonLethalStrip: false },
-    { id: 'heavy_bone', cost: 220, windupSec: 0.062, slamSec: 0.032, recoverSec: 0.18, chopLen: 148, gougeBoost: 0.38, gougeWidth: 12.5, stunRadius: 72, feverMult: 1.08, sliceBonus: 1.04, extraInitialFillets: 0, tamePower: 0.25, aromaIgnite: false, doubleSlash: false, armorBreak: true, noisePanic: 0.25, smashBonus: 1.38, nonLethalStrip: false },
-    { id: 'sashimi_willow', cost: 300, windupSec: 0.036, slamSec: 0.026, recoverSec: 0.10, chopLen: 158, gougeBoost: 0.10, gougeWidth: 3.8, stunRadius: 16, feverMult: 1.18, sliceBonus: 1.42, extraInitialFillets: 1, tamePower: 0.55, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 0.85, nonLethalStrip: false },
-    { id: 'nine_ring', cost: 360, windupSec: 0.046, slamSec: 0.030, recoverSec: 0.14, chopLen: 140, gougeBoost: 0.20, gougeWidth: 7.0, stunRadius: 44, feverMult: 1.12, sliceBonus: 1.10, extraInitialFillets: 0, tamePower: 0.4, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 1.0, smashBonus: 1.1, nonLethalStrip: false },
-    { id: 'garlic_smasher', cost: 420, windupSec: 0.056, slamSec: 0.032, recoverSec: 0.16, chopLen: 124, gougeBoost: 0.26, gougeWidth: 9.5, stunRadius: 132, feverMult: 1.10, sliceBonus: 1.0, extraInitialFillets: 0, tamePower: 0.55, aromaIgnite: false, doubleSlash: false, armorBreak: true, noisePanic: 0.35, smashBonus: 1.85, nonLethalStrip: false },
-    { id: 'twin_shears', cost: 500, windupSec: 0.042, slamSec: 0.028, recoverSec: 0.12, chopLen: 128, gougeBoost: 0.16, gougeWidth: 5.0, stunRadius: 24, feverMult: 1.14, sliceBonus: 1.24, extraInitialFillets: 1, tamePower: 0.35, aromaIgnite: false, doubleSlash: true, armorBreak: false, noisePanic: 0.2, smashBonus: 0.95, nonLethalStrip: false },
-    { id: 'bamboo_heart', cost: 450, windupSec: 0.040, slamSec: 0.026, recoverSec: 0.11, chopLen: 122, gougeBoost: 0.06, gougeWidth: 4.5, stunRadius: 34, feverMult: 0.95, sliceBonus: 0.95, extraInitialFillets: 0, tamePower: 2.8, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 1.0, nonLethalStrip: true },
-    { id: 'wok_spatula', cost: 580, windupSec: 0.050, slamSec: 0.030, recoverSec: 0.15, chopLen: 136, gougeBoost: 0.12, gougeWidth: 8.5, stunRadius: 56, feverMult: 1.15, sliceBonus: 1.14, extraInitialFillets: 0, tamePower: 0.7, aromaIgnite: true, doubleSlash: false, armorBreak: false, noisePanic: 0.2, smashBonus: 1.25, nonLethalStrip: false }
+    { id: 'iron_cleaver', cost: 0, windupSec: 0.045, slamSec: 0.030, recoverSec: 0.14, chopLen: 132, gougeBoost: 0.14, gougeWidth: 6.5, stunRadius: 24, feverMult: 1.0, sliceBonus: 1.0, extraInitialFillets: 0, tamePower: 0.45, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 1.0, nonLethalStrip: false },
+    { id: 'heavy_bone', cost: 220, windupSec: 0.062, slamSec: 0.032, recoverSec: 0.18, chopLen: 148, gougeBoost: 0.42, gougeWidth: 12.5, stunRadius: 72, feverMult: 1.08, sliceBonus: 1.04, extraInitialFillets: 0, tamePower: 0.25, aromaIgnite: false, doubleSlash: false, armorBreak: true, noisePanic: 0.25, smashBonus: 1.38, nonLethalStrip: false, gougeScoreBonus: true },
+    { id: 'sashimi_willow', cost: 300, windupSec: 0.036, slamSec: 0.026, recoverSec: 0.10, chopLen: 158, gougeBoost: 0.12, gougeWidth: 3.8, stunRadius: 16, feverMult: 1.16, sliceBonus: 1.28, extraInitialFillets: 1, tamePower: 0.55, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 0.85, nonLethalStrip: false },
+    { id: 'nine_ring', cost: 360, windupSec: 0.046, slamSec: 0.030, recoverSec: 0.14, chopLen: 140, gougeBoost: 0.24, gougeWidth: 7.0, stunRadius: 44, feverMult: 1.18, sliceBonus: 1.16, extraInitialFillets: 1, tamePower: 0.4, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 1.0, smashBonus: 1.1, nonLethalStrip: false, comboGougeBonus: true },
+    { id: 'garlic_smasher', cost: 420, windupSec: 0.056, slamSec: 0.032, recoverSec: 0.16, chopLen: 124, gougeBoost: 0.30, gougeWidth: 9.5, stunRadius: 132, feverMult: 1.18, sliceBonus: 1.20, extraInitialFillets: 0, tamePower: 0.55, aromaIgnite: false, doubleSlash: false, armorBreak: true, noisePanic: 0.35, smashBonus: 1.85, nonLethalStrip: false, stunFeverMult: 1.55 },
+    { id: 'twin_shears', cost: 500, windupSec: 0.042, slamSec: 0.028, recoverSec: 0.12, chopLen: 128, gougeBoost: 0.18, gougeWidth: 5.0, stunRadius: 24, feverMult: 1.16, sliceBonus: 1.14, extraInitialFillets: 1, tamePower: 0.35, aromaIgnite: false, doubleSlash: true, armorBreak: false, noisePanic: 0.2, smashBonus: 0.95, nonLethalStrip: false },
+    { id: 'bamboo_heart', cost: 450, windupSec: 0.040, slamSec: 0.026, recoverSec: 0.11, chopLen: 122, gougeBoost: 0.08, gougeWidth: 4.5, stunRadius: 34, feverMult: 1.0, sliceBonus: 1.0, extraInitialFillets: 0, tamePower: 2.8, aromaIgnite: false, doubleSlash: false, armorBreak: false, noisePanic: 0.0, smashBonus: 1.0, nonLethalStrip: true },
+    { id: 'wok_spatula', cost: 580, windupSec: 0.050, slamSec: 0.030, recoverSec: 0.15, chopLen: 136, gougeBoost: 0.16, gougeWidth: 8.5, stunRadius: 56, feverMult: 1.24, sliceBonus: 1.22, extraInitialFillets: 1, tamePower: 0.7, aromaIgnite: true, doubleSlash: false, armorBreak: false, noisePanic: 0.2, smashBonus: 1.25, nonLethalStrip: false, aromaFeverMult: 1.72 }
   ];
 
   var ING_DEFS = [
@@ -218,7 +219,7 @@
       id: 'sichuan_koi', stageNum: 10, baseSpeed: 242, dodgeReflex: 0.96, dodgeDist: 172, dodgeCooldown: 0.10, bossHp: 2,
       oilyFactor: 0.34, curiosityRate: 0.90, tauntFreq: 0.44, specialMechanic: 'chili_enrage',
       tameCondition: 'cool_down_tame', tameGoal: 85, radius: 36, length: 140, defaultProp: null,
-      initialIngredients: ['ice', 'tomato', 'ice', 'soy_dish', 'chili', 'lemon'],
+      initialIngredients: ['ice', 'scallion', 'tomato', 'ice', 'soy_dish', 'chili', 'lemon'],
       colorTheme: { primary: '#b5171e', secondary: '#f0542d', belly: '#ffe3b3', fin: '#ff9f1c', accent: '#ffd60a', iridescent: 0.78 },
       starTargets: { threeStarChops: 12, twoStarChops: 25, twoStarScore: 3300, threeStarScore: 5800 }
     },
@@ -411,6 +412,7 @@
 
     var boardDef = findById(BOARD_DEFS, config.boardId || 'camphor_wood');
     var knifeDef = findById(KNIFE_DEFS, config.knifeId || 'iron_cleaver');
+    var knifeMastery = clamp(Math.floor(Number(config.knifeMastery) || 0), 0, 3);
     var stageIndex = clamp(typeof config.stageIndex === 'number' ? config.stageIndex : 0, 0, STAGE_DEFS.length - 1);
     var stageDef = STAGE_DEFS[stageIndex];
 
@@ -449,6 +451,7 @@
       shakeAngle: 0,
       boardId: boardDef.id,
       knifeId: knifeDef.id,
+      knifeMastery: knifeMastery,
       stageIndex: stageIndex,
       stageId: stageDef.id,
       wave: mode === 'roguelike' ? (config.wave || 1) : 0,
@@ -474,6 +477,8 @@
       smashes: 0,
       woodMissCount: 0,
       hasPlayerActed: false,
+      bambooPats: 0,
+      fishHarmed: false,
       coins: 0,
       lastWaveReward: 0,
       danceBreaks: 0,
@@ -521,9 +526,12 @@
       tameTracker: {
         flavorsFed: {},
         flavorCount: 0,
+        flavorCats: {},
+        flavorCatCount: 0,
         sleepCycles: 0,
         rolesObserved: {},
         roleCount: 0,
+        lastRoleVegChops: 0,
         lemonCleaned: false,
         iceCooled: false,
         soyCooled: false,
@@ -532,6 +540,7 @@
       },
       statsFlags: {
         chiliSpeedUsed: false,
+        spicyInverted: false,
         leekDisarmed: false,
         umbrellaFlanked: false,
         armorBroken: false,
@@ -539,6 +548,16 @@
         aromaFogTriggered: false
       }
     };
+
+    var armorDamagedOnStrike = false;
+
+    function getMasteryScoreMult() {
+      return 1 + (state.knifeMastery || 0) * 0.06;
+    }
+
+    function getMasterySpeedMult() {
+      return Math.pow(0.95, state.knifeMastery || 0);
+    }
 
     function resetBoardRoughness() {
       var i;
@@ -548,6 +567,7 @@
         state.roughnessGrid[i] = baseR;
       }
       state.gouges = [];
+      state.gougeCount = 0;
       state.gougeVersion++;
       state.stains = [];
       state.stainVersion++;
@@ -583,7 +603,7 @@
           falloff = 1 - d / s.r * 0.35;
           if (s.type === 'salt') extra += 0.56 * boardDef.saltMult * state.mods.saltMult * s.strength * falloff;
           else if (s.type === 'lemon') extra += 0.26 * boardDef.saltMult * state.mods.lemonGripMult * s.strength * falloff;
-          else if (s.type === 'soy') extra += 0.30 * state.mods.soySlowMult * s.strength * falloff;
+          else if (s.type === 'soy') extra += 0.30 * boardDef.saltMult * state.mods.soySlowMult * s.strength * falloff;
           else if (s.type === 'water') extra -= 0.36 * s.strength * falloff;
           else if (s.type === 'ice') extra -= 0.12 * s.strength * falloff;
         }
@@ -608,7 +628,7 @@
     function isFishTrappedOrVulnerable(f) {
       if (!f) return true;
       if (f.stunTimer > 0 || f.frozenTimer > 0 || f.state === 'sleep_bait' ||
-          (f.state === 'taunt_dance' && f.specialMechanic === 'dance_taunt')) return true;
+          (f.state === 'taunt_dance' && f.poseFreeze > 0)) return true;
       if (f.spicyTimer > 0 && f.specialMechanic !== 'chili_enrage') return true;
       var st = sampleStainsAt(f.x, f.y);
       if (st.aroma_fog > 0.18 || st.salt > 0.25 || st.ice > 0.22) return true;
@@ -736,6 +756,13 @@
     }
 
     function spawnIngredient(type, x, y) {
+      if (state.ingredients.length >= MAX_INGREDIENTS) {
+        var evictIdx = -1, ei;
+        for (ei = 0; ei < state.ingredients.length; ei++) {
+          if (state.ingredients[ei].sliced) { evictIdx = ei; break; }
+        }
+        state.ingredients.splice(evictIdx >= 0 ? evictIdx : 0, 1);
+      }
       var def = findById(ING_DEFS, type);
       var posX = typeof x === 'number' ? x : ((rng() - 0.5) * (BOARD_W - 130));
       var posY = typeof y === 'number' ? y : ((rng() - 0.5) * (BOARD_H - 190));
@@ -762,10 +789,10 @@
       } else if (state.dailyModifierId === 'mod_spicy') {
         list.push('chili', 'chili');
       }
-      /* Prominent, naturally scattered night-stall cutting-zone spots (never hidden off-edge!) */
+      /* Prominent, naturally scattered night-stall cutting-zone spots (wider sides avoid auto-dodge clips!) */
       var spots = [
-        [-152, -198], [148, -186], [-162, 18], [158, 42],
-        [-144, 198], [146, 192], [-18, -228], [22, 224], [-112, -98]
+        [-162, -206], [160, -196], [-178, 12], [176, 36],
+        [-154, 206], [156, 202], [-18, -234], [22, 232], [-122, -104]
       ];
       var i, sx, sy;
       for (i = 0; i < list.length; i++) {
@@ -928,12 +955,17 @@
       state.extraFishes = [];
       state.bufferedAction = null;
       state.woodMissCount = 0;
+      state.bambooPats = 0;
+      if (state.mode !== 'daily' || state.dailyStep === 0) {
+        state.fishHarmed = false;
+      }
       state.fever = {
         active: false, timer: 0, maxTimer: 5.0, isSuper: false,
         scoreMult: 1.0, chops: 0, pieces: 0, triggeredByDanceBreak: false
       };
       state.tameTracker = {
-        flavorsFed: {}, flavorCount: 0, sleepCycles: 0, rolesObserved: {}, roleCount: 0,
+        flavorsFed: {}, flavorCount: 0, flavorCats: {}, flavorCatCount: 0,
+        sleepCycles: 0, rolesObserved: {}, roleCount: 0, lastRoleVegChops: state.vegChops,
         lemonCleaned: false, iceCooled: false, soyCooled: false, shellKnocked: false, exposedOnce: false
       };
       state.hitstop = 0;
@@ -999,9 +1031,14 @@
       });
       state.lastWaveReward = reward;
       state.coins += reward;
-      state.score += Math.floor((420 + stageDef.stageNum * 80) * state.mods.scoreMult);
+      state.score += Math.floor((420 + stageDef.stageNum * 80) * state.mods.scoreMult * getMasteryScoreMult());
       pushFx({ type: 'tame_chime', x: f.x, y: f.y, power: 1.0 });
 
+      if (state.mode === 'daily' && state.dailyStep < state.dailyStages.length - 1) {
+        state.dailyStep++;
+        loadStage(state.dailyStages[state.dailyStep], 0);
+        return;
+      }
       if (state.mode === 'roguelike') {
         state.perkChoices = pickThreePerks(rng, state.perkIds);
         state.phase = 'perk_draft';
@@ -1010,11 +1047,22 @@
       }
     }
 
+    function getFlavorCategory(ingType) {
+      if (ingType === 'scallion') return 'scallion';
+      if (ingType === 'garlic') return 'garlic';
+      if (ingType === 'ginger') return 'ginger';
+      if (ingType === 'lemon') return 'citrus';
+      return null;
+    }
+
     function addTameProgress(amount, ctx) {
       var f = state.fish;
       if (!f || state.phase !== 'playing' || state.mode === 'versus') return;
       ctx = ctx || {};
-      var eff = amount * state.mods.tameMult * (knifeDef.nonLethalStrip ? 1.25 : 1.0);
+      var eff = amount * state.mods.tameMult * (knifeDef.nonLethalStrip && ctx.kind !== 'gentle' ? 1.25 : 1.0);
+      if (ctx.kind === 'gentle') {
+        eff = Math.min(14, amount);
+      }
       var cond = stageDef.tameCondition;
       var tr = state.tameTracker;
 
@@ -1026,6 +1074,13 @@
         tr.flavorsFed[ctx.ingType] = true;
         tr.flavorCount++;
       }
+      if (ctx.ingType) {
+        var fCat = getFlavorCategory(ctx.ingType);
+        if (fCat && !tr.flavorCats[fCat]) {
+          tr.flavorCats[fCat] = true;
+          tr.flavorCatCount++;
+        }
+      }
 
       /* Enforce per-stage tameCondition rules honestly */
       if (cond === 'cool_down_tame') {
@@ -1035,7 +1090,7 @@
         }
         if (ctx.ingType === 'ice') tr.iceCooled = true;
         if (ctx.ingType === 'soy_dish' || ctx.ingType === 'lemon') tr.soyCooled = true;
-        if (!tr.iceCooled && ctx.kind !== 'gentle') eff *= 0.35;
+        if (!(tr.iceCooled || tr.soyCooled) && ctx.kind !== 'gentle') eff *= 0.35;
       } else if (cond === 'lemon_clean_tame') {
         if (ctx.ingType === 'lemon') tr.lemonCleaned = true;
         if (!tr.lemonCleaned && ctx.kind !== 'gentle') eff *= 0.45;
@@ -1049,8 +1104,8 @@
         if (ctx.ingType === 'ginger' || ctx.ingType === 'soy_dish') tr.exposedOnce = true;
         if (!tr.exposedOnce && ctx.kind !== 'gentle') eff *= 0.5;
       } else if (cond === 'disarm_gentle') {
-        if (ctx.ingType === 'ginger' || state.statsFlags.leekDisarmed) tr.leekReady = true;
-        if (!tr.leekReady && ctx.kind !== 'gentle') eff *= 0.35;
+        tr.leekReady = !!(state.statsFlags.leekDisarmed && !state.fishHarmed);
+        if (!tr.leekReady && ctx.kind !== 'gentle') eff = 0;
       } else if (cond === 'share_rain_tame') {
         if (ctx.ingType === 'salt') tr.saltReady = true;
         if (!tr.saltReady && ctx.kind !== 'gentle') eff *= 0.35;
@@ -1058,15 +1113,30 @@
         if (ctx.ingType === 'garlic') tr.garlicReady = true;
         if ((!tr.shellKnocked || !tr.garlicReady) && ctx.kind !== 'gentle') eff *= 0.25;
       } else if (cond === 'lantern_reunion') {
-        if (tr.flavorCount < 4 && ctx.kind !== 'gentle') {
-          eff *= 0.45;
+        if ((tr.flavorCatCount || 0) < 4 && ctx.kind !== 'gentle') {
+          eff *= 0.35;
+          if (f.tameProgress + eff >= f.tameGoal) {
+            eff = Math.max(0, f.tameGoal - 1 - f.tameProgress);
+          }
         }
       } else if (cond === 'applaud_roles') {
-        if (ctx.role) {
-          if (!tr.rolesObserved[ctx.role]) {
-            tr.rolesObserved[ctx.role] = true;
-            tr.roleCount++;
+        if (ctx.kind !== 'gentle' && state.vegChops <= 0) {
+          eff = 0;
+        } else if (ctx.role) {
+          if (state.vegChops <= (tr.lastRoleVegChops || 0)) {
+            eff = 0;
+          } else {
+            tr.lastRoleVegChops = state.vegChops;
+            if (!tr.rolesObserved[ctx.role]) {
+              tr.rolesObserved[ctx.role] = true;
+              tr.roleCount++;
+            }
           }
+        } else if (ctx.ingType && f.prop && !tr.rolesObserved[f.prop]) {
+          tr.rolesObserved[f.prop] = true;
+          tr.roleCount++;
+          tr.lastRoleVegChops = state.vegChops;
+          eff += 8;
         }
       }
 
@@ -1123,8 +1193,15 @@
       var stageTighten = state.mode === 'story' ? clamp(state.stageIndex * 0.06, 0, 0.72) : 0;
       var baseDur = (isSuper ? 7.0 : (5.0 - stageTighten)) + (state.dailyModifierId === 'mod_fever' ? 2.0 : 0);
       var dur = baseDur + state.mods.feverBonusSec + (state.cleaver.wasAmbush ? state.mods.ambushFeverBonus : 0);
+      var knifeFeverMult = knifeDef.feverMult;
+      if (knifeDef.stunFeverMult && (f.stunTimer > 0 || state.garlicStuns > 0)) {
+        knifeFeverMult = Math.max(knifeFeverMult, knifeDef.stunFeverMult);
+      }
+      if (knifeDef.aromaFeverMult && (state.aromaIgnites > 0 || state.statsFlags.aromaFogTriggered || f.spicyTimer > 0 || state.vegChops > 0)) {
+        knifeFeverMult = Math.max(knifeFeverMult, knifeDef.aromaFeverMult);
+      }
       var scoreMult = (isSuper ? 2.0 : 1.0) *
-                      knifeDef.feverMult *
+                      knifeFeverMult *
                       state.mods.feverMult *
                       (isSuper ? state.mods.danceBreakMult : 1.0) *
                       (state.cleaver.wasAmbush ? state.mods.ambushScoreMult * (state.dailyModifierId === 'mod_zen' ? 1.45 : 1.0) : 1.0);
@@ -1132,6 +1209,7 @@
       state.hitstop = 0.08;
       addShake(isSuper ? 18 : 13, hitAngle);
       state.phase = 'fever';
+      state.fishHarmed = true;
       f.state = 'sliced';
       f.expression = 'dizzy';
       f.clones = [];
@@ -1171,7 +1249,7 @@
         baseHitScore += 120;
         pushFx({ type: 'sleep_ambush', x: hitX, y: hitY, angle: hitAngle, power: 1.0 });
       }
-      state.score += Math.floor(baseHitScore * state.mods.scoreMult * scoreMult * 0.65);
+      state.score += Math.floor(baseHitScore * state.mods.scoreMult * scoreMult * getMasteryScoreMult() * 0.65);
       state.combo++;
       if (state.combo > state.maxCombo) state.maxCombo = state.combo;
       state.comboTimer = 3.0;
@@ -1184,7 +1262,7 @@
       }
     }
 
-    function sliceFilletsAlong(ax, ay, bx, by, cutAngle) {
+    function sliceFilletsAlong(ax, ay, bx, by, cutAngle, countChop) {
       var slicedCount = 0;
       var newlySplitCount = 0;
       var i, fl, check, newList = [];
@@ -1214,7 +1292,7 @@
         fl = state.fillets[i];
         check = segToPointDist(fl.x, fl.y, effAx, effAy, effBx, effBy);
         var hitRad = Math.max(58, fl.radius * 1.45 + fl.thickness * 0.48 + 20);
-        var canSplit = (fl.t1 - fl.t0) > 0.035 && (state.fillets.length + newList.length) < MAX_FILLETS;
+        var canSplit = (fl.t1 - fl.t0) > 0.018 && newlySplitCount < 6;
 
         if (check.dist <= hitRad && canSplit) {
           slicedCount++;
@@ -1271,18 +1349,39 @@
         }
       }
 
-      if (newList.length > MAX_FILLETS) newList = newList.slice(newList.length - MAX_FILLETS);
+      if (newList.length > MAX_FILLETS) {
+        /* Evict smallest/oldest tiny shavings first while keeping head/tail intact */
+        while (newList.length > MAX_FILLETS) {
+          var dropIdx = -1, minSpan = 999, ni, span;
+          for (ni = 0; ni < newList.length; ni++) {
+            span = newList[ni].t1 - newList[ni].t0;
+            if (span < minSpan && newList[ni].partType === 'mid') {
+              minSpan = span; dropIdx = ni;
+            }
+          }
+          if (dropIdx < 0) dropIdx = 0;
+          newList.splice(dropIdx, 1);
+        }
+      }
       state.fillets = newList;
-      state.fever.chops++;
+      var primarySlash = (countChop !== false);
+      if (primarySlash) state.fever.chops++;
       if (slicedCount > 0) {
-        state.fever.pieces = Math.min(36, Math.max(state.fever.pieces + (newlySplitCount > 0 ? Math.min(newlySplitCount, 2) : 0), state.fillets.length));
-        state.combo += Math.min(slicedCount, 2);
-        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.fever.pieces = Math.max(state.fever.pieces + (newlySplitCount > 0 ? Math.min(newlySplitCount, 3) : 0), state.fillets.length);
+        if (primarySlash) {
+          state.combo += Math.min(slicedCount, 2);
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        }
         state.comboTimer = 2.6;
         var effSlices = Math.min(slicedCount, 3) + Math.max(0, slicedCount - 3) * 0.2;
+        var comboFactor = knifeDef.comboGougeBonus ? 0.019 : 0.015;
+        var gougeMult = knifeDef.comboGougeBonus
+          ? (1 + Math.min(state.gougeCount, 40) * 0.006)
+          : (knifeDef.gougeScoreBonus ? (1 + Math.min(state.gougeCount, 40) * 0.005) : 1.0);
         var pts = Math.floor(effSlices * 14 * knifeDef.sliceBonus * state.mods.sliceScoreMult *
-                             Math.min(state.fever.scoreMult, 2.4) * Math.min(state.mods.scoreMult, 1.65) *
-                             (1 + Math.min(state.combo, 24) * 0.015 * state.mods.comboScoreMult));
+                             Math.min(state.fever.scoreMult, 3.6) * Math.min(state.mods.scoreMult, 1.65) *
+                             gougeMult * getMasteryScoreMult() * (primarySlash ? 1.0 : 0.42) *
+                             (1 + Math.min(state.combo, 28) * comboFactor * state.mods.comboScoreMult));
         state.score += pts;
         pushFx({
           type: 'slice_fish', x: midX, y: midY, angle: cutAngle,
@@ -1388,7 +1487,7 @@
       }
 
       if (!firstHit && ing.type !== 'scallion' && ing.type !== 'chili') {
-        state.score += Math.floor((isSmash ? 24 : 18) * state.mods.scoreMult);
+        state.score += Math.floor((isSmash ? 24 : 18) * state.mods.scoreMult * getMasteryScoreMult());
         return;
       }
 
@@ -1416,7 +1515,7 @@
 
       /* Apply reaction to main fish (and any companion boss fish) ONLY while playing (not during Fever!) */
       if (state.phase !== 'playing') {
-        state.score += Math.floor((isSmash ? 30 : 20) * state.mods.scoreMult);
+        state.score += Math.floor((isSmash ? 30 : 20) * state.mods.scoreMult * getMasteryScoreMult());
         return;
       }
       var targets = f ? [f].concat(state.extraFishes) : [];
@@ -1440,10 +1539,15 @@
             tf.stunTimer = Math.max(tf.stunTimer, def.stunSec * state.mods.stunSecMult * (isSmash ? 1.25 : 1.0));
             tf.puffTimer = 0;
             tf.vz = Math.max(tf.vz, 165);
-            if (tf.armorHp > 0 && isSmash) {
-              tf.armorHp = 0; tf.hasProp = false; tf.prop = null;
-              state.statsFlags.armorBroken = true;
-              state.tameTracker.shellKnocked = true;
+            if (tf.armorHp > 0 && isSmash && !armorDamagedOnStrike) {
+              armorDamagedOnStrike = true;
+              tf.armorHp = Math.max(0, tf.armorHp - 1);
+              if (tf.armorHp <= 0) {
+                tf.hasProp = false; tf.prop = null;
+                state.statsFlags.armorBroken = true;
+                state.tameTracker.shellKnocked = true;
+              }
+              pushFx({ type: 'armor_clang', x: tf.x, y: tf.y, power: 1.25 });
             }
             if (tf.leekIntact) {
               tf.leekIntact = false; tf.hasProp = false; tf.prop = null;
@@ -1469,9 +1573,7 @@
           var chiliRad = def.stainR * (knifeDef.id === 'garlic_smasher' ? 2.1 : 1.55);
           if (dFish <= chiliRad) {
             tf.spicyTimer = Math.max(tf.spicyTimer, def.spicySec * state.mods.spicySecMult);
-            if (tf.specialMechanic === 'chili_enrage') {
-              state.statsFlags.chiliSpeedUsed = true;
-            } else {
+            if (tf.specialMechanic !== 'chili_enrage') {
               if (tf.state === 'taunt_dance') tf.poseFreeze = 0.90;
               if (!tf.isCompanion) { state.chiliBurns++; emitQuip('spicy', 1.6); }
               tf.vz = Math.max(tf.vz, 195);
@@ -1491,6 +1593,9 @@
           if (!tf.isCompanion) addTameProgress(def.tameBoost, { ingType: 'salt' });
         } else if (ing.type === 'ice') {
           if (dFish <= def.stainR * 1.65) {
+            if (tf.specialMechanic === 'chili_enrage' && tf.spicyTimer > 0) {
+              state.statsFlags.spicyInverted = true;
+            }
             tf.frozenTimer = Math.max(tf.frozenTimer, def.freezeSec * state.mods.freezeSecMult);
             tf.spicyTimer = Math.max(0, tf.spicyTimer - 1.5);
             tf.expression = 'panic';
@@ -1500,13 +1605,17 @@
           if (!tf.isCompanion) addTameProgress(def.tameBoost, { ingType: 'ice' });
         } else if (ing.type === 'soy_dish') {
           if (dFish <= def.stainR * 1.9) {
+            if (tf.specialMechanic === 'chili_enrage' && tf.spicyTimer > 0) {
+              state.statsFlags.spicyInverted = true;
+              tf.spicyTimer = Math.max(0, tf.spicyTimer - 1.5);
+            }
             tf.exposedTimer = Math.max(tf.exposedTimer, def.exposeSec * state.mods.exposeMult);
             if (tf.clones.length > 0) {
               state.clonesPopped += tf.clones.length;
               tf.clones = [];
               pushFx({ type: 'clone_pop', x: tf.x, y: tf.y, power: 1.0 });
+              if (!tf.isCompanion) state.soyExposes++;
             }
-            if (!tf.isCompanion) state.soyExposes++;
           }
           if (ti === 0) pushFx({ type: 'soy_spill', x: ing.x, y: ing.y, power: 1.0 });
           if (!tf.isCompanion) addTameProgress(def.tameBoost, { ingType: 'soy_dish' });
@@ -1528,15 +1637,36 @@
         }
       }
 
-      state.score += Math.floor((isSmash ? 36 : 24) * state.mods.scoreMult);
+      state.score += Math.floor((isSmash ? 36 : 24) * state.mods.scoreMult * getMasteryScoreMult());
     }
 
-    function fishReactDodge(bladeAx, bladeAy, bladeBx, bladeBy) {
+    function scoreDodgeLandingHazard(px, py, fishRad) {
+      var pen = 0, i, ing, d, clearR;
+      if (Math.abs(px) > HALF_W - BOARD_MARGIN - fishRad - 10) pen += 120;
+      if (Math.abs(py) > HALF_H - BOARD_MARGIN - fishRad - 10) pen += 120;
+      for (i = 0; i < state.ingredients.length; i++) {
+        ing = state.ingredients[i];
+        if (ing.sliced) continue;
+        if (ing.type !== 'garlic' && ing.type !== 'ice' && ing.type !== 'chili' &&
+            ing.type !== 'salt' && ing.type !== 'lemon') continue;
+        clearR = ing.r + fishRad + 48;
+        d = dist(px, py, ing.x, ing.y);
+        if (d < clearR) {
+          pen += (clearR - d) * 3.0;
+        }
+      }
+      return pen;
+    }
+
+    function fishReactDodge(bladeAx, bladeAy, bladeBx, bladeBy, targetingIng) {
       var f = state.fish;
       if (!f || state.phase !== 'playing' || state.mode === 'versus') return;
-      /* NEVER let dodge cancel taunt_dance on Stage 5 (signature comedy!), stunned, sleep_bait, sliced, or tamed! */
-      if (f.state === 'stunned' || f.state === 'sliced' || f.state === 'tamed' ||
-          f.state === 'sleep_bait' || (f.state === 'taunt_dance' && (f.specialMechanic === 'dance_taunt' || f.spicyTimer > 0 || f.stunTimer > 0))) return;
+      /* Allow Stage 5 to rhythmically side-step bare-blade chops during taunt_dance
+         UNLESS inside 0.85s poseFreeze window, stunned, spiced, or frozen! */
+      var dancingSideStep = (f.state === 'taunt_dance' && f.specialMechanic === 'dance_taunt' &&
+                             f.poseFreeze <= 0 && f.stunTimer <= 0 && f.spicyTimer <= 0 && f.frozenTimer <= 0);
+      if (f.state === 'stunned' || f.state === 'sliced' || f.state === 'tamed' || f.state === 'sleep_bait') return;
+      if (f.state === 'taunt_dance' && !dancingSideStep) return;
 
       var check = segToPointDist(f.x, f.y, bladeAx, bladeAy, bladeBx, bladeBy);
       if (check.dist > f.radius + 96) return;
@@ -1547,8 +1677,8 @@
       var rough = sampleRoughness(f.x, f.y);
       var stains = sampleStainsAt(f.x, f.y);
       var vulnerable = isFishTrappedOrVulnerable(f);
-      var effReflex = (!vulnerable && f.stageIndex >= 3) ? 0.998 : f.dodgeReflex;
-      var stageTough = f.stageIndex >= 3 ? (vulnerable ? 0.28 : 0.0) : 0.44;
+      var effReflex = f.dodgeReflex;
+      var stageTough = f.stageIndex >= 3 ? 0.32 : 0.44;
       if (vulnerable) effReflex -= 0.24;
       effReflex -= rough * stageTough;
       if (f.frozenTimer > 0 || stains.ice > 0.22) effReflex -= 0.56;
@@ -1558,7 +1688,7 @@
       if (knifeDef.noisePanic > 0) effReflex -= 0.20 * knifeDef.noisePanic;
       if (f.state === 'curious') effReflex -= 0.52;
       if (f.oily > 0.35) effReflex += 0.10 * f.oily;
-      effReflex = guaranteed ? 1.0 : clamp(effReflex, 0.06, 0.998);
+      effReflex = guaranteed ? 1.0 : (dancingSideStep ? clamp(effReflex, 0.72, 0.96) : clamp(effReflex, 0.06, 0.998));
 
       if (!guaranteed && rng() > effReflex) return;
       if (guaranteed) f.guaranteedFirstDodge = false;
@@ -1573,21 +1703,51 @@
         side = rng() < 0.5 ? -1 : 1;
       }
 
-      /* Use STAGE_DEFS.dodgeDist so untrapped fishes genuinely leap clear of the snappy 75ms blade! */
+      /* Ingredient-avoidance steering: prefer empty board space away from garlic/ice/chili! */
       var dashScale = clamp(1.0 - rough * 0.55 - (f.frozenTimer > 0 ? 0.45 : 0) + (f.oily > 0.3 ? 0.2 : 0), 0.28, 1.40);
       if (f.specialMechanic === 'chili_enrage' && f.spicyTimer > 0) dashScale += 0.30;
-      var burstVel = clamp(f.dodgeDist * 5.2, 480, 760) * dashScale * (vulnerable ? 0.52 : 1.0);
       var evadeKick = guaranteed ? 64 : (vulnerable ? 10 : 52 * dashScale);
+      var cand1X = clamp(f.x + nx * side * (evadeKick + 44), -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
+      var cand1Y = clamp(f.y + ny * side * (evadeKick + 44), -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
+      var cand2X = clamp(f.x - nx * side * (evadeKick + 44), -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
+      var cand2Y = clamp(f.y - ny * side * (evadeKick + 44), -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
+      var dirX = nx * side;
+      var dirY = ny * side;
+      if (!guaranteed && scoreDodgeLandingHazard(cand2X, cand2Y, f.radius) + 18 < scoreDodgeLandingHazard(cand1X, cand1Y, f.radius)) {
+        side = -side;
+        dirX = nx * side;
+        dirY = ny * side;
+      }
+      /* Apply slight tangent bias away from nearest garnish hazard so fish steer into open wood */
+      var bi, bing, bd, bpx = 0, bpy = 0;
+      for (bi = 0; bi < state.ingredients.length; bi++) {
+        bing = state.ingredients[bi];
+        if (bing.sliced) continue;
+        if (bing.type !== 'garlic' && bing.type !== 'ice' && bing.type !== 'chili') continue;
+        bd = dist(f.x + dirX * evadeKick, f.y + dirY * evadeKick, bing.x, bing.y);
+        if (bd < bing.r + f.radius + 64 && bd > 0.1) {
+          bpx += ((f.x + dirX * evadeKick) - bing.x) / bd;
+          bpy += ((f.y + dirY * evadeKick) - bing.y) / bd;
+        }
+      }
+      if (bpx * bpx + bpy * bpy > 0.04) {
+        var mixX = dirX + bpx * 0.55;
+        var mixY = dirY + bpy * 0.55;
+        var mixLen = Math.max(0.001, Math.sqrt(mixX * mixX + mixY * mixY));
+        dirX = mixX / mixLen;
+        dirY = mixY / mixLen;
+      }
 
-      f.x = clamp(f.x + nx * side * evadeKick, -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
-      f.y = clamp(f.y + ny * side * evadeKick, -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
+      var burstVel = clamp(f.dodgeDist * 5.2, 480, 760) * dashScale * (vulnerable ? 0.52 : 1.0);
+      f.x = clamp(f.x + dirX * evadeKick, -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
+      f.y = clamp(f.y + dirY * evadeKick, -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
       /* If pinned against a board rim, push slightly inward along blade axis so corner-trapping raw misses fails */
       if (!vulnerable && (Math.abs(f.x) > HALF_W - BOARD_MARGIN - f.radius - 8)) {
         f.y = clamp(f.y + (f.y > 0 ? -42 : 42), -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
       }
       f.z = clamp(Math.max(f.z, guaranteed ? 32 : (vulnerable ? 10 : 26)), 0, 215);
-      f.vx = nx * side * burstVel + (rng() - 0.5) * 65;
-      f.vy = ny * side * burstVel + (rng() - 0.5) * 65;
+      f.vx = dirX * burstVel + (rng() - 0.5) * 65;
+      f.vy = dirY * burstVel + (rng() - 0.5) * 65;
       /* Acrobatic mid-air dodge leap + full 360° barrel-roll flip! */
       f.vz = Math.max(f.vz, (vulnerable ? 190 : 325) * clamp(dashScale, 0.65, 1.35));
       f.rollVel = side * (vulnerable ? 9.5 : (15.5 + rng() * 6.0));
@@ -1598,22 +1758,30 @@
       f.flopPulse = 1.0;
       f.mouthOpen = 1.0;
       f.finFlare = 1.0;
-      f.state = 'dodge';
-      f.expression = 'alert';
-      f.dodgeTimer = f.dodgeCooldownMax;
-      f.justDodgedGuard = (!vulnerable || guaranteed) ? 0.16 : 0;
+      if (dancingSideStep) {
+        f.state = 'taunt_dance';
+        f.expression = 'dance';
+        f.dodgeTimer = Math.max(f.dodgeCooldownMax, 0.14);
+        f.justDodgedGuard = 0.22;
+      } else {
+        f.state = 'dodge';
+        f.expression = 'alert';
+        f.dodgeTimer = f.dodgeCooldownMax;
+        f.justDodgedGuard = (!vulnerable || guaranteed) ? 0.16 : 0;
+      }
       f.angle = Math.atan2(f.vy, f.vx);
       pushFx({ type: 'dodge', x: f.x, y: f.y, angle: f.angle, power: dashScale });
-      emitQuip('dodge', 1.75);
-      if (stageDef.tameCondition === 'feed_scallions') {
+      emitQuip(dancingSideStep ? 'taunt' : 'dodge', 1.75);
+      if (stageDef.tameCondition === 'feed_scallions' && !targetingIng) {
         addTameProgress(0, { kind: 'chase_penalize' });
       }
     }
 
     function executeStrike(x, y, angle, isSmash) {
+      armorDamagedOnStrike = false;
       var len = (isSmash ? 98 : knifeDef.chopLen) * state.mods.chopLenMult;
       var slashes = [];
-      if (knifeDef.doubleSlash && !isSmash && state.phase === 'playing') {
+      if (knifeDef.doubleSlash && !isSmash) {
         slashes.push({ x: x, y: y, angle: angle + 0.34, len: len });
         slashes.push({ x: x, y: y, angle: angle - 0.34, len: len });
       } else {
@@ -1681,7 +1849,7 @@
           slf = slashes[fi];
           fdx = Math.cos(slf.angle) * slf.len * 0.5;
           fdy = Math.sin(slf.angle) * slf.len * 0.5;
-          sliceFilletsAlong(slf.x - fdx, slf.y - fdy, slf.x + fdx, slf.y + fdy, slf.angle);
+          sliceFilletsAlong(slf.x - fdx, slf.y - fdy, slf.x + fdx, slf.y + fdy, slf.angle, fi === 0);
         }
         return;
       }
@@ -1696,17 +1864,21 @@
       }
       applyBoardShockImpulse(x, y, isSmash ? 185 : 135, isSmash ? 1.25 : 0.72);
 
-      /* Hit intact / partially-chopped ingredients */
+      /* Hit intact / partially-chopped ingredients (tighter collateral margin when tap targets fish!) */
       var ii, ing, hitAnyIng = false;
+      var dTapToFish = state.fish ? dist(x, y, state.fish.x, state.fish.y) : 9999;
       for (ii = 0; ii < state.ingredients.length; ii++) {
         ing = state.ingredients[ii];
         if (ing.sliced) continue;
+        var dTapToIng = dist(x, y, ing.x, ing.y);
+        var isCollateral = !isSmash && state.fish && dTapToFish < dTapToIng;
+        var ingMargin = isSmash ? 36 : (isCollateral ? 6 : 22);
         var hitIng = false;
         for (si = 0; si < slashes.length; si++) {
           var sl = slashes[si];
           var dx = Math.cos(sl.angle) * sl.len * 0.5;
           var dy = Math.sin(sl.angle) * sl.len * 0.5;
-          if (segToPointDist(ing.x, ing.y, sl.x - dx, sl.y - dy, sl.x + dx, sl.y + dy).dist <= ing.r + (isSmash ? 36 : 22)) {
+          if (segToPointDist(ing.x, ing.y, sl.x - dx, sl.y - dy, sl.x + dx, sl.y + dy).dist <= ing.r + ingMargin) {
             hitIng = true; break;
           }
         }
@@ -1752,9 +1924,14 @@
       var dToFish = dist(x, y, f.x, f.y);
       if (dToFish <= shockR && f.state !== 'stunned' && f.state !== 'taunt_dance') {
         if (isSmash || knifeDef.id === 'garlic_smasher' || knifeDef.id === 'heavy_bone' || boardDef.shockwaveBonus > 0) {
-          if (f.armorHp > 0 && (knifeDef.armorBreak || isSmash)) {
-            f.armorHp = 0; f.hasProp = false; f.prop = null;
-            state.statsFlags.armorBroken = true;
+          if (f.armorHp > 0 && (knifeDef.armorBreak || isSmash) && !armorDamagedOnStrike) {
+            armorDamagedOnStrike = true;
+            f.armorHp = Math.max(0, f.armorHp - 1);
+            if (f.armorHp <= 0) {
+              f.hasProp = false; f.prop = null;
+              state.statsFlags.armorBroken = true;
+              state.tameTracker.shellKnocked = true;
+            }
             pushFx({ type: 'armor_clang', x: f.x, y: f.y, power: 1.2 });
           }
           if (f.state === 'puffed' && (isSmash || knifeDef.id === 'garlic_smasher')) {
@@ -1840,24 +2017,26 @@
         addTameProgress(0, { kind: 'chase_penalize' });
       }
 
-      /* Bamboo Heart gentle non-lethal strip & Sanctuary Tame boost */
-      if (knifeDef.nonLethalStrip && f.tameProgress < f.tameGoal) {
-        if (f.hasProp) {
-          f.hasProp = false; f.prop = null; f.armorHp = 0; f.leekIntact = false; f.umbrellaIntact = false;
-        }
-        addTameProgress(knifeDef.tamePower * 15, { kind: 'gentle' });
-        f.expression = 'happy';
-        f.vz = Math.max(f.vz, 120);
-        pushFx({ type: 'tame_tick', x: f.x, y: f.y, power: 0.95 });
+      /* Versus 1v1 smashAt is stun-only (non-lethal) so players can safely smash garlic near the fish */
+      if (state.mode === 'versus' && isSmash) {
+        f.state = 'stunned';
+        f.stunTimer = Math.max(f.stunTimer, 0.65 * state.mods.stunSecMult);
+        f.expression = 'dizzy';
+        f.vz = Math.max(f.vz, 175);
+        pushFx({ type: 'garlic_smash', x: f.x, y: f.y, power: 1.0 });
+        addShake(7, angle);
         return;
       }
 
       var bypassDef = state.cleaver.wasAmbush && state.mods.sleepIgnoreDefense > 0;
 
-      /* Stage 9 Pot-Lid Armor (multi-hit tough shell!) */
-      if (f.armorHp > 0 && !bypassDef && f.stunTimer <= 0) {
+      /* Stage 9 Pot-Lid Armor (true 2-hit iron shell; stun does NOT phase through armor!) */
+      if (f.armorHp > 0 && !bypassDef) {
         if (knifeDef.armorBreak || isSmash) {
-          f.armorHp--;
+          if (!armorDamagedOnStrike) {
+            armorDamagedOnStrike = true;
+            f.armorHp = Math.max(0, f.armorHp - 1);
+          }
           if (f.armorHp <= 0) {
             f.hasProp = false; f.prop = null;
             f.state = 'stunned'; f.stunTimer = 0.85 * state.mods.stunSecMult;
@@ -1905,6 +2084,13 @@
         }
         f.leekIntact = false; f.hasProp = false; f.prop = null;
         state.statsFlags.leekDisarmed = true;
+        if (attackFromFront && (isSmash || knifeDef.id === 'heavy_bone')) {
+          f.vz = Math.max(f.vz, 185);
+          f.rollVel = 12.0;
+          pushFx({ type: 'parry_block', x: f.x, y: f.y, angle: angle, power: 1.15 });
+          addShake(8, angle);
+          return;
+        }
       }
 
       /* Stage 8 Umbrella blocks vertical chops unless flanked/frozen/stunned */
@@ -1919,12 +2105,29 @@
         state.statsFlags.umbrellaFlanked = true;
       }
 
+      /* Bamboo Heart gentle non-lethal pat (respects defenses, max +14 x 2 pats, never locks out Fever!) */
+      if (knifeDef.nonLethalStrip && f.tameProgress < f.tameGoal &&
+          (state.bambooPats || 0) < 2 && f.stunTimer <= 0 && f.poseFreeze <= 0) {
+        state.bambooPats = (state.bambooPats || 0) + 1;
+        addTameProgress(14, { kind: 'gentle' });
+        f.expression = 'happy';
+        f.vz = Math.max(f.vz, 120);
+        pushFx({ type: 'tame_tick', x: f.x, y: f.y, power: 0.75 });
+        return;
+      }
+
       /* Escalating Multi-Phase Boss HP (Stages 6–12 require 2–3 decisive hits unless tamed!) */
       if (f.bossHp > 1 && state.mode !== 'versus') {
         f.bossHp--;
+        state.fishHarmed = true;
+        f.stunTimer = 0;
+        if (f.state === 'stunned') {
+          f.state = 'swim';
+          f.expression = 'smug';
+        }
         state.hitstop = 0.065;
         addShake(12, angle);
-        state.score += (f.specialMechanic === 'destiny_finale' ? 220 : 180);
+        state.score += Math.floor((f.specialMechanic === 'destiny_finale' ? 220 : 180) * getMasteryScoreMult());
         f.vz = 275;
         f.rollVel = (rng() < 0.5 ? -1 : 1) * 15.5;
         f.pitch = -0.65;
@@ -1969,12 +2172,32 @@
       triggerFever(x, y, angle, interruptedDance);
     }
 
+    function getScaledTargets(st) {
+      var base = st || stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 1400, threeStarScore: 2600 };
+      var s2 = base.twoStarScore || 1400;
+      var s3 = base.threeStarScore || 2600;
+      var wScale = (state.mode === 'roguelike' && state.wave > 1) ? (1 + (state.wave - 1) * 0.25) : 1.0;
+      if (wScale > 1.0) {
+        s2 = Math.round(s2 * wScale);
+        s3 = Math.round(s3 * wScale);
+      }
+      var ssBase = Math.round(s3 * 1.45);
+      var ssFloor = Math.round(4600 * wScale);
+      return {
+        threeStarChops: base.threeStarChops || 8,
+        twoStarChops: base.twoStarChops || 18,
+        twoStarScore: s2,
+        threeStarScore: s3,
+        ssScore: Math.max(ssFloor, ssBase)
+      };
+    }
+
     function finalizeChopVictory() {
       var f = state.fish;
-      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 1400, threeStarScore: 2600 };
+      var st = getScaledTargets(stageDef.starTargets);
       var stars = 1;
-      if (state.score >= (st.threeStarScore || 2600)) stars = 3;
-      else if (state.score >= (st.twoStarScore || 1400)) stars = 2;
+      if (state.score >= st.threeStarScore) stars = 3;
+      else if (state.score >= st.twoStarScore) stars = 2;
 
       var coinReward = computeStageReward({
         stageNum: stageDef.stageNum, stars: stars, firstClear: state.firstClear,
@@ -1982,6 +2205,10 @@
       });
       state.lastWaveReward = coinReward;
       state.coins += coinReward;
+      state.cleaver.pendingAction = null;
+      state.cleaver.state = 'idle';
+      state.cleaver.stateTimer = 0;
+      state.bufferedAction = null;
 
       if (state.mode === 'versus') {
         if (state.versusRound === 2) state.versusRoundScores.p2 += state.score;
@@ -2181,6 +2408,10 @@
       if (f.dodgeTimer > 0) f.dodgeTimer = Math.max(0, f.dodgeTimer - dt);
       if (f.justDodgedGuard > 0) f.justDodgedGuard = Math.max(0, f.justDodgedGuard - dt);
       if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
+      if (f.stunTimer === 0 && f.state === 'stunned') {
+        f.state = 'swim';
+        f.expression = 'smug';
+      }
       if (f.spicyTimer > 0) f.spicyTimer = Math.max(0, f.spicyTimer - dt);
       if (f.frozenTimer > 0) f.frozenTimer = Math.max(0, f.frozenTimer - dt);
       if (f.exposedTimer > 0) f.exposedTimer = Math.max(0, f.exposedTimer - dt);
@@ -2236,7 +2467,9 @@
           f.hasProp = true;
           f.leekIntact = f.prop === 'leek_sword';
           f.umbrellaIntact = f.prop === 'umbrella';
-          addTameProgress(14, { role: f.prop });
+          if (state.vegChops > (state.tameTracker.lastRoleVegChops || 0)) {
+            addTameProgress(14, { role: f.prop });
+          }
           if (f.prop === 'sunglasses') spawnShadowClones(2);
           if (f.prop === 'flamenco') {
             f.state = 'taunt_dance'; f.danceTimer = 3.2; f.poseFreeze = 0.85;
@@ -2327,7 +2560,7 @@
           f.vx *= 0.85; f.vy *= 0.85; f.baitStepTimer += dt;
           if (f.baitStepTimer > 1.2) {
             f.baitStepTimer = 0; emitQuip('taunt', 1.4);
-            addTameProgress(14, { kind: 'sleep_cycle', silent: true });
+            addTameProgress(stageDef.tameCondition === 'sleep_peace' ? 34 : 14, { kind: 'sleep_cycle', silent: true });
           }
         }
       } else if (f.state === 'sleep_bait' && !state.cleaver.isSleeping) {
@@ -2374,8 +2607,10 @@
           if (bestR < rough - 0.04) {
             f.wanderAngle = Math.atan2(bestY - f.y, bestX - f.x);
             f.wanderTimer = 0.72;
-            f.x = lerp(f.x, bestX, 0.28);
-            f.y = lerp(f.y, bestY, 0.28);
+            var steerAlpha = 1 - Math.pow(1 - 0.28, dt * 60);
+            var relocSpd = f.baseSpeed * 1.95;
+            f.vx = lerp(f.vx, Math.cos(f.wanderAngle) * relocSpd, steerAlpha);
+            f.vy = lerp(f.vy, Math.sin(f.wanderAngle) * relocSpd, steerAlpha);
             if (f.z <= 1 && f.vz <= 0) f.vz = 155;
           }
         } else if (f.wanderTimer <= 0) {
@@ -2428,6 +2663,8 @@
       if (state.versusTauntCooldown > 0) state.versusTauntCooldown = Math.max(0, state.versusTauntCooldown - dt);
 
       var inp = state.versusInput;
+      var act = inp.action;
+      inp.action = null;
       var dx = inp.dx || 0, dy = inp.dy || 0;
       var len = Math.sqrt(dx * dx + dy * dy);
       if (len > 1) { dx /= len; dy /= len; }
@@ -2437,30 +2674,30 @@
 
       if (f.stunTimer > 0) {
         f.state = 'stunned'; f.expression = 'dizzy'; spd *= 0.12;
-      } else if (inp.action === 'dash' && state.versusDashCooldown <= 0) {
-        state.versusDashCooldown = 0.55;
-        var ang = len > 0.1 ? Math.atan2(dy, dx) : f.angle;
-        f.x = clamp(f.x + Math.cos(ang) * 28, -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
-        f.y = clamp(f.y + Math.sin(ang) * 28, -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
-        f.vx = Math.cos(ang) * 560 * moveMult; f.vy = Math.sin(ang) * 560 * moveMult;
-        f.vz = 155; f.justDodgedGuard = 0.28; f.state = 'dodge';
-        pushFx({ type: 'dodge', x: f.x, y: f.y, angle: ang, power: 1.0 });
-        inp.action = null;
-      } else if (inp.action === 'splash' && state.versusSplashCooldown <= 0) {
-        state.versusSplashCooldown = 4.0;
-        washRoughness(f.x, f.y, 110, 0.42);
-        pushFx({ type: 'splash', x: f.x, y: f.y, power: 1.0 });
-        inp.action = null;
-      } else if (inp.action === 'taunt' && state.versusTauntCooldown <= 0) {
-        /* Rebalanced: +15 total per dance (+6 instant + 9/s * 1.0s), 4.5s CD, 1.0s vulnerable freeze */
-        state.versusTauntCooldown = 4.5;
-        f.state = 'taunt_dance'; f.prop = 'flamenco'; f.hasProp = true;
-        f.danceTimer = 1.0; f.poseFreeze = 1.0;
-        state.versusTaunt = clamp(state.versusTaunt + 6, 0, state.versusTauntGoal);
-        f.tauntPoints = state.versusTaunt;
-        emitQuip('taunt', 1.8);
-        pushFx({ type: 'taunt_horn', x: f.x, y: f.y, power: 1.0 });
-        inp.action = null;
+      } else {
+        if (f.state === 'stunned') { f.state = 'swim'; f.expression = 'smug'; }
+        if (act === 'dash' && state.versusDashCooldown <= 0) {
+          state.versusDashCooldown = 0.55;
+          var ang = len > 0.1 ? Math.atan2(dy, dx) : f.angle;
+          f.x = clamp(f.x + Math.cos(ang) * 28, -HALF_W + BOARD_MARGIN + f.radius, HALF_W - BOARD_MARGIN - f.radius);
+          f.y = clamp(f.y + Math.sin(ang) * 28, -HALF_H + BOARD_MARGIN + f.radius, HALF_H - BOARD_MARGIN - f.radius);
+          f.vx = Math.cos(ang) * 560 * moveMult; f.vy = Math.sin(ang) * 560 * moveMult;
+          f.vz = 155; f.justDodgedGuard = 0.28; f.state = 'dodge';
+          pushFx({ type: 'dodge', x: f.x, y: f.y, angle: ang, power: 1.0 });
+        } else if (act === 'splash' && state.versusSplashCooldown <= 0) {
+          state.versusSplashCooldown = 4.0;
+          washRoughness(f.x, f.y, 110, 0.42);
+          pushFx({ type: 'splash', x: f.x, y: f.y, power: 1.0 });
+        } else if (act === 'taunt' && state.versusTauntCooldown <= 0) {
+          /* Rebalanced: +15 total per dance (+6 instant + 9/s * 1.0s), 4.5s CD, 1.0s vulnerable freeze */
+          state.versusTauntCooldown = 4.5;
+          f.state = 'taunt_dance'; f.prop = 'flamenco'; f.hasProp = true;
+          f.danceTimer = 1.0; f.poseFreeze = 1.0;
+          state.versusTaunt = clamp(state.versusTaunt + 6, 0, state.versusTauntGoal);
+          f.tauntPoints = state.versusTaunt;
+          emitQuip('taunt', 1.8);
+          pushFx({ type: 'taunt_horn', x: f.x, y: f.y, power: 1.0 });
+        }
       }
 
       if (f.state === 'taunt_dance') {
@@ -2544,7 +2781,7 @@
       if (c.state === 'windup') {
         var pa = c.pendingAction;
         var baseWind = (state.mode === 'versus' && state.phase === 'playing') ? 0.17 : knifeDef.windupSec;
-        var wDur = (pa && pa.instant ? 0.025 : (baseWind * state.mods.windupMult * (pa && pa.isSmash ? 1.15 : 1.0)));
+        var wDur = (pa && pa.instant ? 0.025 : (baseWind * state.mods.windupMult * getMasterySpeedMult() * (pa && pa.isSmash ? 1.15 : 1.0)));
         c.windupFrac = clamp(c.stateTimer / Math.max(0.015, wDur), 0, 1);
         c.x = lerp(c.x, pa.x, Math.min(1, dt * 28));
         c.y = lerp(c.y, pa.y, Math.min(1, dt * 28));
@@ -2552,8 +2789,8 @@
         c.angle = pa.angle;
         if (c.stateTimer >= wDur) { c.state = 'slam'; c.stateTimer = 0; c.slamFrac = 0; }
       } else if (c.state === 'slam') {
-        var sDur = (knifeDef.slamSec || 0.030);
-        c.slamFrac = clamp(c.stateTimer / sDur, 0, 1);
+        var sDur = (knifeDef.slamSec || 0.030) * getMasterySpeedMult();
+        c.slamFrac = clamp(c.stateTimer / Math.max(0.012, sDur), 0, 1);
         c.z = lerp(152, 0, c.slamFrac);
         if (c.stateTimer >= sDur) {
           var act = c.pendingAction;
@@ -2561,7 +2798,7 @@
           if (act) executeStrike(act.x, act.y, act.angle, act.isSmash);
         }
       } else if (c.state === 'recover') {
-        var rDur = state.phase === 'fever' ? 0.05 : (knifeDef.recoverSec * state.mods.recoverMult);
+        var rDur = state.phase === 'fever' ? (0.05 * getMasterySpeedMult()) : (knifeDef.recoverSec * state.mods.recoverMult * getMasterySpeedMult());
         var rf = clamp(c.stateTimer / Math.max(0.025, rDur), 0, 1);
         c.z = lerp(0, 112, rf); c.windupFrac = 0; c.slamFrac = 0;
         if (c.stateTimer >= rDur) {
@@ -2705,6 +2942,9 @@
 
       if (state.cleaver.state === 'windup' || state.cleaver.state === 'slam') {
         if (state.phase === 'fever') {
+          state.chops++;
+          if (isSmash) state.smashes++;
+          pushFx({ type: 'knife_whoosh', x: cx, y: cy, angle: ang, power: isSmash ? 1.2 : 0.85 });
           executeStrike(cx, cy, ang, false);
           return true;
         }
@@ -2725,7 +2965,17 @@
         var halfL = knifeDef.chopLen * 0.5;
         var dx = Math.cos(ang) * halfL;
         var dy = Math.sin(ang) * halfL;
-        fishReactDodge(cx - dx, cy - dy, cx + dx, cy + dy);
+        var targetingIng = false, qi, qIng;
+        var dFishTap = state.fish ? dist(cx, cy, state.fish.x, state.fish.y) : 9999;
+        for (qi = 0; qi < state.ingredients.length; qi++) {
+          qIng = state.ingredients[qi];
+          if (qIng.sliced) continue;
+          if (dist(cx, cy, qIng.x, qIng.y) <= dFishTap &&
+              segToPointDist(qIng.x, qIng.y, cx - dx, cy - dy, cx + dx, cy + dy).dist <= qIng.r + (isSmash ? 36 : 22)) {
+            targetingIng = true; break;
+          }
+        }
+        fishReactDodge(cx - dx, cy - dy, cx + dx, cy + dy, targetingIng);
       }
       return true;
     }
@@ -2758,7 +3008,15 @@
     }
 
     function skipFever() {
-      if (state.phase === 'fever') { state.fever.timer = 0; finalizeChopVictory(); return true; }
+      if (state.phase === 'fever') {
+        state.fever.timer = 0;
+        state.cleaver.pendingAction = null;
+        state.cleaver.state = 'idle';
+        state.cleaver.stateTimer = 0;
+        state.bufferedAction = null;
+        finalizeChopVictory();
+        return true;
+      }
       return false;
     }
 
@@ -2801,6 +3059,11 @@
       return true;
     }
 
+    function setKnifeMastery(level) {
+      state.knifeMastery = clamp(Math.floor(Number(level) || 0), 0, 3);
+      return state.knifeMastery;
+    }
+
     function setBoard(boardId) {
       var b = findByIdOrNull(BOARD_DEFS, boardId);
       if (!b) return false;
@@ -2822,13 +3085,30 @@
         versusTaunt: state.versusTaunt,
         versusRound: state.versusRound,
         versusRoundScores: { p1: state.versusRoundScores.p1, p2: state.versusRoundScores.p2 },
+        versusDashCooldown: state.versusDashCooldown,
+        versusSplashCooldown: state.versusSplashCooldown,
+        versusTauntCooldown: state.versusTauntCooldown,
         gougeVersion: state.gougeVersion,
+        gougeCount: state.gougeCount,
+        gouges: state.gouges.slice(-40).map(function (g) {
+          return { id: g.id, x: g.x, y: g.y, angle: g.angle, len: g.len, depth: g.depth, width: g.width, boardId: g.boardId };
+        }),
+        fillets: state.fillets.slice(0, MAX_FILLETS).map(function (fl) {
+          return { id: fl.id, fishIndex: fl.fishIndex, stageId: fl.stageId, partType: fl.partType, t0: fl.t0, t1: fl.t1, x: fl.x, y: fl.y, z: fl.z, rx: fl.rx, ry: fl.ry, rz: fl.rz, radius: fl.radius, thickness: fl.thickness };
+        }),
+        ingredients: state.ingredients.map(function (ing) {
+          return { id: ing.id, type: ing.type, x: ing.x, y: ing.y, z: ing.z, sliced: ing.sliced, chopsLeft: ing.chopsLeft, cutFrac: ing.cutFrac, rot: ing.rot };
+        }),
         stains: state.stains.slice(0, 12).map(function (s) {
           return { id: s.id || 0, type: s.type, x: s.x, y: s.y, r: s.r, ttl: s.ttl, maxTtl: s.maxTtl, strength: s.strength };
         }),
         fish: f ? {
           x: f.x, y: f.y, z: f.z, vx: f.vx, vy: f.vy, vz: f.vz,
-          angle: f.angle, pitch: f.pitch, roll: f.roll, state: f.state, prop: f.prop,
+          angle: f.angle, pitch: f.pitch, roll: f.roll, state: f.state,
+          prop: f.prop, hasProp: !!f.hasProp, bossHp: f.bossHp, bossMaxHp: f.bossMaxHp,
+          clones: (f.clones || []).map(function (cl) {
+            return { id: cl.id, x: cl.x, y: cl.y, angle: cl.angle, alpha: cl.alpha, ttl: cl.ttl };
+          }),
           stunTimer: f.stunTimer, spicyTimer: f.spicyTimer, frozenTimer: f.frozenTimer, exposedTimer: f.exposedTimer
         } : null,
         cleaver: { x: state.cleaver.x, y: state.cleaver.y, z: state.cleaver.z, angle: state.cleaver.angle, state: state.cleaver.state }
@@ -2847,9 +3127,44 @@
         if (typeof msg.versusTimer === 'number') state.versusTimer = msg.versusTimer;
         if (typeof msg.versusTaunt === 'number') state.versusTaunt = msg.versusTaunt;
         if (typeof msg.versusRound === 'number') state.versusRound = msg.versusRound;
+        if (typeof msg.versusDashCooldown === 'number') state.versusDashCooldown = msg.versusDashCooldown;
+        if (typeof msg.versusSplashCooldown === 'number') state.versusSplashCooldown = msg.versusSplashCooldown;
+        if (typeof msg.versusTauntCooldown === 'number') state.versusTauntCooldown = msg.versusTauntCooldown;
         if (msg.versusRoundScores) {
           state.versusRoundScores.p1 = msg.versusRoundScores.p1 || 0;
           state.versusRoundScores.p2 = msg.versusRoundScores.p2 || 0;
+        }
+        if (typeof msg.gougeCount === 'number') state.gougeCount = msg.gougeCount;
+        if (Array.isArray(msg.gouges)) {
+          state.gouges = msg.gouges.map(function (g) {
+            return { id: g.id || state.nextEntityId++, x: g.x, y: g.y, angle: g.angle, len: g.len, depth: g.depth, width: g.width, boardId: g.boardId || boardDef.id };
+          });
+          state.gougeVersion = typeof msg.gougeVersion === 'number' ? msg.gougeVersion : (state.gougeVersion + 1);
+        }
+        if (Array.isArray(msg.fillets)) {
+          state.fillets = msg.fillets.map(function (fl) {
+            return {
+              id: fl.id || state.nextEntityId++, fishIndex: fl.fishIndex || 0, stageId: fl.stageId || state.stageId,
+              partType: fl.partType || 'mid', t0: fl.t0, t1: fl.t1, x: fl.x, y: fl.y, z: fl.z || 6,
+              vx: 0, vy: 0, vz: 0, rx: fl.rx || 0, ry: fl.ry || 0, rz: fl.rz || 0,
+              vrx: 0, vry: 0, vrz: 0, radius: fl.radius || 28, thickness: fl.thickness || 12,
+              colorTheme: state.fish ? state.fish.colorTheme : stageDef.colorTheme
+            };
+          });
+        }
+        if (Array.isArray(msg.ingredients)) {
+          state.ingredients = msg.ingredients.map(function (ing) {
+            var iDef = findById(ING_DEFS, ing.type);
+            return {
+              id: ing.id || state.nextEntityId++, type: iDef.id,
+              x: ing.x, y: ing.y, z: ing.z || 0, vx: 0, vy: 0, vz: 0,
+              r: iDef.r, hp: ing.chopsLeft || 1, maxChops: iDef.maxChops || 1,
+              chopsLeft: typeof ing.chopsLeft === 'number' ? ing.chopsLeft : 1,
+              chopStage: 0, cutFrac: typeof ing.cutFrac === 'number' ? ing.cutFrac : 1.0,
+              tacticalFired: !!ing.sliced, sliced: !!ing.sliced, respawnTimer: 0,
+              rot: ing.rot || 0, rotVel: 0, bobPhase: 0
+            };
+          });
         }
         if (Array.isArray(msg.stains)) {
           state.stains = msg.stains.map(function (s) {
@@ -2879,9 +3194,21 @@
           if (typeof msg.fish.spicyTimer === 'number') { state.fish.spicyTimer = msg.fish.spicyTimer; state.fish.spicy = msg.fish.spicyTimer > 0; }
           if (typeof msg.fish.frozenTimer === 'number') { state.fish.frozenTimer = msg.fish.frozenTimer; state.fish.frozen = msg.fish.frozenTimer > 0; }
           if (typeof msg.fish.exposedTimer === 'number') { state.fish.exposedTimer = msg.fish.exposedTimer; state.fish.exposed = msg.fish.exposedTimer > 0; }
+          if (typeof msg.fish.bossHp === 'number') state.fish.bossHp = msg.fish.bossHp;
+          if (typeof msg.fish.bossMaxHp === 'number') state.fish.bossMaxHp = msg.fish.bossMaxHp;
           state.fish.angle = msg.fish.angle || state.fish.angle;
           state.fish.state = msg.fish.state || state.fish.state;
-          if (msg.fish.prop !== undefined) state.fish.prop = msg.fish.prop;
+          if (msg.fish.prop !== undefined) {
+            state.fish.prop = msg.fish.prop;
+            state.fish.hasProp = typeof msg.fish.hasProp === 'boolean' ? msg.fish.hasProp : !!msg.fish.prop;
+          } else if (typeof msg.fish.hasProp === 'boolean') {
+            state.fish.hasProp = msg.fish.hasProp;
+          }
+          if (Array.isArray(msg.fish.clones)) {
+            state.fish.clones = msg.fish.clones.map(function (cl) {
+              return { id: cl.id || state.nextEntityId++, x: cl.x, y: cl.y, angle: cl.angle || 0, vx: 0, vy: 0, spineAngles: makeZeroSpine(), ttl: cl.ttl || 3, alpha: cl.alpha || 0.7 };
+            });
+          }
         }
         return true;
       }
@@ -2898,7 +3225,7 @@
       return {
         mode: state.mode, phase: state.phase, time: state.time, hitstop: state.hitstop,
         shakeAmp: state.shakeAmp, shakeAngle: state.shakeAngle,
-        boardId: state.boardId, knifeId: state.knifeId,
+        boardId: state.boardId, knifeId: state.knifeId, knifeMastery: state.knifeMastery,
         stageIndex: state.stageIndex, stageId: state.stageId,
         wave: state.wave, waveTimer: state.waveTimer, waveTimeLimit: state.waveTimeLimit,
         bossMultiWave: state.bossMultiWave,
@@ -2916,54 +3243,62 @@
         versusTimer: state.versusTimer, versusMaxTimer: state.versusMaxTimer,
         versusTaunt: state.versusTaunt, versusTauntGoal: state.versusTauntGoal,
         versusRound: state.versusRound, versusRoundScores: state.versusRoundScores,
-        starTargets: stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 500, threeStarScore: 900 },
+        versusDashCooldown: state.versusDashCooldown,
+        versusSplashCooldown: state.versusSplashCooldown,
+        versusTauntCooldown: state.versusTauntCooldown,
+        starTargets: getScaledTargets(stageDef.starTargets),
         tameCondition: stageDef.tameCondition || 'chop_veggies_or_gentle'
       };
     }
 
     function getRank() {
-      var st = stageDef.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
-      var s3 = st.threeStarScore || 2600;
-      var s2 = st.twoStarScore || 1400;
+      var st = getScaledTargets(stageDef.starTargets);
+      var s3 = st.threeStarScore;
+      var s2 = st.twoStarScore;
+      var ssScore = st.ssScore;
+      var rawScore = Number(state.score);
+      var score = isFinite(rawScore) ? Math.max(0, Math.min(1e7, Math.round(rawScore))) : 0;
       if (state.phase === 'victory_tamed') return 'TAMED';
-      if (state.score <= 0) return 'ZERO';
-      if (state.score >= Math.max(4600, Math.round(s3 * 1.45))) return 'SS';
-      if (state.score >= s3) return 'S';
-      if (state.score >= s2) return 'A';
-      if (state.score >= Math.round(s2 * 0.55)) return 'B';
+      if (score <= 0) return 'ZERO';
+      if (score >= ssScore) return 'SS';
+      if (score >= s3) return 'S';
+      if (score >= s2) return 'A';
+      if (score >= Math.round(s2 * 0.55)) return 'B';
       return 'C';
     }
 
     function computePerf(st) {
-      var s3 = (st && st.threeStarScore) || 2600;
-      var s2 = (st && st.twoStarScore) || 1400;
-      if (state.mode === 'roguelike' && state.wave > 1) {
-        var wScale = 1 + (state.wave - 1) * 0.25;
-        s2 = Math.round(s2 * wScale);
-        s3 = Math.round(s3 * wScale);
-      }
-      var score = Math.max(0, Math.round(state.score || 0));
-      var avgScore = Math.round(s2 * 0.96);
-      var ssScore = Math.max(4600, Math.round(s3 * 1.45));
+      var scaled = getScaledTargets(st);
+      var s3 = scaled.threeStarScore;
+      var s2 = scaled.twoStarScore;
+      var ssScore = scaled.ssScore;
+      var rawScore = Number(state.score);
+      var score = isFinite(rawScore) ? Math.max(0, Math.min(1e7, Math.round(rawScore))) : 0;
+      var avgScore = Math.round(s2 * 1.45);
       var isTamed = state.phase === 'victory_tamed';
       var beatPct = 0;
 
       if (isTamed) {
         var stageNum = stageDef.stageNum || 1;
-        beatPct = clamp(88.4 + stageNum * 0.85 - Math.min(4.0, Math.max(0, state.chops - 6) * 0.28), 84.0, 99.6);
+        var scoreVar = clamp(score / Math.max(1, s3) * 3.0, 0, 3.0);
+        var vegVar = clamp((state.vegChops || 0) * 0.16, 0, 1.8);
+        var timePen = clamp(Math.max(0, (state.playTime || 0) - 8) * 0.09, 0, 2.8);
+        var harmPen = state.fishHarmed ? 4.5 : 0;
+        var microJitter = (((score * 7 + (state.vegChops || 0) * 13 + Math.round((state.playTime || 0) * 10)) % 11) - 5) * 0.06;
+        beatPct = clamp(86.4 + stageNum * 0.62 + scoreVar + vegVar - timePen - harmPen + microJitter, 81.5, 99.4);
       } else if (score <= 0) {
         beatPct = 0.0;
-      } else if (score < s2 * 0.55) {
-        beatPct = 4.0 + (score / Math.max(1, s2 * 0.55)) * 20.0;
+      } else if (score < Math.round(s2 * 0.55)) {
+        beatPct = (score / Math.max(1, Math.round(s2 * 0.55))) * 24.0;
       } else if (score < s2) {
-        beatPct = 24.0 + ((score - s2 * 0.55) / Math.max(1, s2 * 0.45)) * 28.0;
+        beatPct = 24.0 + ((score - Math.round(s2 * 0.55)) / Math.max(1, s2 - Math.round(s2 * 0.55))) * 28.0;
       } else if (score < s3) {
         beatPct = 52.0 + ((score - s2) / Math.max(1, s3 - s2)) * 34.5;
       } else if (score < ssScore) {
-        beatPct = 86.5 + ((score - s3) / Math.max(1, ssScore - s3)) * 10.3;
+        beatPct = 86.5 + ((score - s3) / Math.max(1, ssScore - s3)) * 8.5;
       } else {
         var extra = (score - ssScore) / Math.max(800, s3 * 0.9);
-        beatPct = 96.8 + 2.9 * (1 - Math.exp(-extra * 0.75));
+        beatPct = 95.0 + 4.7 * (1 - Math.exp(-extra * 3.4));
       }
       beatPct = Math.round(clamp(beatPct, 0, 99.7) * 10) / 10;
       var topPct = Math.max(0.3, Math.round((100 - beatPct) * 10) / 10);
@@ -2974,7 +3309,7 @@
       if (!isTamed && score > 0) {
         if (score < s2) { nextTierScore = s2; nextTierPct = 52; }
         else if (score < s3) { nextTierScore = s3; nextTierPct = 86; }
-        else if (score < ssScore) { nextTierScore = ssScore; nextTierPct = 97; }
+        else if (score < ssScore) { nextTierScore = ssScore; nextTierPct = 95; }
         else { nextTierScore = Math.round(ssScore * 1.35); nextTierPct = 99; }
       }
       var nextTierGap = nextTierScore > score ? (nextTierScore - score) : 0;
@@ -2985,13 +3320,14 @@
       var masterRatio = cps > 0 ? Math.round((cps / 3.4) * 10) / 10 : 0;
       var dishCount = state.fever && state.fever.pieces > 0 ? Math.max(1, Math.round(state.fever.pieces / 6)) : 0;
 
+      var rankNow = getRank();
       var tierKey = 'novice';
       if (isTamed) tierKey = 'tamed_rare';
-      else if (beatPct >= 99.0) tierKey = 'legend_1';
-      else if (beatPct >= 95.0) tierKey = 'god_5';
-      else if (beatPct >= 85.0) tierKey = 'master_15';
-      else if (beatPct >= 65.0) tierKey = 'pro_35';
-      else if (beatPct >= 40.0) tierKey = 'rookie_60';
+      else if (rankNow === 'SS') tierKey = beatPct >= 99.0 ? 'legend_1' : 'god_5';
+      else if (rankNow === 'S') tierKey = 'master_15';
+      else if (rankNow === 'A') tierKey = 'pro_35';
+      else if (rankNow === 'B') tierKey = 'rookie_60';
+      else tierKey = 'novice';
 
       return {
         beatPct: beatPct,
@@ -3011,24 +3347,25 @@
     }
 
     function getSummary() {
-      var st = stageDef.starTargets || { threeStarChops: 8, twoStarChops: 18, twoStarScore: 1400, threeStarScore: 2600 };
+      var st = getScaledTargets(stageDef.starTargets);
       var stars = 0;
       if (state.phase === 'victory_tamed') stars = 3;
       else if (state.phase === 'victory_chop' || state.phase === 'perk_draft') {
-        if (state.score >= (st.threeStarScore || 2600)) stars = 3;
-        else if (state.score >= (st.twoStarScore || 1400)) stars = 2;
+        if (state.score >= st.threeStarScore) stars = 3;
+        else if (state.score >= st.twoStarScore) stars = 2;
         else stars = 1;
       }
-      var perf = computePerf(st);
+      var perf = computePerf(stageDef.starTargets);
       return {
         mode: state.mode, phase: state.phase, stageIndex: state.stageIndex, stageId: state.stageId,
-        wave: state.wave, boardId: state.boardId, knifeId: state.knifeId,
+        wave: state.wave, boardId: state.boardId, knifeId: state.knifeId, knifeMastery: state.knifeMastery,
         score: state.score, rank: getRank(), stars: stars, starTargets: st, perf: perf,
         chops: state.chops, vegChops: state.vegChops, gougeCount: state.gougeCount,
         feverChops: state.fever.chops, feverPieces: state.fever.pieces, isSuperFever: state.fever.isSuper,
         maxCombo: state.maxCombo, coins: state.coins, lastWaveReward: state.lastWaveReward,
         coinMult: state.mods.coinMult, playTime: state.playTime,
         tamed: state.phase === 'victory_tamed',
+        fishHarmed: !!state.fishHarmed,
         tameProgress: state.fish ? state.fish.tameProgress : 0,
         tameGoal: state.fish ? state.fish.tameGoal : 0,
         dailyDateKey: state.dailyDateKey, dailyModifierId: state.dailyModifierId,
@@ -3041,7 +3378,10 @@
           chiliBurns: state.chiliBurns, iceFreezes: state.iceFreezes, soyExposes: state.soyExposes,
           aromaIgnites: state.aromaIgnites, saltScatters: state.saltScatters,
           firstLethalChops: state.statsFlags.firstLethalChops,
-          chiliSpeedUsed: state.statsFlags.chiliSpeedUsed, leekDisarmed: state.statsFlags.leekDisarmed,
+          spicyInverted: !!state.statsFlags.spicyInverted,
+          chiliSpeedUsed: !!state.statsFlags.spicyInverted,
+          fishHarmed: !!state.fishHarmed,
+          leekDisarmed: state.statsFlags.leekDisarmed,
           umbrellaFlanked: state.statsFlags.umbrellaFlanked, armorBroken: state.statsFlags.armorBroken,
           aromaFogTriggered: state.statsFlags.aromaFogTriggered
         }
@@ -3054,7 +3394,7 @@
       step: step, chopAt: chopAt, smashAt: smashAt, moveCleaver: moveCleaver,
       triggerSleepBait: triggerSleepBait, skipFever: skipFever, cashOut: cashOut,
       nextVersusRound: nextVersusRound, setVersusFishInput: setVersusFishInput,
-      selectRoguelikePerk: selectRoguelikePerk, setKnife: setKnife, setBoard: setBoard,
+      selectRoguelikePerk: selectRoguelikePerk, setKnife: setKnife, setKnifeMastery: setKnifeMastery, setBoard: setBoard,
       resetBoard: resetBoardRoughness, spawnIngredient: spawnIngredient, loadStage: loadStage,
       exportSnapshot: exportSnapshot, applyRemoteAction: applyRemoteAction,
       drainFxEvents: drainFxEvents, getRenderState: getRenderState, getSummary: getSummary
@@ -3105,7 +3445,7 @@
     addIf('ach_leek_disarm', (profile.leekDisarmedCount || 0) >= 1);
     addIf('ach_umbrella_flank', (profile.umbrellaFlankedCount || 0) >= 1);
     addIf('ach_spicy_invert', (profile.spicyInvertCount || 0) >= 1);
-    addIf('ach_watch_dance', (profile.dancesWatched || 0) >= 2);
+    addIf('ach_watch_dance', (profile.dancesWatched || 0) >= 1);
     addIf('ach_thousand_cuts', (profile.totalChops || 0) >= 888);
     return unlocked;
   }

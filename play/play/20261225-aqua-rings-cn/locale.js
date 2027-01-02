@@ -112,7 +112,7 @@ window.AQUA_LOCALE = {
     p1Right: "蓝右喷",
     p2Left: "红左喷",
     p2Right: "红右喷",
-    sabChargeFmt: function (pct) { return pct >= 100 ? "⚡搞事波!" : ("充能 " + pct + "%"); },
+    sabChargeFmt: function (pct) { return pct >= 100 ? "满压搞事!" : ("充能 " + pct + "%"); },
     coach: "面对面抢5分！金圈2分 · 满充能放泡泡搅局！",
     stealPop: "对位吹飞！",
     stealToast: function (who) { return who + " 高压对位吹飞对手套圈！"; },

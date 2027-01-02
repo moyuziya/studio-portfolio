@@ -14,7 +14,7 @@
  *     immediately triggers onFallback / onQuietQueue to switch to Daily Seed / #1 Champion / Ghost!
  *
  * FIRST-SCREEN LIVE MULTIPLAYER LOBBY (v1.3, ONLINE-LOBBY-FIRST-SCREEN-01):
- *   - Web Hub: embeds a live "🟢 联机大厅 / Online Lobby" pill right inside the center of .yumo-hub-bar (0px canvas occlusion).
+ *   - Web Hub: embeds a live "联机大厅 / Online Lobby" pill right inside the center of .yumo-hub-bar (0px canvas occlusion).
  *   - Bilibili Toy: mounts a compact notch-safe left-edge pill (left: 6px; top: 24%; z-index: 42) mirroring the right-edge Club pill.
  *   - Opens a dark-gold glassmorphic Live Lobby Drawer showing live server region + ping, live online player counts,
  *     real-time public waiting rooms list (GET /api/lobbies/:gameId, NEVER fake rooms!), QuickMatch, Create Public/Private Room,
@@ -113,24 +113,31 @@
       : ('来《' + title + '》跟我在线实时开黑！点「在线联机大厅→输房号进房」输入：' + c);
   }
 
-  function resolveNick(fallbackNick) {
-    var base = String(fallbackNick || (isEnglish() ? 'Player' : '江湖玩家')).trim().slice(0, 14);
+  function resolveNick(fallbackNick, roomCodeHint) {
+    var codeTag = cleanCode(roomCodeHint || '').slice(0, 2);
+    var suffix = codeTag || String(Math.floor(10 + Math.random() * 89));
+    var isStall = isWarmStallTheme();
+    var maskedDefault = isEnglish()
+      ? ((isStall ? 'Chef#' : 'Player#') + suffix)
+      : ((isStall ? '刀客#' : '江湖客#') + suffix);
+    var explicitBase = String(fallbackNick || '').trim().slice(0, 14);
+    var base = explicitBase || maskedDefault;
     var toy = (typeof global.toy !== 'undefined' && global.toy) ? global.toy : null;
     if (toy && typeof toy.getIdentityToken === 'function') {
+      // BLD-14: Never broadcast real Bilibili uname/nickname cross-site in public lobby payloads.
       return new Promise(function (resolve) {
         var done = false;
         var timer = setTimeout(function () {
           if (done) return;
           done = true;
           resolve(base);
-        }, 700);
+        }, 500);
         try {
-          Promise.resolve(toy.getIdentityToken()).then(function (res) {
+          Promise.resolve(toy.getIdentityToken()).then(function () {
             if (done) return;
             done = true;
             clearTimeout(timer);
-            if (res && (res.nickname || res.uname)) resolve(String(res.nickname || res.uname).slice(0, 14));
-            else resolve(base);
+            resolve(explicitBase || maskedDefault);
           }, function () {
             if (done) return;
             done = true;
@@ -190,6 +197,7 @@
     }
 
     var myEpoch = ++connectEpoch;
+    bootAutoJoinDone = true;
     manualClose = true;
     cleanupLobby();
     cleanupRoom();
@@ -204,7 +212,7 @@
     }
     activeMeta = { gameId: gameId, roomCode: clean, seat: 0, isHost: !!isCreate, maxPlayers: maxP, isPublic: isPublic };
 
-    resolveNick(opts.nickname).then(function (nick) {
+    resolveNick(opts.nickname, clean).then(function (nick) {
       if (myEpoch !== connectEpoch) return;
       var elo = Number(opts.elo || 1000) || 1000;
       var wsUrl = ENDPOINT + '/ws/room/' + encodeURIComponent(gameId) + '/' + encodeURIComponent(clean) +
@@ -355,7 +363,7 @@
     var maxP = Math.max(2, Math.min(8, Number(opts.maxPlayers || 2) || 2));
     var fallbackMs = Math.min(2500, Number(opts.fallbackMs || 2500) || 2500);
 
-    resolveNick(opts.nickname).then(function (nick) {
+    resolveNick(opts.nickname, '').then(function (nick) {
       if (myEpoch !== connectEpoch) return;
       var elo = Number(opts.elo || 1000) || 1000;
       var wsUrl = ENDPOINT + '/ws/quickmatch/' + encodeURIComponent(gameId) +
@@ -503,6 +511,7 @@
     'blind-typing': { slug: '20261226-blind-typing', cn: '无字母盲打', en: 'Blind Keycaps', maxPlayers: 2 },
     'split-5050': { slug: '20261225-split-5050', cn: '一刀分一半', en: '50/50 Cut', maxPlayers: 2 },
     'aqua-rings': { slug: '20261225-aqua-rings', cn: '童年水机套圈', en: 'Aqua Rings', maxPlayers: 2 },
+    '20261227-demon-fish-cleaver': { slug: '20261227-demon-fish-cleaver', cn: '这鱼成精了', en: 'Demon Fish Cleaver', maxPlayers: 2 },
     '20261227-zero-gap-sausage': { slug: '20261227-zero-gap-sausage', cn: '这根肠不对劲', en: 'Sausage Zero Tolerance', maxPlayers: 2 },
     '20270102-midnight-hotpot': { slug: '20270102-midnight-hotpot', cn: '抢毛肚！深夜九宫格', en: 'Midnight Hotpot', maxPlayers: 2 }
   };
@@ -715,7 +724,7 @@
       var duelBtn = document.querySelector('#dock [data-mode="duel"], .wing-mode[data-mode="duel"]');
       if (duelBtn) duelBtn.click();
       setTimeout(function () {
-        var tabBtns = document.querySelectorAll('.mode-panel.duel .tabs button');
+        var tabBtns = document.querySelectorAll('.mode-panel.duel .tab-row button, .mode-panel.duel .tabs button');
         if (tabBtns && tabBtns.length >= 2) tabBtns[1].click();
         setTimeout(function () {
           var pane = document.querySelector('.duel-pane');
@@ -777,6 +786,7 @@
   var lobbyCodeBuf = '';
   var lobbyPollTimer = null;
   var bgPollTimer = null;
+  var bootAutoJoinDone = false;
   var lastLobbyData = null;
   var activeRoomBadgeCode = '';
   var activeRoomBadgeMode = 'idle';
@@ -784,6 +794,46 @@
   var launcherBtn = null;
   var drawerMask = null;
   var drawerRefs = {};
+
+  function isWarmStallTheme() {
+    var gid = (customAdapter && customAdapter.gameId) ? customAdapter.gameId : '';
+    if (gid === '20261227-demon-fish-cleaver') return true;
+    var path = (global.location && global.location.pathname) ? global.location.pathname : '';
+    if (path.indexOf('20261227-demon-fish-cleaver') !== -1) return true;
+    if (document && document.body) {
+      if (document.body.classList && document.body.classList.contains('dfc-body')) return true;
+      if (document.body.getAttribute('data-yumo-theme') === 'warm-stall') return true;
+    }
+    return false;
+  }
+
+  function applyThemeAttr(el) {
+    if (!el || !el.setAttribute) return;
+    if (isWarmStallTheme()) el.setAttribute('data-yumo-theme', 'warm-stall');
+  }
+
+  function isInActiveGameplay() {
+    if (!document || !document.body) return false;
+    var phase = (document.body.getAttribute('data-phase') || '').toLowerCase();
+    if (phase === 'play' || phase === 'playing' || phase === 'fever' || phase === 'versus') return true;
+    if (document.body.classList && (document.body.classList.contains('in-online-race') || document.body.classList.contains('in-gameplay'))) return true;
+    return false;
+  }
+
+  function tryBootAutoJoin(gid) {
+    if (bootAutoJoinDone || activeMeta.roomCode || roomWs || lobbyWs) return;
+    var canJoin = (gid === '20261227-zero-gap-sausage') || !!(customAdapter && typeof customAdapter.onJoinRoom === 'function');
+    if (!canJoin) return;
+    var bootCode = getUrlRoomCode();
+    if (bootCode && bootCode.length === 4) {
+      bootAutoJoinDone = true;
+      setTimeout(function () {
+        if (!activeMeta.roomCode && !roomWs && !lobbyWs) {
+          dispatchLobbyAction('join', bootCode);
+        }
+      }, 650);
+    }
+  }
 
   function detectGameId() {
     if (customAdapter && customAdapter.gameId) return customAdapter.gameId;
@@ -819,10 +869,14 @@
   function registerLobbyAdapter(cfg) {
     if (!cfg || !cfg.gameId) return;
     customAdapter = cfg;
+    applyThemeAttr(launcherBtn);
+    applyThemeAttr(drawerMask);
     if (lobbyMounted) {
+      attachLauncher();
       refreshLobbyData();
       renderLauncherLabel();
     }
+    tryBootAutoJoin(cfg.gameId);
   }
 
   function dispatchLobbyAction(action, roomCode) {
@@ -867,7 +921,7 @@
   }
 
   function updateLauncherState(code, mode) {
-    activeRoomBadgeCode = cleanCode(code);
+    activeRoomBadgeCode = cleanCode(code || '');
     activeRoomBadgeMode = mode || 'idle';
     renderLauncherLabel();
   }
@@ -879,13 +933,92 @@
     return s;
   }
 
+  function makeSvgIcon(kind, cls) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', cls || 'yumo-lb-svg');
+    function add(tag, attrs) {
+      var node = document.createElementNS(NS, tag);
+      var k;
+      for (k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      }
+      svg.appendChild(node);
+    }
+    var gold = isWarmStallTheme() ? '#f2bc52' : '#fde68a';
+    var accent = isWarmStallTheme() ? '#5cc4b1' : '#34d399';
+    if (kind === 'home') {
+      add('path', { d: 'M4 11.2 12 4.5l8 6.7', stroke: gold, 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('path', { d: 'M6.5 10.4V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-8.6', stroke: accent, 'stroke-width': '1.9', 'stroke-linejoin': 'round' });
+      add('rect', { x: '10', y: '14', width: '4', height: '6', rx: '1', fill: gold });
+    } else if (kind === 'home-dark') {
+      add('path', { d: 'M4 11.2 12 4.5l8 6.7', stroke: '#16110b', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('path', { d: 'M6.5 10.4V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-8.6', stroke: '#16110b', 'stroke-width': '2', 'stroke-linejoin': 'round' });
+      add('rect', { x: '10', y: '14', width: '4', height: '6', rx: '1', fill: '#16110b' });
+    } else if (kind === 'swords') {
+      add('path', { d: 'M5 19 19 5M14.5 5H19v4.5M19 19 5 5M9.5 5H5v4.5', stroke: '#e85a42', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('circle', { cx: '12', cy: '12', r: '2.2', fill: gold });
+    } else if (kind === 'bolt') {
+      add('polygon', { points: '13 2 3 14 11 14 10 22 21 10 13 10 13 2', stroke: '#16110b', 'stroke-width': '2', 'stroke-linejoin': 'round', fill: 'none' });
+    } else if (kind === 'lock') {
+      add('rect', { x: '5', y: '11', width: '14', height: '10', rx: '2', stroke: '#f7fffb', 'stroke-width': '2', fill: 'none' });
+      add('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3', stroke: '#f7fffb', 'stroke-width': '2', 'stroke-linecap': 'round' });
+    } else if (kind === 'hash') {
+      add('path', { d: 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18', stroke: gold, 'stroke-width': '2', 'stroke-linecap': 'round' });
+    } else {
+      add('circle', { cx: '12', cy: '12', r: '8.5', stroke: accent, 'stroke-width': '1.9' });
+      add('ellipse', { cx: '12', cy: '12', rx: '3.8', ry: '8.5', stroke: gold, 'stroke-width': '1.5' });
+      add('path', { d: 'M3.8 12h16.4M5.4 7.8h13.2M5.4 16.2h13.2', stroke: accent, 'stroke-width': '1.4', 'stroke-linecap': 'round' });
+    }
+    return svg;
+  }
+
+  function updateAnchorBadge(rooms) {
+    if (!customAdapter || !customAdapter.anchorSelector) return;
+    var anchor = null;
+    try { anchor = document.querySelector(customAdapter.anchorSelector); } catch (e) {}
+    if (!anchor) return;
+    var badge = anchor.querySelector('.yumo-lobby-anchor-badge');
+    var safeCode = cleanCode(activeRoomBadgeCode);
+    var label = '';
+    var tone = '';
+    if (activeRoomBadgeMode === 'live') {
+      label = isEnglish() ? 'LIVE' : '战';
+      tone = ' is-live';
+    } else if (activeRoomBadgeMode === 'waiting' && safeCode) {
+      label = safeCode;
+      tone = ' is-pulse';
+    } else if (rooms > 0) {
+      label = String(rooms);
+      tone = '';
+    }
+    if (!label) {
+      if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      anchor.appendChild(badge);
+    }
+    badge.className = 'yumo-lobby-anchor-badge' + tone;
+    badge.textContent = label;
+  }
+
   function renderLauncherLabel() {
-    if (!launcherBtn) return;
     var en = isEnglish();
-    var isBar = launcherBtn.classList.contains('yumo-lobby-bar-btn');
     var rooms = (lastLobbyData && lastLobbyData.waitingRooms) ? lastLobbyData.waitingRooms.length : 0;
     var totalOnline = (lastLobbyData && typeof lastLobbyData.totalSiteOnline === 'number') ? lastLobbyData.totalSiteOnline : 0;
     var safeCode = cleanCode(activeRoomBadgeCode);
+
+    updateAnchorBadge(rooms);
+
+    if (!launcherBtn) return;
+    var isBar = launcherBtn.classList.contains('yumo-lobby-bar-btn');
 
     while (launcherBtn.firstChild) launcherBtn.removeChild(launcherBtn.firstChild);
 
@@ -894,7 +1027,7 @@
         launcherBtn.appendChild(makeSpan('yumo-lb-dot is-pulse'));
         launcherBtn.appendChild(makeSpan('', en ? ('Room ' + safeCode) : ('等待中 · ' + safeCode)));
       } else {
-        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🏠'));
+        launcherBtn.appendChild(makeSvgIcon('home', 'yumo-lb-svg'));
         launcherBtn.appendChild(makeSpan('yumo-lb-txt', safeCode));
       }
       return;
@@ -904,7 +1037,7 @@
         launcherBtn.appendChild(makeSpan('yumo-lb-dot is-live'));
         launcherBtn.appendChild(makeSpan('', en ? 'Live Match' : '实时对战中'));
       } else {
-        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '⚔️'));
+        launcherBtn.appendChild(makeSvgIcon('swords', 'yumo-lb-svg'));
         launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'LIVE' : '对战中'));
       }
       return;
@@ -912,17 +1045,17 @@
 
     if (isBar) {
       launcherBtn.appendChild(makeSpan('yumo-lb-dot'));
-      launcherBtn.appendChild(makeSpan('', en ? 'Online Lobby' : '联机大厅'));
+      launcherBtn.appendChild(makeSpan('yumo-lb-bar-txt', en ? 'Lobby' : '联机大厅'));
       if (rooms > 0) {
-        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', en ? (rooms + ' open') : (rooms + '房等战')));
+        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', en ? (rooms + ' open') : (rooms + '房')));
       } else if (totalOnline > 0) {
-        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', totalOnline + (en ? ' on' : '在线')));
+        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', totalOnline + (en ? '' : '在线')));
       }
     } else {
       if (rooms > 0) {
         launcherBtn.appendChild(makeSpan('yumo-lb-fab-badge', String(rooms)));
       }
-      launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🌐'));
+      launcherBtn.appendChild(makeSvgIcon('globe', 'yumo-lb-svg'));
       launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'Lobby' : '联机'));
     }
   }
@@ -964,18 +1097,19 @@
 
     // Waiting Rooms List for this game (NEVER fake rooms!)
     var listEl = drawerRefs.roomsList;
-    listEl.innerHTML = '';
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
     var waiting = (d && d.waitingRooms) ? d.waitingRooms : [];
     if (waiting.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'yumo-ld-empty';
       empty.textContent = en
         ? 'No public rooms waiting right now. Tap "Create Public Room" above to host in 1s, or tap "Quick Match"!'
-        : '当前暂无等待中的公开房。点上方「🏠 建公开房」1 秒挂到大厅等人来战，或点「⚡ 随机秒匹」马上开打！';
+        : '当前暂无等待中的公开房。点上方「创建公开房」1 秒挂到大厅等人来战，或点「随机秒匹」马上开打！';
       listEl.appendChild(empty);
     } else {
       for (var i = 0; i < waiting.length; i++) {
         (function (rm) {
+          var safeRmCode = cleanCode(rm.roomCode);
           var row = document.createElement('div');
           row.className = 'yumo-ld-room-card';
 
@@ -985,7 +1119,7 @@
           topLine.className = 'yumo-ld-room-top';
           var codeChip = document.createElement('span');
           codeChip.className = 'yumo-ld-code-chip';
-          codeChip.textContent = '#' + rm.roomCode;
+          codeChip.textContent = '#' + safeRmCode;
           var hostSpan = document.createElement('span');
           hostSpan.className = 'yumo-ld-host';
           hostSpan.textContent = rm.hostNick || (en ? 'Host' : '房主');
@@ -1002,10 +1136,10 @@
           var joinBtn = document.createElement('button');
           joinBtn.type = 'button';
           joinBtn.className = 'yumo-ld-join-btn';
-          joinBtn.setAttribute('data-room-code', rm.roomCode);
+          joinBtn.setAttribute('data-room-code', safeRmCode);
           joinBtn.textContent = en ? 'Join →' : '一键进房 →';
           joinBtn.addEventListener('click', function () {
-            dispatchLobbyAction('join', rm.roomCode);
+            dispatchLobbyAction('join', safeRmCode);
           });
 
           row.appendChild(left);
@@ -1022,16 +1156,17 @@
     var others = (isWebHub && d && d.otherWaitingRooms) ? d.otherWaitingRooms : [];
     if (others.length > 0) {
       otherWrap.style.display = 'block';
-      otherList.innerHTML = '';
+      while (otherList.firstChild) otherList.removeChild(otherList.firstChild);
       var suffix = en ? '-en' : '-cn';
       for (var j = 0; j < others.length; j++) {
         var or = others[j];
         var meta = GAME_CATALOG[or.gameId];
         if (!meta) continue;
+        var safeOrCode = cleanCode(or.roomCode);
         var a = document.createElement('a');
         a.className = 'yumo-ld-other-card';
-        a.href = '../' + meta.slug + suffix + '/index.html?room=' + encodeURIComponent(or.roomCode);
-        a.textContent = (en ? meta.en : meta.cn) + ' · #' + or.roomCode + ' (' + (or.hostNick || 'Host') + ') →';
+        a.href = '../' + meta.slug + suffix + '/index.html?room=' + encodeURIComponent(safeOrCode);
+        a.textContent = (en ? meta.en : meta.cn) + ' · #' + safeOrCode + ' (' + (or.hostNick || 'Host') + ') →';
         otherList.appendChild(a);
       }
     } else {
@@ -1102,74 +1237,88 @@
     var style = document.createElement('style');
     style.id = 'yumo-online-lobby-style';
     style.textContent =
-      /* Responsive compaction & safe-area padding for Web Hub .yumo-hub-bar (Chrome 61+ / iOS 12+ safe, no flex gap) */
-      '.yumo-hub-bar{height:auto!important;min-height:44px!important;padding:0 8px!important;padding-top:var(--sat, env(safe-area-inset-top, 0px))!important;padding-top:max(0px, env(safe-area-inset-top, 0px), var(--sat, 0px))!important;padding-right:calc(8px + var(--sar, env(safe-area-inset-right, 0px)))!important;padding-left:calc(8px + var(--sal, env(safe-area-inset-left, 0px)))!important;padding-bottom:0!important;box-sizing:border-box!important;}' +
-      '.yumo-hub-bar > * + *{margin-left:6px!important;}' +
-      '.yumo-hub-bar .yumo-hub-link{height:44px!important;min-height:44px!important;margin:0!important;padding:0 10px!important;font-size:11.5px!important;max-width:36%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box!important;}' +
-      '.yumo-lobby-bar-btn{height:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid rgba(74,222,128,0.55);background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(230,193,120,0.22));color:#f4fff8;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;flex-shrink:0;box-sizing:border-box;box-shadow:0 0 14px rgba(16,185,129,0.24);transition:transform .14s ease,border-color .14s ease;}' +
+      '.yumo-lobby-bar-btn,.yumo-lobby-fab,.yumo-ld-mask{' +
+      '--yumo-accent:#2f9e73;--yumo-accent-2:#1f7a58;--yumo-accent-soft:rgba(47,158,115,0.20);--yumo-accent-line:rgba(94,210,164,0.52);' +
+      '--yumo-gold:#e6c178;--yumo-gold-2:#d98b32;--yumo-surface:#141316;--yumo-surface-2:#1c1916;' +
+      '--yumo-ink:#f7f3eb;--yumo-muted:#b9b2a4;--yumo-line:rgba(230,193,120,0.40);' +
+      '}' +
+      'body.dfc-body .yumo-lobby-bar-btn,body.dfc-body .yumo-lobby-fab,body.dfc-body .yumo-ld-mask,' +
+      '[data-yumo-theme="warm-stall"]{' +
+      '--yumo-accent:#38a090;--yumo-accent-2:#1e6459;--yumo-accent-soft:rgba(56,160,144,0.22);--yumo-accent-line:rgba(242,188,82,0.56);' +
+      '--yumo-gold:#f2bc52;--yumo-gold-2:#c48422;--yumo-surface:#20110a;--yumo-surface-2:#2c180e;' +
+      '--yumo-ink:#fff4de;--yumo-muted:#d9be98;--yumo-line:rgba(242,188,82,0.46);' +
+      '}' +
+      '.yumo-lobby-bar-btn{height:36px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--yumo-accent-line);background:var(--yumo-accent-soft);color:var(--yumo-ink);font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;flex:0 0 auto;box-sizing:border-box;transition:transform .14s ease,border-color .14s ease;}' +
       '.yumo-lobby-bar-btn > * + *{margin-left:5px;}' +
       '.yumo-lobby-bar-btn:active{transform:scale(0.96);}' +
-      '.yumo-lb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex-shrink:0;}' +
-      '.yumo-lb-dot.is-pulse{background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:yumoLbPulse 1.2s infinite;}' +
-      '.yumo-lb-dot.is-live{background:#f87171;box-shadow:0 0 8px #f87171;}' +
-      '.yumo-lb-cnt{padding:1px 6px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fde68a;font-size:10px;font-weight:800;}' +
-      /* Bilibili Toy notch-safe left-edge pull-tab (below 96px capsule & HUD cards, z-index:42 under modals) */
-      '.yumo-lobby-fab{position:fixed;left:var(--notch-left, 0px);top:31.5%;z-index:42;min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box;border-radius:0 13px 13px 0;border:1px solid rgba(74,222,128,0.62);border-left:none;background:#101b17;background:linear-gradient(155deg,rgba(13,28,24,0.94),rgba(24,20,14,0.94));color:#ecfdf5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:4px 6px 16px rgba(0,0,0,0.42),0 0 10px rgba(74,222,128,0.2);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:0 2px 0 0;}' +
-      '.yumo-lobby-fab .yumo-lb-txt{margin-top:1px;}' +
+      '.yumo-lb-dot{width:7px;height:7px;border-radius:50%;background:var(--yumo-accent);flex-shrink:0;}' +
+      '.yumo-lb-dot.is-pulse{background:var(--yumo-gold);animation:yumoLbPulse 1.2s infinite;}' +
+      '.yumo-lb-dot.is-live{background:#d1452b;}' +
+      '.yumo-lb-bar-txt{white-space:nowrap;}' +
+      '.yumo-lb-cnt{padding:1px 5px;border-radius:999px;background:rgba(255,244,222,0.14);color:var(--yumo-gold);font-size:10px;font-weight:800;}' +
+      '@media (max-width:410px){.yumo-lobby-bar-btn{padding:0 8px;font-size:11px;}.yumo-lb-cnt{display:none;}}' +
+      '.yumo-lobby-fab{position:fixed;left:calc(8px + var(--notch-left, 0px));top:31.5%;z-index:42;min-width:44px;min-height:44px;width:46px;height:46px;box-sizing:border-box;border-radius:12px;border:1px solid var(--yumo-line);background:var(--yumo-surface-2);color:var(--yumo-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.42);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:2px 4px;}' +
+      '.yumo-lobby-fab .yumo-lb-txt{margin-top:2px;}' +
       '.yumo-lobby-fab:active{transform:scale(0.95);}' +
-      '.yumo-lb-ico{font-size:16px;line-height:1;}' +
-      '.yumo-lb-txt{font-size:10px;font-weight:900;color:#fde68a;line-height:1.1;}' +
-      '.yumo-lb-fab-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #0b0d12;}' +
+      '.yumo-lb-svg{width:17px;height:17px;display:block;flex-shrink:0;}' +
+      '.yumo-ld-ico-svg{width:14px;height:14px;display:inline-block;margin-right:4px;flex-shrink:0;vertical-align:middle;}' +
+      '.yumo-lobby-anchor-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:var(--yumo-accent);color:#fff;font-size:10px;font-weight:900;line-height:1;vertical-align:middle;}' +
+      '.yumo-lobby-anchor-badge.is-pulse{background:var(--yumo-gold);color:#1e1008;animation:yumoLbPulse 1.2s infinite;}' +
+      '.yumo-lobby-anchor-badge.is-live{background:#d1452b;color:#fff;}' +
+      '.yumo-lb-txt{font-size:10.5px;font-weight:900;color:var(--yumo-gold);line-height:1.1;white-space:nowrap;}' +
+      '.yumo-lb-fab-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#c93d27;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--yumo-surface);}' +
+      'body.dfc-body .yumo-lobby-fab{left:calc(8px + var(--notch-left, 0px));top:calc(var(--notch-top, 54px) + 86px);bottom:auto;width:auto;min-width:44px;height:44px;padding:0 9px;flex-direction:row;border-radius:12px;}' +
+      'body.dfc-body .yumo-lobby-fab .yumo-lb-txt{margin-top:0;margin-left:4px;font-size:11px;}' +
+      'body.dfc-body.is-desktop .yumo-lobby-fab{left:10px;bottom:16px;top:auto;padding:0 12px;height:44px;border-radius:12px;}' +
+      '@media (min-width:900px) and (min-height:520px){body.dfc-body .yumo-lobby-fab{left:10px;bottom:16px;top:auto;padding:0 12px;height:44px;border-radius:12px;}}' +
       'body.in-online-race #yumo-online-lobby-launcher{opacity:0 !important;pointer-events:none !important;}' +
-      /* Dark-Gold Glassmorphic Live Lobby Drawer (Chrome 61+ / iOS 12+: no inset, no flex gap, solid backdrop fallback, safe-area padding) */
-      '.yumo-ld-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:96;display:none;align-items:flex-end;justify-content:center;background:#05070c;background:rgba(5,7,12,0.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:12px 8px;padding-top:calc(12px + var(--notch-top, env(safe-area-inset-top, 0px)));padding-right:calc(8px + var(--notch-right, env(safe-area-inset-right, 0px)));padding-bottom:calc(12px + var(--notch-bottom, env(safe-area-inset-bottom, 0px)));padding-left:calc(8px + var(--notch-left, env(safe-area-inset-left, 0px)));box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;}' +
-      '@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){.yumo-ld-mask{background:rgba(5,7,12,0.72);}}' +
+      '.yumo-ld-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:96;display:none;align-items:flex-end;justify-content:center;background:rgba(12,7,4,0.86);padding:12px 8px;padding-top:calc(12px + var(--notch-top, env(safe-area-inset-top, 0px)));padding-right:calc(8px + var(--notch-right, env(safe-area-inset-right, 0px)));padding-bottom:calc(12px + var(--notch-bottom, env(safe-area-inset-bottom, 0px)));padding-left:calc(8px + var(--notch-left, env(safe-area-inset-left, 0px)));box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;}' +
       '.yumo-ld-mask.is-open{display:flex;}' +
       '@media(min-width:600px){.yumo-ld-mask{align-items:center;}}' +
-      '.yumo-ld-sheet{width:100%;max-width:440px;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:22px;background:#141316;background:linear-gradient(160deg,#191612 0%,#0f121a 100%);border:1px solid rgba(230,193,120,0.45);box-shadow:0 24px 64px rgba(0,0,0,0.75);color:#f7f3eb;padding:0;box-sizing:border-box;}' +
-      '.yumo-ld-head{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,0.08);box-sizing:border-box;}' +
+      '.yumo-ld-sheet{width:100%;max-width:440px;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:20px;background:var(--yumo-surface);background:linear-gradient(160deg,var(--yumo-surface-2) 0%,var(--yumo-surface) 100%);border:1px solid var(--yumo-line);box-shadow:0 24px 64px rgba(0,0,0,0.75);color:var(--yumo-ink);padding:0;box-sizing:border-box;}' +
+      '.yumo-ld-head{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 14px 12px;border-bottom:1px solid rgba(255,244,222,0.10);box-sizing:border-box;}' +
       '.yumo-ld-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px 12px 16px;box-sizing:border-box;}' +
-      '.yumo-ld-kicker{font-size:11px;font-weight:800;letter-spacing:.7px;color:#e6c178;}' +
-      '.yumo-ld-title{font-size:18px;font-weight:900;margin-top:2px;color:#fff;}' +
-      '.yumo-ld-region{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.08);color:#d6d3d1;}' +
-      '.yumo-ld-region.is-ok{background:rgba(74,222,128,0.14);color:#86efac;border:1px solid rgba(74,222,128,0.34);}' +
-      '.yumo-ld-close{min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box;margin-left:10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}' +
+      '.yumo-ld-kicker{font-size:11px;font-weight:800;letter-spacing:.7px;color:var(--yumo-gold);}' +
+      '.yumo-ld-title{font-size:18px;font-weight:900;margin-top:2px;color:var(--yumo-ink);}' +
+      '.yumo-ld-region{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,244,222,0.08);color:var(--yumo-muted);}' +
+      '.yumo-ld-region.is-ok{background:var(--yumo-accent-soft);color:var(--yumo-ink);border:1px solid var(--yumo-accent-line);}' +
+      '.yumo-ld-close{min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box;margin-left:10px;border-radius:999px;border:1px solid rgba(255,244,222,0.22);background:rgba(255,244,222,0.08);color:var(--yumo-ink);font-size:16px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}' +
       '.yumo-ld-stats{display:flex;margin:0 -4px 12px;}' +
-      '.yumo-ld-stat{flex:1 1 0;min-width:0;margin:0 4px;padding:9px 8px;border-radius:12px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);text-align:center;}' +
-      '.yumo-ld-stat b{display:block;font-size:18px;font-weight:900;color:#fde68a;line-height:1.1;}' +
-      '.yumo-ld-stat span{display:block;font-size:10.5px;color:#b4b0a8;margin-top:3px;}' +
+      '.yumo-ld-stat{flex:1 1 0;min-width:0;margin:0 4px;padding:9px 8px;border-radius:12px;background:rgba(255,244,222,0.05);border:1px solid rgba(255,244,222,0.10);text-align:center;}' +
+      '.yumo-ld-stat b{display:block;font-size:18px;font-weight:900;color:var(--yumo-gold);line-height:1.1;}' +
+      '.yumo-ld-stat span{display:block;font-size:10.5px;color:var(--yumo-muted);margin-top:3px;}' +
       '.yumo-ld-actions{display:flex;margin:0 -4px 8px;}' +
-      '.yumo-ld-btn{flex:1 1 0;min-width:0;margin:0 4px;min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;}' +
-      '.yumo-ld-btn.is-primary{background:linear-gradient(135deg,#ff9442,#e6c178);color:#16110b;box-shadow:0 6px 18px rgba(255,148,66,0.26);}' +
-      '.yumo-ld-btn.is-emerald{background:linear-gradient(135deg,#10b981,#34d399);color:#062319;box-shadow:0 6px 18px rgba(16,185,129,0.24);}' +
-      '.yumo-ld-vis-btn{width:100%;min-height:44px;padding:6px 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#d6d3d1;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
-      '.yumo-ld-vis-btn.is-public{border-color:rgba(74,222,128,0.4);color:#bbf7d0;background:rgba(74,222,128,0.08);}' +
+      '.yumo-ld-btn{flex:1 1 0;min-width:44px;margin:0 4px;min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:13px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;}' +
+      '.yumo-ld-btn.is-primary{background:linear-gradient(135deg,var(--yumo-gold),var(--yumo-gold-2));color:#1e1008;box-shadow:0 6px 16px rgba(0,0,0,0.28);}' +
+      '.yumo-ld-btn.is-emerald{background:linear-gradient(135deg,var(--yumo-accent),var(--yumo-accent-2));color:#f7fffb;box-shadow:0 6px 16px rgba(0,0,0,0.28);}' +
+      '.yumo-ld-vis-btn{width:100%;min-width:44px;min-height:44px;padding:6px 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,244,222,0.16);background:rgba(255,244,222,0.04);color:var(--yumo-muted);font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
+      '.yumo-ld-vis-btn.is-public{border-color:var(--yumo-accent-line);color:var(--yumo-ink);background:var(--yumo-accent-soft);}' +
       '.yumo-ld-sec-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 7px;}' +
-      '.yumo-ld-sec-title{font-size:12px;font-weight:800;color:#e6c178;letter-spacing:.4px;}' +
-      '.yumo-ld-refresh{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e5e5e5;font-size:11px;font-weight:700;padding:0 12px;border-radius:999px;cursor:pointer;margin-left:8px;flex-shrink:0;}' +
+      '.yumo-ld-sec-title{font-size:12px;font-weight:800;color:var(--yumo-gold);letter-spacing:.4px;}' +
+      '.yumo-ld-refresh{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid rgba(255,244,222,0.18);background:rgba(255,244,222,0.06);color:var(--yumo-ink);font-size:11.5px;font-weight:700;padding:0 12px;border-radius:999px;cursor:pointer;margin-left:8px;flex-shrink:0;}' +
       '.yumo-ld-rooms{display:flex;flex-direction:column;margin-bottom:10px;}' +
       '.yumo-ld-rooms > * + *{margin-top:8px;}' +
-      '.yumo-ld-empty{padding:14px 12px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px dashed rgba(230,193,120,0.28);color:#c7c3ba;font-size:12px;line-height:1.5;text-align:center;}' +
-      '.yumo-ld-room-card{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:rgba(230,193,120,0.09);border:1px solid rgba(230,193,120,0.36);}' +
+      '.yumo-ld-empty{padding:14px 12px;border-radius:12px;background:rgba(255,244,222,0.04);border:1px dashed var(--yumo-line);color:var(--yumo-muted);font-size:12px;line-height:1.5;text-align:center;}' +
+      '.yumo-ld-room-card{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:rgba(242,188,82,0.08);border:1px solid var(--yumo-line);}' +
       '.yumo-ld-room-top{display:flex;align-items:center;}' +
-      '.yumo-ld-code-chip{padding:2px 7px;border-radius:6px;background:rgba(0,0,0,0.45);border:1px solid rgba(230,193,120,0.5);color:#fde68a;font-size:12px;font-weight:900;letter-spacing:1px;}' +
-      '.yumo-ld-host{font-size:13px;font-weight:800;color:#fff;margin-left:7px;}' +
-      '.yumo-ld-room-meta{font-size:11px;color:#b4b0a8;margin-top:3px;}' +
-      '.yumo-ld-join-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;margin-left:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0;}' +
-      '.yumo-ld-other-wrap{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);}' +
+      '.yumo-ld-code-chip{padding:2px 7px;border-radius:6px;background:rgba(0,0,0,0.42);border:1px solid var(--yumo-line);color:var(--yumo-gold);font-size:12px;font-weight:900;letter-spacing:1px;}' +
+      '.yumo-ld-host{font-size:13px;font-weight:800;color:var(--yumo-ink);margin-left:7px;}' +
+      '.yumo-ld-room-meta{font-size:11px;color:var(--yumo-muted);margin-top:3px;}' +
+      '.yumo-ld-join-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;margin-left:10px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--yumo-gold),var(--yumo-gold-2));color:#1e1008;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0;}' +
+      '.yumo-ld-other-wrap{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,244,222,0.10);}' +
       '.yumo-ld-other-list{display:flex;flex-direction:column;margin-top:6px;}' +
       '.yumo-ld-other-list > * + *{margin-top:6px;}' +
-      '.yumo-ld-other-card{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fde68a;font-size:12px;font-weight:700;text-decoration:none;}' +
-      '.yumo-ld-kp-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:6px 12px;border-radius:12px;border:1px solid rgba(230,193,120,0.34);background:rgba(230,193,120,0.08);color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;margin-top:4px;}' +
-      '.yumo-ld-kp-box{margin-top:10px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.1);}' +
-      '.yumo-ld-kp-disp{text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;color:#fde68a;padding:6px 0 10px;}' +
+      '.yumo-ld-other-card{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 11px;border-radius:10px;background:rgba(255,244,222,0.05);border:1px solid rgba(255,244,222,0.12);color:var(--yumo-gold);font-size:12px;font-weight:700;text-decoration:none;}' +
+      '.yumo-ld-kp-toggle{width:100%;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:6px 12px;border-radius:12px;border:1px solid var(--yumo-line);background:rgba(242,188,82,0.08);color:var(--yumo-gold);font-size:12.5px;font-weight:800;cursor:pointer;margin-top:4px;}' +
+      '.yumo-ld-kp-box{margin-top:10px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,0.34);border:1px solid rgba(255,244,222,0.12);}' +
+      '.yumo-ld-kp-disp{text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;color:var(--yumo-gold);padding:6px 0 10px;}' +
       '.yumo-ld-kp-grid{display:flex;flex-wrap:wrap;margin:-2px;}' +
-      '.yumo-ld-kp-key{width:calc(16.6667% - 4px);min-width:44px;min-height:44px;margin:2px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:0;box-sizing:border-box;}' +
+      '.yumo-ld-kp-key{width:calc(16.6667% - 4px);min-width:44px;min-height:44px;margin:2px;height:44px;border-radius:8px;border:1px solid rgba(255,244,222,0.16);background:rgba(255,244,222,0.08);color:var(--yumo-ink);font-size:13px;font-weight:800;cursor:pointer;padding:0;box-sizing:border-box;}' +
       '@media(max-width:360px){.yumo-ld-kp-key{width:calc(20% - 4px);}}' +
-      '.yumo-ld-kp-key:active{background:#e6c178;color:#14110c;}' +
+      '.yumo-ld-kp-key:active{background:var(--yumo-gold);color:#1e1008;}' +
       '.yumo-ld-kp-foot{display:flex;margin:8px -3px 0;}' +
-      '.yumo-ld-kp-act{flex:1 1 0;min-width:0;margin:0 3px;min-height:44px;height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f5f5f4;font-size:12px;font-weight:800;cursor:pointer;}' +
-      '.yumo-ld-kp-act.is-go{flex:2 1 0;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;}' +
+      '.yumo-ld-kp-act{flex:1 1 0;min-width:44px;margin:0 3px;min-height:44px;height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,244,222,0.18);background:rgba(255,244,222,0.08);color:var(--yumo-ink);font-size:12px;font-weight:800;cursor:pointer;}' +
+      '.yumo-ld-kp-act.is-go{flex:2 1 0;border:none;background:linear-gradient(135deg,var(--yumo-gold),var(--yumo-gold-2));color:#1e1008;}' +
       '.yumo-ld-kp-act:disabled{opacity:0.42;cursor:not-allowed;}' +
       '@keyframes yumoLbPulse{0%,100%{opacity:1;}50%{opacity:0.35;}}';
     document.head.appendChild(style);
@@ -1196,7 +1345,8 @@
     var hLeft = document.createElement('div');
     var kicker = document.createElement('div');
     kicker.className = 'yumo-ld-kicker';
-    kicker.textContent = en ? 'LIVE MULTIPLAYER LOBBY' : '🌐 实时在线联机大厅';
+    kicker.appendChild(makeSvgIcon('globe', 'yumo-ld-ico-svg'));
+    kicker.appendChild(document.createTextNode(en ? 'LIVE MULTIPLAYER LOBBY' : '实时在线联机大厅'));
     var gTitle = document.createElement('div');
     gTitle.className = 'yumo-ld-title';
     var statusBadge = document.createElement('div');
@@ -1209,7 +1359,7 @@
     closeBtn.type = 'button';
     closeBtn.className = 'yumo-ld-close';
     closeBtn.setAttribute('aria-label', 'Close');
-    closeBtn.textContent = '✕';
+    closeBtn.textContent = '×';
     closeBtn.addEventListener('click', closeLobby);
     head.appendChild(hLeft);
     head.appendChild(closeBtn);
@@ -1246,14 +1396,25 @@
     quickBtn.type = 'button';
     quickBtn.id = 'yumo-ld-quick-btn';
     quickBtn.className = 'yumo-ld-btn is-primary';
-    quickBtn.textContent = en ? '⚡ Quick Match' : '⚡ 随机秒匹';
+    quickBtn.appendChild(makeSvgIcon('bolt', 'yumo-ld-ico-svg'));
+    quickBtn.appendChild(document.createTextNode(en ? 'Quick Match' : '随机秒匹'));
     quickBtn.addEventListener('click', function () { dispatchLobbyAction('quick'); });
 
     var createBtn = document.createElement('button');
     createBtn.type = 'button';
     createBtn.id = 'yumo-ld-create-btn';
     createBtn.className = 'yumo-ld-btn is-emerald';
-    createBtn.textContent = en ? '🏠 Create Room' : '🏠 创建公开房';
+    function renderCreateBtnLabel() {
+      while (createBtn.firstChild) createBtn.removeChild(createBtn.firstChild);
+      if (lobbyCreatePublic) {
+        createBtn.appendChild(makeSvgIcon('home-dark', 'yumo-ld-ico-svg'));
+        createBtn.appendChild(document.createTextNode(en ? 'Create Public Room' : '创建公开房'));
+      } else {
+        createBtn.appendChild(makeSvgIcon('lock', 'yumo-ld-ico-svg'));
+        createBtn.appendChild(document.createTextNode(en ? 'Create Private Room' : '创建私密房'));
+      }
+    }
+    renderCreateBtnLabel();
     createBtn.addEventListener('click', function () { dispatchLobbyAction('create'); });
     actRow.appendChild(quickBtn);
     actRow.appendChild(createBtn);
@@ -1265,9 +1426,7 @@
     visToggle.className = 'yumo-ld-vis-btn is-public';
     visToggle.addEventListener('click', function () {
       lobbyCreatePublic = !lobbyCreatePublic;
-      createBtn.textContent = lobbyCreatePublic
-        ? (en ? '🏠 Create Public Room' : '🏠 创建公开房')
-        : (en ? '🔒 Create Private Room' : '🔒 创建私密房');
+      renderCreateBtnLabel();
       renderLobbyDrawer();
     });
     body.appendChild(visToggle);
@@ -1297,7 +1456,8 @@
     kpToggle.type = 'button';
     kpToggle.id = 'yumo-ld-kp-toggle';
     kpToggle.className = 'yumo-ld-kp-toggle';
-    kpToggle.textContent = en ? '🔢 Enter 4-Char Room Code' : '🔢 输入好友 4 位房号进房';
+    kpToggle.appendChild(makeSvgIcon('hash', 'yumo-ld-ico-svg'));
+    kpToggle.appendChild(document.createTextNode(en ? 'Enter 4-Char Room Code' : '输入好友 4 位房号进房'));
     kpToggle.addEventListener('click', function () {
       lobbyKeypadVisible = !lobbyKeypadVisible;
       renderLobbyDrawer();
@@ -1342,7 +1502,7 @@
     var bkBtn = document.createElement('button');
     bkBtn.type = 'button';
     bkBtn.className = 'yumo-ld-kp-act';
-    bkBtn.textContent = '⌫';
+    bkBtn.textContent = en ? 'Del' : '退格';
     bkBtn.addEventListener('click', function () { lobbyCodeBuf = lobbyCodeBuf.slice(0, -1); renderLobbyDrawer(); });
 
     var goBtn = document.createElement('button');
@@ -1377,6 +1537,7 @@
 
     sheet.appendChild(body);
     drawerMask.appendChild(sheet);
+    applyThemeAttr(drawerMask);
     document.body.appendChild(drawerMask);
     document.addEventListener('keydown', onLobbyKeydown);
 
@@ -1399,7 +1560,14 @@
 
   function attachLauncher() {
     var hubBar = document.querySelector('.yumo-hub-bar');
+    var hideFab = !!(customAdapter && customAdapter.hideFloatingFab === true);
     if (launcherBtn && launcherBtn.parentNode) {
+      if (hideFab && !hubBar && launcherBtn.classList.contains('yumo-lobby-fab')) {
+        launcherBtn.parentNode.removeChild(launcherBtn);
+        launcherBtn = null;
+        renderLauncherLabel();
+        return;
+      }
       // If hub-bar appeared after initial mount, relocate FAB into hub-bar center
       if (hubBar && !launcherBtn.classList.contains('yumo-lobby-bar-btn')) {
         launcherBtn.parentNode.removeChild(launcherBtn);
@@ -1407,6 +1575,10 @@
       } else {
         return;
       }
+    }
+    if (hideFab && !hubBar) {
+      renderLauncherLabel();
+      return;
     }
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -1423,6 +1595,7 @@
       document.body.appendChild(btn);
     }
     launcherBtn = btn;
+    applyThemeAttr(launcherBtn);
     renderLauncherLabel();
   }
 
@@ -1439,25 +1612,29 @@
     setTimeout(attachLauncher, 280);
     // Initial lightweight lobby count fetch
     refreshLobbyData();
-    // Auto-join ?room=XXXX on boot for sausage (which lacks built-in getUrlRoomCode)
-    if (gid === '20261227-zero-gap-sausage') {
-      var bootCode = getUrlRoomCode();
-      if (bootCode && bootCode.length === 4) {
-        setTimeout(function () { dispatchLobbyAction('join', bootCode); }, 750);
-      }
-    }
-    // Gentle background refresh every 25s while page is visible
+    // Universal ?room=XXXX auto-join when adapter supports onJoinRoom (or sausage built-in)
+    tryBootAutoJoin(gid);
+    // Gentle background refresh every 25s ONLY while page is visible and NOT in active gameplay (BLD-13)
     function startBgPoll() {
       if (!bgPollTimer) {
         bgPollTimer = setInterval(function () {
-          if (!document.hidden && !lobbyOpen) refreshLobbyData();
+          if (!document.hidden && !lobbyOpen && !isInActiveGameplay()) refreshLobbyData();
         }, 25000);
       }
     }
+    function stopBgPoll() {
+      if (bgPollTimer) { clearInterval(bgPollTimer); bgPollTimer = null; }
+    }
     startBgPoll();
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) stopBgPoll();
+        else if (lobbyMounted) startBgPoll();
+      });
+    }
     if (typeof global.addEventListener === 'function') {
       global.addEventListener('pagehide', function () {
-        if (bgPollTimer) { clearInterval(bgPollTimer); bgPollTimer = null; }
+        stopBgPoll();
         if (lobbyPollTimer) { clearInterval(lobbyPollTimer); lobbyPollTimer = null; }
       });
       global.addEventListener('pageshow', function (ev) {

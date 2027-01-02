@@ -286,10 +286,10 @@
     var isTie = Boolean(!isInvite && res.isTie && score > 0);
     var isEndless = (res.mode === 'endless');
     var waveNum = Math.max(1, Math.floor(res.endlessWave || (res.stats && res.stats.endlessWave) || 1));
-    var endlessLabel = (loc.ui && loc.ui.modes && loc.ui.modes.endless && loc.ui.modes.endless.name) || (isEn ? 'Endless Boil' : '\u65e0\u5c3d\u66b4\u6cb8');
-    var endlessWaveTag = isEn ? ('Wave ' + waveNum) : ('\u7b2c' + waveNum + '\u6ce2');
-    var tieTitle = pUi.tieTitle || (isEn ? 'Dead Even Pot' : '\u5e73\u9505\u6536\u5b98');
-    var tieStamp = pUi.tieStamp || (isEn ? 'DRAW' : '\u5e73\u9505');
+    var endlessLabel = (loc.ui && loc.ui.modes && loc.ui.modes.endless && loc.ui.modes.endless.name) || 'Endless Boil';
+    var endlessWaveTag = (pUi.waveFmt ? String(pUi.waveFmt).replace('{wave}', String(waveNum)) : ('Wave ' + waveNum));
+    var tieTitle = pUi.tieTitle || 'Dead Even Pot';
+    var tieStamp = pUi.tieStamp || 'DRAW';
     var verdict = resolveVerdict(score, res, loc);
     var stats = res.stats || {};
     var sauceId = res.sauceId || sv.equippedSauce || 'oil';
@@ -303,12 +303,10 @@
       verdict = {
         tier: (res.tier && res.tier !== 'ZERO') ? String(res.tier) : 'HOT',
         title: res.title || (score > 0
-          ? (isEn ? 'House Record Challenge' : '\u6446\u597d\u70ed\u9505\u7b49\u4f60\u5f00\u62a2')
-          : (isEn ? 'Midnight Table Open' : '\u6df1\u591c\u9080\u6218 \u00b7 \u5f00\u706b\u7b49\u4f60')),
-        stamp: res.stamp || (isEn ? 'HOT' : '\u5f00\u9505'),
-        quote: res.quote || sauce.rallyCry || (isEn
-          ? 'Seven-second crunch and rolling broth. Pull up a stool and clash chopsticks!'
-          : '\u4e03\u4e0a\u516b\u4e0b\u7ea2\u6cb9\u5df2\u6eda\uff0c\u6765\u4e00\u9505\u6df1\u591c\u62a2\u6bdb\u809a\u89c1\u771f\u7ae0\uff01'),
+          ? (pUi.inviteTitle || 'House Record Challenge')
+          : (pUi.inviteTitleZero || 'Midnight Table Open')),
+        stamp: res.stamp || pUi.inviteStamp || 'HOT',
+        quote: res.quote || sauce.rallyCry || pUi.inviteQuote || 'Seven-second crunch and rolling broth. Pull up a stool and clash chopsticks!',
         badgeColor: '#C8281B'
       };
     }
@@ -373,7 +371,7 @@
 
     // Date & Mode Pill
     var pillMode = isInvite
-      ? (isEn ? 'Midnight Invite · Open Table' : '\u6df1\u591c\u9080\u6218 \u00b7 \u865a\u4f4d\u4ee5\u5f85')
+      ? (pUi.inviteTag || 'Midnight Invite · Open Table')
       : (isEndless
         ? (endlessLabel + ' · ' + endlessWaveTag)
         : (res.mode === 'daily' ? (pUi.dailyTag || 'UTC+8 DAILY POT') : (broth.name || '')));
@@ -470,7 +468,7 @@
     if (sBowl) {
       ctx.drawImage(sBowl, sauceCx - 58, sauceCy - 66, 116, 116);
     }
-    var factionLabel = pUi.factionStamp || (isEn ? 'Sauce Faction' : '\u672c\u591c\u8638\u6599\u9635\u8425');
+    var factionLabel = pUi.factionStamp || 'Sauce Faction';
     if (isEn && factionLabel === 'Dipping Sauce Faction') {
       factionLabel = 'Sauce Faction';
     }
@@ -558,10 +556,10 @@
 
     var statItems = isInvite
       ? [
-          { label: (hUi.bestScore || (isEn ? 'Best Crave' : '\u6700\u9ad8\u998b\u503c')), value: String(score), col: '#9E1B12' },
-          { label: (isEn ? 'Nights' : '\u5df2\u901a\u591c\u6570'), value: String(Math.max(0, Math.floor(sv.maxNightCleared || 0))), col: '#8C4B00' },
-          { label: (isEn ? 'Rivals' : '\u51fb\u8d25\u52b2\u654c'), value: String(countKeys(sv.defeatedRivals)) + '/12', col: '#2E1B12' },
-          { label: (pUi.warmthLabel || (isEn ? 'Warmth' : '\u6df1\u591c\u7559\u7b77')), value: String(Math.max(0, Math.floor(sv.warmthPoints || 0))), col: '#21587A' }
+          { label: (pUi.bestScoreLabel || hUi.bestScore || 'Best Crave'), value: String(score), col: '#9E1B12' },
+          { label: (pUi.nightsLabel || 'Nights'), value: String(Math.max(0, Math.floor(sv.maxNightCleared || 0))), col: '#8C4B00' },
+          { label: (pUi.rivalsLabel || 'Rivals'), value: String(countKeys(sv.defeatedRivals)) + '/12', col: '#2E1B12' },
+          { label: (pUi.warmthLabel || 'Warmth'), value: String(Math.max(0, Math.floor(sv.warmthPoints || 0))), col: '#21587A' }
         ]
       : [
           { label: pUi.scoreLabel || 'Score', value: String(score), col: '#9E1B12' },
@@ -570,7 +568,7 @@
           {
             label: isStory
               ? (pUi.warmthLabel || 'Warmth')
-              : (isEndless ? (pUi.waveLabel || (isEn ? 'Wave' : '\u6ce2\u6570')) : (pUi.crispyLabel || pUi.maxComboLabel || hUi.combo || 'Crispy Chain')),
+              : (isEndless ? (pUi.waveLabel || 'Wave') : (pUi.crispyLabel || pUi.maxComboLabel || hUi.combo || 'Crispy Chain')),
             value: isStory
               ? String(sv.warmthPoints || 0)
               : (isEndless ? (isEn ? ('W' + waveNum) : endlessWaveTag) : ('x' + String(res.maxCombo || 0))),
@@ -609,7 +607,7 @@
     } else if (res.mode === 'story' && res.night) {
       subInfo += ' · ' + (hUi.nightPrefix || '') + String(res.night) + (hUi.nightSuffix || '');
     } else if (res.mode === 'local_2p') {
-      var l2pRes = isTie ? tieTitle : (res.winnerSide === 'rival' ? (isEn ? 'P2 Wins' : 'P2 \u83b7\u80dc') : (isEn ? 'P1 Wins' : 'P1 \u83b7\u80dc'));
+      var l2pRes = isTie ? tieTitle : (res.winnerSide === 'rival' ? (pUi.p2Wins || 'P2 Wins') : (pUi.p1Wins || 'P1 Wins'));
       subInfo += ' · P1 vs P2 · ' + l2pRes;
     } else if (isTie && rv && rv.name) {
       subInfo += ' · ' + tieTitle + ' · ' + rv.name;

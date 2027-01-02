@@ -29,88 +29,88 @@
   var FLOATS_FX = 10;  /* pos(3) col(4) uv(2) mode(1) */
   var MAX_PARTICLES = 180;
 
-  /* --- 12 Handcrafted Demon Fish Visual Palettes (2.55:1 streamlined proportions) --- */
+  /* --- 12 Handcrafted Demon Fish Visual Palettes (4 Distinct Organic Silhouette Archetypes!) --- */
   var FISH_PALETTES = [
-    /* 0: Silver Mackerel */
+    /* 0: Silver Mackerel (classic sleek veil_koi swallowtail) */
     {
-      id: "silver_mackerel",
+      id: "silver_mackerel", bodyType: "veil_koi", tailStyle: "fork",
       back: [0.13, 0.33, 0.49], flank: [0.64, 0.78, 0.86], belly: [0.96, 0.97, 0.95],
       stripe: [0.06, 0.16, 0.27], fin: [0.34, 0.47, 0.55], iris: [0.95, 0.86, 0.54],
       gloss: 0.86, metal: 0.36, irid: 0.32, len: 1.72, radX: 0.26, radY: 0.34, pattern: "mackerel"
     },
-    /* 1: Oily Loach */
+    /* 1: Oily Loach (long sinuous ribbon body + barbels + paddle whip) */
     {
-      id: "oily_loach",
+      id: "oily_loach", bodyType: "ribbon", tailStyle: "paddle_ribbon", hasBarbels: true,
       back: [0.22, 0.20, 0.12], flank: [0.45, 0.39, 0.23], belly: [0.80, 0.74, 0.52],
       stripe: [0.12, 0.10, 0.06], fin: [0.38, 0.33, 0.19], iris: [0.96, 0.80, 0.32],
-      gloss: 0.98, metal: 0.18, irid: 0.24, len: 1.98, radX: 0.19, radY: 0.23, pattern: "spotted"
+      gloss: 0.98, metal: 0.18, irid: 0.24, len: 2.06, radX: 0.18, radY: 0.22, pattern: "spotted"
     },
-    /* 2: Golden Carp */
+    /* 2: Golden Carp (plump round carp body + barbels + lush rounded tail) */
     {
-      id: "golden_carp",
+      id: "golden_carp", bodyType: "round", tailStyle: "round_lobe", hasBarbels: true,
       back: [0.88, 0.52, 0.10], flank: [0.98, 0.78, 0.22], belly: [1.00, 0.95, 0.74],
       stripe: [0.74, 0.32, 0.06], fin: [0.98, 0.44, 0.14], iris: [1.00, 0.92, 0.56],
-      gloss: 0.90, metal: 0.46, irid: 0.44, len: 1.70, radX: 0.31, radY: 0.40, pattern: "gold"
+      gloss: 0.90, metal: 0.46, irid: 0.44, len: 1.68, radX: 0.33, radY: 0.42, pattern: "gold"
     },
-    /* 3: Inflatable Puffer */
+    /* 3: Inflatable Puffer (plump blunt round body + compact paddle tail) */
     {
-      id: "puffer_king",
+      id: "puffer_king", bodyType: "round", tailStyle: "paddle",
       back: [0.42, 0.44, 0.26], flank: [0.76, 0.74, 0.50], belly: [0.98, 0.96, 0.88],
       stripe: [0.24, 0.26, 0.14], fin: [0.84, 0.80, 0.54], iris: [0.98, 0.90, 0.46],
-      gloss: 0.68, metal: 0.08, irid: 0.14, len: 1.44, radX: 0.34, radY: 0.38, pattern: "puffer"
+      gloss: 0.68, metal: 0.08, irid: 0.14, len: 1.42, radX: 0.36, radY: 0.40, pattern: "puffer"
     },
-    /* 4: Iridescent Rainbow Dance King */
+    /* 4: Iridescent Rainbow Dance King (flared veil_koi tail + signature flamenco) */
     {
-      id: "rainbow_dancer",
+      id: "rainbow_dancer", bodyType: "veil_koi", tailStyle: "veil",
       back: [0.12, 0.86, 0.76], flank: [0.84, 0.28, 0.88], belly: [0.94, 0.98, 0.96],
       stripe: [0.34, 0.94, 0.38], fin: [0.24, 0.92, 0.62], iris: [1.00, 0.94, 0.48],
       gloss: 0.95, metal: 0.44, irid: 1.00, len: 1.76, radX: 0.29, radY: 0.37, pattern: "rainbow"
     },
-    /* 5: Leek-Sword Black Bass */
+    /* 5: Leek-Sword Black Bass (sleek athletic veil_koi swallowtail) */
     {
-      id: "leek_bass",
+      id: "leek_bass", bodyType: "veil_koi", tailStyle: "fork",
       back: [0.10, 0.21, 0.17], flank: [0.24, 0.40, 0.32], belly: [0.82, 0.88, 0.82],
       stripe: [0.05, 0.12, 0.09], fin: [0.18, 0.34, 0.26], iris: [0.96, 0.74, 0.24],
       gloss: 0.84, metal: 0.26, irid: 0.30, len: 1.76, radX: 0.28, radY: 0.36, pattern: "bass"
     },
-    /* 6: Chrome Shadow Hairtail */
+    /* 6: Chrome Shadow Hairtail (long sinuous chrome ribbon body + razor whip tail) */
     {
-      id: "shadow_hairtail",
+      id: "shadow_hairtail", bodyType: "ribbon", tailStyle: "whip",
       back: [0.58, 0.68, 0.80], flank: [0.88, 0.92, 0.97], belly: [0.97, 0.99, 1.00],
       stripe: [0.28, 0.40, 0.56], fin: [0.74, 0.84, 0.96], iris: [0.70, 0.92, 1.00],
-      gloss: 0.97, metal: 0.86, irid: 0.66, len: 2.08, radX: 0.18, radY: 0.25, pattern: "chrome"
+      gloss: 0.97, metal: 0.86, irid: 0.66, len: 2.18, radX: 0.17, radY: 0.24, pattern: "chrome"
     },
-    /* 7: Spotted Umbrella Grouper */
+    /* 7: Spotted Umbrella Grouper (stocky round body + broad paddle tail) */
     {
-      id: "umbrella_grouper",
+      id: "umbrella_grouper", bodyType: "round", tailStyle: "paddle",
       back: [0.46, 0.22, 0.14], flank: [0.68, 0.38, 0.22], belly: [0.95, 0.85, 0.70],
       stripe: [0.24, 0.09, 0.05], fin: [0.58, 0.28, 0.16], iris: [0.98, 0.84, 0.36],
-      gloss: 0.78, metal: 0.14, irid: 0.18, len: 1.66, radX: 0.32, radY: 0.40, pattern: "grouper"
+      gloss: 0.78, metal: 0.14, irid: 0.18, len: 1.64, radX: 0.34, radY: 0.41, pattern: "grouper"
     },
-    /* 8: Armored Mantis-Carp */
+    /* 8: Armored Mantis-Carp (segmented crustacean carapace + antennae + 5-lobe tail fan) */
     {
-      id: "pot_armor_mantis",
+      id: "pot_armor_mantis", bodyType: "crustacean", tailStyle: "fan",
       back: [0.28, 0.24, 0.30], flank: [0.52, 0.34, 0.36], belly: [0.88, 0.82, 0.78],
-      stripe: [0.16, 0.14, 0.20], fin: [0.76, 0.34, 0.24], iris: [1.00, 0.68, 0.22],
-      gloss: 0.86, metal: 0.66, irid: 0.32, len: 1.72, radX: 0.31, radY: 0.38, pattern: "armored"
+      stripe: [0.16, 0.14, 0.20], fin: [0.86, 0.40, 0.22], iris: [1.00, 0.68, 0.22],
+      gloss: 0.86, metal: 0.68, irid: 0.32, len: 1.78, radX: 0.30, radY: 0.36, pattern: "armored"
     },
-    /* 9: Fiery Sichuan Koi */
+    /* 9: Fiery Sichuan Koi (plump fiery round koi + barbels + flared flame tail) */
     {
-      id: "sichuan_koi",
+      id: "sichuan_koi", bodyType: "round", tailStyle: "round_lobe", hasBarbels: true,
       back: [0.92, 0.16, 0.10], flank: [0.98, 0.44, 0.14], belly: [0.98, 0.94, 0.86],
       stripe: [0.66, 0.06, 0.04], fin: [1.00, 0.34, 0.08], iris: [1.00, 0.92, 0.32],
-      gloss: 0.90, metal: 0.28, irid: 0.52, len: 1.78, radX: 0.30, radY: 0.38, pattern: "koi_fire"
+      gloss: 0.90, metal: 0.28, irid: 0.52, len: 1.74, radX: 0.32, radY: 0.40, pattern: "koi_fire"
     },
-    /* 10: Chameleon Mandarin */
+    /* 10: Chameleon Mandarin (ornate veil_koi + bespoke opera mask & silk fan) */
     {
-      id: "chameleon_mandarin",
+      id: "chameleon_mandarin", bodyType: "veil_koi", tailStyle: "veil",
       back: [0.12, 0.56, 0.58], flank: [0.36, 0.82, 0.66], belly: [0.94, 0.92, 0.74],
       stripe: [0.88, 0.66, 0.18], fin: [0.22, 0.74, 0.72], iris: [1.00, 0.88, 0.40],
-      gloss: 0.90, metal: 0.38, irid: 0.86, len: 1.70, radX: 0.30, radY: 0.39, pattern: "chameleon"
+      gloss: 0.90, metal: 0.38, irid: 0.86, len: 1.72, radX: 0.30, radY: 0.39, pattern: "chameleon"
     },
-    /* 11: Destiny Alley Koi */
+    /* 11: Destiny Alley Koi (imperial veil_koi + long flowing veil tail + dragon barbels + golden lantern crown) */
     {
-      id: "destiny_koi",
+      id: "destiny_koi", bodyType: "veil_koi", tailStyle: "imperial_veil", hasBarbels: true, dragonBarbels: true,
       back: [0.98, 0.96, 0.92], flank: [0.96, 0.22, 0.14], belly: [1.00, 0.97, 0.90],
       stripe: [0.98, 0.76, 0.18], fin: [1.00, 0.86, 0.44], iris: [1.00, 0.86, 0.26],
       gloss: 0.95, metal: 0.48, irid: 0.80, len: 1.92, radX: 0.31, radY: 0.40, pattern: "destiny"
@@ -150,7 +150,7 @@
     iron_cleaver:   { len: 1.66, height: 0.76, thick: 0.044, spine: [0.24, 0.28, 0.34], blade: [0.76, 0.81, 0.86], edge: [0.96, 0.98, 1.00], bolster: [0.86, 0.70, 0.30], handle: [0.34, 0.17, 0.09], rings: 0, twin: false, glow: 0.0, bamboo: false },
     heavy_bone:     { len: 1.80, height: 0.94, thick: 0.068, spine: [0.18, 0.20, 0.24], blade: [0.64, 0.68, 0.74], edge: [0.94, 0.96, 1.00], bolster: [0.74, 0.74, 0.78], handle: [0.24, 0.12, 0.07], rings: 0, twin: false, glow: 0.0, bamboo: false },
     sashimi_willow: { len: 1.96, height: 0.42, thick: 0.030, spine: [0.72, 0.78, 0.86], blade: [0.88, 0.92, 0.97], edge: [1.00, 1.00, 1.00], bolster: [0.16, 0.16, 0.20], handle: [0.86, 0.73, 0.52], rings: 0, twin: false, glow: 0.0, bamboo: false },
-    nine_ring:      { len: 1.82, height: 0.84, thick: 0.052, spine: [0.24, 0.26, 0.32], blade: [0.76, 0.80, 0.86], edge: [0.98, 0.99, 1.00], bolster: [0.92, 0.74, 0.28], handle: [0.46, 0.14, 0.12], rings: 6, twin: false, glow: 0.0, bamboo: false },
+    nine_ring:      { len: 1.82, height: 0.84, thick: 0.052, spine: [0.24, 0.26, 0.32], blade: [0.76, 0.80, 0.86], edge: [0.98, 0.99, 1.00], bolster: [0.92, 0.74, 0.28], handle: [0.46, 0.14, 0.12], rings: 9, twin: false, glow: 0.0, bamboo: false },
     garlic_smasher: { len: 1.54, height: 0.92, thick: 0.062, spine: [0.20, 0.22, 0.26], blade: [0.60, 0.64, 0.70], edge: [0.90, 0.94, 0.98], bolster: [0.86, 0.52, 0.26], handle: [0.34, 0.20, 0.12], rings: 0, twin: false, glow: 0.0, bamboo: false },
     twin_shears:    { len: 1.60, height: 0.54, thick: 0.040, spine: [0.44, 0.48, 0.54], blade: [0.84, 0.88, 0.92], edge: [0.98, 0.99, 1.00], bolster: [0.88, 0.72, 0.34], handle: [0.76, 0.16, 0.14], rings: 0, twin: true,  glow: 0.0, bamboo: false },
     bamboo_heart:   { len: 1.64, height: 0.66, thick: 0.056, spine: [0.36, 0.54, 0.28], blade: [0.66, 0.78, 0.46], edge: [0.88, 0.88, 0.66], bolster: [0.82, 0.22, 0.18], handle: [0.48, 0.62, 0.32], rings: 0, twin: false, glow: 0.0, bamboo: true  },
@@ -305,6 +305,25 @@
     return FISH_PALETTES[idx];
   }
 
+  /* Resolve bespoke late-boss costumes so ONLY Stage 5 keeps flamenco! */
+  function resolveFishProp(fish, pal) {
+    var p = (fish && fish.prop) || "";
+    var pid = pal ? pal.id : "";
+    if (pid === "chameleon_mandarin") {
+      if (!p || p === "flamenco" || p === "opera_mask") return "opera_mask";
+      return p;
+    }
+    if (pid === "destiny_koi") {
+      if (!p || p === "flamenco" || p === "lantern_crown") return "lantern_crown";
+      return p;
+    }
+    if (p === "flamenco" && pid !== "rainbow_dancer") {
+      return "";
+    }
+    if (!p && fish && fish.state === "taunt_dance" && pid === "rainbow_dancer") return "flamenco";
+    return p;
+  }
+
   function resolveFishSpeech(fish) {
     if (!fish || fish.isDecoy) return "";
     if (fish.speechText) return fish.speechText;
@@ -315,12 +334,14 @@
         if (arr && arr.length) return arr[(fish.quipEvent.index || 0) % arr.length];
       }
     }
-    if (fish.state === "taunt_dance" || fish.prop === "flamenco") return "Music! ♪";
+    var pal = resolveFishPalette(fish);
+    var prop = resolveFishProp(fish, pal);
+    if (prop === "flamenco" || (fish.state === "taunt_dance" && pal.id === "rainbow_dancer")) return "Music! ♪";
     return "";
   }
 
   /* ============================================================================
-   * Persistent Procedural Surface & Texture Atlas (Allocated ONCE at init!)
+   * Persistent Procedural Surface & Texture Atlas (Lazy Static Bakers -> Zero RAM Bloat!)
    * ============================================================================ */
   function createSurfaceBank() {
     var hasDoc = typeof document !== "undefined" && document.createElement;
@@ -336,9 +357,6 @@
     var boardWing = mkCanvas(512, 1024);
     var boardGouge = mkCanvas(1024, 1024);
     var boardLive = mkCanvas(1024, 1024);
-    var scaleCanvas = mkCanvas(1024, 512);
-    var filletCanvas = mkCanvas(512, 512);
-    var tileCanvas = mkCanvas(512, 512);
     var bubbleCanvas = mkCanvas(512, 128);
 
     var bank = {
@@ -346,9 +364,9 @@
       boardWing: boardWing,
       boardGouge: boardGouge,
       boardLive: boardLive,
-      scaleCanvas: scaleCanvas,
-      filletCanvas: filletCanvas,
-      tileCanvas: tileCanvas,
+      scaleCanvas: null,
+      filletCanvas: null,
+      tileCanvas: null,
       bubbleCanvas: bubbleCanvas,
       currentBoardId: "",
       drawnGougeCount: 0,
@@ -361,8 +379,14 @@
       bubbleDirty: false
     };
 
-    /* 1. Bake Slate-Teal Glazed Ceramic Kitchen Tiles ONCE */
-    if (tileCanvas) {
+    /* 1. Lazy Baker: Slate-Teal Glazed Ceramic Kitchen Tiles (512x512) */
+    bank.ensureTileCanvas = function () {
+      if (!hasDoc) return null;
+      if (bank.tileCanvas && bank.tileCanvas.width === 512 && bank.tileCanvas.height === 512) return bank.tileCanvas;
+      var tileCanvas = bank.tileCanvas || document.createElement("canvas");
+      tileCanvas.width = 512;
+      tileCanvas.height = 512;
+      bank.tileCanvas = tileCanvas;
       var tctx = tileCanvas.getContext("2d");
       tctx.fillStyle = "#4d6466";
       tctx.fillRect(0, 0, 512, 512);
@@ -383,10 +407,17 @@
           tctx.strokeRect(x0 + 1, y0 + 1, sz - 2, sz - 2);
         }
       }
-    }
+      return tileCanvas;
+    };
 
-    /* 2. Bake 1024x512 High-Craft Wet Overlapping Fish Scale + Lateral Line Texture ONCE */
-    if (scaleCanvas) {
+    /* 2. Lazy Baker: 1024x512 Wet Overlapping Fish Scale + Lateral Line Texture */
+    bank.ensureScaleCanvas = function () {
+      if (!hasDoc) return null;
+      if (bank.scaleCanvas && bank.scaleCanvas.width === 1024 && bank.scaleCanvas.height === 512) return bank.scaleCanvas;
+      var scaleCanvas = bank.scaleCanvas || document.createElement("canvas");
+      scaleCanvas.width = 1024;
+      scaleCanvas.height = 512;
+      bank.scaleCanvas = scaleCanvas;
       var sctx = scaleCanvas.getContext("2d");
       sctx.fillStyle = "#dadada";
       sctx.fillRect(0, 0, 1024, 512);
@@ -406,7 +437,6 @@
           sctx.beginPath();
           sctx.arc(cx, cy, rad, 0, TWO_PI);
           sctx.fill();
-          /* Delicate wet scale rim specular crescent */
           sctx.strokeStyle = "rgba(255,255,255,0.52)";
           sctx.lineWidth = 1.4;
           sctx.beginPath();
@@ -414,109 +444,137 @@
           sctx.stroke();
         }
       }
-      /* Subtle pearlescent lateral shimmer line */
       var lg = sctx.createLinearGradient(0, 236, 0, 276);
       lg.addColorStop(0, "rgba(255,255,255,0)");
       lg.addColorStop(0.5, "rgba(255,255,255,0.34)");
       lg.addColorStop(1, "rgba(255,255,255,0)");
       sctx.fillStyle = lg;
       sctx.fillRect(0, 236, 1024, 40);
-    }
+      return scaleCanvas;
+    };
 
-    /* 3. Bake Authentic 512x512 Oval Herringbone Raw Fish-Flesh Cross-Section ONCE (ZERO wood log rings!) */
-    if (filletCanvas) {
+    /* 3. Lazy Baker: Realistic Translucent Rosy/Pearl Sashimi Cross-Section (ZERO onion rings, species-neutral rim!) */
+    bank.ensureFilletCanvas = function () {
+      if (!hasDoc) return null;
+      if (bank.filletCanvas && bank.filletCanvas.width === 512 && bank.filletCanvas.height === 512) return bank.filletCanvas;
+      var filletCanvas = bank.filletCanvas || document.createElement("canvas");
+      filletCanvas.width = 512;
+      filletCanvas.height = 512;
+      bank.filletCanvas = filletCanvas;
       var fctx = filletCanvas.getContext("2d");
       fctx.clearRect(0, 0, 512, 512);
-      var cxF = 256, cyF = 256, rxF = 186, ryF = 238;
+      var cxF = 256, cyF = 256, rxF = 188, ryF = 238;
 
-      /* Clip to authentic oval fish steak cross-section */
       fctx.save();
       fctx.beginPath();
       fctx.ellipse(cxF, cyF, rxF, ryF, 0, 0, TWO_PI);
       fctx.clip();
 
-      /* Pale creamy-ivory to soft blush-pink raw fish flesh gradient */
-      var fg = fctx.createRadialGradient(cxF - 18, cyF - 22, 16, cxF, cyF, 240);
-      fg.addColorStop(0, "#fbf4ea");
-      fg.addColorStop(0.48, "#f5e7d6");
-      fg.addColorStop(0.82, "#ebd5be");
-      fg.addColorStop(1.0, "#cfaea0");
+      /* Translucent glistening rosy-salmon to pearlescent-ivory sashimi flesh gradient */
+      var fg = fctx.createRadialGradient(cxF - 24, cyF - 30, 14, cxF, cyF, 246);
+      fg.addColorStop(0.00, "#fff2ec");
+      fg.addColorStop(0.28, "#fbd4c5");
+      fg.addColorStop(0.68, "#f09c8a");
+      fg.addColorStop(0.92, "#de7a6c");
+      fg.addColorStop(1.00, "#c86862");
       fctx.fillStyle = fg;
       fctx.fillRect(0, 0, 512, 512);
 
-      /* Subtle rosy-pink lateral bloodline muscle wedge on left & right edges */
+      /* Soft deeper ruby-rose lateral bloodline muscle (chiai) on left & right flanks */
       for (var side = -1; side <= 1; side += 2) {
-        var bg = fctx.createRadialGradient(cxF + side * (rxF - 24), cyF, 6, cxF + side * (rxF - 24), cyF, 66);
-        bg.addColorStop(0, "rgba(182,110,98,0.42)");
-        bg.addColorStop(0.6, "rgba(204,136,118,0.18)");
-        bg.addColorStop(1, "rgba(204,136,118,0)");
+        var bg = fctx.createRadialGradient(cxF + side * (rxF - 28), cyF - 4, 8, cxF + side * (rxF - 28), cyF - 4, 72);
+        bg.addColorStop(0, "rgba(176,66,64,0.44)");
+        bg.addColorStop(0.55, "rgba(210,104,96,0.18)");
+        bg.addColorStop(1, "rgba(210,104,96,0)");
         fctx.fillStyle = bg;
         fctx.beginPath();
-        fctx.arc(cxF + side * (rxF - 24), cyF, 66, 0, TWO_PI);
+        fctx.arc(cxF + side * (rxF - 28), cyF - 4, 72, 0, TWO_PI);
         fctx.fill();
       }
 
-      /* Authentic herringbone / chevron W-shaped myomere fish-flesh striations (like tr_12.jpg!) */
-      for (var band = 1; band <= 8; band++) {
-        var scR = band / 8.5;
-        fctx.strokeStyle = band % 2 === 0 ? "rgba(210,176,144,0.62)" : "rgba(255,252,246,0.88)";
-        fctx.lineWidth = band % 2 === 0 ? 7.5 : 5.0;
-        fctx.beginPath();
-        for (var a = 0; a <= 64; a++) {
-          var th = (a / 64) * TWO_PI;
-          /* Authentic figure-8 pinched W-myomere waves along left/right flanks */
-          var pinch = 1.0 - 0.14 * Math.pow(Math.cos(th), 2) + 0.06 * Math.sin(th * 4.0);
-          var px = cxF + Math.cos(th) * rxF * scR * pinch;
-          var py = cyF + Math.sin(th) * ryF * scR * (1.0 + 0.04 * Math.cos(th * 2.0));
-          if (a === 0) fctx.moveTo(px, py); else fctx.lineTo(px, py);
+      /* Delicate anatomical myomere chevrons (translucent white collagen arcs fanning outward, NOT onion rings!) */
+      fctx.lineCap = "round";
+      for (var qSide = -1; qSide <= 1; qSide += 2) {
+        for (var qVert = -1; qVert <= 1; qVert += 2) {
+          for (var ch = 1; ch <= 6; ch++) {
+            var frac = ch / 6.8;
+            fctx.strokeStyle = ch % 2 === 0 ? "rgba(255,252,248,0.68)" : "rgba(255,238,230,0.42)";
+            fctx.lineWidth = ch % 2 === 0 ? 3.2 : 2.2;
+            fctx.beginPath();
+            var xStart = cxF + qSide * (14 + frac * 18);
+            var yStart = cyF + qVert * (frac * ryF * 0.90);
+            var xMid = cxF + qSide * (frac * rxF * 0.72 + 16);
+            var yMid = cyF + qVert * (frac * ryF * 0.52);
+            var xEnd = cxF + qSide * (frac * rxF * 0.94 + 8);
+            var yEnd = cyF + qVert * (frac * ryF * 0.14);
+            fctx.moveTo(xStart, yStart);
+            fctx.quadraticCurveTo(xMid, yMid, xEnd, yEnd);
+            fctx.stroke();
+          }
         }
-        fctx.closePath();
-        fctx.stroke();
       }
 
-      /* Vertical dorsal-ventral septum & horizontal lateral septum */
-      fctx.strokeStyle = "rgba(196,154,126,0.45)";
-      fctx.lineWidth = 4.5;
+      /* Fine pearlescent median & lateral connective septa */
+      fctx.strokeStyle = "rgba(255,244,238,0.62)";
+      fctx.lineWidth = 3.0;
       fctx.beginPath();
-      fctx.moveTo(cxF, cyF - ryF + 20);
-      fctx.lineTo(cxF, cyF + ryF - 20);
-      fctx.moveTo(cxF - rxF + 18, cyF);
-      fctx.lineTo(cxF + rxF - 18, cyF);
+      fctx.moveTo(cxF, cyF - ryF + 18);
+      fctx.lineTo(cxF, cyF + ryF - 18);
+      fctx.moveTo(cxF - rxF + 16, cyF - 4);
+      fctx.lineTo(cxF + rxF - 16, cyF - 4);
       fctx.stroke();
 
-      /* Spine vertebra pearl & delicate rib cavity arch */
-      fctx.fillStyle = "#f2e8da";
+      /* Clean ivory central spine vertebra pearl + tiny crimson marrow dot */
+      fctx.fillStyle = "#fcf5ef";
       fctx.beginPath();
-      fctx.arc(cxF, cyF - 18, 17, 0, TWO_PI);
+      fctx.arc(cxF, cyF - 16, 15.5, 0, TWO_PI);
       fctx.fill();
-      fctx.strokeStyle = "#bda28a";
-      fctx.lineWidth = 3.5;
+      fctx.strokeStyle = "rgba(210,164,152,0.75)";
+      fctx.lineWidth = 2.6;
       fctx.stroke();
-      fctx.fillStyle = "#c9857d";
+      fctx.fillStyle = "#b84b4c";
       fctx.beginPath();
-      fctx.arc(cxF, cyF - 18, 6.5, 0, TWO_PI);
+      fctx.arc(cxF, cyF - 16, 5.5, 0, TWO_PI);
       fctx.fill();
 
-      /* Lower belly cavity tiny crescent */
-      fctx.strokeStyle = "rgba(164,116,102,0.55)";
-      fctx.lineWidth = 5;
+      /* Delicate lower belly silver-lining crescent */
+      fctx.strokeStyle = "rgba(255,240,236,0.58)";
+      fctx.lineWidth = 4.0;
       fctx.beginPath();
-      fctx.arc(cxF, cyF + 56, 36, 0.35, PI - 0.35);
+      fctx.arc(cxF, cyF + 56, 34, 0.35, PI - 0.35);
       fctx.stroke();
+
+      /* Crisp wet sashimi gloss crescent highlight in upper-left quadrant */
+      var wetG = fctx.createRadialGradient(cxF - 66, cyF - 88, 6, cxF - 56, cyF - 76, 118);
+      wetG.addColorStop(0, "rgba(255,255,255,0.68)");
+      wetG.addColorStop(0.45, "rgba(255,250,248,0.22)");
+      wetG.addColorStop(1, "rgba(255,255,255,0)");
+      fctx.fillStyle = wetG;
+      fctx.beginPath();
+      fctx.ellipse(cxF - 56, cyF - 76, 86, 58, -0.45, 0, TWO_PI);
+      fctx.fill();
       fctx.restore();
 
-      /* Thin gleaming metallic blue-silver scaled skin outline */
-      fctx.strokeStyle = "#4d6d82";
-      fctx.lineWidth = 10;
+      /* Delicate translucent silver-pearl inner membrane rim (3D outer skin cylinder carries each species' true color!) */
+      fctx.strokeStyle = "rgba(255,244,238,0.88)";
+      fctx.lineWidth = 5.5;
       fctx.beginPath();
-      fctx.ellipse(cxF, cyF, rxF - 4, ryF - 4, 0, 0, TWO_PI);
+      fctx.ellipse(cxF, cyF, rxF - 3, ryF - 3, 0, 0, TWO_PI);
       fctx.stroke();
-      fctx.strokeStyle = "rgba(232,244,252,0.65)";
-      fctx.lineWidth = 3;
+      fctx.strokeStyle = "rgba(255,255,255,0.65)";
+      fctx.lineWidth = 2.0;
       fctx.beginPath();
-      fctx.ellipse(cxF, cyF, rxF - 10, ryF - 10, 0, 0, TWO_PI);
+      fctx.ellipse(cxF, cyF, rxF - 8, ryF - 8, 0, 0, TWO_PI);
       fctx.stroke();
-    }
+      return filletCanvas;
+    };
+
+    /* Free static bake canvases right after GL upload (BLD-13 RAM cut: ~4.2-8.4 MB freed!) */
+    bank.releaseStaticCanvases = function () {
+      if (bank.scaleCanvas) { bank.scaleCanvas.width = 0; bank.scaleCanvas.height = 0; }
+      if (bank.filletCanvas) { bank.filletCanvas.width = 0; bank.filletCanvas.height = 0; }
+      if (bank.tileCanvas) { bank.tileCanvas.width = 0; bank.tileCanvas.height = 0; }
+    };
 
     return bank;
   }
@@ -618,29 +676,31 @@
         ctx.fillRect(0, row, W, 1.8);
       }
 
-      /* Fine horizontal mineral-pore dashes & subtle tight wood fibers */
-      var poreCount = isWing ? 420 : 920;
+      /* Fine horizontal mineral-pore dashes (feathered away from x=0/W so x=±2.4 counter flanks join seamlessly!) */
+      var poreCount = isWing ? 360 : 760;
       for (var p = 0; p < poreCount; p++) {
         var py = hash2(p, 2.31) * H;
-        var px = hash2(p, 7.83) * W;
-        var plen = 36 + hash2(p, 11.7) * 190;
+        var plen = 32 + hash2(p, 11.7) * 140;
+        var marginX = 28;
+        var px = marginX + hash2(p, 7.83) * Math.max(16, W - marginX * 2 - plen);
         var dark = p % 4 !== 0;
         ctx.fillStyle = dark
-          ? "rgba(56,20,6," + (0.14 + hash2(p, 5.5) * 0.20).toFixed(3) + ")"
-          : "rgba(252,204,138," + (0.08 + hash2(p, 8.2) * 0.12).toFixed(3) + ")";
+          ? "rgba(56,20,6," + (0.13 + hash2(p, 5.5) * 0.18).toFixed(3) + ")"
+          : "rgba(252,204,138," + (0.07 + hash2(p, 8.2) * 0.11).toFixed(3) + ")";
         ctx.fillRect(px, py, plen, 1.1 + (p % 2) * 0.7);
       }
 
-      /* Subtle long organic plank cathedral bands (very low vertical amplitude <= 4px) */
+      /* Periodic seamless horizontal plank cathedral bands (exact match at x=0 and x=W -> ZERO flank seam!) */
       for (var st = 0; st < 48; st++) {
         var baseY = (st / 48) * H;
-        var amp = 1.2 + hash2(st, 2.7) * 2.6;
+        var amp = 1.0 + hash2(st, 2.7) * 2.0;
         var ph = hash2(st, 11.1) * TWO_PI;
-        ctx.strokeStyle = st % 3 === 0 ? "rgba(246,196,128,0.10)" : "rgba(58,22,6,0.16)";
-        ctx.lineWidth = 1.0 + hash2(st, 1.9) * 1.4;
+        var freqCycles = isWing ? 1.0 : 2.0;
+        ctx.strokeStyle = st % 3 === 0 ? "rgba(246,196,128,0.10)" : "rgba(58,22,6,0.15)";
+        ctx.lineWidth = 1.0 + hash2(st, 1.9) * 1.3;
         ctx.beginPath();
-        for (var gx = 0; gx <= W; gx += 64) {
-          var gy = baseY + Math.sin(gx * 0.005 + ph) * amp;
+        for (var gx = 0; gx <= W; gx += 32) {
+          var gy = baseY + Math.sin((gx / W) * TWO_PI * freqCycles + ph) * amp;
           if (gx === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
         }
         ctx.stroke();
@@ -1397,7 +1457,15 @@
     "  /* Warm overhead tungsten alley pool + moody corner vignette */",
     "  float poolDist = length((vWorldPos.xz - vec2(uLightPos.x * 0.18, uLightPos.z * 0.18)) * vec2(0.75, 0.92));",
     "  float pool = mix(1.08, 0.58, smoothstep(1.2, 6.8, poolDist));",
-    "  vec3 col = tex.rgb * (coolAmb + warmLamp * ndl * atten * 1.18) * pool + warmLamp * spec;",
+    "  vec3 col;",
+    "  if (vKind > 0.45 && vKind < 1.2) {",
+    "    /* Translucent sashimi cut-cap: neutral rosy illumination + crisp wet white-pearl specular! */",
+    "    vec3 sashimiLamp = mix(vec3(1.12, 1.03, 0.96), vec3(1.14, 1.02, 0.92), uFever);",
+    "    float wetSpec = pow(max(dot(N, H), 0.0), 46.0) * vSpec * atten * 0.62;",
+    "    col = tex.rgb * (vec3(0.36, 0.35, 0.36) + sashimiLamp * ndl * atten * 0.96) * mix(1.06, 0.82, smoothstep(1.8, 6.8, poolDist)) + vec3(1.0, 0.98, 0.97) * wetSpec;",
+    "  } else {",
+    "    col = tex.rgb * (coolAmb + warmLamp * ndl * atten * 1.18) * pool + warmLamp * spec;",
+    "  }",
     "  gl_FragColor = vec4(col, a);",
     "}"
   ].join("\n");
@@ -1673,10 +1741,11 @@
   /* ============================================================================
    * WebGL 3D PBR Backend (High-Segment Smooth Organic Meshes!)
    * ============================================================================ */
-  function createWebGLBackend(canvas, gl, bank, particles) {
+  function createWebGLBackend(canvas, gl, bank, particles, onUnrecoverableContextLoss) {
     var cssW = 390, cssH = 844, dpr = 1;
     var safeInsets = { top: 0, bottom: 0, left: 0, right: 0 };
     var contextLost = false;
+    var contextLostTimer = 0;
     var drawCalls = 0;
     var timeAcc = 0;
     var lastBoardUploadMs = 0;
@@ -1821,21 +1890,40 @@
       updateBoardLiveCanvas(bank, "camphor_wood", [], [], 0, 0);
       boardTex = createGLTexture(gl, bank.boardLive, false);
       wingTex = createGLTexture(gl, bank.boardWing, true);
-      scaleTex = createGLTexture(gl, bank.scaleCanvas, true);
-      filletTex = createGLTexture(gl, bank.filletCanvas, false);
-      tileTex = createGLTexture(gl, bank.tileCanvas, true);
+      scaleTex = createGLTexture(gl, bank.ensureScaleCanvas(), true);
+      filletTex = createGLTexture(gl, bank.ensureFilletCanvas(), false);
+      tileTex = createGLTexture(gl, bank.ensureTileCanvas(), true);
       bubbleTex = createGLTexture(gl, bank.bubbleCanvas, false);
+      /* BLD-13: Free static bake canvases right after GL texture upload! */
+      bank.releaseStaticCanvases();
       bank.wingDirty = false;
       return true;
     }
 
     if (!initResources()) return null;
 
+    function clearLossTimer() {
+      if (contextLostTimer) {
+        clearTimeout(contextLostTimer);
+        contextLostTimer = 0;
+      }
+    }
     function onContextLost(ev) {
       if (ev && ev.preventDefault) ev.preventDefault();
       contextLost = true;
+      clearLossTimer();
+      /* BLD-12: If WebGL context does not restore within 1500ms, switch seamlessly to Canvas2D! */
+      if (typeof setTimeout === "function" && typeof onUnrecoverableContextLoss === "function") {
+        contextLostTimer = setTimeout(function () {
+          contextLostTimer = 0;
+          if (contextLost) {
+            onUnrecoverableContextLoss(cssW, cssH, dpr, safeInsets);
+          }
+        }, 1500);
+      }
     }
     function onContextRestored() {
+      clearLossTimer();
       if (initResources()) {
         contextLost = false;
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -2405,36 +2493,84 @@
         }
       }
 
-      /* Folded blue-and-white cotton cloth napkin seated naturally on the warm wood counter! */
-      var nx = isLandscape ? -3.45 : -1.94;
+      /* Folded blue-and-white cotton cloth napkin pushed cleanly to outer corner (clear of playable ingredients!) */
+      var nx = isLandscape ? -3.65 : -2.14;
       var ny = 0.024;
-      var nz = isLandscape ? 2.68 : 3.06;
+      var nz = isLandscape ? 2.82 : 3.36;
+      var nScale = isLandscape ? 1.0 : 0.78;
       var cN = Math.cos(0.42), sN = Math.sin(0.42);
-      emitBox(nx, ny, nz, 1.38, 0.042, 1.18, 0.42, 0, 0, [0.93, 0.92, 0.87], 0.14, 0, 0);
-      emitBox(nx + sN * (-0.34), ny + 0.023, nz + cN * (-0.34), 1.36, 0.005, 0.050, 0.42, 0, 0, [0.16, 0.30, 0.54], 0.12, 0, 0);
-      emitBox(nx + sN * (-0.43), ny + 0.023, nz + cN * (-0.43), 1.36, 0.005, 0.022, 0.42, 0, 0, [0.16, 0.30, 0.54], 0.12, 0, 0);
-      pushShadowEllipse(nx, nz, 0.80, 0.68, 0.42, 0.32, 0.06);
+      emitBox(nx, ny, nz, 1.34 * nScale, 0.042, 1.12 * nScale, 0.42, 0, 0, [0.93, 0.92, 0.87], 0.14, 0, 0);
+      emitBox(nx + sN * (-0.34 * nScale), ny + 0.023, nz + cN * (-0.34 * nScale), 1.32 * nScale, 0.005, 0.048 * nScale, 0.42, 0, 0, [0.16, 0.30, 0.54], 0.12, 0, 0);
+      emitBox(nx + sN * (-0.43 * nScale), ny + 0.023, nz + cN * (-0.43 * nScale), 1.32 * nScale, 0.005, 0.022 * nScale, 0.42, 0, 0, [0.16, 0.30, 0.54], 0.12, 0, 0);
+      pushShadowEllipse(nx, nz, 0.78 * nScale, 0.66 * nScale, 0.42, 0.30, 0.06);
 
-      /* Smooth 48-segment Cobalt-Rimmed Porcelain Lemon Saucer + 2 Real 3D Extruded Half-Lemons! */
-      var lx = isLandscape ? 3.22 : 1.78;
+      /* Smooth 48-segment Cobalt-Rimmed Porcelain Lemon Saucer tucked cleanly in outer top-right corner! */
+      var lx = isLandscape ? 3.55 : 2.04;
       var ly = 0.002;
-      var lz = isLandscape ? -2.42 : -2.92;
-      emitPorcelainDish(lx, ly, lz, 0.58, 0.11, false);
-      emitHalfLemon3D(lx - 0.13, ly + 0.18, lz + 0.07, 0.23, 0.18, -0.15);
-      emitHalfLemon3D(lx + 0.15, ly + 0.19, lz - 0.08, 0.22, -0.14, 0.18);
-      pushShadowEllipse(lx, lz, 0.62, 0.62, 0, 0.36, 0.12);
+      var lz = isLandscape ? -2.55 : -3.30;
+      var lScale = isLandscape ? 1.0 : 0.82;
+      emitPorcelainDish(lx, ly, lz, 0.56 * lScale, 0.105 * lScale, false);
+      emitHalfLemon3D(lx - 0.12 * lScale, ly + 0.17 * lScale, lz + 0.07 * lScale, 0.22 * lScale, 0.18, -0.15);
+      emitHalfLemon3D(lx + 0.14 * lScale, ly + 0.18 * lScale, lz - 0.08 * lScale, 0.21 * lScale, -0.14, 0.18);
+      pushShadowEllipse(lx, lz, 0.60 * lScale, 0.60 * lScale, 0, 0.34, 0.12);
 
-      /* Smooth 48-segment Porcelain Soy Sauce Dish seated on right wood counter in landscape */
+      /* V-P2-06: Warm Antique Brass Chopstick Rest + Rosewood Chopsticks + Celadon Ceramic Spice Jar (ZERO confusion with playable soy_dish!) */
       if (isLandscape) {
-        var dx = 3.36, dz = 0.95;
-        emitPorcelainDish(dx, 0.002, dz, 0.44, 0.10, true);
-        pushShadowEllipse(dx, dz, 0.48, 0.48, 0, 0.34, 0.10);
+        var jx = 3.82, jz = 0.72;
+        /* Glazed celadon ceramic spice jar with walnut stopper lid */
+        emitCylinderY(jx, 0.20, jz, 0.26, 0.30, 0.40, 20, [0.22, 0.48, 0.44], [0.16, 0.38, 0.35], 0.90, 0.08);
+        emitCylinderY(jx, 0.42, jz, 0.21, 0.25, 0.06, 18, [0.84, 0.68, 0.30], [0.76, 0.58, 0.24], 0.88, 0.76);
+        emitCylinderY(jx, 0.48, jz, 0.18, 0.20, 0.09, 16, [0.40, 0.22, 0.11], [0.32, 0.16, 0.08], 0.46, 0);
+        emitSphere(jx, 0.56, jz, 0.07, 0.06, 0.07, 10, 6, [0.88, 0.72, 0.32], 0.92, 0.82, 0);
+        pushShadowEllipse(jx, jz, 0.36, 0.36, 0, 0.34, 0.20);
+
+        /* Warm antique brass saddle chopstick rest + twin slender tapered rosewood chopsticks */
+        var rx = 3.68, rz = 1.62;
+        emitBox(rx, 0.055, rz, 0.34, 0.085, 0.12, 0.08, 0, 0, [0.88, 0.70, 0.28], 0.92, 0.86, 0);
+        emitBox(rx, 0.085, rz, 0.18, 0.045, 0.13, 0.08, 0, 0, [0.72, 0.54, 0.20], 0.88, 0.84, 0);
+        pushShadowEllipse(rx, rz, 0.24, 0.12, 0.08, 0.28, 0.05);
+        for (var ch = 0; ch < 2; ch++) {
+          var offX = (ch === 0 ? -0.075 : 0.075);
+          emitSmoothCurvedTube(rx + offX, 0.095, rz + 0.14, PI * 0.5 + 0.05 + ch * 0.02, 1.85, 0.0, 6, 8,
+            function (u) { return lerp(0.028, 0.014, u); },
+            function (u) { return u < 0.18 ? [0.88, 0.70, 0.28] : [0.30, 0.14, 0.07]; },
+            0.66);
+        }
+        pushShadowEllipse(rx, rz + 0.14, 0.18, 0.96, 0.05, 0.24, 0.08);
       }
     }
 
-    /* --- Smooth High-Segment Fish Profile & Color Helper (Shared by Live Fish & Anatomical Slices!) --- */
-    function fishProfileRadius(u) {
-      /* Authentic 2.55:1 streamlined mackerel/carp body contour */
+    /* --- Smooth High-Segment Fish Profile & Color Helper (4 Distinct Body Archetypes!) --- */
+    function fishProfileRadius(u, bodyType) {
+      if (bodyType === "ribbon") {
+        /* Long sinuous ribbon/eel contour (oily_loach, shadow_hairtail) */
+        if (u < 0.16) {
+          return Math.max(0.03, Math.pow(Math.sin((u / 0.16) * PI * 0.5), 0.64));
+        }
+        if (u < 0.68) {
+          return lerp(0.92, 0.72, (u - 0.16) / 0.52);
+        }
+        return Math.max(0.05, 0.72 * Math.pow(1.0 - (u - 0.68) / 0.32, 0.92));
+      }
+      if (bodyType === "round") {
+        /* Plump blunt-snout balloon/carp contour (puffer_king, golden_carp, umbrella_grouper, sichuan_koi) */
+        if (u < 0.24) {
+          return Math.max(0.04, Math.pow(Math.sin((u / 0.24) * PI * 0.5), 0.48) * 1.06);
+        }
+        var tR = (u - 0.24) / 0.76;
+        var bulge = 1.0 + 0.14 * Math.sin(clamp(tR * 1.4, 0, 1) * PI);
+        return Math.max(0.14, Math.pow(Math.cos(tR * PI * 0.44), 0.92) * bulge);
+      }
+      if (bodyType === "crustacean") {
+        /* Segmented armored carapace & abdominal plates (pot_armor_mantis) */
+        if (u < 0.26) {
+          return Math.max(0.05, Math.pow(Math.sin((u / 0.26) * PI * 0.5), 0.58) * 0.98);
+        }
+        var tC = (u - 0.26) / 0.74;
+        var segRidge = 0.88 + 0.13 * Math.abs(Math.sin(tC * PI * 5.0));
+        return Math.max(0.20, lerp(1.0, 0.36, Math.pow(tC, 1.15)) * segRidge);
+      }
+      /* Default veil_koi: authentic 2.55:1 streamlined mackerel/koi body contour */
       if (u < 0.28) {
         var t0 = u / 0.28;
         return Math.max(0.02, Math.pow(Math.sin(t0 * PI * 0.5), 0.72));
@@ -2504,18 +2640,22 @@
       outRgb[0] = cr; outRgb[1] = cg; outRgb[2] = cb;
     }
 
-    /* --- Smooth High-Segment 26x28 3D Demon Fish + Live Jump/Pitch/Roll/Spine-Arch + 64-Seg Skirt! --- */
-    function emitFish(fish, t, cleaver) {
+    /* --- Smooth High-Segment 26x28 3D Demon Fish + 4 Archetypes + Bespoke Late Bosses! --- */
+    function emitFish(fish, t, cleaver, posOverride) {
       if (!fish) return;
       var pal = resolveFishPalette(fish);
-      var wx = (fish.x || 0) * WORLD_SCALE;
-      var wz = (fish.y || 0) * WORLD_SCALE;
+      var bType = pal.bodyType || "veil_koi";
+      var rawFx = posOverride ? posOverride.x : (fish.x || 0);
+      var rawFy = posOverride ? posOverride.y : (fish.y || 0);
+      var wx = rawFx * WORLD_SCALE;
+      var wz = rawFy * WORLD_SCALE;
       var elev = Math.max(0, (fish.z || 0) * WORLD_SCALE);
       var sc = fish.scale || 1.0;
       var yaw = fish.angle !== undefined ? fish.angle : 0;
       var pitch = fish.pitch !== undefined ? fish.pitch : 0;
       var fishRoll = fish.roll !== undefined ? fish.roll : 0;
-      var isDance = fish.state === "taunt_dance" || fish.prop === "flamenco";
+      var prop = resolveFishProp(fish, pal);
+      var isDance = fish.state === "taunt_dance" || prop === "flamenco";
       var isPuffed = !!(fish.puffed || fish.state === "puffed");
       var isDizzy = fish.state === "stunned" || fish.expression === "dizzy";
       var isDecoy = !!fish.isDecoy;
@@ -2617,7 +2757,7 @@
 
       for (var s = 0; s < LONG_N; s++) {
         var us = s / (LONG_N - 1);
-        var prof = fishProfileRadius(us);
+        var prof = fishProfileRadius(us, bType);
         /* Gentle dorsal-ventral asymmetry so fish back arches prouder than belly */
         var rSide = baseRadX * prof * breath;
         var rDor = baseRadY * prof;
@@ -2677,34 +2817,69 @@
       var fc = pal.fin;
       var finWag = Math.sin(t * (isDance ? 14.0 : 8.0) + wx);
 
-      /* 1. Curved Ribbed Dorsal Crest Fin (10 segments along spine 6..16, on TOP dorsal back!) */
-      for (var ds = 6; ds < 16; ds++) {
-        var f0 = (ds - 6) / 10, f1 = (ds - 5) / 10;
-        var r0x = spTz[ds], r0z = -spTx[ds];
-        var r1x = spTz[ds + 1], r1z = -spTx[ds + 1];
-        var prof0 = fishProfileRadius(ds / (LONG_N - 1));
-        var prof1 = fishProfileRadius((ds + 1) / (LONG_N - 1));
-        var hBase0 = baseRadY * prof0 * 0.92, hBase1 = baseRadY * prof1 * 0.92;
-        var hTip0 = hBase0 + baseRadY * (0.58 * Math.sin(f0 * PI) + 0.16 * (1 - f0));
-        var hTip1 = hBase1 + baseRadY * (0.58 * Math.sin(f1 * PI) + 0.16 * (1 - f1));
-        var rayShade = 0.88 + 0.16 * Math.sin(ds * 2.6);
-        var dColR = fc[0] * rayShade, dColG = fc[1] * rayShade, dColB = fc[2] * rayShade;
-        var b0x = spX[ds] + r0x * hBase0 * cR, b0y = spY[ds] + hBase0 * sR, b0z = spZ[ds] + r0z * hBase0 * cR;
-        var b1x = spX[ds + 1] + r1x * hBase1 * cR, b1y = spY[ds + 1] + hBase1 * sR, b1z = spZ[ds + 1] + r1z * hBase1 * cR;
-        var t0x = spX[ds] + r0x * hTip0 * cR - spTx[ds] * 0.08, t0y = spY[ds] + hTip0 * sR + 0.05 + finWag * 0.025, t0z = spZ[ds] + r0z * hTip0 * cR - spTz[ds] * 0.08;
-        var t1x = spX[ds + 1] + r1x * hTip1 * cR - spTx[ds + 1] * 0.08, t1y = spY[ds + 1] + hTip1 * sR + 0.05 - finWag * 0.025, t1z = spZ[ds + 1] + r1z * hTip1 * cR - spTz[ds + 1] * 0.08;
-        pushLitVert(b0x, b0y, b0z, 0, 0.96, 0.25, dColR, dColG, dColB, 0, 0, 0.74, 0.14, 0);
-        pushLitVert(b1x, b1y, b1z, 0, 0.96, 0.25, dColR, dColG, dColB, 1, 0, 0.74, 0.14, 0);
-        pushLitVert(t1x, t1y, t1z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 1, 1, 0.74, 0.14, 0);
-        pushLitVert(b0x, b0y, b0z, 0, 0.96, 0.25, dColR, dColG, dColB, 0, 0, 0.74, 0.14, 0);
-        pushLitVert(t1x, t1y, t1z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 1, 1, 0.74, 0.14, 0);
-        pushLitVert(t0x, t0y, t0z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 0, 1, 0.74, 0.14, 0);
+      /* 1. Curved Ribbed Dorsal Crest Fin (or Crustacean Segmented Carapace Plates!) */
+      if (bType === "crustacean") {
+        /* 5 overlapping armored dorsal carapace plates along pot_armor_mantis back! */
+        for (var cpI = 0; cpI < 5; cpI++) {
+          var sIdx = 7 + cpI * 3;
+          var cProf = fishProfileRadius(sIdx / (LONG_N - 1), bType);
+          var cRx = spTz[sIdx], cRz = -spTx[sIdx];
+          var plW = baseRadY * cProf * 1.12;
+          var plX = spX[sIdx] + cRx * (plW * 0.42 * cR);
+          var plY = spY[sIdx] + baseRadX * cProf * 0.72 + plW * 0.36 * sR;
+          var plZ = spZ[sIdx] + cRz * (plW * 0.42 * cR);
+          var segYaw = Math.atan2(-spTz[sIdx], spTx[sIdx]);
+          emitBox(plX, plY, plZ, 0.21 * sc, 0.08 * sc, plW * 1.55, segYaw, 0.08, rollBias * 0.6,
+            cpI % 2 === 0 ? [0.34, 0.28, 0.36] : [0.46, 0.32, 0.34], 0.88, 0.72, 0);
+          /* Bright warm-amber armored rim trim along each carapace plate */
+          emitBox(plX - spTx[sIdx] * 0.09 * sc, plY + 0.03 * sc, plZ - spTz[sIdx] * 0.09 * sc, 0.04 * sc, 0.045 * sc, plW * 1.58, segYaw, 0.08, rollBias * 0.6,
+            [0.88, 0.46, 0.20], 0.84, 0.52, 0);
+        }
+        /* Twin long sweeping mantis shrimp antennae from snout! */
+        var antAng = Math.atan2(spTz[0], spTx[0]);
+        for (var aSide = -1; aSide <= 1; aSide += 2) {
+          var aDir = antAng + aSide * (0.42 + Math.sin(t * 7.0 + aSide) * 0.08);
+          var aLen = 0.72 * sc;
+          emitSmoothCurvedTube(
+            spX[1] + Math.cos(aDir) * aLen * 0.5, spY[1] + 0.06 * sc, spZ[1] + Math.sin(aDir) * aLen * 0.5,
+            aDir, aLen, aSide * 0.16 * sc, 7, 5,
+            function (u) { return lerp(0.022, 0.006, u) * sc; },
+            function () { return [0.92, 0.52, 0.26]; }, 0.76
+          );
+        }
+      } else {
+        var dStart = bType === "ribbon" ? 4 : 6;
+        var dEnd = bType === "ribbon" ? 21 : 16;
+        var dSpan = dEnd - dStart;
+        var dHeightMult = pal.tailStyle === "imperial_veil" ? 0.78 : (bType === "ribbon" ? 0.44 : 0.58);
+        for (var ds = dStart; ds < dEnd; ds++) {
+          var f0 = (ds - dStart) / dSpan, f1 = (ds + 1 - dStart) / dSpan;
+          var r0x = spTz[ds], r0z = -spTx[ds];
+          var r1x = spTz[ds + 1], r1z = -spTx[ds + 1];
+          var prof0 = fishProfileRadius(ds / (LONG_N - 1), bType);
+          var prof1 = fishProfileRadius((ds + 1) / (LONG_N - 1), bType);
+          var hBase0 = baseRadY * prof0 * 0.92, hBase1 = baseRadY * prof1 * 0.92;
+          var hTip0 = hBase0 + baseRadY * (dHeightMult * Math.sin(f0 * PI) + 0.16 * (1 - f0));
+          var hTip1 = hBase1 + baseRadY * (dHeightMult * Math.sin(f1 * PI) + 0.16 * (1 - f1));
+          var rayShade = 0.88 + 0.16 * Math.sin(ds * 2.6);
+          var dColR = fc[0] * rayShade, dColG = fc[1] * rayShade, dColB = fc[2] * rayShade;
+          var b0x = spX[ds] + r0x * hBase0 * cR, b0y = spY[ds] + hBase0 * sR, b0z = spZ[ds] + r0z * hBase0 * cR;
+          var b1x = spX[ds + 1] + r1x * hBase1 * cR, b1y = spY[ds + 1] + hBase1 * sR, b1z = spZ[ds + 1] + r1z * hBase1 * cR;
+          var t0x = spX[ds] + r0x * hTip0 * cR - spTx[ds] * 0.08, t0y = spY[ds] + hTip0 * sR + 0.05 + finWag * 0.025, t0z = spZ[ds] + r0z * hTip0 * cR - spTz[ds] * 0.08;
+          var t1x = spX[ds + 1] + r1x * hTip1 * cR - spTx[ds + 1] * 0.08, t1y = spY[ds + 1] + hTip1 * sR + 0.05 - finWag * 0.025, t1z = spZ[ds + 1] + r1z * hTip1 * cR - spTz[ds + 1] * 0.08;
+          pushLitVert(b0x, b0y, b0z, 0, 0.96, 0.25, dColR, dColG, dColB, 0, 0, 0.74, 0.14, 0);
+          pushLitVert(b1x, b1y, b1z, 0, 0.96, 0.25, dColR, dColG, dColB, 1, 0, 0.74, 0.14, 0);
+          pushLitVert(t1x, t1y, t1z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 1, 1, 0.74, 0.14, 0);
+          pushLitVert(b0x, b0y, b0z, 0, 0.96, 0.25, dColR, dColG, dColB, 0, 0, 0.74, 0.14, 0);
+          pushLitVert(t1x, t1y, t1z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 1, 1, 0.74, 0.14, 0);
+          pushLitVert(t0x, t0y, t0z, 0, 0.96, 0.25, dColR * 1.08, dColG * 1.08, dColB * 1.08, 0, 1, 0.74, 0.14, 0);
+        }
       }
 
-      /* 2. Twin Left & Right Sleek Swept Pectoral Fins (tucked cleanly along flanks through full 360° barrel rolls!) */
+      /* 2. Twin Left & Right Swept Pectoral Fins (extra flowing silk-veil pectorals on veil_koi!) */
       var pRx = spTz[6], pRz = -spTx[6], pTx = spTx[6], pTz = spTz[6];
       var flap = Math.sin(t * (isDance ? 17.0 : (11.5 + finFlare * 6.0))) * (0.12 + finFlare * 0.10);
-      var pfLen = (0.28 + finFlare * 0.08) * sc;
+      var pfLen = ((pal.tailStyle === "imperial_veil" ? 0.50 : (pal.tailStyle === "veil" ? 0.38 : 0.28)) + finFlare * 0.08) * sc;
       var pfBaseCol = [lerp(pal.flank[0], fc[0], 0.56), lerp(pal.flank[1], fc[1], 0.56), lerp(pal.flank[2], fc[2], 0.56)];
       for (var pfSide = -1; pfSide <= 1; pfSide += 2) {
         var pfLat = -baseRadY * 0.24;
@@ -2732,6 +2907,27 @@
         }
       }
 
+      /* 2.3 Carp / Loach Barbels & Stage 12 Flowing Golden Dragon Barbels! */
+      if (pal.hasBarbels) {
+        var bYaw = Math.atan2(spTz[0], spTx[0]);
+        var isDragon = !!pal.dragonBarbels;
+        var barbLen = (isDragon ? 0.82 : 0.34) * sc;
+        var barbCol = isDragon ? [1.0, 0.84, 0.24] : (pal.id === "oily_loach" ? [0.58, 0.50, 0.30] : [0.98, 0.72, 0.22]);
+        for (var bSide = -1; bSide <= 1; bSide += 2) {
+          var bDir = bYaw + PI + bSide * (isDragon ? 0.56 : 0.68) + Math.sin(t * 6.5 + bSide) * (isDragon ? 0.16 : 0.08);
+          var bRootX = spX[1] + spTz[1] * bSide * 0.07 * sc;
+          var bRootY = spY[1] + 0.02 * sc;
+          var bRootZ = spZ[1] - spTx[1] * bSide * 0.07 * sc;
+          emitSmoothCurvedTube(
+            bRootX + Math.cos(bDir) * barbLen * 0.48, bRootY, bRootZ + Math.sin(bDir) * barbLen * 0.48,
+            bDir, barbLen, bSide * (isDragon ? 0.22 : 0.08) * sc, isDragon ? 8 : 5, 5,
+            function (u) { return lerp(isDragon ? 0.028 : 0.018, 0.006, u) * sc; },
+            function (u) { return isDragon ? [1.0, lerp(0.84, 0.96, u), lerp(0.24, 0.60, u)] : barbCol; },
+            isDragon ? 0.92 : 0.65
+          );
+        }
+      }
+
       /* 2.5 Sleek Recessed Articulated Lower Jaw & Subtle Shaded Mouth Cleft (NEVER a protruding nose ball!) */
       if (mouthOpen > 0.20) {
         var mBack = 0.075 * sc;
@@ -2740,45 +2936,148 @@
         var mZ = spZ[0] - spTz[0] * mBack;
         var mRx = spTz[0], mRz = -spTx[0];
         var jawDrop = (0.04 + mouthOpen * 0.055) * sc;
-        /* Recessed dark interior mouth cleft tucked cleanly under snout */
         emitSphere(mX - mRx * (0.055 * sc), mY + 0.01 * sc, mZ - mRz * (0.055 * sc), 0.036 * sc, 0.028 * sc, 0.036 * sc, 8, 6, [0.16, 0.14, 0.18], 0.45, 0, 0);
-        /* Silver-pearl sculpted lower jaw lip opening beneath the cleft */
         emitSphere(mX + spTx[0] * 0.025 * sc - mRx * jawDrop, mY, mZ + spTz[0] * 0.025 * sc - mRz * jawDrop, 0.052 * sc, 0.028 * sc, 0.044 * sc, 10, 6, pal.flank, 0.88, 0.25, 0);
       }
 
-      /* 3. Graceful Subdivided Forked Swallowtail Caudal Fin (10 smooth curved rays with UP normals!) */
+      /* 3. 4 Distinct Organic Caudal Tail Archetypes (whip / paddle / crustacean fan / grand flowing veil!) */
       var tIdx = LONG_N - 1;
       var tailBaseX = spX[tIdx], tailBaseY = spY[tIdx], tailBaseZ = spZ[tIdx];
       var tTx = spTx[tIdx], tTz = spTz[tIdx], tRx = tTz, tRz = -tTx;
-      var tLen = (pal.pattern === "destiny" ? 0.84 : 0.62) * sc;
-      var tSpr = (pal.pattern === "destiny" ? 0.56 : 0.44) * sc;
       var tCol = pal.pattern === "rainbow" ? [0.22, 0.94, 0.58] : fc;
-      var tailRays = 10;
-      for (var tr = 0; tr < tailRays; tr++) {
-        var s0 = (tr / tailRays) * 2.0 - 1.0;
-        var s1 = ((tr + 1) / tailRays) * 2.0 - 1.0;
-        var ext0 = tLen * (0.50 + 0.50 * Math.pow(Math.abs(s0), 0.78));
-        var ext1 = tLen * (0.50 + 0.50 * Math.pow(Math.abs(s1), 0.78));
-        var lat0 = s0 * tSpr, lat1 = s1 * tSpr;
-        var wav0 = Math.sin(t * 10.5 + s0 * 1.4) * 0.055;
-        var wav1 = Math.sin(t * 10.5 + s1 * 1.4) * 0.055;
-        var q0x = tailBaseX - tTx * ext0 + tRx * lat0 * cR;
-        var q0y = tailBaseY + lat0 * sR + wav0;
-        var q0z = tailBaseZ - tTz * ext0 + tRz * lat0 * cR;
-        var q1x = tailBaseX - tTx * ext1 + tRx * lat1 * cR;
-        var q1y = tailBaseY + lat1 * sR + wav1;
-        var q1z = tailBaseZ - tTz * ext1 + tRz * lat1 * cR;
-        var rSh = 0.88 + (tr % 2) * 0.14;
-        pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.22, tCol[0] * rSh, tCol[1] * rSh, tCol[2] * rSh, 0, 0, 0.82, 0.16, 0);
-        pushLitVert(q0x, q0y, q0z, 0, 0.96, 0.22, tCol[0] * rSh * 1.06, tCol[1] * rSh * 1.06, tCol[2] * rSh * 1.06, 1, 0, 0.82, 0.16, 0);
-        pushLitVert(q1x, q1y, q1z, 0, 0.96, 0.22, tCol[0] * rSh * 1.06, tCol[1] * rSh * 1.06, tCol[2] * rSh * 1.06, 1, 1, 0.82, 0.16, 0);
+      var tStyle = pal.tailStyle || "fork";
+
+      if (tStyle === "whip") {
+        /* Chrome Hairtail razor-tapered sinuous ribbon whip tail! */
+        var wSegs = 8, wLen = 1.05 * sc;
+        var prevX = tailBaseX, prevY = tailBaseY, prevZ = tailBaseZ, prevW = baseRadY * 0.24;
+        for (var ws = 1; ws <= wSegs; ws++) {
+          var wu = ws / wSegs;
+          var curW = baseRadY * 0.24 * Math.pow(1.0 - wu, 0.88);
+          var swLat = Math.sin(t * 11.5 - wu * 4.2) * 0.18 * wu * sc;
+          var curX = tailBaseX - tTx * (wu * wLen) + tRx * swLat * cR;
+          var curY = tailBaseY + swLat * sR + Math.sin(t * 9.0 - wu * 3.0) * 0.04 * sc;
+          var curZ = tailBaseZ - tTz * (wu * wLen) + tRz * swLat * cR;
+          var p0x = prevX + tRx * prevW * cR, p0y = prevY + prevW * sR, p0z = prevZ + tRz * prevW * cR;
+          var p1x = prevX - tRx * prevW * cR, p1y = prevY - prevW * sR, p1z = prevZ - tRz * prevW * cR;
+          var c0x = curX + tRx * curW * cR, c0y = curY + curW * sR, c0z = curZ + tRz * curW * cR;
+          var c1x = curX - tRx * curW * cR, c1y = curY - curW * sR, c1z = curZ - tRz * curW * cR;
+          pushLitVert(p0x, p0y, p0z, 0, 0.96, 0.22, tCol[0], tCol[1], tCol[2], 0, 0, 0.96, 0.86, 0);
+          pushLitVert(c0x, c0y, c0z, 0, 0.96, 0.22, 0.96, 0.98, 1.0, 1, 0, 0.96, 0.86, 0);
+          pushLitVert(c1x, c1y, c1z, 0, 0.96, 0.22, 0.96, 0.98, 1.0, 1, 1, 0.96, 0.86, 0);
+          pushLitVert(p0x, p0y, p0z, 0, 0.96, 0.22, tCol[0], tCol[1], tCol[2], 0, 0, 0.96, 0.86, 0);
+          pushLitVert(c1x, c1y, c1z, 0, 0.96, 0.22, 0.96, 0.98, 1.0, 1, 1, 0.96, 0.86, 0);
+          pushLitVert(p1x, p1y, p1z, 0, 0.96, 0.22, tCol[0], tCol[1], tCol[2], 0, 1, 0.96, 0.86, 0);
+          prevX = curX; prevY = curY; prevZ = curZ; prevW = curW;
+        }
+      } else if (tStyle === "fan") {
+        /* Crustacean 5-blade overlapping armored uropod tail-fan (pot_armor_mantis)! */
+        for (var fb = -2; fb <= 2; fb++) {
+          var fAng = fb * 0.34;
+          var bladeLen = (0.56 - Math.abs(fb) * 0.05) * sc;
+          var bladeW = 0.14 * sc;
+          var caF = Math.cos(fAng), saF = Math.sin(fAng);
+          var dxF = -tTx * caF + tRx * saF * cR;
+          var dyF = saF * sR + Math.sin(t * 9.0 + fb) * 0.02;
+          var dzF = -tTz * caF + tRz * saF * cR;
+          var pxF = tRx * caF * cR + tTx * saF;
+          var pzF = tRz * caF * cR + tTz * saF;
+          var tipX = tailBaseX + dxF * bladeLen, tipY = tailBaseY + dyF * bladeLen, tipZ = tailBaseZ + dzF * bladeLen;
+          var midX = tailBaseX + dxF * bladeLen * 0.65, midY = tailBaseY + dyF * bladeLen * 0.65, midZ = tailBaseZ + dzF * bladeLen * 0.65;
+          var bc = Math.abs(fb) === 2 ? [0.88, 0.44, 0.20] : [0.44, 0.30, 0.34];
+          pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.2, bc[0], bc[1], bc[2], 0, 0, 0.84, 0.56, 0);
+          pushLitVert(midX + pxF * bladeW, midY + 0.02, midZ + pzF * bladeW, 0, 0.96, 0.2, bc[0] * 1.1, bc[1] * 1.1, bc[2] * 1.1, 1, 0, 0.84, 0.56, 0);
+          pushLitVert(tipX, tipY + 0.02, tipZ, 0, 0.96, 0.2, 0.96, 0.56, 0.26, 1, 1, 0.88, 0.56, 0);
+          pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.2, bc[0], bc[1], bc[2], 0, 0, 0.84, 0.56, 0);
+          pushLitVert(tipX, tipY + 0.02, tipZ, 0, 0.96, 0.2, 0.96, 0.56, 0.26, 1, 1, 0.88, 0.56, 0);
+          pushLitVert(midX - pxF * bladeW, midY + 0.02, midZ - pzF * bladeW, 0, 0.96, 0.2, bc[0] * 1.1, bc[1] * 1.1, bc[2] * 1.1, 0, 1, 0.84, 0.56, 0);
+        }
+      } else if (tStyle === "paddle" || tStyle === "paddle_ribbon" || tStyle === "round_lobe") {
+        /* Rounded plump paddle / lush carp lobe tail (puffer, grouper, loach, golden_carp, sichuan_koi) */
+        var pLen = (tStyle === "round_lobe" ? 0.66 : (tStyle === "paddle_ribbon" ? 0.54 : 0.44)) * sc;
+        var pSpr = (tStyle === "round_lobe" ? 0.48 : (tStyle === "paddle_ribbon" ? 0.28 : 0.34)) * sc;
+        var pRays = 10;
+        for (var pr = 0; pr < pRays; pr++) {
+          var ps0 = (pr / pRays) * 2.0 - 1.0;
+          var ps1 = ((pr + 1) / pRays) * 2.0 - 1.0;
+          var pCurve0 = tStyle === "round_lobe" ? (0.74 + 0.26 * Math.sin(Math.abs(ps0) * PI * 0.85)) : Math.cos(ps0 * PI * 0.44);
+          var pCurve1 = tStyle === "round_lobe" ? (0.74 + 0.26 * Math.sin(Math.abs(ps1) * PI * 0.85)) : Math.cos(ps1 * PI * 0.44);
+          var pe0 = pLen * Math.max(0.42, pCurve0);
+          var pe1 = pLen * Math.max(0.42, pCurve1);
+          var pl0 = ps0 * pSpr, pl1 = ps1 * pSpr;
+          var pw0 = Math.sin(t * 10.5 + ps0 * 1.4) * 0.045;
+          var pw1 = Math.sin(t * 10.5 + ps1 * 1.4) * 0.045;
+          var rShP = 0.88 + (pr % 2) * 0.14;
+          pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.22, tCol[0] * rShP, tCol[1] * rShP, tCol[2] * rShP, 0, 0, 0.82, 0.14, 0);
+          pushLitVert(tailBaseX - tTx * pe0 + tRx * pl0 * cR, tailBaseY + pl0 * sR + pw0, tailBaseZ - tTz * pe0 + tRz * pl0 * cR, 0, 0.96, 0.22, tCol[0] * rShP * 1.08, tCol[1] * rShP * 1.08, tCol[2] * rShP * 1.08, 1, 0, 0.82, 0.14, 0);
+          pushLitVert(tailBaseX - tTx * pe1 + tRx * pl1 * cR, tailBaseY + pl1 * sR + pw1, tailBaseZ - tTz * pe1 + tRz * pl1 * cR, 0, 0.96, 0.22, tCol[0] * rShP * 1.08, tCol[1] * rShP * 1.08, tCol[2] * rShP * 1.08, 1, 1, 0.82, 0.14, 0);
+        }
+      } else if (tStyle === "imperial_veil" || tStyle === "veil") {
+        /* Grand Flowing Silk Veil Tail (2-tier undulating veil ribbons for destiny_koi, rainbow_dancer, chameleon_mandarin!) */
+        var isImp = tStyle === "imperial_veil";
+        var vLen = (isImp ? 1.12 : 0.82) * sc;
+        var vSpr = (isImp ? 0.68 : 0.56) * sc;
+        var vRays = 14;
+        var tipCol = isImp ? [1.0, 0.90, 0.42] : (pal.pattern === "rainbow" ? [0.96, 0.44, 0.92] : [0.96, 0.78, 0.30]);
+        for (var vr = 0; vr < vRays; vr++) {
+          var vs0 = (vr / vRays) * 2.0 - 1.0;
+          var vs1 = ((vr + 1) / vRays) * 2.0 - 1.0;
+          var ve0 = vLen * (0.54 + 0.46 * Math.pow(Math.abs(vs0), 0.68));
+          var ve1 = vLen * (0.54 + 0.46 * Math.pow(Math.abs(vs1), 0.68));
+          var vm0 = ve0 * 0.52, vm1 = ve1 * 0.52;
+          var vl0 = vs0 * vSpr, vl1 = vs1 * vSpr;
+          var vwMid0 = Math.sin(t * 8.8 + vs0 * 2.2) * 0.06 * sc;
+          var vwMid1 = Math.sin(t * 8.8 + vs1 * 2.2) * 0.06 * sc;
+          var vwTip0 = Math.sin(t * 8.8 - 1.4 + vs0 * 2.8) * 0.11 * sc;
+          var vwTip1 = Math.sin(t * 8.8 - 1.4 + vs1 * 2.8) * 0.11 * sc;
+          var m0x = tailBaseX - tTx * vm0 + tRx * (vl0 * 0.58) * cR, m0y = tailBaseY + vl0 * 0.58 * sR + vwMid0, m0z = tailBaseZ - tTz * vm0 + tRz * (vl0 * 0.58) * cR;
+          var m1x = tailBaseX - tTx * vm1 + tRx * (vl1 * 0.58) * cR, m1y = tailBaseY + vl1 * 0.58 * sR + vwMid1, m1z = tailBaseZ - tTz * vm1 + tRz * (vl1 * 0.58) * cR;
+          var q0x = tailBaseX - tTx * ve0 + tRx * (vl0 + vwTip0 * 0.6) * cR, q0y = tailBaseY + vl0 * sR + vwTip0, q0z = tailBaseZ - tTz * ve0 + tRz * (vl0 + vwTip0 * 0.6) * cR;
+          var q1x = tailBaseX - tTx * ve1 + tRx * (vl1 + vwTip1 * 0.6) * cR, q1y = tailBaseY + vl1 * sR + vwTip1, q1z = tailBaseZ - tTz * ve1 + tRz * (vl1 + vwTip1 * 0.6) * cR;
+          var vSh = 0.88 + (vr % 2) * 0.14;
+          /* Inner fan */
+          pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0, 0, 0.84, 0.18, 0);
+          pushLitVert(m0x, m0y, m0z, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0.5, 0, 0.84, 0.18, 0);
+          pushLitVert(m1x, m1y, m1z, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0.5, 1, 0.84, 0.18, 0);
+          /* Outer flowing silk drape */
+          pushLitVert(m0x, m0y, m0z, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0.5, 0, 0.88, 0.22, 0);
+          pushLitVert(q0x, q0y, q0z, 0, 0.96, 0.22, tipCol[0] * vSh, tipCol[1] * vSh, tipCol[2] * vSh, 1, 0, 0.92, 0.26, 0);
+          pushLitVert(q1x, q1y, q1z, 0, 0.96, 0.22, tipCol[0] * vSh, tipCol[1] * vSh, tipCol[2] * vSh, 1, 1, 0.92, 0.26, 0);
+          pushLitVert(m0x, m0y, m0z, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0.5, 0, 0.88, 0.22, 0);
+          pushLitVert(q1x, q1y, q1z, 0, 0.96, 0.22, tipCol[0] * vSh, tipCol[1] * vSh, tipCol[2] * vSh, 1, 1, 0.92, 0.26, 0);
+          pushLitVert(m1x, m1y, m1z, 0, 0.96, 0.22, tCol[0] * vSh, tCol[1] * vSh, tCol[2] * vSh, 0.5, 1, 0.88, 0.22, 0);
+        }
+      } else {
+        /* Classic crisp 10-ray forked swallowtail (silver_mackerel, leek_bass) */
+        var tLen = 0.62 * sc;
+        var tSpr = 0.44 * sc;
+        var tailRays = 10;
+        for (var tr = 0; tr < tailRays; tr++) {
+          var s0 = (tr / tailRays) * 2.0 - 1.0;
+          var s1 = ((tr + 1) / tailRays) * 2.0 - 1.0;
+          var ext0 = tLen * (0.50 + 0.50 * Math.pow(Math.abs(s0), 0.78));
+          var ext1 = tLen * (0.50 + 0.50 * Math.pow(Math.abs(s1), 0.78));
+          var lat0 = s0 * tSpr, lat1 = s1 * tSpr;
+          var wav0 = Math.sin(t * 10.5 + s0 * 1.4) * 0.055;
+          var wav1 = Math.sin(t * 10.5 + s1 * 1.4) * 0.055;
+          var q0x = tailBaseX - tTx * ext0 + tRx * lat0 * cR;
+          var q0y = tailBaseY + lat0 * sR + wav0;
+          var q0z = tailBaseZ - tTz * ext0 + tRz * lat0 * cR;
+          var q1x = tailBaseX - tTx * ext1 + tRx * lat1 * cR;
+          var q1y = tailBaseY + lat1 * sR + wav1;
+          var q1z = tailBaseZ - tTz * ext1 + tRz * lat1 * cR;
+          var rSh = 0.88 + (tr % 2) * 0.14;
+          pushLitVert(tailBaseX, tailBaseY, tailBaseZ, 0, 0.96, 0.22, tCol[0] * rSh, tCol[1] * rSh, tCol[2] * rSh, 0, 0, 0.82, 0.16, 0);
+          pushLitVert(q0x, q0y, q0z, 0, 0.96, 0.22, tCol[0] * rSh * 1.06, tCol[1] * rSh * 1.06, tCol[2] * rSh * 1.06, 1, 0, 0.82, 0.16, 0);
+          pushLitVert(q1x, q1y, q1z, 0, 0.96, 0.22, tCol[0] * rSh * 1.06, tCol[1] * rSh * 1.06, tCol[2] * rSh * 1.06, 1, 1, 0.82, 0.16, 0);
+        }
       }
 
       /* --- Twin Left & Right Flush-Seated Glossy 3D Eyes (sleek head contour through full 360° barrel rolls!) --- */
       var hIdx = 3;
       var hX = spX[hIdx], hY = spY[hIdx], hZ = spZ[hIdx];
       var hTx = spTx[hIdx], hTz = spTz[hIdx], hRx = hTz, hRz = -hTx;
-      var headProf = fishProfileRadius(hIdx / (LONG_N - 1));
+      var headProf = fishProfileRadius(hIdx / (LONG_N - 1), bType);
       var eyeLat = baseRadY * headProf * 0.24;
       var eyeSideMag = baseRadX * headProf * 0.54;
       var eyeR = 0.076 * sc * (fish.expression === "panic" ? 1.14 : 1.0);
@@ -2814,8 +3113,14 @@
         emitSphere(exS + enX * eyeR * 0.56 + lookX - eyeR * 0.14, eyS + enY * eyeR * 0.56, ezS + enZ * eyeR * 0.56 + lookZ - eyeR * 0.14, eyeR * 0.20, eyeR * 0.16, eyeR * 0.20, 6, 4, [1.0, 1.0, 1.0], 1.0, 0, -0.85);
       }
 
-      if (fish.expression === "happy" || fish.state === "tamed") {
-        emitSphere(eyeX - hRx * 0.14 - hTx * 0.08, eyeY - 0.02, eyeZ - hRz * 0.14 - hTz * 0.08, 0.068 * sc, 0.022, 0.068 * sc, 8, 4, [1.0, 0.48, 0.56], 0.35, 0, 0);
+      /* V-P1-22: Seat cheek blush cleanly flush on cheek and HIDE when cheek faces away from camera! */
+      if ((fish.expression === "happy" || fish.state === "tamed") && cR > 0.35) {
+        var chLat = -baseRadY * headProf * 0.08;
+        var chUp = baseRadX * headProf * 0.72;
+        var blX = hX + hRx * (chLat * cR - chUp * sR) - hTx * 0.07 * sc;
+        var blY = hY + (chUp * cR + chLat * sR);
+        var blZ = hZ + hRz * (chLat * cR - chUp * sR) - hTz * 0.07 * sc;
+        emitSphere(blX, blY, blZ, 0.052 * sc, 0.015, 0.046 * sc, 8, 4, [1.0, 0.50, 0.58], 0.32, 0, 0);
       }
 
       if (isDizzy) {
@@ -2837,10 +3142,9 @@
         }
       }
 
-      /* --- 5 Attachable 3D Comedy Props --- */
-      var prop = fish.prop || (isDance ? "flamenco" : "");
+      /* --- 7 Bespoke 3D Boss Props (Stage 5 flamenco, Stage 11 opera_mask+fan, Stage 12 lantern_crown, etc.) --- */
       if (prop === "flamenco") {
-        /* 1. SMOOTH 64-SEGMENT DOUBLE-TIER UNDULATING RUFFLED FLAMENCO SKIRT (ZERO origami spikes!) */
+        /* 1. SMOOTH 64-SEGMENT DOUBLE-TIER UNDULATING RUFFLED FLAMENCO SKIRT (Stage 5 Signature!) */
         var wIdx = 12;
         var wX = spX[wIdx], wY = spY[wIdx], wZ = spZ[wIdx];
         var wTx = spTx[wIdx], wTz = spTz[wIdx], wRx = -wTz, wRz = wTx;
@@ -2850,24 +3154,22 @@
         var tiltFwd = 0.44;
         var tierU = [0.00, 0.20, 0.55, 0.90, 1.00];
         var tierCol = [
-          [1.00, 0.84, 0.18], /* Gold waistband top */
-          [0.98, 0.76, 0.14], /* Gold scalloped waist edge */
-          [0.92, 0.09, 0.24], /* Velvet crimson mid-flounce */
-          [0.84, 0.06, 0.20], /* Deep crimson lower ruffle */
-          [1.00, 0.90, 0.60]  /* Cream-gold wavy scalloped hem */
+          [1.00, 0.84, 0.18],
+          [0.98, 0.76, 0.14],
+          [0.92, 0.09, 0.24],
+          [0.84, 0.06, 0.20],
+          [1.00, 0.90, 0.60]
         ];
 
         for (var ti = 0; ti < SK_TIERS; ti++) {
           var tu = tierU[ti];
           var ax = tu * skirtLen;
-          /* Graceful bell-curve flare */
           var baseR = lerp(rWaist, rHem, Math.pow(tu, 0.86));
           var waveAmp = tu * tu * 0.13 * sc;
           var tc = tierCol[ti];
           for (var si = 0; si < SK_SEG; si++) {
             var a = (si / SK_SEG) * TWO_PI + dancePhase * 0.24;
             var ca = Math.cos(a), sa = Math.sin(a);
-            /* Smooth multi-harmonic cloth ruffle wave (8 primary lobes + subtle secondary flutter) */
             var ruffle = (Math.sin(a * 8.0 + dancePhase) * 0.75 + Math.cos(a * 16.0 - dancePhase * 1.4) * 0.25) * waveAmp;
             var rr = baseR + ruffle;
             var ux = wRx * ca - wTx * (sa * tiltFwd);
@@ -2881,7 +3183,6 @@
             skCol[idxS] = tc[0] * pleatShade; skCol[idxS + 1] = tc[1] * pleatShade; skCol[idxS + 2] = tc[2] * pleatShade;
           }
         }
-        /* Compute smooth analytical cloth vertex normals for velvety satin shading! */
         for (var ti2 = 0; ti2 < SK_TIERS; ti2++) {
           var tPrev = Math.max(0, ti2 - 1), tNext = Math.min(SK_TIERS - 1, ti2 + 1);
           for (var si2 = 0; si2 < SK_SEG; si2++) {
@@ -2915,7 +3216,7 @@
           }
         }
 
-        /* 2. Smooth 5-Petal Curved Brow Blossom Perched Cleanly ABOVE Upper Dorsal Forehead (like t_110.jpg!) */
+        /* 2. Smooth 5-Petal Curved Brow Blossom Perched Cleanly ABOVE Upper Dorsal Forehead */
         var bIdx = 5;
         var bRx = spTz[bIdx], bRz = -spTx[bIdx];
         var flX = spX[bIdx] + bRx * (baseRadY * 0.96 * cR);
@@ -2929,28 +3230,140 @@
           emitSphere(petX, flY + 0.015, petZ, 0.088 * sc, 0.036 * sc, 0.088 * sc, 12, 8, [0.96, 0.12, 0.24], 0.58, 0, 0);
         }
         emitSphere(flX, flY + 0.048, flZ, 0.072 * sc, 0.046 * sc, 0.072 * sc, 12, 8, [1.0, 0.88, 0.16], 0.72, 0, -0.15);
+      } else if (prop === "opera_mask") {
+        /* V-P1-18 Stage 11 Bespoke Prop: Sichuan Opera Mask (Faceplate + Twin Gold Plumes) + Unfolded Silk Fan! */
+        var omIdx = 4;
+        var omRx = spTz[omIdx], omRz = -spTx[omIdx];
+        var omX = spX[omIdx] + omRx * (baseRadY * 0.78 * cR);
+        var omY = spY[omIdx] + baseRadX * 0.82 + 0.12 * sc;
+        var omZ = spZ[omIdx] + omRz * (baseRadY * 0.78 * cR);
+        var omYaw = Math.atan2(-spTz[omIdx], spTx[omIdx]);
+        /* Porcelain-ivory theatrical opera faceplate */
+        emitSphere(omX, omY, omZ, 0.20 * sc, 0.095 * sc, 0.24 * sc, 14, 10, [0.98, 0.95, 0.88], 0.86, 0.08, 0);
+        /* Bold cinnabar-crimson theatrical brow ridge & cheeks */
+        emitBox(omX + spTx[omIdx] * 0.05 * sc, omY + 0.068 * sc, omZ + spTz[omIdx] * 0.05 * sc, 0.065 * sc, 0.032 * sc, 0.30 * sc, omYaw, 0, 0, [0.88, 0.12, 0.14], 0.74, 0.05, 0);
+        emitSphere(omX - spTx[omIdx] * 0.05 * sc + omRx * 0.09 * sc, omY + 0.055 * sc, omZ - spTz[omIdx] * 0.05 * sc + omRz * 0.09 * sc, 0.055 * sc, 0.025 * sc, 0.055 * sc, 8, 6, [0.10, 0.42, 0.56], 0.78, 0.1, 0);
+        emitSphere(omX - spTx[omIdx] * 0.05 * sc - omRx * 0.09 * sc, omY + 0.055 * sc, omZ - spTz[omIdx] * 0.05 * sc - omRz * 0.09 * sc, 0.055 * sc, 0.025 * sc, 0.055 * sc, 8, 6, [0.10, 0.42, 0.56], 0.78, 0.1, 0);
+        /* Expressive ink opera eye-slits */
+        emitBox(omX + omRx * 0.075 * sc, omY + 0.078 * sc, omZ + omRz * 0.075 * sc, 0.042 * sc, 0.018 * sc, 0.082 * sc, omYaw + 0.25, 0, 0, [0.06, 0.06, 0.09], 0.92, 0.2, 0);
+        emitBox(omX - omRx * 0.075 * sc, omY + 0.078 * sc, omZ - omRz * 0.075 * sc, 0.042 * sc, 0.018 * sc, 0.082 * sc, omYaw - 0.25, 0, 0, [0.06, 0.06, 0.09], 0.92, 0.2, 0);
+        /* Gold opera crown crest + twin sweeping pheasant-feather plumes */
+        emitSphere(omX + spTx[omIdx] * 0.12 * sc, omY + 0.08 * sc, omZ + spTz[omIdx] * 0.12 * sc, 0.065 * sc, 0.055 * sc, 0.12 * sc, 10, 6, [0.96, 0.76, 0.20], 0.94, 0.85, 0);
+        var plBaseAng = Math.atan2(spTz[omIdx], spTx[omIdx]) + PI;
+        for (var plS = -1; plS <= 1; plS += 2) {
+          var plDir = plBaseAng + plS * (0.48 + Math.sin(t * 5.2 + plS) * 0.12);
+          var plLen = 0.68 * sc;
+          emitSmoothCurvedTube(
+            omX + Math.cos(plDir) * plLen * 0.45, omY + 0.09 * sc, omZ + Math.sin(plDir) * plLen * 0.45,
+            plDir, plLen, plS * 0.18 * sc, 7, 5,
+            function (u) { return lerp(0.022, 0.008, u) * sc; },
+            function (u) { return u > 0.65 ? [0.94, 0.18, 0.22] : [0.98, 0.80, 0.22]; }, 0.86
+          );
+        }
+
+        /* Unfolded Theatrical Folding Silk Fan swaying jauntily at flank! */
+        var fanIdx = 9;
+        var fBaseX = spX[fanIdx] - spTz[fanIdx] * (baseRadY * 0.84 * cR);
+        var fBaseY = spY[fanIdx] + baseRadX * 0.76 + 0.08 * sc;
+        var fBaseZ = spZ[fanIdx] + spTx[fanIdx] * (baseRadY * 0.84 * cR);
+        var fanCenterAng = Math.atan2(spTz[fanIdx], spTx[fanIdx]) - PI * 0.55 + Math.sin(t * 4.8) * 0.26;
+        var fanRibs = 9, fanArc = 1.95, fanR = 0.56 * sc;
+        for (var fr = 0; fr < fanRibs; fr++) {
+          var fa0 = fanCenterAng - fanArc * 0.5 + (fr / fanRibs) * fanArc;
+          var fa1 = fanCenterAng - fanArc * 0.5 + ((fr + 1) / fanRibs) * fanArc;
+          var rIn = fanR * 0.26;
+          var pleatY = (fr % 2 === 0 ? 0.032 : -0.012) * sc;
+          var pleatY1 = ((fr + 1) % 2 === 0 ? 0.032 : -0.012) * sc;
+          var i0x = fBaseX + Math.cos(fa0) * rIn, i0z = fBaseZ + Math.sin(fa0) * rIn;
+          var i1x = fBaseX + Math.cos(fa1) * rIn, i1z = fBaseZ + Math.sin(fa1) * rIn;
+          var o0x = fBaseX + Math.cos(fa0) * fanR, o0z = fBaseZ + Math.sin(fa0) * fanR;
+          var o1x = fBaseX + Math.cos(fa1) * fanR, o1z = fBaseZ + Math.sin(fa1) * fanR;
+          /* Bamboo handle ribs */
+          pushLitVert(fBaseX, fBaseY, fBaseZ, 0, 1, 0, 0.54, 0.34, 0.16, 0, 0, 0.55, 0.05, 0);
+          pushLitVert(i1x, fBaseY + 0.01, i1z, 0, 1, 0, 0.68, 0.46, 0.22, 1, 0, 0.55, 0.05, 0);
+          pushLitVert(i0x, fBaseY + 0.01, i0z, 0, 1, 0, 0.68, 0.46, 0.22, 0, 1, 0.55, 0.05, 0);
+          /* Painted crimson-ivory-gold pleated silk fan leaf (UPWARD normals ny > 0!) */
+          var fCol = fr === 4 ? [0.98, 0.80, 0.24] : (fr % 2 === 0 ? [0.92, 0.16, 0.22] : [0.98, 0.92, 0.78]);
+          pushLitVert(i0x, fBaseY + pleatY * 0.4, i0z, 0, 0.98, 0.18, fCol[0], fCol[1], fCol[2], 0, 0, 0.72, 0.12, 0);
+          pushLitVert(o1x, fBaseY + 0.04 * sc + pleatY1, o1z, 0, 0.98, 0.18, fCol[0] * 1.06, fCol[1] * 1.06, fCol[2] * 1.06, 1, 1, 0.72, 0.12, 0);
+          pushLitVert(o0x, fBaseY + 0.04 * sc + pleatY, o0z, 0, 0.98, 0.18, fCol[0] * 1.06, fCol[1] * 1.06, fCol[2] * 1.06, 0, 1, 0.72, 0.12, 0);
+          pushLitVert(i0x, fBaseY + pleatY * 0.4, i0z, 0, 0.98, 0.18, fCol[0], fCol[1], fCol[2], 0, 0, 0.72, 0.12, 0);
+          pushLitVert(i1x, fBaseY + pleatY1 * 0.4, i1z, 0, 0.98, 0.18, fCol[0], fCol[1], fCol[2], 1, 0, 0.72, 0.12, 0);
+          pushLitVert(o1x, fBaseY + 0.04 * sc + pleatY1, o1z, 0, 0.98, 0.18, fCol[0] * 1.06, fCol[1] * 1.06, fCol[2] * 1.06, 1, 1, 0.72, 0.12, 0);
+        }
+        emitSphere(fBaseX, fBaseY + 0.02, fBaseZ, 0.045 * sc, 0.035 * sc, 0.045 * sc, 8, 6, [0.96, 0.78, 0.22], 0.92, 0.85, 0);
+      } else if (prop === "lantern_crown") {
+        /* V-P1-18 Stage 12 Final Boss Bespoke Prop: Imperial Golden Lantern Crown + Orbiting Palace Lantern Halo! */
+        var lcIdx = 4;
+        var lcRx = spTz[lcIdx], lcRz = -spTx[lcIdx];
+        var crX = spX[lcIdx] + lcRx * (baseRadY * 0.72 * cR);
+        var crY = spY[lcIdx] + baseRadX * 0.88 + 0.12 * sc;
+        var crZ = spZ[lcIdx] + lcRz * (baseRadY * 0.72 * cR);
+        /* Sculpted Imperial Golden Filigree Diadem Crown (5 gleaming gold spires + cinnabar-ruby pearl) */
+        emitCylinderY(crX, crY, crZ, 0.17 * sc, 0.15 * sc, 0.08 * sc, 14, [0.98, 0.80, 0.22], [0.84, 0.62, 0.14], 0.96, 0.92);
+        for (var spk = 0; spk < 5; spk++) {
+          var sAng = (spk / 5) * TWO_PI + t * 0.8;
+          var spH = (spk === 0 ? 0.16 : 0.11) * sc;
+          emitCylinderY(crX + Math.cos(sAng) * 0.14 * sc, crY + 0.04 * sc + spH * 0.5, crZ + Math.sin(sAng) * 0.14 * sc,
+            0.008 * sc, 0.036 * sc, spH, 6, [1.0, 0.88, 0.34], [0.90, 0.68, 0.18], 0.96, 0.92);
+        }
+        emitSphere(crX, crY + 0.14 * sc, crZ, 0.058 * sc, 0.058 * sc, 0.058 * sc, 10, 8, [0.96, 0.18, 0.14], 0.96, 0.22, -0.35);
+
+        /* 3 Orbiting Imperial Mini Palace Lanterns Floating Around Crown & Shoulders! */
+        for (var ln = 0; ln < 3; ln++) {
+          var lAng = t * 1.45 + (ln / 3) * TWO_PI;
+          var lRad = 0.64 * sc;
+          var lxL = spX[7] + Math.cos(lAng) * lRad;
+          var lyL = spY[7] + 0.52 * sc + Math.sin(t * 3.2 + ln * 2.1) * 0.07 * sc;
+          var lzL = spZ[7] + Math.sin(lAng) * lRad;
+          /* Warm glowing vermilion-amber lantern body (balanced emissive -0.45, zero blowout!) */
+          emitSphere(lxL, lyL, lzL, 0.105 * sc, 0.125 * sc, 0.105 * sc, 10, 8, [0.98, 0.38, 0.14], 0.72, 0.06, -0.45);
+          /* Antique gold top & bottom palace lantern caps + tiny crimson silk tassel */
+          emitCylinderY(lxL, lyL + 0.125 * sc, lzL, 0.07 * sc, 0.082 * sc, 0.032 * sc, 8, [0.96, 0.78, 0.22], [0.84, 0.62, 0.16], 0.94, 0.88);
+          emitCylinderY(lxL, lyL - 0.125 * sc, lzL, 0.078 * sc, 0.065 * sc, 0.030 * sc, 8, [0.96, 0.78, 0.22], [0.84, 0.62, 0.16], 0.94, 0.88);
+          emitCylinderY(lxL, lyL - 0.19 * sc, lzL, 0.016 * sc, 0.028 * sc, 0.10 * sc, 6, [0.92, 0.14, 0.16], [0.82, 0.10, 0.12], 0.45, 0);
+        }
       } else if (prop === "sunglasses") {
-        var sgX = eyeX + hTx * 0.04, sgY = eyeY + 0.08, sgZ = eyeZ + hTz * 0.04;
-        emitBox(sgX + hRx * 0.08, sgY, sgZ + hRz * 0.08, 0.16 * sc, 0.035, 0.20 * sc, yaw, 0, 0, [0.05, 0.06, 0.08], 0.98, 0.35, 0);
-        emitBox(sgX - hRx * 0.16, sgY, sgZ - hRz * 0.16, 0.16 * sc, 0.035, 0.20 * sc, yaw, 0, 0, [0.05, 0.06, 0.08], 0.98, 0.35, 0);
-        emitBox(sgX - hRx * 0.04, sgY + 0.01, sgZ - hRz * 0.04, 0.04 * sc, 0.028, 0.14 * sc, yaw, 0, 0, [0.94, 0.78, 0.26], 0.9, 0.8, 0);
-        emitBox(sgX + hRx * 0.10, sgY + 0.022, sgZ + hRz * 0.10, 0.028 * sc, 0.01, 0.13 * sc, yaw + 0.4, 0, 0, [1.0, 1.0, 1.0], 1.0, 0, -0.6);
+        /* V-P1-19: Seat Stage 7 Sunglasses Cleanly on Head Local Basis (hTx,hTz,hRx,hRz,cR,sR) — ZERO floating gap or snout stab! */
+        var sgSign = cR >= 0 ? 1 : -1;
+        var sgNrmX = hRx * (-sgSign * sR), sgNrmY = sgSign * cR, sgNrmZ = hRz * (-sgSign * sR);
+        var sgDorsX = hRx * cR, sgDorsY = sR, sgDorsZ = hRz * cR;
+        var sgSeat = eyeSideMag + eyeR * 0.46;
+        /* Center bridge seated directly between eye & snout ridge along outward cheek normal */
+        var sgCx = hX + sgDorsX * (eyeLat * 0.85) + sgNrmX * sgSeat + hTx * 0.03 * sc;
+        var sgCy = hY + sgDorsY * (eyeLat * 0.85) + sgNrmY * sgSeat;
+        var sgCz = hZ + sgDorsZ * (eyeLat * 0.85) + sgNrmZ * sgSeat + hTz * 0.03 * sc;
+        var headYawSg = Math.atan2(-hTz, hTx);
+        /* Upper & lower dark obsidian wrap-around lenses seated flush on the head contour */
+        var lOff1 = 0.095 * sc, lOff2 = -0.105 * sc;
+        emitBox(sgCx + sgDorsX * lOff1, sgCy + sgDorsY * lOff1, sgCz + sgDorsZ * lOff1, 0.14 * sc, 0.028 * sc, 0.16 * sc, headYawSg, 0, rollBias, [0.05, 0.06, 0.09], 0.98, 0.40, 0);
+        emitBox(sgCx + sgDorsX * lOff2, sgCy + sgDorsY * lOff2, sgCz + sgDorsZ * lOff2, 0.14 * sc, 0.028 * sc, 0.16 * sc, headYawSg, 0, rollBias, [0.05, 0.06, 0.09], 0.98, 0.40, 0);
+        /* Gleaming antique gold nose bridge + wrap-around temple arm hugging back toward gill */
+        emitBox(sgCx, sgCy + sgNrmY * 0.012 * sc, sgCz, 0.036 * sc, 0.022 * sc, 0.12 * sc, headYawSg, 0, rollBias, [0.94, 0.78, 0.26], 0.94, 0.86, 0);
+        emitBox(sgCx - hTx * 0.16 * sc + sgDorsX * (lOff1 + 0.05 * sc), sgCy - sgNrmY * 0.015 * sc + sgDorsY * (lOff1 + 0.05 * sc), sgCz - hTz * 0.16 * sc + sgDorsZ * (lOff1 + 0.05 * sc), 0.24 * sc, 0.018 * sc, 0.022 * sc, headYawSg, 0, rollBias, [0.92, 0.76, 0.24], 0.92, 0.84, 0);
+        /* Crisp cyan-white diagonal specular glint on upper lens */
+        emitBox(sgCx + sgDorsX * lOff1 + sgNrmX * 0.018 * sc, sgCy + sgDorsY * lOff1 + sgNrmY * 0.018 * sc, sgCz + sgDorsZ * lOff1 + sgNrmZ * 0.018 * sc, 0.026 * sc, 0.008 * sc, 0.10 * sc, headYawSg + 0.35, 0, rollBias, [0.92, 0.98, 1.0], 1.0, 0, -0.55);
       } else if (prop === "umbrella") {
-        var uX = spX[8], uY = spY[8] + 0.64 * sc, uZ = spZ[8];
-        emitCylinderY(uX, uY - 0.26 * sc, uZ, 0.022, 0.022, 0.54 * sc, 10, [0.64, 0.44, 0.22], [0.52, 0.34, 0.16], 0.4, 0);
-        var uRibs = 24, uRad = 0.66 * sc;
+        /* V-P1-19: Fix inverted triangle winding (ny > 0 -> warm crimson/cream lit silk!) AND raise uY above spY[2] so head NEVER clips canopy! */
+        var uX = spX[8], uZ = spZ[8];
+        var headPeakY = Math.max(spY[8], spY[2], spY[0], spY[5]);
+        var uY = headPeakY + Math.max(baseRadX, baseRadY) * 0.74 + 0.56 * sc;
+        var shaftH = Math.max(0.50 * sc, (uY + 0.06 * sc) - spY[8]);
+        emitCylinderY(uX, spY[8] + shaftH * 0.5, uZ, 0.022 * sc, 0.022 * sc, shaftH, 10, [0.68, 0.48, 0.24], [0.54, 0.36, 0.18], 0.45, 0);
+        var uRibs = 24, uRad = 0.68 * sc;
         for (var ur = 0; ur < uRibs; ur++) {
           var ua0 = (ur / uRibs) * TWO_PI + t * 2.0;
           var ua1 = ((ur + 1) / uRibs) * TWO_PI + t * 2.0;
-          var colU = Math.floor(ur / 2) % 2 === 0 ? [0.94, 0.20, 0.18] : [0.98, 0.92, 0.78];
+          var colU = Math.floor(ur / 2) % 2 === 0 ? [0.94, 0.20, 0.18] : [0.99, 0.93, 0.78];
+          /* Swapped vertex 2 & 3 (ua1 before ua0) so triangle normal faces UPWARD (ny > 0) and OUTWARD! */
           pushLitTri(
-            uX, uY + 0.18 * sc, uZ,
-            uX + Math.cos(ua0) * uRad, uY - 0.04 * sc, uZ + Math.sin(ua0) * uRad,
+            uX, uY + 0.20 * sc, uZ,
             uX + Math.cos(ua1) * uRad, uY - 0.04 * sc, uZ + Math.sin(ua1) * uRad,
-            colU[0], colU[1], colU[2], 0.52, 0.05, 0
+            uX + Math.cos(ua0) * uRad, uY - 0.04 * sc, uZ + Math.sin(ua0) * uRad,
+            colU[0], colU[1], colU[2], 0.58, 0.05, 0
           );
         }
-        emitSphere(uX, uY + 0.21 * sc, uZ, 0.055, 0.045, 0.055, 10, 6, [0.92, 0.74, 0.22], 0.85, 0.5, 0);
+        emitSphere(uX, uY + 0.23 * sc, uZ, 0.058 * sc, 0.048 * sc, 0.058 * sc, 10, 6, [0.94, 0.76, 0.24], 0.88, 0.62, 0);
       } else if (prop === "leek_sword") {
         var lsX = spX[1] + hTx * 0.44 * sc, lsY = spY[1] + 0.08, lsZ = spZ[1] + hTz * 0.44 * sc;
         emitSmoothCurvedTube(lsX, lsY, lsZ, yaw + 0.12, 0.96 * sc, 0.03 * sc, 12, 10,
@@ -2963,20 +3376,22 @@
         emitCylinderY(paX, paY + 0.24 * sc, paZ, 0.085 * sc, 0.065 * sc, 0.095 * sc, 12, [0.52, 0.28, 0.14], [0.42, 0.22, 0.10], 0.45, 0);
       }
 
-      /* Position comic speech bubble cleanly high ABOVE brow (never covering fish face!) */
+      /* Position comic speech bubble cleanly high ABOVE brow (with fishZ stored for top-edge flip-below clamping!) */
       var speech = resolveFishSpeech(fish);
       if (speech && !isDecoy) {
         activeBubbles.push({
           text: speech,
           isMusic: isDance,
-          x: spX[3] - 0.10,
-          y: spY[3] + 1.08 * sc,
-          z: spZ[3] - 0.72 * sc
+          x: spX[3] - 0.08,
+          y: spY[3] + 1.05 * sc,
+          z: spZ[3] - 0.70 * sc,
+          fishZ: spZ[3],
+          sc: sc
         });
       }
     }
 
-    /* --- Anatomical 3D Fish Slices (head / mid / tail) + Herringbone Oval Cut Caps! --- */
+    /* --- Anatomical 3D Fish Slices (head / mid / tail) + Translucent Rosy Sashimi Caps & Platter Spread! --- */
     function resolveFilletPartType(fl) {
       if (fl.partType === "head" || fl.partType === "mid" || fl.partType === "tail") return fl.partType;
       if (fl.t0 !== undefined && fl.t0 < 0.16) return "head";
@@ -2984,17 +3399,45 @@
       return "mid";
     }
 
+    function computeFilletCentroid(fillets) {
+      var cx = 0, cz = 0;
+      for (var i = 0; i < fillets.length; i++) {
+        cx += (fillets[i].x || 0) * WORLD_SCALE;
+        cz += (fillets[i].y || 0) * WORLD_SCALE;
+      }
+      var inv = 1.0 / Math.max(1, fillets.length);
+      return [cx * inv, cz * inv];
+    }
+
+    function computeFilletVisualPos(fl, i, cxF, czF, total) {
+      var wx = (fl.x || 0) * WORLD_SCALE;
+      var wz = (fl.y || 0) * WORLD_SCALE;
+      /* V-P1-21: Widen Fever sashimi scatter spread cleanly across the wooden board so slices fan out appetizingly! */
+      if (total >= 3) {
+        var spreadMult = total >= 8 ? 1.46 : 1.28;
+        var ang = i * 2.399963 + ((fl.id || i) * 0.37);
+        var spiralR = Math.min(0.46, 0.09 + Math.sqrt(i) * 0.085);
+        wx = cxF + (wx - cxF) * spreadMult + Math.cos(ang) * spiralR;
+        wz = czF + (wz - czF) * spreadMult + Math.sin(ang) * spiralR;
+        wx = clamp(wx, -HALF_BW + 0.44, HALF_BW - 0.44);
+        wz = clamp(wz, -HALF_BH + 0.52, HALF_BH - 0.52);
+      }
+      var rad = Math.max(0.18, (fl.radius || 32) * WORLD_SCALE);
+      var wy = Math.max(rad * 0.56, (fl.z || 0) * WORLD_SCALE + rad * 0.58) + (i % 5) * 0.012;
+      return [wx, wy, wz];
+    }
+
     function emitFillets(fillets) {
       if (!fillets || !fillets.length) return;
+      var ctr = computeFilletCentroid(fillets);
       for (var i = 0; i < fillets.length; i++) {
         var fl = fillets[i];
         var pal = resolveFishPalette(fl);
         var part = resolveFilletPartType(fl);
-        var wx = (fl.x || 0) * WORLD_SCALE;
-        var wz = (fl.y || 0) * WORLD_SCALE;
+        var vPos = computeFilletVisualPos(fl, i, ctr[0], ctr[1], fillets.length);
+        var wx = vPos[0], wy = vPos[1], wz = vPos[2];
         var rad = Math.max(0.18, (fl.radius || 32) * WORLD_SCALE);
         var thick = Math.max(0.16, (fl.thickness || 26) * WORLD_SCALE);
-        var wy = Math.max(rad * 0.56, (fl.z || 0) * WORLD_SCALE + rad * 0.58);
         var rotY = fl.rz !== undefined ? fl.rz : (fl.ry || 0);
         var tiltX = 0.24 + Math.sin((fl.rx || 0) + i * 1.1) * 0.26;
         var tiltZ = (part === "tail" ? -0.26 : (part === "head" ? 0.26 : 0)) + Math.cos((fl.ry || 0) + i * 0.8) * 0.16;
@@ -3017,7 +3460,6 @@
         var ryOval = rad * 1.02;
 
         if (part === "head") {
-          /* Real Contoured 3D Fish Head Lying on Its Side (snout pointing left -X, oval cut face angled at +X like tr_12.jpg!) */
           var headLen = rad * 1.75;
           var rings = 10;
           for (var r = 0; r < rings; r++) {
@@ -3043,27 +3485,25 @@
               pushLitVert(p3[0], p3[1], p3[2], nx, ny, nz, tmpRgb[0], tmpRgb[1], tmpRgb[2], u0, (k + 1) / segs, pal.gloss, pal.metal, 0.88);
             }
           }
-          /* Solid water-tight double-sided flesh back-cap welded flush to head cut rim at x = headLen * 0.32! */
+          /* Solid water-tight rosy sashimi flesh back-cap welded flush to head cut rim */
           var hRimX = headLen * 0.32;
           var hCtr = xPt(hRimX, 0, 0);
           for (var hc = 0; hc < segs; hc++) {
             var ha0 = (hc / segs) * TWO_PI, ha1 = ((hc + 1) / segs) * TWO_PI;
             var hr0 = xPt(hRimX, Math.sin(ha0) * rxOval, -Math.cos(ha0) * ryOval);
             var hr1 = xPt(hRimX, Math.sin(ha1) * rxOval, -Math.cos(ha1) * ryOval);
-            pushLitVert(hCtr[0], hCtr[1], hCtr[2], 0.65, 0.76, 0, 0.96, 0.90, 0.82, 0.5, 0.5, 0.55, 0, 0);
-            pushLitVert(hr0[0], hr0[1], hr0[2], 0.65, 0.76, 0, 0.92, 0.84, 0.74, 0, 0, 0.55, 0, 0);
-            pushLitVert(hr1[0], hr1[1], hr1[2], 0.65, 0.76, 0, 0.92, 0.84, 0.74, 1, 0, 0.55, 0, 0);
-            pushLitVert(hCtr[0], hCtr[1], hCtr[2], 0.65, 0.76, 0, 0.96, 0.90, 0.82, 0.5, 0.5, 0.55, 0, 0);
-            pushLitVert(hr1[0], hr1[1], hr1[2], 0.65, 0.76, 0, 0.92, 0.84, 0.74, 1, 0, 0.55, 0, 0);
-            pushLitVert(hr0[0], hr0[1], hr0[2], 0.65, 0.76, 0, 0.92, 0.84, 0.74, 0, 0, 0.55, 0, 0);
+            pushLitVert(hCtr[0], hCtr[1], hCtr[2], 0.65, 0.76, 0, 0.99, 0.86, 0.80, 0.5, 0.5, 0.68, 0, 0);
+            pushLitVert(hr0[0], hr0[1], hr0[2], 0.65, 0.76, 0, 0.94, 0.70, 0.64, 0, 0, 0.68, 0, 0);
+            pushLitVert(hr1[0], hr1[1], hr1[2], 0.65, 0.76, 0, 0.94, 0.70, 0.64, 1, 0, 0.68, 0, 0);
+            pushLitVert(hCtr[0], hCtr[1], hCtr[2], 0.65, 0.76, 0, 0.99, 0.86, 0.80, 0.5, 0.5, 0.68, 0, 0);
+            pushLitVert(hr1[0], hr1[1], hr1[2], 0.65, 0.76, 0, 0.94, 0.70, 0.64, 1, 0, 0.68, 0, 0);
+            pushLitVert(hr0[0], hr0[1], hr0[2], 0.65, 0.76, 0, 0.94, 0.70, 0.64, 0, 0, 0.68, 0, 0);
           }
-          /* Expressive dazed glossy fish eye on top side of severed head! */
           var ep = xPt(-headLen * 0.16, rxOval * 0.64, -ryOval * 0.24);
           emitSphere(ep[0], ep[1], ep[2], rad * 0.26, rad * 0.18, rad * 0.26, 12, 8, pal.iris, 0.95, 0.05, 0);
           emitSphere(ep[0], ep[1] + rad * 0.12, ep[2], rad * 0.15, rad * 0.12, rad * 0.15, 10, 6, [0.03, 0.04, 0.06], 0.98, 0.12, 0);
           emitSphere(ep[0] - rad * 0.05, ep[1] + rad * 0.20, ep[2] - rad * 0.05, rad * 0.06, rad * 0.04, rad * 0.06, 6, 4, [1.0, 1.0, 1.0], 1.0, 0, -0.8);
         } else if (part === "tail") {
-          /* Real Tapered Rear Trunk Lying on Side + Full Sweeping Forked Caudal Tail Fin (like tr_12.jpg!) */
           var tailLen = rad * 2.05;
           var tRings = 10;
           for (var tr = 0; tr < tRings; tr++) {
@@ -3088,21 +3528,19 @@
               pushLitVert(tp3[0], tp3[1], tp3[2], tnx, tny, tnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], tu0, (tk + 1) / segs, pal.gloss, pal.metal, 0.92);
             }
           }
-          /* Solid water-tight double-sided flesh front-cap welded flush to tail cut rim at x = -tailLen * 0.30! */
           var tRimX = -tailLen * 0.30;
           var tCtr = xPt(tRimX, 0, 0);
           for (var tc = 0; tc < segs; tc++) {
             var taC0 = (tc / segs) * TWO_PI, taC1 = ((tc + 1) / segs) * TWO_PI;
             var tr0 = xPt(tRimX, Math.sin(taC0) * rxOval, -Math.cos(taC0) * ryOval);
             var tr1 = xPt(tRimX, Math.sin(taC1) * rxOval, -Math.cos(taC1) * ryOval);
-            pushLitVert(tCtr[0], tCtr[1], tCtr[2], -0.65, 0.76, 0, 0.96, 0.90, 0.82, 0.5, 0.5, 0.55, 0, 0);
-            pushLitVert(tr0[0], tr0[1], tr0[2], -0.65, 0.76, 0, 0.92, 0.84, 0.74, 0, 0, 0.55, 0, 0);
-            pushLitVert(tr1[0], tr1[1], tr1[2], -0.65, 0.76, 0, 0.92, 0.84, 0.74, 1, 0, 0.55, 0, 0);
-            pushLitVert(tCtr[0], tCtr[1], tCtr[2], -0.65, 0.76, 0, 0.96, 0.90, 0.82, 0.5, 0.5, 0.55, 0, 0);
-            pushLitVert(tr1[0], tr1[1], tr1[2], -0.65, 0.76, 0, 0.92, 0.84, 0.74, 1, 0, 0.55, 0, 0);
-            pushLitVert(tr0[0], tr0[1], tr0[2], -0.65, 0.76, 0, 0.92, 0.84, 0.74, 0, 0, 0.55, 0, 0);
+            pushLitVert(tCtr[0], tCtr[1], tCtr[2], -0.65, 0.76, 0, 0.99, 0.86, 0.80, 0.5, 0.5, 0.68, 0, 0);
+            pushLitVert(tr0[0], tr0[1], tr0[2], -0.65, 0.76, 0, 0.94, 0.70, 0.64, 0, 0, 0.68, 0, 0);
+            pushLitVert(tr1[0], tr1[1], tr1[2], -0.65, 0.76, 0, 0.94, 0.70, 0.64, 1, 0, 0.68, 0, 0);
+            pushLitVert(tCtr[0], tCtr[1], tCtr[2], -0.65, 0.76, 0, 0.99, 0.86, 0.80, 0.5, 0.5, 0.68, 0, 0);
+            pushLitVert(tr1[0], tr1[1], tr1[2], -0.65, 0.76, 0, 0.94, 0.70, 0.64, 1, 0, 0.68, 0, 0);
+            pushLitVert(tr0[0], tr0[1], tr0[2], -0.65, 0.76, 0, 0.94, 0.70, 0.64, 0, 0, 0.68, 0, 0);
           }
-          /* Forked swallowtail caudal fin extending prominently from rear peduncle! */
           var tb = xPt(tailLen * 0.70, 0, 0);
           var tfc = pal.fin;
           for (var tf = 0; tf < 10; tf++) {
@@ -3117,25 +3555,33 @@
             pushLitVert(q1[0], q1[1], q1[2], 0, 0.96, 0.2, tfc[0] * rsT * 1.06, tfc[1] * rsT * 1.06, tfc[2] * rsT * 1.06, 1, 1, 0.82, 0.14, 0);
           }
         } else {
-          /* Tapered Oval Fish Mid-Steak Slab + Subtle Dorsal Fin Nub! */
+          /* Tapered Oval Fish Mid-Steak Slab with Species-True Outer Skin Collar + Subtle Dorsal Fin Nub! */
           var hT = thick * 0.5;
           for (var mk = 0; mk < segs; mk++) {
             var ma0 = (mk / segs) * TWO_PI, ma1 = ((mk + 1) / segs) * TWO_PI;
             var mca0 = Math.cos(ma0), msa0 = Math.sin(ma0), mca1 = Math.cos(ma1), msa1 = Math.sin(ma1);
             fishSkinColor(pal, 0.45, ma0, timeAcc, false, tmpRgb);
-            var mp0 = xPt(mca0 * rxOval, -hT, msa0 * ryOval);
-            var mp1 = xPt(mca0 * rxOval * 0.94, hT, msa0 * ryOval * 0.94);
-            var mp2 = xPt(mca1 * rxOval * 0.94, hT, msa1 * ryOval * 0.94);
-            var mp3 = xPt(mca1 * rxOval, -hT, msa1 * ryOval);
-            var mnx = mca0 * cY + msa0 * sY, mny = 0.24, mnz = -mca0 * sY + msa0 * cY;
+            var mp0 = xPt(mca0 * rxOval * 1.06, -hT, msa0 * ryOval * 1.06);
+            var mp1 = xPt(mca0 * rxOval * 1.02, hT, msa0 * ryOval * 1.02);
+            var mp2 = xPt(mca1 * rxOval * 1.02, hT, msa1 * ryOval * 1.02);
+            var mp3 = xPt(mca1 * rxOval * 1.06, -hT, msa1 * ryOval * 1.06);
+            var mnx = mca0 * cY + msa0 * sY, mny = 0.26, mnz = -mca0 * sY + msa0 * cY;
             pushLitVert(mp0[0], mp0[1], mp0[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, mk / segs, pal.gloss, pal.metal, 0.94);
             pushLitVert(mp1[0], mp1[1], mp1[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, mk / segs, pal.gloss, pal.metal, 0.94);
             pushLitVert(mp2[0], mp2[1], mp2[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, (mk + 1) / segs, pal.gloss, pal.metal, 0.94);
             pushLitVert(mp0[0], mp0[1], mp0[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, mk / segs, pal.gloss, pal.metal, 0.94);
             pushLitVert(mp2[0], mp2[1], mp2[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, (mk + 1) / segs, pal.gloss, pal.metal, 0.94);
             pushLitVert(mp3[0], mp3[1], mp3[2], mnx, mny, mnz, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, (mk + 1) / segs, pal.gloss, pal.metal, 0.94);
+            /* Narrow beveled species-tinted skin outer wrap lip framing top sashimi face! */
+            var lip0 = xPt(mca0 * rxOval * 0.90, hT + 0.004, msa0 * ryOval * 0.90);
+            var lip1 = xPt(mca1 * rxOval * 0.90, hT + 0.004, msa1 * ryOval * 0.90);
+            pushLitVert(mp1[0], mp1[1], mp1[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, mk / segs, pal.gloss, pal.metal, 0.86);
+            pushLitVert(mp2[0], mp2[1], mp2[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, (mk + 1) / segs, pal.gloss, pal.metal, 0.86);
+            pushLitVert(lip1[0], lip1[1], lip1[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, 1, pal.gloss, pal.metal, 0.65);
+            pushLitVert(mp1[0], mp1[1], mp1[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, mk / segs, pal.gloss, pal.metal, 0.86);
+            pushLitVert(lip1[0], lip1[1], lip1[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 1, 1, pal.gloss, pal.metal, 0.65);
+            pushLitVert(lip0[0], lip0[1], lip0[2], 0, 1, 0, tmpRgb[0], tmpRgb[1], tmpRgb[2], 0, 1, pal.gloss, pal.metal, 0.65);
           }
-          /* Cute dorsal fin nub on top of mid-steak */
           var df0 = xPt(0, -hT * 0.7, ryOval * 0.95);
           var df1 = xPt(0,  hT * 0.7, ryOval * 0.95);
           var df2 = xPt(0,  0, ryOval * 1.42);
@@ -3146,15 +3592,15 @@
 
     function drawFilletCaps(fillets) {
       if (!fillets || !fillets.length) return;
+      var ctr = computeFilletCentroid(fillets);
       texCount = 0;
       for (var i = 0; i < fillets.length; i++) {
         var fl = fillets[i];
         var part = resolveFilletPartType(fl);
-        var wx = (fl.x || 0) * WORLD_SCALE;
-        var wz = (fl.y || 0) * WORLD_SCALE;
+        var vPos = computeFilletVisualPos(fl, i, ctr[0], ctr[1], fillets.length);
+        var wx = vPos[0], wy = vPos[1], wz = vPos[2];
         var rad = Math.max(0.18, (fl.radius || 32) * WORLD_SCALE);
         var thick = Math.max(0.16, (fl.thickness || 26) * WORLD_SCALE);
-        var wy = Math.max(rad * 0.56, (fl.z || 0) * WORLD_SCALE + rad * 0.58);
         var rotY = fl.rz !== undefined ? fl.rz : (fl.ry || 0);
         var tiltX = 0.24 + Math.sin((fl.rx || 0) + i * 1.1) * 0.26;
         var tiltZ = (part === "tail" ? -0.26 : (part === "head" ? 0.26 : 0)) + Math.cos((fl.ry || 0) + i * 0.8) * 0.16;
@@ -3170,29 +3616,26 @@
           return [wx + x1 * cY + z2 * sY, wy + y2, wz - x1 * sY + z2 * cY];
         }
 
-        var capR = rad * 1.06;
-        var capRx = rad * 1.04;
-        var capRy = rad * 1.08;
+        var capR = rad * 1.02;
+        var capRx = rad * 1.00;
+        var capRy = rad * 1.04;
         if (part === "head") {
-          /* Double-sided flush oval herringbone cut cap welded to back of severed head (+X)! */
           var hx = rad * 1.75 * 0.32 + 0.008;
           var q0 = xPt(hx, -capRx, -capRy);
           var q1 = xPt(hx,  capRx, -capRy);
           var q2 = xPt(hx,  capRx,  capRy);
           var q3 = xPt(hx, -capRx,  capRy);
-          pushTexQuad(q0, q1, q2, q3, 0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
-          pushTexQuad(q0, q3, q2, q1, 0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
+          pushTexQuad(q0, q1, q2, q3, 0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
+          pushTexQuad(q0, q3, q2, q1, 0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
         } else if (part === "tail") {
-          /* Double-sided flush oval herringbone cut cap welded to front of severed tail (-X)! */
           var txC = -rad * 2.05 * 0.30 - 0.008;
           var tq0 = xPt(txC,  capRx, -capRy);
           var tq1 = xPt(txC, -capRx, -capRy);
           var tq2 = xPt(txC, -capRx,  capRy);
           var tq3 = xPt(txC,  capRx,  capRy);
-          pushTexQuad(tq0, tq1, tq2, tq3, -0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
-          pushTexQuad(tq0, tq3, tq2, tq1, -0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
+          pushTexQuad(tq0, tq1, tq2, tq3, -0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
+          pushTexQuad(tq0, tq3, tq2, tq1, -0.65, 0.76, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
         } else {
-          /* Double-sided flush herringbone cut caps on both faces of mid-steak! */
           var hT = thick * 0.51;
           for (var side = -1; side <= 1; side += 2) {
             var sy = side * hT;
@@ -3201,8 +3644,8 @@
             var s2 = xPt( capR, sy,  capR);
             var s3 = xPt(-capR, sy,  capR);
             var nyS = side > 0 ? 1 : -1;
-            pushTexQuad(s0, s1, s2, s3, 0, nyS, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
-            pushTexQuad(s0, s3, s2, s1, 0, nyS, 0, 0, 0, 1, 1, 1.0, 0.56, 0.5);
+            pushTexQuad(s0, s1, s2, s3, 0, nyS, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
+            pushTexQuad(s0, s3, s2, s1, 0, nyS, 0, 0, 0, 1, 1, 1.0, 0.72, 0.65);
           }
         }
       }
@@ -3210,7 +3653,7 @@
     }
 
     /* --- Ultra-Realistic, Unmistakable High-Segment 3D Vegetables & Real Multi-Stage Cut Pieces! --- */
-    function emitIngredient(ing, isPiece) {
+    function emitIngredient(ing, isPiece, isLandscape) {
       if (!ing) return;
       if (!isPiece && (ing.intact === false || ing.sliced === true)) return;
       var wx = (ing.x || 0) * WORLD_SCALE;
@@ -3221,6 +3664,29 @@
       var rawR = ing.size || ing.r || 28;
       if (rawR < 5) rawR = 24 * rawR;
       var sz = rawR * WORLD_SCALE;
+
+      /* V-P1-19: Keep random ingredients & cut pieces visually clear of Portrait corner linen cloth & lemon saucer! */
+      if (!isLandscape) {
+        var dxN = wx - (-2.14), dzN = wz - 3.36;
+        var distN = Math.sqrt(dxN * dxN + dzN * dzN);
+        var minN = 0.92 + sz * 0.9;
+        if (distN < minN) {
+          var invN = distN > 0.01 ? (1.0 / distN) : 0;
+          wx = -2.14 + (distN > 0.01 ? dxN * invN : 0.72) * minN;
+          wz = 3.36 + (distN > 0.01 ? dzN * invN : -0.69) * minN;
+        }
+        var dxL = wx - 2.04, dzL = wz - (-3.30);
+        var distL = Math.sqrt(dxL * dxL + dzL * dzL);
+        var minL = 0.78 + sz * 0.9;
+        if (distL < minL) {
+          var invL = distL > 0.01 ? (1.0 / distL) : 0;
+          wx = 2.04 + (distL > 0.01 ? dxL * invL : -0.72) * minL;
+          wz = -3.30 + (distL > 0.01 ? dzL * invL : 0.69) * minL;
+        }
+        wx = clamp(wx, -HALF_BW + 0.30, HALF_BW - 0.30);
+        wz = clamp(wz, -HALF_BH + 0.34, HALF_BH - 0.34);
+      }
+
       var type = ing.type || "scallion";
       var cutKind = ing.cutKind || "";
       var cutFrac = (!isPiece && ing.cutFrac !== undefined) ? clamp(ing.cutFrac, 0.28, 1.0) : 1.0;
@@ -3397,23 +3863,26 @@
           var bowlR = sz * 1.32;
           emitPorcelainDish(wx, wy, wz, bowlR, 0.12, false);
           emitSphere(wx, wy + 0.11, wz, bowlR * 0.68, bowlR * 0.36, bowlR * 0.68, 16, 10, [0.97, 0.98, 1.0], 0.88, 0.08, 0);
-          for (var sc2 = 0; sc2 < 9; sc2++) {
-            var a = (sc2 / 9) * TWO_PI + rot;
-            var distS = sc2 === 0 ? 0 : bowlR * (0.28 + (sc2 % 2) * 0.18);
-            var cs = bowlR * (sc2 === 0 ? 0.22 : 0.15);
-            emitBox(wx + Math.cos(a) * distS, wy + 0.14 + (sc2 === 0 ? 0.09 : 0.03), wz + Math.sin(a) * distS, cs, cs, cs, a, 0.3, 0.2, [1.0, 1.0, 1.0], 0.98, 0.16, 0);
+          for (var sc2 = 0; sc2 < 8; sc2++) {
+            var a = (sc2 / 8) * TWO_PI + rot;
+            var distS = bowlR * (0.24 + (sc2 % 2) * 0.20);
+            var cs = bowlR * 0.14;
+            emitBox(wx + Math.cos(a) * distS, wy + 0.175 + (sc2 % 2) * 0.025, wz + Math.sin(a) * distS, cs, cs * 0.72, cs, a, 0.18, 0.14, [1.0, 1.0, 1.0], 0.98, 0.14, -0.10);
           }
+          emitSphere(wx, wy + 0.22, wz, bowlR * 0.16, bowlR * 0.10, bowlR * 0.16, 8, 6, [1.0, 1.0, 1.0], 0.98, 0.12, -0.12);
         }
       } else if (type === "ice") {
         if (isPiece) {
           var shSz = sz * 0.62;
-          emitBox(wx, wy + shSz * 0.42, wz, shSz, shSz * 0.66, shSz * 0.78, rot, 0.24, 0.18, [0.72, 0.95, 1.0], 0.99, 0.32, -0.10);
+          emitBox(wx, wy + shSz * 0.42, wz, shSz, shSz * 0.66, shSz * 0.78, rot, 0.24, 0.18, [0.46, 0.88, 1.0], 0.99, 0.34, -0.22);
         } else {
-          /* Bold Pair of Tilted Faceted Glacier-Blue Crystal Ice Cubes with Crisp Frost Rim! */
+          /* Bold Pair of Faceted Glacier-Cyan Crystal Ice Cubes with Luminous Frost Rim & Melt Halo! */
           var isz = sz * 1.12;
-          emitBox(wx - isz * 0.16, wy + isz * 0.48, wz, isz, isz * 0.86, isz, rot, 0.10, 0.08, [0.68, 0.93, 1.0], 0.99, 0.30, 0);
-          emitBox(wx - isz * 0.16, wy + isz * 0.92, wz, isz * 0.76, 0.022, isz * 0.76, rot, 0.10, 0.08, [0.97, 0.99, 1.0], 1.0, 0.12, -0.32);
-          emitBox(wx + isz * 0.56, wy + isz * 0.36, wz + isz * 0.22, isz * 0.72, isz * 0.64, isz * 0.72, rot + 0.55, 0.18, -0.14, [0.76, 0.96, 1.0], 0.99, 0.28, 0);
+          emitCylinderY(wx + isz * 0.14, wy + 0.010, wz + isz * 0.08, isz * 0.96, isz * 0.96, 0.012, 16, [0.56, 0.90, 1.0], [0.44, 0.82, 0.98], 0.98, 0.18);
+          emitBox(wx - isz * 0.16, wy + isz * 0.48, wz, isz, isz * 0.86, isz, rot, 0.10, 0.08, [0.38, 0.82, 0.99], 0.99, 0.34, -0.16);
+          emitBox(wx - isz * 0.16, wy + isz * 0.92, wz, isz * 0.82, 0.024, isz * 0.82, rot, 0.10, 0.08, [0.94, 0.99, 1.0], 1.0, 0.18, -0.34);
+          emitBox(wx + isz * 0.56, wy + isz * 0.36, wz + isz * 0.22, isz * 0.72, isz * 0.64, isz * 0.72, rot + 0.55, 0.18, -0.14, [0.48, 0.86, 1.0], 0.99, 0.32, -0.14);
+          emitBox(wx + isz * 0.56, wy + isz * 0.69, wz + isz * 0.22, isz * 0.56, 0.018, isz * 0.56, rot + 0.55, 0.18, -0.14, [0.94, 0.99, 1.0], 1.0, 0.18, -0.30);
         }
       } else if (type === "soy_dish" || type === "soy") {
         if (isPiece) {
@@ -3424,13 +3893,13 @@
       }
     }
 
-    /* --- Seamless Ergonomic 3D Stainless-Steel Kitchen Cleaver (ZERO Gaps / ZERO Cuboid Stacks!) --- */
-    function emitCleaver(cleaver, knifeId, t, anyFishDancing) {
+    /* --- Seamless Ergonomic 3D Stainless-Steel Kitchen Cleaver (Hero 0.65 rad Broad Blade + Hollow 9-Ring Torus!) --- */
+    function emitCleaver(cleaver, knifeId, t, anyFishDancing, posOverride) {
       if (!cleaver) return;
       var kid = cleaver.knifeId || knifeId || "iron_cleaver";
       var st = KNIFE_STYLES[kid] || KNIFE_STYLES.iron_cleaver;
-      var wx = (cleaver.x || 0) * WORLD_SCALE;
-      var wz = (cleaver.y || 0) * WORLD_SCALE;
+      var wx = (posOverride ? posOverride.x : (cleaver.x || 0)) * WORLD_SCALE;
+      var wz = (posOverride ? posOverride.y : (cleaver.y || 0)) * WORLD_SCALE;
       var rawZ = cleaver.z !== undefined ? cleaver.z : 105;
       var isSleep = !!(cleaver.isSleeping || cleaver.state === "sleep");
       var windup = cleaver.windupFrac || 0;
@@ -3439,7 +3908,22 @@
       var elev = Math.max(0.015, rawZ * WORLD_SCALE * 0.58 + idleBob + windup * 0.22 - slam * 0.14);
       var yaw = cleaver.angle !== undefined ? -cleaver.angle + PI * 0.5 : 0;
       var pitch = cleaver.pitch !== undefined ? cleaver.pitch : (-windup * 0.38 + slam * 0.16);
-      var roll = cleaver.roll !== undefined ? cleaver.roll : (isSleep ? 1.18 : 0.28 + slam * 0.10);
+      /* V-P1-04: Iconic 0.65 rad resting roll (broad steel blade cheek + riveted walnut handle!), snapping cleanly to 0.10 rad on strike impact and rebounding smoothly! */
+      var roll;
+      if (cleaver.roll !== undefined) {
+        roll = cleaver.roll;
+      } else if (isSleep) {
+        roll = 1.18;
+      } else if (cleaver.state === "slam" || slam > 0.001) {
+        roll = lerp(0.42, 0.10, clamp(slam, 0, 1));
+      } else if (cleaver.state === "windup" || windup > 0.001) {
+        roll = lerp(0.65, 0.42, clamp(windup, 0, 1));
+      } else if (cleaver.state === "recover") {
+        var recT = clamp(rawZ / 112, 0, 1);
+        roll = lerp(0.10, 0.65, recT * recT * (3.0 - 2.0 * recT));
+      } else {
+        roll = 0.65;
+      }
 
       /* Grounded dynamic elevation cast shadow */
       pushShadowEllipse(wx, wz + 0.24, 0.30 + elev * 0.24, st.len * 0.78, -yaw, 0.48, elev + 0.12);
@@ -3529,12 +4013,56 @@
         pushLitVert(sRF[0], sRF[1], sRF[2], nFront[0], nFront[1], nFront[2], st.blade[0], st.blade[1], st.blade[2], 1, 0, 0.9, met, 0);
         pushLitVert(eF[0],  eF[1],  eF[2],  nFront[0], nFront[1], nFront[2], st.edge[0],  st.edge[1],  st.edge[2],  0.5, 1, 1.0, met, em);
 
-        /* Nine-Ring Cleaver: gleaming brass jingle rings mounted along spine */
+        /* V-P1-04: Subtle stamped antique brass smith-mark seal on broad blade cheek */
+        if (!st.bamboo && st.height >= 0.60) {
+          var smY0 = yTop - 0.14, smY1 = yTop - 0.28;
+          var smZ0 = zBack - 0.14, smZ1 = zBack - 0.28;
+          for (var smSide = -1; smSide <= 1; smSide += 2) {
+            var smX = smSide * (htTop + 0.005);
+            var smN = nLocal(smSide, 0.06, 0);
+            var qS0 = xLocal(smX, smY0, smZ0), qS1 = xLocal(smX, smY0, smZ1);
+            var qS2 = xLocal(smX, smY1, smZ1), qS3 = xLocal(smX, smY1, smZ0);
+            pushLitVert(qS0[0], qS0[1], qS0[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 0, 0.90, 0.85, 0);
+            pushLitVert(qS1[0], qS1[1], qS1[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 0, 0.90, 0.85, 0);
+            pushLitVert(qS2[0], qS2[1], qS2[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 1, 0.90, 0.85, 0);
+            pushLitVert(qS0[0], qS0[1], qS0[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 0, 0.90, 0.85, 0);
+            pushLitVert(qS2[0], qS2[1], qS2[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 1, 0.90, 0.85, 0);
+            pushLitVert(qS3[0], qS3[1], qS3[2], smN[0], smN[1], smN[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 1, 0.90, 0.85, 0);
+          }
+        }
+
+        /* V-P2-06: Nine-Ring Cleaver — 9 Distinct Hollow Brass Torus Rings Hanging Along Spine! */
         if (st.rings > 0) {
+          var majSeg = 8, minSeg = 4;
+          var majR = 0.064, minR = 0.015;
           for (var r = 0; r < st.rings; r++) {
-            var rz = lerp(zFront + 0.14, zBack - 0.14, r / Math.max(1, st.rings - 1));
-            var rp = xLocal(0, yTop + 0.08 + Math.sin(t * 14 + r) * 0.02, rz);
-            emitSphere(rp[0], rp[1], rp[2], 0.068, 0.068, 0.036, 10, 8, st.bolster, 0.95, 0.92, 0);
+            var rz = lerp(zFront + 0.12, zBack - 0.12, r / Math.max(1, st.rings - 1));
+            var rSway = Math.sin(t * 14.0 + r * 0.95) * 0.032;
+            var rCenterY = yTop + majR + 0.014;
+            for (var ms = 0; ms < majSeg; ms++) {
+              var a0 = (ms / majSeg) * TWO_PI, a1 = ((ms + 1) / majSeg) * TWO_PI;
+              var ca0 = Math.cos(a0), sa0 = Math.sin(a0), ca1 = Math.cos(a1), sa1 = Math.sin(a1);
+              for (var ns = 0; ns < minSeg; ns++) {
+                var b0 = (ns / minSeg) * TWO_PI, b1 = ((ns + 1) / minSeg) * TWO_PI;
+                var cb0 = Math.cos(b0), sb0 = Math.sin(b0), cb1 = Math.cos(b1), sb1 = Math.sin(b1);
+                var r00 = majR + minR * cb0, r01 = majR + minR * cb1;
+                /* Ring lies in blade local X-Y plane (hollow aperture faces along spine Z so hole reads unmistakably!) */
+                var v00 = xLocal(rSway + ca0 * r00, rCenterY + sa0 * r00, rz + sb0 * minR);
+                var v10 = xLocal(rSway + ca1 * r00, rCenterY + sa1 * r00, rz + sb0 * minR);
+                var v11 = xLocal(rSway + ca1 * r01, rCenterY + sa1 * r01, rz + sb1 * minR);
+                var v01 = xLocal(rSway + ca0 * r01, rCenterY + sa0 * r01, rz + sb1 * minR);
+                var rn0 = nLocal(ca0 * cb0, sa0 * cb0, sb0);
+                var rn1 = nLocal(ca1 * cb0, sa1 * cb0, sb0);
+                var rn2 = nLocal(ca1 * cb1, sa1 * cb1, sb1);
+                var rn3 = nLocal(ca0 * cb1, sa0 * cb1, sb1);
+                pushLitVert(v00[0], v00[1], v00[2], rn0[0], rn0[1], rn0[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 0, 0.96, 0.92, 0);
+                pushLitVert(v10[0], v10[1], v10[2], rn1[0], rn1[1], rn1[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 0, 0.96, 0.92, 0);
+                pushLitVert(v11[0], v11[1], v11[2], rn2[0], rn2[1], rn2[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 1, 0.96, 0.92, 0);
+                pushLitVert(v00[0], v00[1], v00[2], rn0[0], rn0[1], rn0[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 0, 0.96, 0.92, 0);
+                pushLitVert(v11[0], v11[1], v11[2], rn2[0], rn2[1], rn2[2], st.bolster[0], st.bolster[1], st.bolster[2], 1, 1, 0.96, 0.92, 0);
+                pushLitVert(v01[0], v01[1], v01[2], rn3[0], rn3[1], rn3[2], st.bolster[0], st.bolster[1], st.bolster[2], 0, 1, 0.96, 0.92, 0);
+              }
+            }
           }
         }
 
@@ -3764,22 +4292,26 @@
           }, 0.55);
       }
 
-      /* Upright Traditional Backyard Stone Lantern standing SOLIDLY on the bottom-right riverbed (-Z = UP!) */
-      var lx = spanX * 0.73, lzBase = floorZ - 0.16;
-      /* Stone pedestal base */
-      emitBox(lx, -0.16, lzBase, 0.46, 0.22, 0.18, 0, 0, 0, [0.42, 0.45, 0.41], 0.35, 0, 0);
-      /* Stone pillar column rising UP (-Z) */
-      emitBox(lx, -0.14, lzBase - 0.28, 0.19, 0.20, 0.42, 0, 0, 0, [0.48, 0.50, 0.46], 0.38, 0, 0);
-      /* Warm glowing amber lantern window box */
-      emitBox(lx, -0.10, lzBase - 0.62, 0.30, 0.22, 0.28, 0, 0, 0, [1.0, 0.86, 0.44], 0.90, 0.05, -0.88);
-      /* Dark stone frame posts around lantern window */
-      emitBox(lx - 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
-      emitBox(lx + 0.14, -0.06, lzBase - 0.62, 0.05, 0.24, 0.30, 0, 0, 0, [0.34, 0.36, 0.34], 0.35, 0, 0);
-      /* Curved pagoda stone roof cap on top (-Z) */
-      emitBox(lx, -0.08, lzBase - 0.84, 0.56, 0.24, 0.14, 0, 0, 0, [0.38, 0.42, 0.39], 0.42, 0, 0);
-      emitSphere(lx, -0.06, lzBase - 0.96, 0.10, 0.10, 0.10, 8, 6, [0.46, 0.50, 0.45], 0.45, 0, 0);
-      /* Soft warm halo radiating from stone lantern window */
-      pushFxQuad(fxAddData, true, lx, 0.06, lzBase - 0.62, 1.25 + Math.sin(timeAcc * 2.4) * 0.10, 1.0, 0.78, 0.32, 0.40, 2.0);
+      /* V-P1-22: Upright Traditional Backyard Stone Lantern — raised cleanly above bottom dock with carved amber-lattice light (ZERO white blowout!) */
+      var lx = spanX * 0.72, lzBase = floorZ - (isLand ? 0.44 : 0.56);
+      /* Stone pedestal base & column */
+      emitBox(lx, -0.16, lzBase, 0.46, 0.22, 0.18, 0, 0, 0, [0.40, 0.44, 0.40], 0.35, 0, 0);
+      emitBox(lx, -0.14, lzBase - 0.26, 0.19, 0.20, 0.38, 0, 0, 0, [0.46, 0.49, 0.45], 0.38, 0, 0);
+      /* Warm carved amber lantern core (balanced emissive -0.42 -> rich amber glow, ZERO white blowout!) */
+      emitBox(lx, -0.11, lzBase - 0.58, 0.28, 0.20, 0.26, 0, 0, 0, [0.96, 0.58, 0.16], 0.72, 0.04, -0.42);
+      /* Dark carved granite window frame + cross-lattice mullions across amber light */
+      emitBox(lx - 0.14, -0.05, lzBase - 0.58, 0.048, 0.24, 0.28, 0, 0, 0, [0.30, 0.33, 0.31], 0.35, 0, 0);
+      emitBox(lx + 0.14, -0.05, lzBase - 0.58, 0.048, 0.24, 0.28, 0, 0, 0, [0.30, 0.33, 0.31], 0.35, 0, 0);
+      emitBox(lx, -0.03, lzBase - 0.58, 0.028, 0.25, 0.26, 0, 0, 0, [0.26, 0.28, 0.26], 0.32, 0, 0);
+      emitBox(lx, -0.03, lzBase - 0.58, 0.26, 0.25, 0.026, 0, 0, 0, [0.26, 0.28, 0.26], 0.32, 0, 0);
+      emitBox(lx, -0.05, lzBase - 0.44, 0.34, 0.24, 0.045, 0, 0, 0, [0.34, 0.37, 0.35], 0.36, 0, 0);
+      emitBox(lx, -0.05, lzBase - 0.72, 0.34, 0.24, 0.045, 0, 0, 0, [0.34, 0.37, 0.35], 0.36, 0, 0);
+      /* Layered curved pagoda stone roof cap on top (-Z) */
+      emitBox(lx, -0.08, lzBase - 0.80, 0.56, 0.24, 0.12, 0, 0, 0, [0.36, 0.40, 0.38], 0.42, 0, 0);
+      emitBox(lx, -0.07, lzBase - 0.88, 0.36, 0.20, 0.07, 0, 0, 0, [0.42, 0.46, 0.42], 0.42, 0, 0);
+      emitSphere(lx, -0.06, lzBase - 0.94, 0.085, 0.085, 0.085, 8, 6, [0.46, 0.50, 0.45], 0.45, 0, 0);
+      /* Gentle warm amber halo radiating from carved stone lantern lattice */
+      pushFxQuad(fxAddData, true, lx, 0.06, lzBase - 0.58, 1.05 + Math.sin(timeAcc * 2.4) * 0.08, 0.98, 0.60, 0.18, 0.24, 2.0);
 
       /* 24 smooth multi-tone river pebbles resting across the sandy bottom edge */
       for (var pb = 0; pb < 24; pb++) {
@@ -3790,31 +4322,55 @@
         emitSphere(px, -0.26, pz, pr * 1.25, pr * 0.55, pr * 0.68, 10, 6, pCol, 0.72, 0.08, 0);
       }
 
-      /* 3. 18 Lush Tall 3D Emerald Aquatic Kelp Fronds with organic side-leaves growing UP (-Z)! */
+      /* 3. V-P1-22: 18 Flat Undulating Translucent Leaf-Ribbon Kelp Fronds (ZERO plastic pipes!) */
+      function emitKelpRibbon(kBaseX, kBaseY, kBaseZ, kLen, kCurve, kPhase, kSway) {
+        var segs = 12;
+        var prevLX = 0, prevLY = 0, prevLZ = 0, prevRX = 0, prevRY = 0, prevRZ = 0;
+        var prevCol = [0.06, 0.34, 0.20];
+        for (var ks = 0; ks <= segs; ks++) {
+          var u = ks / segs;
+          /* Gentle S-wave centerline rising UP (-Z) from riverbed */
+          var waveX = Math.sin(u * PI * 1.35 + kPhase + timeAcc * 1.35) * (0.14 + u * 0.22) + kCurve * Math.sin(u * PI) + kSway * u * u;
+          var cx = kBaseX + waveX;
+          var cz = kBaseZ - u * kLen;
+          var cy = kBaseY + Math.cos(u * PI * 2.0 + kPhase + timeAcc * 1.5) * 0.055 * u;
+          /* Organic leaf ribbon width: narrow stem -> lush ruffled mid-blade -> tapered tip */
+          var ruff = 1.0 + 0.22 * Math.sin(u * PI * 5.0 + kPhase);
+          var halfW = (0.028 + 0.095 * Math.sin(Math.pow(u, 0.65) * PI)) * ruff * (1.0 - u * 0.28);
+          var twist = Math.sin(u * PI * 1.8 + kPhase + timeAcc * 1.1) * 0.52;
+          var offX = Math.cos(twist) * halfW;
+          var offY = Math.sin(twist) * halfW * 0.65;
+          var curLX = cx - offX, curLY = cy - offY, curLZ = cz;
+          var curRX = cx + offX, curRY = cy + offY, curRZ = cz;
+          /* Translucent deep-emerald root -> sunlit jade-lime tip gradient */
+          var curCol = [lerp(0.05, 0.32, u), lerp(0.36, 0.84, Math.pow(u, 0.82)), lerp(0.20, 0.42, u)];
+          if (ks > 0) {
+            var nY = 0.92, nX = -Math.sin(twist) * 0.38;
+            pushLitVert(prevLX, prevLY, prevLZ, nX, nY, 0.14, prevCol[0], prevCol[1], prevCol[2], 0, 0, 0.56, 0.04, 0);
+            pushLitVert(prevRX, prevRY, prevRZ, nX, nY, 0.14, prevCol[0] * 0.88, prevCol[1] * 0.92, prevCol[2] * 0.90, 1, 0, 0.56, 0.04, 0);
+            pushLitVert(curRX,  curRY,  curRZ,  nX, nY, 0.14, curCol[0] * 0.88,  curCol[1] * 0.92,  curCol[2] * 0.90,  1, 1, 0.62, 0.04, -0.10 * u);
+            pushLitVert(prevLX, prevLY, prevLZ, nX, nY, 0.14, prevCol[0], prevCol[1], prevCol[2], 0, 0, 0.56, 0.04, 0);
+            pushLitVert(curRX,  curRY,  curRZ,  nX, nY, 0.14, curCol[0] * 0.88,  curCol[1] * 0.92,  curCol[2] * 0.90,  1, 1, 0.62, 0.04, -0.10 * u);
+            pushLitVert(curLX,  curLY,  curRZ,  nX, nY, 0.14, curCol[0], curCol[1], curCol[2], 0, 1, 0.62, 0.04, -0.10 * u);
+          }
+          prevLX = curLX; prevLY = curLY; prevLZ = curLZ;
+          prevRX = curRX; prevRY = curRY; prevRZ = curRZ;
+          prevCol = curCol;
+        }
+      }
       var weedSpecs = [
-        [-0.91, 2.85, 0.18], [-0.85, 2.40, -0.15], [-0.78, 2.10, 0.14], [-0.70, 2.60, -0.18],
-        [-0.58, 1.95, 0.14], [-0.46, 1.65, -0.11], [-0.30, 1.35, 0.09], [-0.14, 1.25, -0.08],
-        [ 0.16, 1.28, 0.09], [ 0.34, 1.48, -0.11], [ 0.50, 1.85, 0.13], [ 0.60, 2.30, -0.16],
-        [ 0.68, 1.95, 0.12], [ 0.80, 2.65, -0.15], [ 0.87, 2.45, 0.15], [ 0.93, 2.85, -0.14],
-        [-0.88, 1.75, 0.11], [ 0.89, 1.85, -0.11]
+        [-0.91, 2.75, 0.18], [-0.85, 2.35, -0.15], [-0.78, 2.05, 0.14], [-0.70, 2.50, -0.18],
+        [-0.58, 1.90, 0.14], [-0.46, 1.62, -0.11], [-0.30, 1.32, 0.09], [-0.14, 1.22, -0.08],
+        [ 0.16, 1.26, 0.09], [ 0.34, 1.44, -0.11], [ 0.50, 1.82, 0.13], [ 0.60, 2.24, -0.16],
+        [ 0.68, 1.90, 0.12], [ 0.80, 2.55, -0.15], [ 0.87, 2.38, 0.15], [ 0.93, 2.75, -0.14],
+        [-0.88, 1.70, 0.11], [ 0.89, 1.78, -0.11]
       ];
       for (var wk = 0; wk < weedSpecs.length; wk++) {
         var ws = weedSpecs[wk];
         var baseX = ws[0] * spanX;
-        var wLen = ws[1] * (isLand ? 1.0 : 0.84);
-        var sway = Math.sin(timeAcc * (1.25 + (wk % 4) * 0.20) + wk * 1.15) * 0.16;
-        var wAng = -PI * 0.5 + sway;
-        var midX = baseX + Math.cos(wAng) * wLen * 0.48;
-        var midZ = (floorZ + 0.12) + Math.sin(wAng) * wLen * 0.48;
-        emitSmoothCurvedTube(
-          midX, -0.22 - (wk % 3) * 0.08, midZ,
-          wAng, wLen, ws[2] + sway * 0.55, 11, 6,
-          function (u) { return lerp(0.072, 0.015, u); },
-          function (u) {
-            return [lerp(0.06, 0.26, u), lerp(0.40, 0.82, u), lerp(0.22, 0.36, u)];
-          },
-          0.62
-        );
+        var wLen = ws[1] * (isLand ? 1.0 : 0.82);
+        var sway = Math.sin(timeAcc * (1.20 + (wk % 4) * 0.18) + wk * 1.15) * 0.24;
+        emitKelpRibbon(baseX, -0.22 - (wk % 3) * 0.07, floorZ + 0.14, wLen, ws[2], wk * 1.37, sway);
       }
 
       /* 4. Twin Bottom Air-Stone Bubblers streaming 34 Rising Glass Air Bubbles STRAIGHT UP (-Z)! */
@@ -3901,14 +4457,16 @@
         pushFxQuad(fxAddData, true, sk.x, sk.y, sk.z, sk.size * (0.6 + 0.5 * kA), sk.col[0], sk.col[1], sk.col[2], kA * 0.88, sk.mode || 1.0);
       }
 
-      /* 7. Live Swimming Tamed Fish (Anti-Overlap Repulsion + Active Scallion Feeding!) */
+      /* 7. V-P1-22: Live Swimming Tamed Fish (1.65+ Separation Radius, Distinct 3D Y-Depth Lanes, Tight Phone X Bounds & Disarmed Leek Sword!) */
       var list = (tamedList && tamedList.length) ? tamedList : [{ stageIndex: 0 }, { stageIndex: 4, prop: "flamenco" }, { stageIndex: 11 }];
       var maxShow = Math.min(list.length, 8);
+      var xBoundFrac = isLand ? 0.68 : 0.54;
+      var xOrbitFrac = isLand ? 0.54 : 0.42;
       while (sancFishStates.length < maxShow) {
         var fi0 = sancFishStates.length;
-        var laneZ0 = -1.35 + (fi0 / Math.max(1, maxShow - 1)) * 2.35;
+        var laneZ0 = -1.45 + (fi0 / Math.max(1, maxShow - 1)) * 2.25;
         sancFishStates.push({
-          x: (fi0 % 2 === 0 ? -1.45 : 1.45) * (isLand ? 1.0 : 0.65),
+          x: (fi0 % 2 === 0 ? -1.0 : 1.0) * spanX * xOrbitFrac * 0.85,
           z: maxShow === 1 ? -0.35 : laneZ0,
           angle: fi0 % 2 === 0 ? 0 : PI,
           joyTimer: 0,
@@ -3920,34 +4478,35 @@
         var fs = sancFishStates[i];
         fs.joyTimer = Math.max(0, fs.joyTimer - dtS);
 
-        /* Soft fish-to-fish repulsion so swimming fish NEVER collide or overlap! */
+        /* Strong fish-to-fish repulsion (1.65 radius!) so fish NEVER swim through each other! */
         var repX = 0, repZ = 0;
+        var sepRad = 1.65;
         for (var j = 0; j < maxShow; j++) {
           if (j === i) continue;
           var other = sancFishStates[j];
           var rdx = fs.x - other.x, rdz = fs.z - other.z;
-          var rdist = Math.hypot(rdx, rdz) || 0.01;
-          if (rdist < 1.18) {
-            var push = (1.18 - rdist) * 1.65;
+          var rdist = Math.sqrt(rdx * rdx + rdz * rdz) || 0.01;
+          if (rdist < sepRad) {
+            var push = (sepRad - rdist) * 2.40;
             repX += (rdx / rdist) * push;
             repZ += (rdz / rdist) * push;
           }
         }
 
-        /* Seek nearest floating scallion (slightly preferring scallions in its own half/depth to spread out!) */
+        /* Seek nearest floating scallion */
         var bestSc = null, bestIdx = -1, bestScore = 99;
         for (var q = 0; q < sancScallions.length; q++) {
           var cand = sancScallions[q];
           if (cand.z < -2.35) continue;
-          var dd = Math.hypot(cand.x - fs.x, cand.z - fs.z);
+          var dd = Math.sqrt((cand.x - fs.x) * (cand.x - fs.x) + (cand.z - fs.z) * (cand.z - fs.z));
           if (dd < bestScore) { bestScore = dd; bestSc = cand; bestIdx = q; }
         }
 
         var tgtX, tgtZ, spd;
         if (bestSc) {
-          tgtX = bestSc.x;
-          tgtZ = bestSc.z;
-          spd = 1.65;
+          tgtX = clamp(bestSc.x, -spanX * xBoundFrac, spanX * xBoundFrac);
+          tgtZ = clamp(bestSc.z, -1.78, 0.85);
+          spd = 1.55;
           if (bestScore < 0.36) {
             sancScallions.splice(bestIdx, 1);
             fs.joyTimer = 1.15;
@@ -3963,25 +4522,24 @@
             }
           }
         } else {
-          var laneZ = maxShow === 1 ? -0.35 : (-1.35 + (i / (maxShow - 1)) * 2.25);
+          var laneZ = maxShow === 1 ? -0.35 : (-1.45 + (i / (maxShow - 1)) * 2.25);
           var dir = (i % 2 === 0) ? 1 : -1;
-          var ph = timeAcc * (0.44 + (i % 3) * 0.10) * dir + i * 2.1;
-          tgtX = Math.sin(ph) * (spanX * 0.56);
-          tgtZ = laneZ + Math.cos(ph * 1.4) * 0.28;
-          spd = 1.02;
+          var ph = timeAcc * (0.42 + (i % 3) * 0.09) * dir + i * 2.1;
+          tgtX = Math.sin(ph) * (spanX * xOrbitFrac);
+          tgtZ = laneZ + Math.cos(ph * 1.4) * 0.24;
+          spd = 0.98;
         }
 
         var dxF = (tgtX - fs.x) + repX;
         var dzF = (tgtZ - fs.z) + repZ;
-        var distF = Math.hypot(dxF, dzF);
+        var distF = Math.sqrt(dxF * dxF + dzF * dzF);
         if (distF > 0.04) {
           var moveAng = Math.atan2(dzF, dxF);
           var stepLen = Math.min(distF, spd * dtS);
-          fs.x = clamp(fs.x + Math.cos(moveAng) * stepLen, -spanX * 0.72, spanX * 0.72);
-          fs.z = clamp(fs.z + Math.sin(moveAng) * stepLen, -1.78, 0.92);
-          /* Keep aquarium fish swimming gracefully horizontal (max ±32° incline/decline instead of vertical 90°!) */
+          fs.x = clamp(fs.x + Math.cos(moveAng) * stepLen, -spanX * xBoundFrac, spanX * xBoundFrac);
+          fs.z = clamp(fs.z + Math.sin(moveAng) * stepLen, -1.78, 0.85);
           var horizSign = Math.abs(dxF) > 0.08 ? (dxF >= 0 ? 1 : -1) : (Math.cos(fs.angle) >= 0 ? 1 : -1);
-          var tilt = clamp(dzF / Math.max(Math.abs(dxF), 0.75), -0.58, 0.58);
+          var tilt = clamp(dzF / Math.max(Math.abs(dxF), 0.75), -0.54, 0.54);
           var desiredAng = horizSign > 0 ? Math.atan2(tilt, 1.0) : Math.atan2(tilt, -1.0);
           var diffA = desiredAng - fs.angle;
           while (diffA > PI) diffA -= TWO_PI;
@@ -3989,23 +4547,31 @@
           fs.angle += clamp(diffA, -5.2 * dtS, 5.2 * dtS);
         }
 
+        /* Distinct 3D Y-depth lanes so crossing fish pass cleanly in depth without clipping */
+        var depthLaneZ = 10 + (i % 3) * 34 + Math.sin(timeAcc * 1.7 + i) * 6 + (fs.joyTimer > 0 ? 10 : 0);
+        var sIdx = entry.stageIndex !== undefined ? entry.stageIndex : i;
+        var rawSancProp = entry.prop !== undefined ? entry.prop : (sIdx === 4 ? "flamenco" : (sIdx === 6 ? "sunglasses" : (sIdx === 10 ? "opera_mask" : (sIdx === 11 ? "lantern_crown" : ""))));
+        /* Disarm leek_sword peacefully inside the Sanctuary so fish never stab neighbors! */
+        if (rawSancProp === "leek_sword") rawSancProp = "";
+        if (rawSancProp === "flamenco" && sIdx !== 4) rawSancProp = (sIdx === 10 ? "opera_mask" : (sIdx === 11 ? "lantern_crown" : ""));
+
         var joyWave = fs.joyTimer > 0 ? Math.sin(timeAcc * 18.0) * 0.45 : 0;
         emitFish({
-          stageIndex: entry.stageIndex !== undefined ? entry.stageIndex : i,
+          stageIndex: sIdx,
           colorTheme: entry.colorTheme || entry.id,
           x: fs.x / WORLD_SCALE,
           y: fs.z / WORLD_SCALE,
-          z: 24 + Math.sin(timeAcc * 1.8 + i) * 10 + (fs.joyTimer > 0 ? 14 : 0),
+          z: depthLaneZ,
           angle: fs.angle,
-          pitch: Math.sin(timeAcc * 2.0 + i) * 0.12 + (bestSc ? 0.14 : 0),
-          roll: Math.sin(timeAcc * 1.3 + i) * 0.14 + joyWave,
+          pitch: Math.sin(timeAcc * 2.0 + i) * 0.10 + (bestSc ? 0.12 : 0),
+          roll: Math.sin(timeAcc * 1.3 + i) * 0.12 + joyWave,
           headArch: 0.22 + (fs.joyTimer > 0 ? 0.42 : 0),
           tailArch: 0.26 + (bestSc ? 0.30 : 0),
           mouthOpen: bestSc && bestScore < 0.7 ? 0.72 : 0.20,
-          scale: maxShow > 6 ? 0.62 : 0.72,
+          scale: maxShow > 6 ? 0.60 : (isLand ? 0.72 : 0.64),
           state: "tamed",
           expression: "happy",
-          prop: entry.prop !== undefined ? entry.prop : (entry.stageIndex === 4 ? "flamenco" : (entry.stageIndex === 6 ? "sunglasses" : ""))
+          prop: rawSancProp
         }, timeAcc, null);
       }
 
@@ -4094,6 +4660,7 @@
         renderSanctuaryInternal(tamed, timeAcc);
         return;
       }
+      var isTitleMode = (mode === "title");
 
       var state = simState || {};
       var boardId = state.boardId || "camphor_wood";
@@ -4134,14 +4701,14 @@
       );
       flushTexBatch(tileTex, false);
 
-      /* 2. Draw Full-Bleed Desktop Wood Extension Wings (Seamless edge-to-edge on 16:9 - ZERO tile voids!) */
+      /* 2. Draw Full-Bleed Desktop Wood Extension Wings (Mirrored UVs + Periodic Grain -> ZERO seam at x=±2.4!) */
       var boardSpec = boardId === "bluestone_slab" ? 0.65 : 0.46;
       if (isLandscape) {
         texCount = 0;
-        /* Left wood wing [-7.4 .. -2.4] */
+        /* Left wood wing [-7.4 .. -2.4] mirrored so u=0 meets board u=0 seamlessly */
         pushTexQuad(
           [-7.4, 0.0, -HALF_BH], [-HALF_BW, 0.0, -HALF_BH], [-HALF_BW, 0.0, HALF_BH], [-7.4, 0.0, HALF_BH],
-          0, 1, 0, 0.0, 0.0, 2.0, 1.0, 1.0, boardSpec, 0.4
+          0, 1, 0, 2.0, 0.0, 0.0, 1.0, 1.0, boardSpec, 0.4
         );
         /* Right wood wing [+2.4 .. +7.4] */
         pushTexQuad(
@@ -4163,9 +4730,9 @@
       emitBoardEnvironment(boardId, isLandscape);
 
       var ings = state.ingredients || [];
-      for (var ii = 0; ii < ings.length; ii++) emitIngredient(ings[ii], false);
+      for (var ii = 0; ii < ings.length; ii++) emitIngredient(ings[ii], false, isLandscape);
       var ingPieces = state.ingPieces || [];
-      for (var ip = 0; ip < ingPieces.length; ip++) emitIngredient(ingPieces[ip], true);
+      for (var ip = 0; ip < ingPieces.length; ip++) emitIngredient(ingPieces[ip], true, isLandscape);
 
       var fishes = [];
       if (state.fishes && state.fishes.length) {
@@ -4177,16 +4744,26 @@
         for (var ef = 0; ef < state.extraFishes.length; ef++) fishes.push(state.extraFishes[ef]);
       }
 
+      /* V-P1-04: Clamp Title attract fish strictly into upper-mid safe band y in [-155, +15] above .title-crest! */
+      function titleFishOverride(fObj) {
+        if (!isTitleMode || !fObj) return null;
+        var ty = clamp((fObj.y || 0) * 0.36 - 72, -155, 15);
+        var tx = clamp(fObj.x || 0, isLandscape ? -190 : -145, isLandscape ? 190 : 145);
+        return { x: tx, y: ty };
+      }
+
       var anyDancing = false;
       var decoys = state.decoys || [];
       for (var di = 0; di < decoys.length; di++) {
         var dc = decoys[di];
-        if (dc) { dc.isDecoy = true; emitFish(dc, timeAcc, state.cleaver); }
+        if (dc) { dc.isDecoy = true; emitFish(dc, timeAcc, state.cleaver, titleFishOverride(dc)); }
       }
       for (var fi = 0; fi < fishes.length; fi++) {
         var fm = fishes[fi];
         if (!fm) continue;
-        if (fm.state === "taunt_dance" || fm.prop === "flamenco") anyDancing = true;
+        var fmPal = resolveFishPalette(fm);
+        var fmProp = resolveFishProp(fm, fmPal);
+        if (fm.state === "taunt_dance" || fmProp === "flamenco") anyDancing = true;
         if (fm.clones && fm.clones.length) {
           for (var ci = 0; ci < fm.clones.length; ci++) {
             var cln = fm.clones[ci];
@@ -4195,15 +4772,22 @@
               stageId: fm.stageId, stageIndex: fm.stageIndex, colorTheme: fm.colorTheme,
               x: cln.x, y: cln.y, z: 4, angle: cln.angle, spineAngles: cln.spineAngles,
               scale: fm.scale || 1.0, prop: fm.prop, isDecoy: true
-            }, timeAcc, state.cleaver);
+            }, timeAcc, state.cleaver, titleFishOverride(cln));
           }
         }
-        if (fm.state !== "sliced") emitFish(fm, timeAcc, state.cleaver);
+        if (fm.state !== "sliced") emitFish(fm, timeAcc, state.cleaver, titleFishOverride(fm));
       }
 
       var fillets = state.fillets || [];
       emitFillets(fillets);
-      emitCleaver(state.cleaver, knifeId, timeAcc, anyDancing);
+      var titleCleaverPos = null;
+      if (isTitleMode && state.cleaver) {
+        titleCleaverPos = {
+          x: clamp(state.cleaver.x !== undefined ? state.cleaver.x : 96, -160, 165),
+          y: clamp(state.cleaver.y !== undefined ? state.cleaver.y : -165, -235, -80)
+        };
+      }
+      emitCleaver(state.cleaver, knifeId, timeAcc, anyDancing, titleCleaverPos);
 
       /* Emit pooled particles (fine wood shavings, crisp droplets, delicate sparks) */
       var pItems = particles.items;
@@ -4256,7 +4840,7 @@
         drawFilletCaps(fillets);
       }
 
-      /* 8. Draw Crisp Comic Speech Bubble Clamped Strictly Inside Safe Viewport Margins */
+      /* 8. V-P1-20 & V-P1-04: Draw 3D Billboard Speech Bubble Clamped Strictly Inside Safe Screen/HUD Bounds (Flips Below Fish Near Top HUD!) */
       if (activeBubbles.length > 0 && bank.bubbleCanvas) {
         var b0 = activeBubbles[0];
         if (paintSpeechBubble(bank, b0.text, b0.isMusic)) {
@@ -4266,11 +4850,50 @@
         }
         gl.disable(gl.DEPTH_TEST);
         gl.depthMask(false);
-        var bw = 1.04, bh = 0.26;
-        var maxBx = isLandscape ? 2.45 : Math.max(0.28, HALF_BW - bw - 0.38);
-        var bx = clamp(b0.x, -maxBx, maxBx);
+        var bw = isLandscape ? 1.00 : 0.90;
+        var bh = bw * 0.25;
+        var bx = b0.x;
         var by = b0.y;
-        var bz = clamp(b0.z, -HALF_BH + 0.85, HALF_BH - 0.85);
+        var bz = b0.z;
+        /* Flip bubble BELOW fish whenever fish approaches the top HUD edge! */
+        var nearTopHud = (b0.fishZ !== undefined && b0.fishZ < -1.70);
+        if (nearTopHud) {
+          bz = b0.fishZ + 0.90 * (b0.sc || 1.0);
+          by = Math.max(0.42, by - 0.36);
+        }
+        /* World-space board bounds first */
+        var maxBx = isLandscape ? 2.25 : Math.max(0.25, HALF_BW - bw - 0.30);
+        bx = clamp(bx, -maxBx, maxBx);
+        bz = clamp(bz, -HALF_BH + 1.05, HALF_BH - (isTitleMode ? 1.45 : 1.05));
+
+        /* Exact NDC screen-space safety clamp so bubble NEVER touches #hudTop, .title-crest, or left/right viewport edges! */
+        var bcx = vpMat[0] * bx + vpMat[4] * by + vpMat[8] * bz + vpMat[12];
+        var bcy = vpMat[1] * bx + vpMat[5] * by + vpMat[9] * bz + vpMat[13];
+        var bcz = vpMat[2] * bx + vpMat[6] * by + vpMat[10] * bz + vpMat[14];
+        var bcw = vpMat[3] * bx + vpMat[7] * by + vpMat[11] * bz + vpMat[15];
+        if (bcw > 0.1) {
+          var ndcX = bcx / bcw, ndcY = bcy / bcw, ndcZ = bcz / bcw;
+          var halfNdcX = clamp((bw * Math.abs(projMat[0])) / bcw, 0.05, 0.45);
+          var halfNdcY = clamp((bh * Math.abs(projMat[5])) / bcw, 0.03, 0.20);
+          var safeTopPx = Math.max(safeInsets.top || 0, isTitleMode ? 68 : 114);
+          var safeBotPx = Math.max(safeInsets.bottom || 0, isTitleMode ? (isLandscape ? 225 : 275) : 116);
+          var maxNdcY = 1.0 - (safeTopPx / Math.max(1, cssH)) * 2.0 - halfNdcY - 0.03;
+          var minNdcY = -1.0 + (safeBotPx / Math.max(1, cssH)) * 2.0 + halfNdcY + 0.03;
+          if (minNdcY > maxNdcY) { var midY = (minNdcY + maxNdcY) * 0.5; minNdcY = midY; maxNdcY = midY; }
+          var limX = Math.max(0.05, 0.94 - halfNdcX);
+          var clNdcX = clamp(ndcX, -limX, limX);
+          var clNdcY = clamp(ndcY, minNdcY, maxNdcY);
+          if (Math.abs(clNdcX - ndcX) > 1e-4 || Math.abs(clNdcY - ndcY) > 1e-4) {
+            var uxW = invVpMat[0] * clNdcX + invVpMat[4] * clNdcY + invVpMat[8] * ndcZ + invVpMat[12];
+            var uyW = invVpMat[1] * clNdcX + invVpMat[5] * clNdcY + invVpMat[9] * ndcZ + invVpMat[13];
+            var uzW = invVpMat[2] * clNdcX + invVpMat[6] * clNdcY + invVpMat[10] * ndcZ + invVpMat[14];
+            var uwW = invVpMat[3] * clNdcX + invVpMat[7] * clNdcY + invVpMat[11] * ndcZ + invVpMat[15];
+            if (Math.abs(uwW) > 1e-5) {
+              bx = uxW / uwW; by = uyW / uwW; bz = uzW / uwW;
+            }
+          }
+        }
+
         var rx = viewMat[0] * bw, ry = viewMat[4] * bw, rz = viewMat[8] * bw;
         var ux = viewMat[1] * bh, uy = viewMat[5] * bh, uz = viewMat[9] * bh;
         texCount = 0;
@@ -4285,6 +4908,14 @@
         gl.enable(gl.DEPTH_TEST);
         gl.depthMask(true);
       }
+    }
+
+    function renderForSnapshot(simState, uiMode) {
+      render(simState, 0, uiMode || "play");
+      if (!contextLost && gl && gl.flush) {
+        try { gl.flush(); } catch (e) {}
+      }
+      return canvas;
     }
 
     function resize(w, h, dprOpt, insets) {
@@ -4350,6 +4981,7 @@
     }
 
     function dispose() {
+      clearLossTimer();
       if (canvas && canvas.removeEventListener) {
         canvas.removeEventListener("webglcontextlost", onContextLost, false);
         canvas.removeEventListener("webglcontextrestored", onContextRestored, false);
@@ -4381,6 +5013,7 @@
       getDrawCalls: function () { return drawCalls; },
       resize: resize,
       render: render,
+      renderForSnapshot: renderForSnapshot,
       renderSanctuary: renderSanctuaryInternal,
       scatterSanctuaryScallions: scatterSanctuaryScallionsInternal,
       screenToBoard: screenToBoard,
@@ -4399,7 +5032,7 @@
   /* ============================================================================
    * Gourmet 2.5D PBR Canvas2D Fallback Backend (High-Craft Fibrous Wood & Silhouettes!)
    * ============================================================================ */
-  function createCanvas2DBackend(canvas, bank, particles) {
+  function createCanvas2DBackend(canvas, bank, particles, rectSourceCanvas) {
     var ctx = canvas ? canvas.getContext("2d") : null;
     var cssW = 390, cssH = 844, dpr = 1;
     var safeInsets = { top: 0, bottom: 0, left: 0, right: 0 };
@@ -4425,7 +5058,8 @@
     }
 
     function screenToBoard(clientX, clientY) {
-      var rect = (canvas && canvas.getBoundingClientRect) ? canvas.getBoundingClientRect() : { left: 0, top: 0, width: cssW, height: cssH };
+      var rTarget = rectSourceCanvas || canvas;
+      var rect = (rTarget && rTarget.getBoundingClientRect) ? rTarget.getBoundingClientRect() : { left: 0, top: 0, width: cssW, height: cssH };
       var lx = clientX - rect.left;
       var ly = clientY - rect.top;
       var bx = (lx - originX) / Math.max(0.001, scalePx);
@@ -4453,14 +5087,17 @@
       ctx.restore();
     }
 
-    function drawFish2D(fish, t) {
+    function drawFish2D(fish, t, posOverride) {
       var pal = resolveFishPalette(fish);
+      var prop = resolveFishProp(fish, pal);
       var sc = (fish.scale || 1.0) * scalePx;
       var elev = Math.max(0, fish.z || 0);
-      var p = boardToScreen(fish.x || 0, fish.y || 0, elev);
-      var g = boardToScreen(fish.x || 0, fish.y || 0, 0);
+      var fx0 = posOverride ? posOverride.x : (fish.x || 0);
+      var fy0 = posOverride ? posOverride.y : (fish.y || 0);
+      var p = boardToScreen(fx0, fy0, elev);
+      var g = boardToScreen(fx0, fy0, 0);
       var yaw = fish.angle || 0;
-      var isDance = fish.state === "taunt_dance" || fish.prop === "flamenco";
+      var isDance = fish.state === "taunt_dance" || prop === "flamenco";
       var isPuffed = !!(fish.puffed || fish.state === "puffed");
       var dancePhase = fish.dancePhase !== undefined ? fish.dancePhase : t * 8.2;
       var len = pal.len * 100 * sc;
@@ -4526,7 +5163,6 @@
       ctx.fillStyle = "#ffffff";
       ctx.beginPath(); ctx.arc(ex - 2 * sc, ey - 2.2 * sc, er * 0.24, 0, TWO_PI); ctx.fill();
 
-      var prop = fish.prop || (isDance ? "flamenco" : "");
       if (prop === "flamenco") {
         /* Smooth curved scalloped ruffled flamenco skirt */
         ctx.fillStyle = "#dc1636";
@@ -4554,6 +5190,29 @@
         }
         ctx.fillStyle = "#ffde28";
         ctx.beginPath(); ctx.arc(fx, fy, 5.5 * sc, 0, TWO_PI); ctx.fill();
+      } else if (prop === "opera_mask") {
+        /* Stage 11 Bespoke Opera Mask & Folding Silk Fan in 2D fallback */
+        ctx.fillStyle = "#fbf3e0";
+        ctx.beginPath(); ctx.ellipse(len * 0.20, -radY * 0.86, 13 * sc, 10 * sc, 0, 0, TWO_PI); ctx.fill();
+        ctx.strokeStyle = "#d91e26"; ctx.lineWidth = 3 * sc; ctx.stroke();
+        ctx.fillStyle = "#e8222a";
+        ctx.beginPath();
+        ctx.moveTo(-len * 0.08, radY * 0.55);
+        ctx.arc(-len * 0.08, radY * 0.55, 28 * sc, 0.2, 1.9);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#f6cb38"; ctx.lineWidth = 2.5 * sc; ctx.stroke();
+      } else if (prop === "lantern_crown") {
+        /* Stage 12 Imperial Golden Lantern Crown in 2D fallback */
+        ctx.fillStyle = "#f8cc34";
+        ctx.beginPath();
+        ctx.moveTo(len * 0.08, -radY * 0.82);
+        ctx.lineTo(len * 0.16, -radY * 1.24);
+        ctx.lineTo(len * 0.24, -radY * 0.96);
+        ctx.lineTo(len * 0.30, -radY * 1.22);
+        ctx.lineTo(len * 0.34, -radY * 0.82);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f55622";
+        ctx.beginPath(); ctx.arc(len * 0.22, -radY * 1.38, 7 * sc, 0, TWO_PI); ctx.fill();
       }
       ctx.restore();
 
@@ -4562,7 +5221,10 @@
         paintSpeechBubble(bank, speech, isDance);
         var b2w = 204 * scalePx, b2h = 50 * scalePx;
         var b2x = clamp(p.x - b2w * 0.5, 10, Math.max(10, cssW - b2w - 10));
-        var b2y = clamp(p.y - radY - 82 * scalePx, (safeInsets.top || 0) + 52, Math.max(52, cssH - (safeInsets.bottom || 0) - b2h - 24));
+        var topSafe2 = (safeInsets.top || 0) + 64;
+        var botSafe2 = Math.max(topSafe2 + 20, cssH - (safeInsets.bottom || 0) - b2h - 28);
+        var rawB2y = p.y - radY - 82 * scalePx;
+        var b2y = rawB2y < topSafe2 ? clamp(p.y + radY + 24 * scalePx, topSafe2, botSafe2) : clamp(rawB2y, topSafe2, botSafe2);
         ctx.drawImage(bank.bubbleCanvas, b2x, b2y, b2w, b2h);
       }
     }
@@ -4674,16 +5336,19 @@
         var laneY = ((i + 0.5) / maxShow - 0.5) * 440;
         var dir = i % 2 === 0 ? 1 : -1;
         var ph = timeAcc * (0.55 + (i % 3) * 0.12) * dir + i * 1.7;
+        var sIdx2 = entry.stageIndex !== undefined ? entry.stageIndex : i;
+        var sProp2 = entry.prop !== undefined ? entry.prop : (sIdx2 === 4 ? "flamenco" : (sIdx2 === 10 ? "opera_mask" : (sIdx2 === 11 ? "lantern_crown" : "")));
+        if (sProp2 === "leek_sword") sProp2 = "";
         drawFish2D({
-          stageIndex: entry.stageIndex !== undefined ? entry.stageIndex : i,
+          stageIndex: sIdx2,
           colorTheme: entry.colorTheme || entry.id,
-          x: Math.sin(ph) * 145,
-          y: laneY + Math.cos(ph * 1.5) * 22,
-          angle: Math.atan2(-Math.sin(ph * 1.5) * 33 * dir, Math.cos(ph) * 145 * dir),
-          scale: 0.74,
+          x: Math.sin(ph) * 125,
+          y: laneY + Math.cos(ph * 1.5) * 20,
+          angle: Math.atan2(-Math.sin(ph * 1.5) * 30 * dir, Math.cos(ph) * 125 * dir),
+          scale: 0.72,
           state: "tamed",
           expression: "happy",
-          prop: entry.prop || (entry.stageIndex === 4 ? "flamenco" : "")
+          prop: sProp2
         }, timeAcc);
       }
       ctx.restore();
@@ -4755,25 +5420,32 @@
         for (var ef = 0; ef < state.extraFishes.length; ef++) fishes.push(state.extraFishes[ef]);
       }
       var anyDancing = false;
+      var isTitle2D = (mode === "title");
       for (var fi = 0; fi < fishes.length; fi++) {
         var fm2 = fishes[fi];
         if (!fm2) continue;
-        if (fm2.state === "taunt_dance" || fm2.prop === "flamenco") anyDancing = true;
+        var fm2Prop = resolveFishProp(fm2, resolveFishPalette(fm2));
+        if (fm2.state === "taunt_dance" || fm2Prop === "flamenco") anyDancing = true;
+        var ov2 = isTitle2D ? { x: clamp(fm2.x || 0, -145, 145), y: clamp((fm2.y || 0) * 0.36 - 72, -155, 15) } : null;
         if (fm2.clones && fm2.clones.length) {
           for (var c2 = 0; c2 < fm2.clones.length; c2++) {
             var cc = fm2.clones[c2];
-            if (cc) drawFish2D({ stageId: fm2.stageId, stageIndex: fm2.stageIndex, x: cc.x, y: cc.y, angle: cc.angle, scale: fm2.scale || 1.0, prop: fm2.prop, isDecoy: true }, timeAcc);
+            if (cc) drawFish2D({ stageId: fm2.stageId, stageIndex: fm2.stageIndex, x: cc.x, y: cc.y, angle: cc.angle, scale: fm2.scale || 1.0, prop: fm2.prop, isDecoy: true }, timeAcc, ov2);
           }
         }
-        if (fm2.state !== "sliced") drawFish2D(fm2, timeAcc);
+        if (fm2.state !== "sliced") drawFish2D(fm2, timeAcc, ov2);
       }
 
       var fillets = state.fillets || [];
-      for (var fli = 0; fli < fillets.length; fli++) {
-        var fl = fillets[fli];
-        var fp = boardToScreen(fl.x, fl.y, fl.z);
-        var fr = Math.max(12, (fl.radius || 28)) * scalePx;
-        if (bank.filletCanvas) ctx.drawImage(bank.filletCanvas, fp.x - fr, fp.y - fr, fr * 2, fr * 2);
+      if (fillets.length > 0) {
+        /* Lazy-bake sashimi fillet canvas safely for Canvas2D fallback (BLD-13!) */
+        var fc2d = bank.ensureFilletCanvas();
+        for (var fli = 0; fli < fillets.length; fli++) {
+          var fl = fillets[fli];
+          var fp = boardToScreen(fl.x, fl.y, fl.z);
+          var fr = Math.max(12, (fl.radius || 28)) * scalePx;
+          if (fc2d) ctx.drawImage(fc2d, fp.x - fr, fp.y - fr, fr * 2, fr * 2);
+        }
       }
 
       drawCleaver2D(state.cleaver, state.knifeId || "iron_cleaver", anyDancing);
@@ -4813,6 +5485,10 @@
       getDrawCalls: function () { return 1; },
       resize: resize,
       render: render,
+      renderForSnapshot: function (simState, uiMode) {
+        render(simState, 0, uiMode || "play");
+        return canvas;
+      },
       renderSanctuary: renderSanctuary2D,
       scatterSanctuaryScallions: scatterSanctuaryScallions2D,
       screenToBoard: screenToBoard,
@@ -4824,7 +5500,11 @@
         bank.boardDirty = true;
         particles.reset();
       },
-      dispose: function () {}
+      dispose: function () {
+        if (rectSourceCanvas && canvas && canvas !== rectSourceCanvas && canvas.parentNode) {
+          try { canvas.parentNode.removeChild(canvas); } catch (e) {}
+        }
+      }
     };
   }
 
@@ -4886,53 +5566,110 @@
         z: o.cleaverZ !== undefined ? o.cleaverZ : 74,
         angle: o.cleaverAngle !== undefined ? o.cleaverAngle : 1.52,
         pitch: 0,
-        roll: o.cleaverRoll !== undefined ? o.cleaverRoll : 0.34,
+        roll: o.cleaverRoll !== undefined ? o.cleaverRoll : 0.65,
         isSleeping: false
       }
     };
   }
 
   /* ============================================================================
-   * Public Factory & Singleton Facade
+   * Public Factory & Hot-Swappable Singleton Facade (BLD-12: preserveDrawingBuffer:false + 1500ms 2D Fallback!)
    * ============================================================================ */
+  var activeInst = null;
+
   function createInstance(canvas, opts) {
     var o = opts || {};
     var bank = createSurfaceBank();
     var particles = createParticlePool();
-    var backend = null;
+    var currentBackend = null;
+    var isUsingWebGL = false;
+    var overlayCanvas = null;
+
+    function switchTo2DFallback(w, h, dprVal, insetsVal) {
+      if (!isUsingWebGL) return;
+      isUsingWebGL = false;
+      var oldBackend = currentBackend;
+      var targetCanvas = canvas;
+      /* Once a <canvas> has a WebGL context, getContext("2d") returns null; mount a pointer-transparent sibling overlay canvas so pointer listeners on els.canvas keep working! */
+      var test2d = null;
+      try { test2d = canvas ? canvas.getContext("2d") : null; } catch (e) { test2d = null; }
+      if (!test2d && canvas && typeof document !== "undefined" && document.createElement) {
+        overlayCanvas = document.createElement("canvas");
+        overlayCanvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1;display:block;";
+        if (canvas.parentNode) {
+          canvas.parentNode.insertBefore(overlayCanvas, canvas.nextSibling);
+        }
+        targetCanvas = overlayCanvas;
+      }
+      var nextBackend = createCanvas2DBackend(targetCanvas, bank, particles, canvas);
+      nextBackend.resize(w || 390, h || 844, dprVal, insetsVal);
+      currentBackend = nextBackend;
+      if (oldBackend && oldBackend.dispose) oldBackend.dispose();
+    }
 
     if (canvas && !o.force2D) {
       var gl = null;
       try {
-        var attrs = { antialias: true, preserveDrawingBuffer: true, alpha: false, depth: true };
+        /* BLD-12: preserveDrawingBuffer: false eliminates ~316 MB/s TBDR mobile GPU bandwidth tax! */
+        var attrs = { antialias: true, preserveDrawingBuffer: false, alpha: false, depth: true };
         gl = canvas.getContext("webgl", attrs) || canvas.getContext("experimental-webgl", attrs);
       } catch (e) {
         gl = null;
       }
       if (gl) {
-        backend = createWebGLBackend(canvas, gl, bank, particles);
+        currentBackend = createWebGLBackend(canvas, gl, bank, particles, switchTo2DFallback);
+        if (currentBackend) isUsingWebGL = true;
       }
     }
-    if (!backend) {
-      backend = createCanvas2DBackend(canvas, bank, particles);
+    if (!currentBackend) {
+      currentBackend = createCanvas2DBackend(canvas, bank, particles, canvas);
     }
 
     if (o.width && o.height) {
-      backend.resize(o.width, o.height, o.dpr, o.safeInsets);
+      currentBackend.resize(o.width, o.height, o.dpr, o.safeInsets);
     } else if (canvas) {
-      backend.resize(canvas.clientWidth || canvas.width || 390, canvas.clientHeight || canvas.height || 844, o.dpr, o.safeInsets);
+      currentBackend.resize(canvas.clientWidth || canvas.width || 390, canvas.clientHeight || canvas.height || 844, o.dpr, o.safeInsets);
     }
 
-    backend.renderPreviewSnapshot = function (snapOpts) {
-      var st = buildPreviewState(snapOpts);
-      backend.render(st, 0.016, "play");
-      return canvas;
+    var inst = {
+      isWebGL: function () { return currentBackend ? currentBackend.isWebGL() : false; },
+      getCanvas: function () { return currentBackend ? currentBackend.getCanvas() : canvas; },
+      getDrawCalls: function () { return currentBackend ? currentBackend.getDrawCalls() : 0; },
+      resize: function (w, h, dpr, safeInsets) { if (currentBackend) currentBackend.resize(w, h, dpr, safeInsets); },
+      render: function (simState, dt, uiMode) { if (currentBackend) currentBackend.render(simState, dt, uiMode); },
+      renderForSnapshot: function (simState, uiMode) {
+        return currentBackend && currentBackend.renderForSnapshot
+          ? currentBackend.renderForSnapshot(simState, uiMode)
+          : (currentBackend ? (currentBackend.render(simState, 0, uiMode || "play"), currentBackend.getCanvas()) : canvas);
+      },
+      renderSanctuary: function (tamedList, time) { if (currentBackend) currentBackend.renderSanctuary(tamedList, time); },
+      scatterSanctuaryScallions: function (bx, by, count) {
+        if (currentBackend && currentBackend.scatterSanctuaryScallions) currentBackend.scatterSanctuaryScallions(bx, by, count);
+      },
+      screenToBoard: function (clientX, clientY) {
+        return currentBackend ? currentBackend.screenToBoard(clientX, clientY) : { x: 0, y: 0, inBoard: false };
+      },
+      boardToScreen: function (bx, by, bz) {
+        return currentBackend ? currentBackend.boardToScreen(bx, by, bz) : { x: 0, y: 0, visible: false, scale: 1 };
+      },
+      triggerFx: function (ev) { if (currentBackend) currentBackend.triggerFx(ev); },
+      resetBoardMarks: function () { if (currentBackend) currentBackend.resetBoardMarks(); },
+      renderPreviewSnapshot: function (snapOpts) {
+        var st = buildPreviewState(snapOpts);
+        return inst.renderForSnapshot(st, "play");
+      },
+      dispose: function () {
+        if (currentBackend && currentBackend.dispose) currentBackend.dispose();
+        if (overlayCanvas && overlayCanvas.parentNode) {
+          try { overlayCanvas.parentNode.removeChild(overlayCanvas); } catch (e) {}
+        }
+        overlayCanvas = null;
+        currentBackend = null;
+      }
     };
 
-    return backend;
+    return inst;
   }
-
-  var activeInst = null;
 
   var DFCRenderer3D = {
     BOARD_W: BOARD_W,
@@ -4956,6 +5693,9 @@
     },
     render: function (simState, dt, uiMode) {
       if (activeInst) activeInst.render(simState, dt, uiMode);
+    },
+    renderForSnapshot: function (simState, uiMode) {
+      return activeInst ? activeInst.renderForSnapshot(simState, uiMode) : null;
     },
     renderSanctuary: function (tamedList, time) {
       if (activeInst) activeInst.renderSanctuary(tamedList, time);

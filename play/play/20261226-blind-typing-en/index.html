@@ -78,23 +78,23 @@
         <div class="online-skill-row" id="ui-online-skills">
           <button class="ol-skill-btn is-attack" id="btn-ol-skill-attack" type="button" title="Finish words to charge energy. At 100%, tap (or press Tab) to darken rival keycaps for 2.2s.">
             <span class="ol-skill-fill" id="ol-atk-fill"></span>
-            <span class="ol-skill-txt" id="ol-atk-txt">⚡ Blackout 0%</span>
+            <span class="ol-skill-txt" id="ol-atk-txt">◆ Blackout 0%</span>
           </button>
           <button class="ol-skill-btn is-shield" id="btn-ol-skill-shield" type="button" title="At 50% energy, tap to raise an 8s shield or instantly cleanse rival blackout.">
             <span class="ol-skill-fill is-cyan" id="ol-shd-fill"></span>
-            <span class="ol-skill-txt" id="ol-shd-txt">🛡 Shield 0/50%</span>
+            <span class="ol-skill-txt" id="ol-shd-txt">◈ Shield 0/50%</span>
           </button>
         </div>
         <div class="online-sub-row">
           <div class="online-feed-slot">
-            <span class="online-rule-hint" id="ui-online-rule">Type to charge · 100%⚡ · 50%🛡</span>
+            <span class="online-rule-hint" id="ui-online-rule">Type to charge · 100%◆ · 50%◈</span>
             <span class="online-alert is-hidden" id="ui-online-alert"></span>
             <span class="online-emote-pop is-hidden" id="ol-hud-opp-emote"></span>
           </div>
           <div class="online-emotes" id="ui-online-emotes">
-            <button class="ol-em-btn" type="button" data-emote="fire">🔥Fire</button>
-            <button class="ol-em-btn" type="button" data-emote="boba">🧋Boba</button>
-            <button class="ol-em-btn" type="button" data-emote="clap">👏GG</button>
+            <button class="ol-em-btn" type="button" data-emote="fire">★Fire</button>
+            <button class="ol-em-btn" type="button" data-emote="boba">●Boba</button>
+            <button class="ol-em-btn" type="button" data-emote="clap">▲GG</button>
           </div>
         </div>
       </div>
@@ -125,7 +125,7 @@
       <i class="chassis-screw sc-bl" aria-hidden="true"></i>
       <i class="chassis-screw sc-br" aria-hidden="true"></i>
       <div class="kbd-plate">
-        <div class="blackout-tag is-hidden" id="ui-blackout-tag">⚡ RIVAL BLACKOUT ATTACK! HOLD THE LINE!</div>
+        <div class="blackout-tag is-hidden" id="ui-blackout-tag">◆ RIVAL BLACKOUT ATTACK! HOLD THE LINE!</div>
         <div class="kbd-rows" id="kbd-rows"></div>
       </div>
       <div class="legend-strip">
@@ -348,7 +348,7 @@
       <div class="modal-head">
         <div class="lab-head-info">
           <div class="modal-title" id="ol-modal-title">Online 1v1 Live Blind Race</div>
-          <div class="modal-sub" id="ol-modal-sub">Same 10-word race · Words charge skills: 100% ⚡Blackout · 50% 🛡Shield/Cleanse</div>
+          <div class="modal-sub" id="ol-modal-sub">Same 10-word race · Words charge skills: 100% ◆Blackout · 50% ◈Shield/Cleanse</div>
         </div>
         <button class="pill-btn" id="btn-ol-close" type="button">Close</button>
       </div>
@@ -357,8 +357,8 @@
         <button class="pill-btn" id="ol-mode-9" type="button">T9 Race</button>
       </div>
       <div class="ol-action-pair">
-        <button class="ctrl-btn is-primary" id="btn-ol-quick" type="button">⚡ Quick Match (2.5s)</button>
-        <button class="ctrl-btn is-gold-outline" id="btn-ol-create" type="button">🔑 Create Room</button>
+        <button class="ctrl-btn is-primary" id="btn-ol-quick" type="button">◆ Quick Match (2.5s)</button>
+        <button class="ctrl-btn is-gold-outline" id="btn-ol-create" type="button">◇ Create Room</button>
       </div>
       <div class="ol-status-panel is-hidden" id="ol-status-box">
         <div class="ol-room-big" id="ol-room-code">----</div>
@@ -384,7 +384,7 @@
   <canvas class="poster-canvas" id="rc-poster-canvas" width="750" height="1000" aria-hidden="true"></canvas>
   <div class="toast-banner" id="ui-toast"></div>
 
-  <script src="./xhs-bridge.js"></script>
+  <script src="./web-bridge.js"></script>
   <script src="./online-arena.js"></script>
   <script src="./locale.js"></script>
   <script src="./campaign-data.js"></script>

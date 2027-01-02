@@ -10,7 +10,7 @@
   var WORDS = global.BLIND_WORDS || [];
   var LAB = global.BLIND_LAB || { CHAPTERS: [], THEMES: [], SWITCHES: [], PLATES: [], BOUNTIES: [], RANKS: [], MAX_STARS: 66 };
   var SFX = global.BLIND_SFX;
-  var B = global.YumoBridge || global.XhsBridge || {
+  var B = global.YumoBridge || {
     isFeedRail: function () { return false; },
     isXhsContainer: function () { return false; },
     haptic: function () {},
@@ -1909,7 +1909,7 @@
     iconSoundOn.classList.toggle('is-hidden', m);
     iconSoundOff.classList.toggle('is-hidden', !m);
     if (btnLandMute) btnLandMute.textContent = m ? LOC.muteOn : LOC.muteOff;
-    if (btnDuelMute) btnDuelMute.textContent = m ? '✕' : LOC.muteShort;
+    if (btnDuelMute) btnDuelMute.textContent = m ? '×' : LOC.muteShort;
   }
 
   function confirmLeaveActiveRun(actionKey, proceedFn) {
@@ -2563,7 +2563,7 @@
 
         var col = mkEl('div', 'slot-col' + (breakMapR[j] ? ' slot-word-gap' : ''));
         var bT = mkEl('span', 'slot-box' + (sz ? ' ' + sz : '') + ' is-' + ev.cls, tk);
-        bT.appendChild(mkEl('i', 'slot-sym', ev.cls === 'hit' ? '✓' : (ev.cls === 'near' ? '~' : '✕')));
+        bT.appendChild(mkEl('i', 'slot-sym', ev.cls === 'hit' ? '✓' : (ev.cls === 'near' ? '~' : '×')));
         bT.style.animationDelay = (j * 24) + 'ms';
         var bC = mkEl('span', 'slot-box is-target' + (sz ? ' ' + sz : ''), ck);
         col.appendChild(bT);
@@ -2576,7 +2576,7 @@
           var pr = keyMarkPriority[mk];
           keyElMap[mk].classList.add(pr === 4 ? 'mark-far' : pr === 3 ? 'mark-near' : pr === 2 ? 'mark-hit' : 'mark-target');
           var symEl = keyElMap[mk].querySelector('.keycap-mark-sym');
-          if (symEl) symEl.textContent = pr === 4 ? '✕' : (pr === 3 ? '~' : (pr === 2 ? '✓' : '○'));
+          if (symEl) symEl.textContent = pr === 4 ? '×' : (pr === 3 ? '~' : (pr === 2 ? '✓' : '○'));
         }
       }
       keyboardTray.classList.add('is-revealed');
@@ -3076,7 +3076,7 @@
   function flashOppEmote(emoteId) {
     if (!olHudOppEmote) return;
     var map = LOC.onlineEmotes || {};
-    olHudOppEmote.textContent = (onlineState.oppNick || LOC.onlineRival) + LOC.sepColon + (map[emoteId] || map.fire || '🔥');
+    olHudOppEmote.textContent = (onlineState.oppNick || LOC.onlineRival) + LOC.sepColon + (map[emoteId] || map.fire || '★');
     olHudOppEmote.classList.remove('is-hidden');
     if (uiOnlineAlert) uiOnlineAlert.classList.add('is-hidden');
     syncOnlineSubSlot();
@@ -3287,7 +3287,7 @@
     var oppBlackout = onlineState.oppBlackoutUntil > now;
     var oppShield = onlineState.oppShieldUntil > now;
 
-    if (olHudMyLbl) olHudMyLbl.textContent = LOC.onlineYou + ' ' + myDone + '/' + tot + (state.combo >= 2 ? (' 🔥' + state.combo) : '');
+    if (olHudMyLbl) olHudMyLbl.textContent = LOC.onlineYou + ' ' + myDone + '/' + tot + (state.combo >= 2 ? (' ★' + state.combo) : '');
     if (olHudMyFill) {
       olHudMyFill.style.width = Math.min(100, Math.round((myDone / tot) * 100)) + '%';
       olHudMyFill.classList.toggle('is-hot', state.combo >= 2);
@@ -3300,7 +3300,7 @@
     else setOnlineBadge(olHudMyBadge, '', '');
 
     var oppName = onlineState.oppNick || LOC.onlineRival;
-    if (olHudOppLbl) olHudOppLbl.textContent = oppName + ' ' + onlineState.oppDone + '/' + tot + (onlineState.oppCombo >= 2 ? (' 🔥' + onlineState.oppCombo) : '');
+    if (olHudOppLbl) olHudOppLbl.textContent = oppName + ' ' + onlineState.oppDone + '/' + tot + (onlineState.oppCombo >= 2 ? (' ★' + onlineState.oppCombo) : '');
     if (olHudOppFill) {
       olHudOppFill.style.width = Math.min(100, Math.round((onlineState.oppDone / tot) * 100)) + '%';
       olHudOppFill.classList.toggle('is-hot', !oppBlackout && onlineState.oppCombo >= 2);
@@ -4893,7 +4893,7 @@
           var isClaimable = !checkedToday && idx === curStep;
           var cell = mkEl('div', 'checkin-cell' + (idx === 6 ? ' is-day7' : '') + (isPast ? ' is-done' : '') + (isClaimable ? ' is-today' : ''));
           cell.appendChild(mkEl('div', 'checkin-day', LOC.supplyDayFmt(item.day)));
-          cell.appendChild(mkEl('div', 'checkin-reward', '+' + item.caps + (item.peeks > 0 ? (' · 👁×' + item.peeks) : '')));
+          cell.appendChild(mkEl('div', 'checkin-reward', '+' + item.caps + (item.peeks > 0 ? (' · ◎×' + item.peeks) : '')));
           cell.appendChild(mkEl('div', 'checkin-tag', isPast ? LOC.supplyCheckedBtn : (isClaimable ? LOC.supplyClaimBtn : '')));
           if (isClaimable) {
             cell.addEventListener('click', function () {
@@ -4923,7 +4923,7 @@
           var row = mkEl('div', 'lab-row' + (ready ? ' is-active' : ''));
           var inf = mkEl('div', 'lab-row-info');
           inf.appendChild(mkEl('div', 'lab-row-name', ch.name));
-          inf.appendChild(mkEl('div', 'lab-row-desc', ch.desc + ' (+' + ch.caps + ' · 👁×' + ch.peeks + ')'));
+          inf.appendChild(mkEl('div', 'lab-row-desc', ch.desc + ' (+' + ch.caps + ' · ◎×' + ch.peeks + ')'));
           inf.appendChild(mkEl('div', 'lab-row-prog', LOC.supplyChestProgressFmt(prog, ch.target)));
           var lbl = claimed ? LOC.supplyChestClaimed : (ready ? LOC.supplyClaimBtn : (prog + '/' + ch.target));
           var btn = mkEl('button', 'lab-action-btn' + (ready ? ' is-ready' : (claimed ? ' is-done' : '')), lbl);

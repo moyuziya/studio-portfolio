@@ -14,7 +14,7 @@
  *     immediately triggers onFallback / onQuietQueue to switch to Daily Seed / #1 Champion / Ghost!
  *
  * FIRST-SCREEN LIVE MULTIPLAYER LOBBY (v1.3, ONLINE-LOBBY-FIRST-SCREEN-01):
- *   - Web Hub: embeds a live "🟢 联机大厅 / Online Lobby" pill right inside the center of .yumo-hub-bar (0px canvas occlusion).
+ *   - Web Hub: embeds a live "联机大厅 / Online Lobby" pill right inside the center of .yumo-hub-bar (0px canvas occlusion).
  *   - Bilibili Toy: mounts a compact notch-safe left-edge pill (left: 6px; top: 24%; z-index: 42) mirroring the right-edge Club pill.
  *   - Opens a dark-gold glassmorphic Live Lobby Drawer showing live server region + ping, live online player counts,
  *     real-time public waiting rooms list (GET /api/lobbies/:gameId, NEVER fake rooms!), QuickMatch, Create Public/Private Room,
@@ -715,7 +715,7 @@
       var duelBtn = document.querySelector('#dock [data-mode="duel"], .wing-mode[data-mode="duel"]');
       if (duelBtn) duelBtn.click();
       setTimeout(function () {
-        var tabBtns = document.querySelectorAll('.mode-panel.duel .tabs button');
+        var tabBtns = document.querySelectorAll('.mode-panel.duel .tab-row button, .mode-panel.duel .tabs button');
         if (tabBtns && tabBtns.length >= 2) tabBtns[1].click();
         setTimeout(function () {
           var pane = document.querySelector('.duel-pane');
@@ -908,6 +908,13 @@
     } else if (kind === 'swords') {
       add('path', { d: 'M5 19 19 5M14.5 5H19v4.5M19 19 5 5M9.5 5H5v4.5', stroke: '#f87171', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       add('circle', { cx: '12', cy: '12', r: '2.2', fill: '#fde68a' });
+    } else if (kind === 'bolt') {
+      add('polygon', { points: '13 2 3 14 11 14 10 22 21 10 13 10 13 2', stroke: '#16110b', 'stroke-width': '2', 'stroke-linejoin': 'round', fill: 'none' });
+    } else if (kind === 'lock') {
+      add('rect', { x: '5', y: '11', width: '14', height: '10', rx: '2', stroke: '#062319', 'stroke-width': '2', fill: 'none' });
+      add('path', { d: 'M8 11V8a4 4 0 0 1 8 0v3', stroke: '#062319', 'stroke-width': '2', 'stroke-linecap': 'round' });
+    } else if (kind === 'hash') {
+      add('path', { d: 'M4 9h16M4 15h16M10 3L8 21M16 3l-2 18', stroke: '#fde68a', 'stroke-width': '2', 'stroke-linecap': 'round' });
     } else {
       add('circle', { cx: '12', cy: '12', r: '8.5', stroke: '#4ade80', 'stroke-width': '1.9' });
       add('ellipse', { cx: '12', cy: '12', rx: '3.8', ry: '8.5', stroke: '#fde68a', 'stroke-width': '1.5' });
@@ -1035,7 +1042,7 @@
 
     // Waiting Rooms List for this game (NEVER fake rooms!)
     var listEl = drawerRefs.roomsList;
-    listEl.innerHTML = '';
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
     var waiting = (d && d.waitingRooms) ? d.waitingRooms : [];
     if (waiting.length === 0) {
       var empty = document.createElement('div');
@@ -1047,6 +1054,7 @@
     } else {
       for (var i = 0; i < waiting.length; i++) {
         (function (rm) {
+          var safeRmCode = cleanCode(rm.roomCode);
           var row = document.createElement('div');
           row.className = 'yumo-ld-room-card';
 
@@ -1056,7 +1064,7 @@
           topLine.className = 'yumo-ld-room-top';
           var codeChip = document.createElement('span');
           codeChip.className = 'yumo-ld-code-chip';
-          codeChip.textContent = '#' + rm.roomCode;
+          codeChip.textContent = '#' + safeRmCode;
           var hostSpan = document.createElement('span');
           hostSpan.className = 'yumo-ld-host';
           hostSpan.textContent = rm.hostNick || (en ? 'Host' : '房主');
@@ -1073,10 +1081,10 @@
           var joinBtn = document.createElement('button');
           joinBtn.type = 'button';
           joinBtn.className = 'yumo-ld-join-btn';
-          joinBtn.setAttribute('data-room-code', rm.roomCode);
+          joinBtn.setAttribute('data-room-code', safeRmCode);
           joinBtn.textContent = en ? 'Join →' : '一键进房 →';
           joinBtn.addEventListener('click', function () {
-            dispatchLobbyAction('join', rm.roomCode);
+            dispatchLobbyAction('join', safeRmCode);
           });
 
           row.appendChild(left);
@@ -1093,16 +1101,17 @@
     var others = (isWebHub && d && d.otherWaitingRooms) ? d.otherWaitingRooms : [];
     if (others.length > 0) {
       otherWrap.style.display = 'block';
-      otherList.innerHTML = '';
+      while (otherList.firstChild) otherList.removeChild(otherList.firstChild);
       var suffix = en ? '-en' : '-cn';
       for (var j = 0; j < others.length; j++) {
         var or = others[j];
         var meta = GAME_CATALOG[or.gameId];
         if (!meta) continue;
+        var safeOrCode = cleanCode(or.roomCode);
         var a = document.createElement('a');
         a.className = 'yumo-ld-other-card';
-        a.href = '../' + meta.slug + suffix + '/index.html?room=' + encodeURIComponent(or.roomCode);
-        a.textContent = (en ? meta.en : meta.cn) + ' · #' + or.roomCode + ' (' + (or.hostNick || 'Host') + ') →';
+        a.href = '../' + meta.slug + suffix + '/index.html?room=' + encodeURIComponent(safeOrCode);
+        a.textContent = (en ? meta.en : meta.cn) + ' · #' + safeOrCode + ' (' + (or.hostNick || 'Host') + ') →';
         otherList.appendChild(a);
       }
     } else {
@@ -1286,7 +1295,7 @@
     closeBtn.type = 'button';
     closeBtn.className = 'yumo-ld-close';
     closeBtn.setAttribute('aria-label', 'Close');
-    closeBtn.textContent = '✕';
+    closeBtn.textContent = '×';
     closeBtn.addEventListener('click', closeLobby);
     head.appendChild(hLeft);
     head.appendChild(closeBtn);
@@ -1323,7 +1332,8 @@
     quickBtn.type = 'button';
     quickBtn.id = 'yumo-ld-quick-btn';
     quickBtn.className = 'yumo-ld-btn is-primary';
-    quickBtn.textContent = en ? '⚡ Quick Match' : '⚡ 随机秒匹';
+    quickBtn.appendChild(makeSvgIcon('bolt', 'yumo-ld-ico-svg'));
+    quickBtn.appendChild(document.createTextNode(en ? 'Quick Match' : '随机秒匹'));
     quickBtn.addEventListener('click', function () { dispatchLobbyAction('quick'); });
 
     var createBtn = document.createElement('button');
@@ -1336,6 +1346,7 @@
         createBtn.appendChild(makeSvgIcon('home-dark', 'yumo-ld-ico-svg'));
         createBtn.appendChild(document.createTextNode(en ? 'Create Public Room' : '创建公开房'));
       } else {
+        createBtn.appendChild(makeSvgIcon('lock', 'yumo-ld-ico-svg'));
         createBtn.appendChild(document.createTextNode(en ? 'Create Private Room' : '创建私密房'));
       }
     }
@@ -1381,7 +1392,8 @@
     kpToggle.type = 'button';
     kpToggle.id = 'yumo-ld-kp-toggle';
     kpToggle.className = 'yumo-ld-kp-toggle';
-    kpToggle.textContent = en ? '🔢 Enter 4-Char Room Code' : '🔢 输入好友 4 位房号进房';
+    kpToggle.appendChild(makeSvgIcon('hash', 'yumo-ld-ico-svg'));
+    kpToggle.appendChild(document.createTextNode(en ? 'Enter 4-Char Room Code' : '输入好友 4 位房号进房'));
     kpToggle.addEventListener('click', function () {
       lobbyKeypadVisible = !lobbyKeypadVisible;
       renderLobbyDrawer();
@@ -1426,7 +1438,7 @@
     var bkBtn = document.createElement('button');
     bkBtn.type = 'button';
     bkBtn.className = 'yumo-ld-kp-act';
-    bkBtn.textContent = '⌫';
+    bkBtn.textContent = en ? 'Del' : '退格';
     bkBtn.addEventListener('click', function () { lobbyCodeBuf = lobbyCodeBuf.slice(0, -1); renderLobbyDrawer(); });
 
     var goBtn = document.createElement('button');

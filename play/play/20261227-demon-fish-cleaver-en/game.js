@@ -24,7 +24,18 @@
   }
 
   var ICONS = {
-    cleaver: function (s) { return svg('<path d="M5 4h11l3 4v6H7L5 12V4z" fill="currentColor" fill-opacity="0.18"/><path d="M7 14l-3 6"/><path d="M10 8h5"/>', s); },
+    cleaver: function (s) { return svg('<rect x="3" y="6" width="13" height="10" rx="1.5" fill="currentColor" fill-opacity="0.22"/><path d="M3 14h13M6.5 9h.01" stroke-width="2.2"/><path d="M16 11h5a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1h-5" fill="currentColor" fill-opacity="0.32"/><circle cx="19" cy="12.5" r="0.6" fill="currentColor" stroke="none"/>', s); },
+    knifeBone: function (s) { return svg('<path d="M3 7h12l2 3v6H4l-1-9z" fill="currentColor" fill-opacity="0.28"/><path d="M3 13.5h14M17 11h5v3h-5"/><circle cx="6.5" cy="9.5" r="1.2"/>', s); },
+    knifeWillow: function (s) { return svg('<path d="M3 16C7 9 13 6 20 5c-1 5-4 10-12 13l-5-2z" fill="currentColor" fill-opacity="0.2"/><path d="M6 15l-3 5"/>', s); },
+    knifeRing: function (s) { return svg('<path d="M3 14L15 5l3 3-9 9H3v-3z" fill="currentColor" fill-opacity="0.22"/><circle cx="8" cy="7" r="1.3"/><circle cx="11.5" cy="4.8" r="1.3"/><path d="M16 7l5 5"/>', s); },
+    knifeGarlic: function (s) { return svg('<rect x="4" y="6" width="12" height="10" rx="2" fill="currentColor" fill-opacity="0.2"/><path d="M16 11h5v3h-5"/><path d="M7 10.5l3 3M10 10.5l-3 3M3 19h18"/>', s); },
+    knifeShears: function (s) { return svg('<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/>', s); },
+    knifeBamboo: function (s) { return svg('<path d="M4 15L15 4l4 4-11 11H4v-4z" fill="currentColor" fill-opacity="0.16"/><path d="M7 12l4 4M11 8l4 4"/>', s); },
+    knifeWok: function (s) { return svg('<path d="M13 4h8v7a4 4 0 0 1-8 0V4z" fill="currentColor" fill-opacity="0.26"/><path d="M13 11L4 20"/><path d="M15.5 7.5h3"/>', s); },
+    boardWood: function (s) { return svg('<rect x="3" y="6" width="18" height="12" rx="3" fill="currentColor" fill-opacity="0.18"/><path d="M6 10h8M8 14h10M17 9v6"/>', s); },
+    boardStone: function (s) { return svg('<rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.26"/><path d="M3 10h18M9 6v12M15 10v8"/>', s); },
+    boardIron: function (s) { return svg('<circle cx="12" cy="12" r="8" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="12" r="5"/><path d="M12 4v3M12 17v3"/>', s); },
+    boardBamboo: function (s) { return svg('<rect x="3" y="6" width="18" height="12" rx="2" fill="currentColor" fill-opacity="0.14"/><path d="M7 6v12M12 6v12M17 6v12M3 12h18"/>', s); },
     fish: function (s) { return svg('<path d="M3 12c2.5-4.5 7.5-6 12-4l5-3v14l-5-3c-4.5 2-9.5.5-12-4z" fill="currentColor" fill-opacity="0.16"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/>', s); },
     garlic: function (s) { return svg('<path d="M12 3c1 3 5 5.5 5 10a5 5 0 0 1-10 0c0-4.5 4-7 5-10z" fill="currentColor" fill-opacity="0.16"/><path d="M12 5v13"/>', s); },
     moon: function (s) { return svg('<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" fill="currentColor" fill-opacity="0.18"/>', s); },
@@ -59,7 +70,74 @@
     spark: function (s) { return svg('<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z" fill="currentColor" fill-opacity="0.22"/>', s); }
   };
 
+  function getKnifeIcon(id, s) {
+    if (id === 'heavy_bone') return ICONS.knifeBone(s);
+    if (id === 'sashimi_willow') return ICONS.knifeWillow(s);
+    if (id === 'nine_ring') return ICONS.knifeRing(s);
+    if (id === 'garlic_smasher') return ICONS.knifeGarlic(s);
+    if (id === 'twin_shears') return ICONS.knifeShears(s);
+    if (id === 'bamboo_heart') return ICONS.knifeBamboo(s);
+    if (id === 'wok_spatula') return ICONS.knifeWok(s);
+    return ICONS.cleaver(s);
+  }
+
+  function getBoardIcon(id, s) {
+    if (id === 'bluestone_slab') return ICONS.boardStone(s);
+    if (id === 'iron_hoop_stump') return ICONS.boardIron(s);
+    if (id === 'bamboo_drain') return ICONS.boardBamboo(s);
+    return ICONS.boardWood(s);
+  }
+
   /* ==================== DEFAULT PROFILE & PERSISTENCE ==================== */
+  var MASTERY_MAX_LV = 3;
+  var MASTERY_COST = 250;
+
+  function isFinNum(v) {
+    return typeof v === 'number' && isFinite(v);
+  }
+
+  function isCurrentOrPrevDay(dateStr, todayStr) {
+    if (!dateStr || !todayStr) return false;
+    return dateStr === todayStr || isConsecutiveDay(dateStr, todayStr);
+  }
+
+  function countTamedInMap(tMap) {
+    var n = 0;
+    var k;
+    if (!tMap || typeof tMap !== 'object') return 0;
+    for (k in tMap) {
+      if (tMap.hasOwnProperty(k) && tMap[k]) n++;
+    }
+    return n;
+  }
+
+  function sanitizeIdArray(arr, fallback) {
+    if (!Array.isArray(arr)) return fallback.slice();
+    var out = [];
+    var i;
+    for (i = 0; i < arr.length; i++) {
+      if (typeof arr[i] === 'string' && arr[i] && out.indexOf(arr[i]) < 0) {
+        out.push(arr[i]);
+      }
+    }
+    return out.length ? out : fallback.slice();
+  }
+
+  function sanitizeNumMap(obj, clampMin, clampMax) {
+    var out = {};
+    var k;
+    if (!obj || typeof obj !== 'object') return out;
+    for (k in obj) {
+      if (obj.hasOwnProperty(k) && isFinNum(obj[k])) {
+        var v = obj[k];
+        if (typeof clampMin === 'number' && v < clampMin) v = clampMin;
+        if (typeof clampMax === 'number' && v > clampMax) v = clampMax;
+        out[k] = v;
+      }
+    }
+    return out;
+  }
+
   function defaultProfile() {
     return {
       coins: 120,
@@ -69,12 +147,15 @@
       stageLastScore: {},
       unlockedKnives: ['iron_cleaver'],
       unlockedBoards: ['camphor_wood'],
+      knifeMastery: {},
       equippedKnife: 'iron_cleaver',
       equippedBoard: 'camphor_wood',
       unlockedAchievements: [],
       dailyCompleted: {},
       dailyStreak: 0,
       dailyLastDate: '',
+      bambooHeartRefunded: false,
+      bambooHeartPurchased: false,
       muted: false,
       seenIntro: false,
       seenBladeEnding: false,
@@ -120,8 +201,22 @@
     return diffDays === 1;
   }
 
+  function maybeRefundBambooHeart(prof) {
+    if (!prof || prof.bambooHeartRefunded) return false;
+    var hasBamboo = prof.unlockedKnives.indexOf('bamboo_heart') >= 0;
+    if (!hasBamboo) return false;
+    var tamedN = countTamedInMap(prof.tamedStages);
+    if (tamedN === 0 || prof.bambooHeartPurchased) {
+      prof.coins = Math.max(0, (prof.coins || 0) + 450);
+      prof.bambooHeartRefunded = true;
+      return true;
+    }
+    return false;
+  }
+
   function loadProfile() {
     var base = defaultProfile();
+    var todayDk = (SIM && typeof SIM.getDailyDateKey === 'function') ? SIM.getDailyDateKey() : '';
     try {
       var raw = root.localStorage && root.localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -133,24 +228,42 @@
           }
           if (parsed.stats && typeof parsed.stats === 'object') {
             for (k in parsed.stats) {
-              if (parsed.stats.hasOwnProperty(k)) base.stats[k] = parsed.stats[k];
+              if (parsed.stats.hasOwnProperty(k) && isFinNum(parsed.stats[k]) && parsed.stats[k] >= 0) {
+                base.stats[k] = parsed.stats[k];
+              }
             }
           }
         }
       }
     } catch (e) {}
-    if (!base.unlockedKnives || !base.unlockedKnives.length) base.unlockedKnives = ['iron_cleaver'];
-    if (!base.unlockedBoards || !base.unlockedBoards.length) base.unlockedBoards = ['camphor_wood'];
+    base.coins = (isFinNum(base.coins) && base.coins >= 0) ? Math.floor(base.coins) : 120;
+    base.bestWave = (isFinNum(base.bestWave) && base.bestWave >= 0) ? Math.floor(base.bestWave) : 0;
+    base.highScoreEndless = (isFinNum(base.highScoreEndless) && base.highScoreEndless >= 0) ? Math.round(base.highScoreEndless) : 0;
+    base.dailyStreak = (isFinNum(base.dailyStreak) && base.dailyStreak >= 0) ? Math.floor(base.dailyStreak) : 0;
+    base.dailyLastDate = (typeof base.dailyLastDate === 'string') ? base.dailyLastDate : '';
+    if (todayDk && base.dailyLastDate && !isCurrentOrPrevDay(base.dailyLastDate, todayDk)) {
+      base.dailyStreak = 0;
+    }
+    base.unlockedKnives = sanitizeIdArray(base.unlockedKnives, ['iron_cleaver']);
+    base.unlockedBoards = sanitizeIdArray(base.unlockedBoards, ['camphor_wood']);
+    if (base.unlockedKnives.indexOf('iron_cleaver') < 0) base.unlockedKnives.unshift('iron_cleaver');
+    if (base.unlockedBoards.indexOf('camphor_wood') < 0) base.unlockedBoards.unshift('camphor_wood');
     if (base.unlockedKnives.indexOf(base.equippedKnife) < 0) base.equippedKnife = 'iron_cleaver';
     if (base.unlockedBoards.indexOf(base.equippedBoard) < 0) base.equippedBoard = 'camphor_wood';
-    if (!base.clearedStages) base.clearedStages = {};
-    if (!base.tamedStages) base.tamedStages = {};
-    if (!base.unlockedAchievements) base.unlockedAchievements = [];
-    if (!base.dailyCompleted) base.dailyCompleted = {};
+    base.clearedStages = sanitizeNumMap(base.clearedStages, 0, 3);
+    base.tamedStages = (base.tamedStages && typeof base.tamedStages === 'object' && !Array.isArray(base.tamedStages)) ? base.tamedStages : {};
+    base.stageBestScore = sanitizeNumMap(base.stageBestScore, 0);
+    base.stageLastScore = sanitizeNumMap(base.stageLastScore, 0);
+    base.knifeMastery = sanitizeNumMap(base.knifeMastery, 0, MASTERY_MAX_LV);
+    base.unlockedAchievements = Array.isArray(base.unlockedAchievements) ? sanitizeIdArray(base.unlockedAchievements, []) : [];
+    base.dailyCompleted = sanitizeNumMap(base.dailyCompleted, 0);
+    base.bambooHeartRefunded = !!base.bambooHeartRefunded;
+    base.bambooHeartPurchased = !!base.bambooHeartPurchased;
     return base;
   }
 
   var profile = loadProfile();
+  var pendingBambooRefundToast = maybeRefundBambooHeart(profile);
 
   function saveProfile() {
     try {
@@ -162,15 +275,21 @@
           coins: profile.coins,
           clearedStages: profile.clearedStages,
           tamedStages: profile.tamedStages,
+          stageBestScore: profile.stageBestScore,
+          stageLastScore: profile.stageLastScore,
           unlockedKnives: profile.unlockedKnives,
           unlockedBoards: profile.unlockedBoards,
+          knifeMastery: profile.knifeMastery,
           equippedKnife: profile.equippedKnife,
           equippedBoard: profile.equippedBoard,
           unlockedAchievements: profile.unlockedAchievements,
           dailyStreak: profile.dailyStreak,
           dailyLastDate: profile.dailyLastDate,
           bestWave: profile.bestWave,
-          highScoreEndless: profile.highScoreEndless
+          highScoreEndless: profile.highScoreEndless,
+          bambooHeartRefunded: profile.bambooHeartRefunded,
+          bambooHeartPurchased: profile.bambooHeartPurchased,
+          stats: profile.stats
         });
       } catch (e) {}
     }
@@ -178,27 +297,30 @@
 
   function mergeCloudProfile(data) {
     if (!data || typeof data !== 'object') return;
+    var todayDk = (SIM && typeof SIM.getDailyDateKey === 'function') ? SIM.getDailyDateKey() : '';
     var changed = false;
     var k, i;
-    if (typeof data.coins === 'number' && data.coins > profile.coins) { profile.coins = data.coins; changed = true; }
-    if (typeof data.bestWave === 'number' && data.bestWave > profile.bestWave) { profile.bestWave = data.bestWave; changed = true; }
-    if (typeof data.highScoreEndless === 'number' && data.highScoreEndless > profile.highScoreEndless) { profile.highScoreEndless = data.highScoreEndless; changed = true; }
-    if (typeof data.dailyStreak === 'number' && data.dailyStreak > (profile.dailyStreak || 0)) {
-      if (!profile.dailyLastDate || !data.dailyLastDate || data.dailyLastDate >= profile.dailyLastDate || isConsecutiveDay(profile.dailyLastDate, data.dailyLastDate)) {
-        profile.dailyStreak = data.dailyStreak;
-        if (data.dailyLastDate) profile.dailyLastDate = data.dailyLastDate;
+    if (isFinNum(data.coins) && data.coins > profile.coins) { profile.coins = Math.floor(data.coins); changed = true; }
+    if (isFinNum(data.bestWave) && data.bestWave > profile.bestWave) { profile.bestWave = Math.floor(data.bestWave); changed = true; }
+    if (isFinNum(data.highScoreEndless) && data.highScoreEndless > profile.highScoreEndless) { profile.highScoreEndless = Math.round(data.highScoreEndless); changed = true; }
+    if (isFinNum(data.dailyStreak) && data.dailyStreak > (profile.dailyStreak || 0)) {
+      var cDate = (typeof data.dailyLastDate === 'string') ? data.dailyLastDate : '';
+      var freshEnough = !todayDk || isCurrentOrPrevDay(cDate, todayDk);
+      if (freshEnough && (!profile.dailyLastDate || cDate >= profile.dailyLastDate)) {
+        profile.dailyStreak = Math.floor(data.dailyStreak);
+        if (cDate) profile.dailyLastDate = cDate;
         changed = true;
       }
     }
-    if (data.clearedStages) {
+    if (data.clearedStages && typeof data.clearedStages === 'object' && !Array.isArray(data.clearedStages)) {
       for (k in data.clearedStages) {
-        if (data.clearedStages.hasOwnProperty(k) && (data.clearedStages[k] || 0) > (profile.clearedStages[k] || 0)) {
-          profile.clearedStages[k] = data.clearedStages[k];
+        if (data.clearedStages.hasOwnProperty(k) && isFinNum(data.clearedStages[k]) && data.clearedStages[k] > (profile.clearedStages[k] || 0)) {
+          profile.clearedStages[k] = Math.min(3, Math.floor(data.clearedStages[k]));
           changed = true;
         }
       }
     }
-    if (data.tamedStages) {
+    if (data.tamedStages && typeof data.tamedStages === 'object' && !Array.isArray(data.tamedStages)) {
       for (k in data.tamedStages) {
         if (data.tamedStages.hasOwnProperty(k) && data.tamedStages[k] && !profile.tamedStages[k]) {
           profile.tamedStages[k] = true;
@@ -206,25 +328,68 @@
         }
       }
     }
-    if (data.unlockedKnives && data.unlockedKnives.length) {
+    if (data.stageBestScore && typeof data.stageBestScore === 'object' && !Array.isArray(data.stageBestScore)) {
+      if (!profile.stageBestScore) profile.stageBestScore = {};
+      for (k in data.stageBestScore) {
+        if (data.stageBestScore.hasOwnProperty(k) && isFinNum(data.stageBestScore[k]) && data.stageBestScore[k] > (profile.stageBestScore[k] || 0)) {
+          profile.stageBestScore[k] = Math.round(data.stageBestScore[k]);
+          changed = true;
+        }
+      }
+    }
+    if (data.stageLastScore && typeof data.stageLastScore === 'object' && !Array.isArray(data.stageLastScore)) {
+      if (!profile.stageLastScore) profile.stageLastScore = {};
+      for (k in data.stageLastScore) {
+        if (data.stageLastScore.hasOwnProperty(k) && isFinNum(data.stageLastScore[k]) && !profile.stageLastScore[k]) {
+          profile.stageLastScore[k] = Math.round(data.stageLastScore[k]);
+          changed = true;
+        }
+      }
+    }
+    if (data.knifeMastery && typeof data.knifeMastery === 'object' && !Array.isArray(data.knifeMastery)) {
+      if (!profile.knifeMastery) profile.knifeMastery = {};
+      for (k in data.knifeMastery) {
+        if (data.knifeMastery.hasOwnProperty(k) && isFinNum(data.knifeMastery[k])) {
+          var cLv = Math.min(MASTERY_MAX_LV, Math.max(0, Math.floor(data.knifeMastery[k])));
+          if (cLv > (profile.knifeMastery[k] || 0)) {
+            profile.knifeMastery[k] = cLv;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (data.stats && typeof data.stats === 'object' && !Array.isArray(data.stats)) {
+      if (!profile.stats) profile.stats = defaultProfile().stats;
+      for (k in data.stats) {
+        if (data.stats.hasOwnProperty(k) && isFinNum(data.stats[k]) && data.stats[k] >= 0) {
+          if (k === 'bestLethalChops') {
+            if (data.stats[k] > 0 && data.stats[k] < (profile.stats[k] || 99)) { profile.stats[k] = data.stats[k]; changed = true; }
+          } else if (data.stats[k] > (profile.stats[k] || 0)) {
+            profile.stats[k] = data.stats[k];
+            changed = true;
+          }
+        }
+      }
+    }
+    if (Array.isArray(data.unlockedKnives)) {
       for (i = 0; i < data.unlockedKnives.length; i++) {
-        if (profile.unlockedKnives.indexOf(data.unlockedKnives[i]) < 0) {
+        if (typeof data.unlockedKnives[i] === 'string' && profile.unlockedKnives.indexOf(data.unlockedKnives[i]) < 0) {
           profile.unlockedKnives.push(data.unlockedKnives[i]);
           changed = true;
         }
       }
     }
-    if (data.unlockedBoards && data.unlockedBoards.length) {
+    if (Array.isArray(data.unlockedBoards)) {
       for (i = 0; i < data.unlockedBoards.length; i++) {
-        if (profile.unlockedBoards.indexOf(data.unlockedBoards[i]) < 0) {
+        if (typeof data.unlockedBoards[i] === 'string' && profile.unlockedBoards.indexOf(data.unlockedBoards[i]) < 0) {
           profile.unlockedBoards.push(data.unlockedBoards[i]);
           changed = true;
         }
       }
     }
-    if (data.unlockedAchievements && data.unlockedAchievements.length) {
+    if (Array.isArray(data.unlockedAchievements)) {
       for (i = 0; i < data.unlockedAchievements.length; i++) {
-        if (profile.unlockedAchievements.indexOf(data.unlockedAchievements[i]) < 0) {
+        if (typeof data.unlockedAchievements[i] === 'string' && profile.unlockedAchievements.indexOf(data.unlockedAchievements[i]) < 0) {
           profile.unlockedAchievements.push(data.unlockedAchievements[i]);
           changed = true;
         }
@@ -237,6 +402,18 @@
     if (data.equippedBoard && profile.unlockedBoards.indexOf(data.equippedBoard) >= 0 && profile.equippedBoard !== data.equippedBoard) {
       profile.equippedBoard = data.equippedBoard;
       changed = true;
+    }
+    if (data.bambooHeartPurchased && !profile.bambooHeartPurchased) {
+      profile.bambooHeartPurchased = true;
+      changed = true;
+    }
+    if (data.bambooHeartRefunded && !profile.bambooHeartRefunded) {
+      profile.bambooHeartRefunded = true;
+      changed = true;
+    }
+    if (maybeRefundBambooHeart(profile)) {
+      changed = true;
+      showToast(IS_EN ? 'Bamboo Heart is now a Free Story Gift (+450c refunded!)' : '竹节素心刀现为剧情赠礼，已退还 450 铜钱！', 'gold', 2800);
     }
     if (changed) saveProfile();
   }
@@ -274,11 +451,26 @@
   var lastFishSendTs = 0;
   var lastMoveSendTs = 0;
   var pointerDown = false;
+  var activeCanvasPointerId = null;
+  var dpadPointerId = null;
+  var holdTimer = 0;
+  var holdRevealTimer = 0;
+  var holdStartTs = 0;
+  var holdStartScreen = { x: 0, y: 0 };
+  var holdStartBoard = { x: 0, y: 0 };
   var downBoard = { x: 0, y: 0 };
   var lastPointerBoard = { x: 0, y: -40 };
   var lastTapTime = 0;
   var topChampionInfo = null;
+  var myLiveRankInfo = {};
   var modalKind = '';
+  var lastFocusedBeforeModal = null;
+  var versusKeypadOpen = false;
+  var shownHints = {};
+  var lastResultCache = null;
+  var activeDanceBgm = false;
+  var prevUiModeBeforeSanc = 'play';
+  var prevBgmBeforeSanc = 'night_stall';
 
   /* Tier 1 Online Arena Hook State (zero banned URLs/filenames in source) */
   var onlineRoom = {
@@ -288,6 +480,8 @@
     isHost: false,
     role: 'chef',
     status: '',
+    inviteUrl: '',
+    inviteText: '',
     seed: null,
     snapshotTimer: 0,
     keypadBuf: ''
@@ -323,6 +517,7 @@
     btnRetry: $('btnRetry'),
     btnMute: $('btnMute'),
     hudStagePill: $('hudStagePill'),
+    hudBossHp: $('hudBossHp'),
     hudStatPill: $('hudStatPill'),
     statusRow: $('statusRow'),
     tameChip: $('tameChip'),
@@ -334,6 +529,7 @@
     feverBar: $('feverBar'),
     feverFill: $('feverFill'),
     feverLabel: $('feverLabel'),
+    feverTimer: $('feverTimer'),
     feverStats: $('feverStats'),
     btnSkipFever: $('btnSkipFever'),
     versusHud: $('versusHud'),
@@ -461,11 +657,22 @@
     if (AUD && typeof AUD.playBgm === 'function') AUD.playBgm(name);
   }
 
+  function showHintOnce(key, kind, ms) {
+    if (shownHints[key]) return;
+    var text = (LOC.HINTS && LOC.HINTS[key]) || '';
+    if (!text) return;
+    shownHints[key] = true;
+    showToast(text, kind || 'jade', ms || 2800);
+  }
+
   function applyMuteUi() {
     if (AUD && typeof AUD.setMuted === 'function') AUD.setMuted(!!profile.muted);
     if (els.btnMute) {
+      var lbl = profile.muted ? ((LOC.HUD && LOC.HUD.soundOff) || (IS_EN ? 'Muted' : '已静音')) : ((LOC.HUD && LOC.HUD.soundOn) || (IS_EN ? 'Sound On' : '音效开启'));
       els.btnMute.innerHTML = profile.muted ? ICONS.soundOff(20) : ICONS.soundOn(20);
-      els.btnMute.setAttribute('title', profile.muted ? (LOC.HUD.soundOff || 'Muted') : (LOC.HUD.soundOn || 'Sound On'));
+      els.btnMute.setAttribute('title', lbl);
+      els.btnMute.setAttribute('aria-label', lbl);
+      els.btnMute.setAttribute('aria-pressed', profile.muted ? 'true' : 'false');
     }
   }
 
@@ -709,7 +916,7 @@
     if (currentMode === 'sandbox') {
       var ings = LOC.INGREDIENTS || [];
       var i;
-      rightHtml += '<div class="side-sec-h">' + escHtml((LOC.SANDBOX && LOC.SANDBOX.dropIng) || 'Garnish') + '</div><div class="ing-grid">';
+      rightHtml += '<div class="side-sec-h">' + escHtml((LOC.SANDBOX && LOC.SANDBOX.dropIng) || 'Garnish') + '</div><div class="ing-grid cols-3">';
       for (i = 0; i < ings.length; i++) {
         rightHtml += '<button class="ing-btn" type="button" data-drop-ing="' + escHtml(ings[i].id) + '">' + escHtml(ings[i].shortName || ings[i].name) + '</button>';
       }
@@ -718,12 +925,15 @@
       rightHtml += '<div class="side-sec-h">' + escHtml((LOC.SANDBOX && LOC.SANDBOX.pickKnife) || 'Knives') + '</div><div class="ing-grid">';
       for (i = 0; i < knives.length; i++) {
         var k = knives[i];
+        if (!isOwnedKnife(k.id)) continue;
         var eq = (sandboxKnife === k.id);
         rightHtml += '<button class="ing-btn' + (eq ? ' on' : '') + '" type="button" data-quick-knife="' + escHtml(k.id) + '" title="' + escHtml(k.name || '') + '">' + escHtml(k.shortName || k.name) + '</button>';
       }
       rightHtml += '</div>';
     } else if (currentMode === 'versus') {
-      rightHtml += '<div class="side-sec-h">WASD · E</div>';
+      rightHtml += '<div class="hotkey-grid">WASD · F ' + escHtml(btns.dash || 'Dash') + '<br>G ' + escHtml(btns.splash || 'Splash') + ' · E ' + escHtml(btns.taunt || 'Dance') + '</div>';
+    } else {
+      rightHtml += '<div class="hotkey-grid">' + escHtml(IS_EN ? 'RMB/SPC Smash · Q Sleep' : '右键/空格 拍蒜 · Q 装睡') + '<br>' + escHtml(IS_EN ? 'R Retry · 1-8 Knives' : 'R 重来 · 1-8 切名刀') + '</div>';
     }
     els.sideRight.innerHTML = rightHtml;
   }
@@ -757,16 +967,25 @@
     opts = opts || {};
     currentMode = mode || 'story';
     if (typeof opts.stageIndex === 'number') currentStageIndex = opts.stageIndex;
+    if (!isOwnedKnife(sandboxKnife)) sandboxKnife = profile.equippedKnife || 'iron_cleaver';
+    if (!isOwnedBoard(sandboxBoard)) sandboxBoard = profile.equippedBoard || 'camphor_wood';
     var chosenKnife = currentMode === 'sandbox' ? sandboxKnife : (isOwnedKnife(profile.equippedKnife) ? profile.equippedKnife : 'iron_cleaver');
     var chosenBoard = currentMode === 'sandbox' ? sandboxBoard : (isOwnedBoard(profile.equippedBoard) ? profile.equippedBoard : 'camphor_wood');
+    if (opts.knifeId && isOwnedKnife(opts.knifeId)) chosenKnife = opts.knifeId;
+    if (opts.boardId && isOwnedBoard(opts.boardId)) chosenBoard = opts.boardId;
     var cfg = {
       mode: currentMode,
       stageIndex: currentStageIndex,
-      knifeId: opts.knifeId && (currentMode === 'sandbox' || isOwnedKnife(opts.knifeId)) ? opts.knifeId : chosenKnife,
-      boardId: opts.boardId && (currentMode === 'sandbox' || isOwnedBoard(opts.boardId)) ? opts.boardId : chosenBoard,
+      knifeId: chosenKnife,
+      boardId: chosenBoard,
+      knifeMastery: (profile.knifeMastery && profile.knifeMastery[chosenKnife]) || 0,
       wave: opts.wave || 1
     };
-    if (currentMode === 'daily') cfg.dailyDateKey = SIM.getDailyDateKey();
+    if (currentMode === 'daily') {
+      var dkToday = SIM.getDailyDateKey();
+      cfg.dailyDateKey = dkToday;
+      cfg.firstClear = !profile.dailyCompleted[dkToday];
+    }
     if (currentMode === 'story') {
       var storySt = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[currentStageIndex]) || null;
       cfg.firstClear = storySt ? !profile.clearedStages[storySt.id] : true;
@@ -777,8 +996,11 @@
     lastPhase = 'playing';
     lastBankedWave = 0;
     resultShownForPhase = '';
+    lastResultCache = null;
+    activeDanceBgm = false;
     lastQuipId = -1;
     lastSentFishVec = '0,0';
+    cancelHoldSmash();
     clearToast();
     hideResultSheet();
     els.body.setAttribute('data-mode', currentMode);
@@ -788,19 +1010,27 @@
     updateUiVisibility();
     /* Immediately tell the player BOTH the 3-star target AND how to tame this fish! */
     if (currentMode === 'story' && uiMode === 'play') {
-      var stDef = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[currentStageIndex]) || {};
-      var stT = stDef.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
-      var flInfo = findFishLoc(currentStageIndex);
-      var tipTpl = (LOC.HUD && LOC.HUD.stageEntryTip) || '3★: {score}+ pts (2★: {twoScore}+) | Tame: {tame}';
-      showToast(fmt(tipTpl, {
-        score: stT.threeStarScore || 2600,
-        twoScore: stT.twoStarScore || 1400,
-        tame: flInfo.tameShort || flInfo.tameHint || ''
-      }), 'jade', 3600);
+      showStageEntryTip(currentStageIndex);
     }
   }
 
+  function showStageEntryTip(stageIdx) {
+    var stDef = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[stageIdx]) || {};
+    var stT = stDef.starTargets || { twoStarScore: 1400, threeStarScore: 2600 };
+    var flInfo = findFishLoc(stageIdx);
+    var tipTpl = (LOC.HUD && LOC.HUD.stageEntryTip) || '3★: {score}+ pts (2★: {twoScore}+) | Tame: {tame}';
+    showToast(fmt(tipTpl, {
+      score: stT.threeStarScore || 2600,
+      twoScore: stT.twoStarScore || 1400,
+      tame: flInfo.tameShort || flInfo.tameHint || ''
+    }), 'jade', 3600);
+  }
+
   function setUiMode(next) {
+    if (next === 'sanctuary' && uiMode !== 'sanctuary') {
+      prevUiModeBeforeSanc = uiMode;
+      prevBgmBeforeSanc = (currentStageIndex === 11 && currentMode === 'story') ? 'boss_destiny' : (activeDanceBgm ? 'fish_dance' : 'night_stall');
+    }
     uiMode = next;
     els.body.setAttribute('data-phase', next);
     updateUiVisibility();
@@ -844,10 +1074,15 @@
     if (uiMode !== 'play') {
       setUiMode('play');
       if (renderer && typeof renderer.resetBoardMarks === 'function') renderer.resetBoardMarks();
-      if (!profile.seenIntro && currentMode === 'story' && currentStageIndex === 0) {
-        profile.seenIntro = true;
-        saveProfile();
-        showToast((LOC.STORY_INTRO && LOC.STORY_INTRO.openingLine) || '', 'gold', 2400);
+      if (currentMode === 'story') {
+        if (!profile.seenIntro && currentStageIndex === 0) {
+          profile.seenIntro = true;
+          saveProfile();
+        }
+        showStageEntryTip(currentStageIndex);
+        if (els.body.classList.contains('is-desktop')) {
+          setTimeout(function () { if (uiMode === 'play') showHintOnce('desktopControls', 'gold', 3200); }, 3800);
+        }
       }
       if (tapBoardCoords) doChop(tapBoardCoords.x, tapBoardCoords.y, Math.PI * 0.5);
     }
@@ -861,13 +1096,14 @@
     var ang = (typeof angle === 'number') ? angle : (Math.PI * 0.5);
     var ok = game.chopAt(bx, by, ang);
     if (ok) {
-      profile.stats.totalChops = (profile.stats.totalChops || 0) + 1;
-      if (currentMode === 'sandbox') {
-        profile.stats.sandboxChops = (profile.stats.sandboxChops || 0) + 1;
-        if (profile.stats.sandboxChops % 10 === 0) {
-          var sNew = runAchievementCheck();
-          if (sNew.length) showToast(sNew[0], 'gold', 2200);
-          saveProfile();
+      if (currentMode !== 'sandbox') {
+        profile.stats.totalChops = (profile.stats.totalChops || 0) + 1;
+      }
+      if (currentMode === 'story' && game.getRenderState) {
+        var rCheck = game.getRenderState();
+        if (rCheck && rCheck.phase === 'playing') {
+          if (rCheck.gougeCount === 2) showHintOnce('cutBoard', 'gold', 2600);
+          else if ((rCheck.vegChops || 0) === 1 && currentStageIndex === 0) showHintOnce('ignoreBait', 'jade', 2600);
         }
       }
       haptic('light');
@@ -895,7 +1131,60 @@
     if (onlineRoom.connected && onlineRoom.role === 'fish') return;
     unlockAudio();
     if (typeof game.triggerSleepBait === 'function') {
-      game.triggerSleepBait();
+      var ok = game.triggerSleepBait();
+      if (ok === false) {
+        var fNow = game.getRenderState && game.getRenderState().fish;
+        if (fNow && fNow.state === 'taunt_dance') {
+          showToast(IS_EN ? "Can't sleep while fish is dancing - hit freeze pose or chili!" : '魔鱼正尬舞呢，装睡不管用！趁定格或切辣椒断拍', 'warn', 2400);
+        }
+      }
+    }
+  }
+
+  function cancelHoldSmash() {
+    if (holdRevealTimer) { clearTimeout(holdRevealTimer); holdRevealTimer = 0; }
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+    holdStartTs = 0;
+    if (els.holdRing) els.holdRing.classList.add('hidden');
+    if (els.holdRingArc) els.holdRingArc.setAttribute('stroke-dashoffset', '163.36');
+  }
+
+  function startHoldSmash(sx, sy, bx, by) {
+    cancelHoldSmash();
+    if (uiMode !== 'play' || !game) return;
+    if (onlineRoom.connected && onlineRoom.role === 'fish') return;
+    var rs = game.getRenderState && game.getRenderState();
+    if (!rs || rs.phase !== 'playing') return;
+    holdStartScreen = { x: sx, y: sy };
+    holdStartBoard = { x: bx, y: by };
+    holdStartTs = Date.now();
+    holdRevealTimer = setTimeout(function () {
+      holdRevealTimer = 0;
+      if (!pointerDown || uiMode !== 'play' || !els.holdRing) return;
+      els.holdRing.style.left = sx + 'px';
+      els.holdRing.style.top = sy + 'px';
+      els.holdRing.classList.remove('hidden');
+    }, 90);
+    holdTimer = setTimeout(function () {
+      holdTimer = 0;
+      if (!pointerDown || uiMode !== 'play') { cancelHoldSmash(); return; }
+      cancelHoldSmash();
+      doSmash(holdStartBoard.x, holdStartBoard.y);
+      showToast(IS_EN ? 'Garlic Smash!' : '拍蒜震波！', 'gold', 900);
+    }, 280);
+  }
+
+  function updateHoldSmashProgress(sx, sy) {
+    if (!holdStartTs) return;
+    var dx = sx - holdStartScreen.x;
+    var dy = sy - holdStartScreen.y;
+    if (dx * dx + dy * dy > 324) {
+      cancelHoldSmash();
+      return;
+    }
+    if (els.holdRing && !els.holdRing.classList.contains('hidden') && els.holdRingArc) {
+      var p = Math.max(0, Math.min(1, (Date.now() - holdStartTs) / 280));
+      els.holdRingArc.setAttribute('stroke-dashoffset', (163.36 * (1 - p)).toFixed(2));
     }
   }
 
@@ -940,6 +1229,8 @@
     lastPhase = rs.phase;
 
     if (rs.phase === 'fever') {
+      activeDanceBgm = false;
+      cancelHoldSmash();
       playBgm('fever_chop');
       haptic('heavy');
       if (rs.fever && rs.fever.isSuper) {
@@ -950,6 +1241,8 @@
     }
 
     if (rs.phase === 'perk_draft') {
+      activeDanceBgm = false;
+      cancelHoldSmash();
       bankRoguelikeWave(rs);
       playSfx('tame_chime');
       if (prev === 'fever') {
@@ -958,7 +1251,7 @@
         resultShowTimer = setTimeout(function () {
           resultShowTimer = 0;
           if (game && game.getRenderState().phase === 'perk_draft') openPerkDraftModal(game.getRenderState(), true);
-        }, 320);
+        }, 280);
       } else {
         openPerkDraftModal(rs, false);
       }
@@ -966,115 +1259,141 @@
     }
 
     if (rs.phase === 'victory_chop' || rs.phase === 'victory_tamed' || rs.phase === 'versus_chef_win' || rs.phase === 'versus_fish_win' || rs.phase === 'defeat') {
+      activeDanceBgm = false;
+      cancelHoldSmash();
       if (resultShownForPhase === rs.phase) return;
       resultShownForPhase = rs.phase;
       onRunComplete(rs, prev === 'fever');
     }
   }
 
+  function loadMyLiveRank(board) {
+    if (!BRIDGE || typeof BRIDGE.loadLeaderboard !== 'function') return;
+    var b = board || 1;
+    try {
+      BRIDGE.loadLeaderboard(b, 'week').then(function (res) {
+        if (!res || !res.ok) return;
+        var mine = res.mine || {};
+        var rankNum = Number(mine.rank || mine.myRank || mine.ranking || 0);
+        if (rankNum > 0) {
+          myLiveRankInfo[b] = { rank: Math.floor(rankNum), total: (res.list && res.list.length) || 0 };
+        }
+      });
+    } catch (e) {}
+  }
+
   function onRunComplete(rs, fromFever) {
     var summary = game.getSummary();
     var isTamed = !!summary.tamed || rs.phase === 'victory_tamed';
     var isDefeat = (rs.phase === 'defeat');
+    var isSandbox = (currentMode === 'sandbox');
     var stageDef = SIM.STAGE_DEFS[summary.stageIndex] || SIM.STAGE_DEFS[0];
 
     var reward = 0;
-    if (!isDefeat && currentMode === 'story') {
-      var rStory = SIM.computeStageReward({
-        stageNum: stageDef.stageNum,
-        stars: summary.stars || 1,
-        firstClear: !profile.clearedStages[stageDef.id],
-        isTamed: isTamed,
-        feverPieces: summary.feverPieces || 0,
-        wave: 0,
-        coinMult: summary.coinMult || 1
-      });
-      reward = typeof rStory === 'number' ? rStory : Number((rStory && rStory.coins) || 12);
-      profile.coins += reward;
-      profile.stats.totalVictories = (profile.stats.totalVictories || 0) + 1;
-    } else if (!isDefeat && currentMode === 'daily') {
-      reward = Number(summary.coins || 0);
-      if (reward <= 0 && SIM.computeStageReward) {
-        var rVal = SIM.computeStageReward({
+    var newly = [];
+
+    if (!isSandbox) {
+      if (!isDefeat && currentMode === 'story') {
+        var rStory = SIM.computeStageReward({
           stageNum: stageDef.stageNum,
           stars: summary.stars || 1,
-          firstClear: true,
+          firstClear: !profile.clearedStages[stageDef.id],
           isTamed: isTamed,
           feverPieces: summary.feverPieces || 0,
-          wave: summary.wave || 0,
+          wave: 0,
           coinMult: summary.coinMult || 1
         });
-        reward = typeof rVal === 'number' ? rVal : Number((rVal && rVal.coins) || 40);
-      }
-      profile.coins += reward;
-      profile.stats.totalVictories = (profile.stats.totalVictories || 0) + 1;
-    } else if (currentMode === 'versus') {
-      if (rs.phase === 'versus_chef_win') profile.stats.versusChefWins = (profile.stats.versusChefWins || 0) + 1;
-      if (rs.phase === 'versus_fish_win') profile.stats.versusFishWins = (profile.stats.versusFishWins || 0) + 1;
-    } else if (currentMode === 'roguelike') {
-      if ((summary.score || 0) > (profile.highScoreEndless || 0)) profile.highScoreEndless = summary.score || 0;
-      if ((summary.wave || 0) > (profile.bestWave || 0)) profile.bestWave = summary.wave || 0;
-    }
-
-    absorbSummaryStats(summary);
-
-    if (!profile.stageBestScore) profile.stageBestScore = {};
-    if (!profile.stageLastScore) profile.stageLastScore = {};
-    var scoreKey = currentMode === 'story' ? stageDef.id : currentMode;
-    var curScoreRounded = Math.round(summary.score || 0);
-    var prevBest = Number(profile.stageBestScore[scoreKey] || 0);
-    var prevLast = Number(profile.stageLastScore[scoreKey] || 0);
-    var isFirstRec = prevBest <= 0 && curScoreRounded > 0;
-    var isNewBest = !isFirstRec && curScoreRounded > prevBest;
-    var compareInfo = {
-      prevBest: prevBest,
-      prevLast: prevLast,
-      isFirst: isFirstRec,
-      isNewBest: isNewBest,
-      pbDelta: curScoreRounded - prevBest,
-      lastDelta: prevLast > 0 ? (curScoreRounded - prevLast) : 0
-    };
-    if (!isDefeat && curScoreRounded > 0) {
-      if (curScoreRounded > prevBest) profile.stageBestScore[scoreKey] = curScoreRounded;
-      profile.stageLastScore[scoreKey] = curScoreRounded;
-    }
-    lastCompareInfo = compareInfo;
-
-    if (currentMode === 'story' && !isDefeat) {
-      var prevStars = profile.clearedStages[stageDef.id] || 0;
-      if ((summary.stars || 1) > prevStars) profile.clearedStages[stageDef.id] = summary.stars || 1;
-      if (isTamed) {
-        profile.stats.peacefulTames = (profile.stats.peacefulTames || 0) + 1;
-        if (!profile.tamedStages[stageDef.id]) {
-          profile.tamedStages[stageDef.id] = true;
-          playSfx('tame_chime');
+        reward = typeof rStory === 'number' ? rStory : Number((rStory && rStory.coins) || 12);
+        profile.coins += reward;
+        profile.stats.totalVictories = (profile.stats.totalVictories || 0) + 1;
+      } else if (!isDefeat && currentMode === 'daily') {
+        var dkRew = summary.dailyDateKey || SIM.getDailyDateKey();
+        reward = Number(summary.coins || 0);
+        if (reward <= 0 && SIM.computeStageReward) {
+          var rVal = SIM.computeStageReward({
+            stageNum: stageDef.stageNum,
+            stars: summary.stars || 1,
+            firstClear: !profile.dailyCompleted[dkRew],
+            isTamed: isTamed,
+            feverPieces: summary.feverPieces || 0,
+            wave: summary.wave || 0,
+            coinMult: summary.coinMult || 1
+          });
+          reward = typeof rVal === 'number' ? rVal : Number((rVal && rVal.coins) || 40);
         }
-        /* Auto-unlock Bamboo Heart blade on first tamed fish */
-        if (!isOwnedKnife('bamboo_heart')) profile.unlockedKnives.push('bamboo_heart');
+        profile.coins += reward;
+        profile.stats.totalVictories = (profile.stats.totalVictories || 0) + 1;
+      } else if (currentMode === 'versus') {
+        if (rs.phase === 'versus_chef_win') profile.stats.versusChefWins = (profile.stats.versusChefWins || 0) + 1;
+        if (rs.phase === 'versus_fish_win') profile.stats.versusFishWins = (profile.stats.versusFishWins || 0) + 1;
+      } else if (currentMode === 'roguelike') {
+        /* Only credit highScoreEndless from actual score; NEVER bump bestWave on defeat or mid-wave cashOut! */
+        if ((summary.score || 0) > (profile.highScoreEndless || 0)) profile.highScoreEndless = summary.score || 0;
       }
-    } else if (currentMode === 'daily' && !isDefeat) {
-      var dk = summary.dailyDateKey || SIM.getDailyDateKey();
-      var prevD = profile.dailyCompleted[dk] || 0;
-      if ((summary.score || 0) > prevD) profile.dailyCompleted[dk] = summary.score || 0;
-      profile.stats.dailyClears = (profile.stats.dailyClears || 0) + 1;
-      if (profile.dailyLastDate !== dk) {
-        profile.dailyStreak = isConsecutiveDay(profile.dailyLastDate, dk) ? ((profile.dailyStreak || 0) + 1) : 1;
-        profile.dailyLastDate = dk;
-      }
-    }
 
-    var newly = runAchievementCheck();
-    saveProfile();
+      absorbSummaryStats(summary);
+
+      if (!profile.stageBestScore) profile.stageBestScore = {};
+      if (!profile.stageLastScore) profile.stageLastScore = {};
+      var scoreKey = currentMode === 'story' ? stageDef.id : currentMode;
+      var curScoreRounded = Math.round(summary.score || 0);
+      var prevBest = Number(profile.stageBestScore[scoreKey] || 0);
+      var prevLast = Number(profile.stageLastScore[scoreKey] || 0);
+      var isFirstRec = prevBest <= 0 && curScoreRounded > 0;
+      var isNewBest = !isFirstRec && curScoreRounded > prevBest;
+      lastCompareInfo = {
+        prevBest: prevBest,
+        prevLast: prevLast,
+        isFirst: isFirstRec,
+        isNewBest: isNewBest,
+        pbDelta: curScoreRounded - prevBest,
+        lastDelta: prevLast > 0 ? (curScoreRounded - prevLast) : 0
+      };
+      if (!isDefeat && curScoreRounded > 0) {
+        if (curScoreRounded > prevBest) profile.stageBestScore[scoreKey] = curScoreRounded;
+        profile.stageLastScore[scoreKey] = curScoreRounded;
+      }
+
+      if (currentMode === 'story' && !isDefeat) {
+        var prevStars = profile.clearedStages[stageDef.id] || 0;
+        if ((summary.stars || 1) > prevStars) profile.clearedStages[stageDef.id] = summary.stars || 1;
+        if (isTamed) {
+          profile.stats.peacefulTames = (profile.stats.peacefulTames || 0) + 1;
+          if (!profile.tamedStages[stageDef.id]) {
+            profile.tamedStages[stageDef.id] = true;
+            playSfx('tame_chime');
+          }
+          if (!isOwnedKnife('bamboo_heart')) profile.unlockedKnives.push('bamboo_heart');
+        }
+      } else if (currentMode === 'daily' && !isDefeat) {
+        var dk = summary.dailyDateKey || SIM.getDailyDateKey();
+        var prevD = profile.dailyCompleted[dk] || 0;
+        if ((summary.score || 0) > prevD) profile.dailyCompleted[dk] = summary.score || 0;
+        profile.stats.dailyClears = (profile.stats.dailyClears || 0) + 1;
+        if (profile.dailyLastDate !== dk) {
+          profile.dailyStreak = isConsecutiveDay(profile.dailyLastDate, dk) ? ((profile.dailyStreak || 0) + 1) : 1;
+          profile.dailyLastDate = dk;
+        }
+      }
+
+      newly = runAchievementCheck();
+      saveProfile();
+
+      if (BRIDGE && currentMode !== 'versus') {
+        var lbBoard = (currentMode === 'roguelike') ? 2 : 1;
+        if (typeof BRIDGE.submitScore === 'function' && summary.score > 0 && !isDefeat) {
+          BRIDGE.submitScore(lbBoard, Math.round(summary.score), stageDef.id);
+          loadMyLiveRank(lbBoard);
+        }
+        if (typeof BRIDGE.syncSharedPass === 'function' && summary.score > 0) {
+          BRIDGE.syncSharedPass(GAME_ID, Math.round(summary.score));
+        }
+      }
+    } else {
+      lastCompareInfo = { prevBest: 0, prevLast: 0, isFirst: true, isNewBest: false, pbDelta: 0, lastDelta: 0 };
+    }
 
     lastPosterDataUrl = buildPosterUrl(summary);
-    if (BRIDGE) {
-      if (typeof BRIDGE.submitScore === 'function' && summary.score > 0) {
-        BRIDGE.submitScore(1, Math.round(summary.score), stageDef.id);
-      }
-      if (typeof BRIDGE.syncSharedPass === 'function' && summary.score > 0) {
-        BRIDGE.syncSharedPass(GAME_ID, Math.round(summary.score));
-      }
-    }
 
     if (newly.length > 0) {
       showToast((LOC.BUTTONS && LOC.BUTTONS.achievements ? LOC.BUTTONS.achievements + ': ' : '') + newly[0], 'gold', 2600);
@@ -1083,13 +1402,12 @@
     playBgm('night_stall');
     if (resultShowTimer) { clearTimeout(resultShowTimer); resultShowTimer = 0; }
     if (fromFever) {
-      /* Beat 1 (0..320ms): Hold chopped-fillet board briefly so fever tapping stops before scorecard floats up */
-      showToast((LOC.HUD && LOC.HUD.feverFinishBanner) || 'Cleaver Down · Tallying...', 'gold', 1200);
+      showToast((LOC.HUD && LOC.HUD.feverFinishBanner) || 'Cleaver Down · Tallying...', 'gold', 900);
       resultShowTimer = setTimeout(function () {
         resultShowTimer = 0;
         if (resultShownForPhase !== rs.phase) return;
         showResultSheet(rs, summary, reward, isTamed, true);
-      }, 320);
+      }, 220);
     } else {
       showResultSheet(rs, summary, reward, isTamed, false);
     }
@@ -1097,12 +1415,20 @@
 
   function buildPosterUrl(summary) {
     if (!PST || typeof PST.render !== 'function') return '';
+    if (renderer && game) {
+      try {
+        if (typeof renderer.renderForSnapshot === 'function') renderer.renderForSnapshot(game.getRenderState());
+        else if (typeof renderer.render === 'function') renderer.render(game.getRenderState(), 0, 'play');
+      } catch (e) {}
+    }
     var stageLoc = findFishLoc(summary.stageIndex || 0);
     var modeLoc = (LOC.MODES && LOC.MODES[currentMode]) ? LOC.MODES[currentMode].name : currentMode;
+    var lbBoard = (currentMode === 'roguelike') ? 2 : 1;
     return PST.render({
       snapshotCanvas: els.canvas,
       summary: summary,
       compareInfo: lastCompareInfo,
+      liveRank: (currentMode !== 'sandbox' && currentMode !== 'versus') ? (myLiveRankInfo[lbBoard] || null) : null,
       modeLabel: modeLoc,
       stageLabel: stageLoc.name || summary.stageId || '',
       tamedTotal: countTamed()
@@ -1135,7 +1461,7 @@
       roundNote = ' · ' + fmt((LOC.VERSUS && LOC.VERSUS.roundLabel) || '{r}/2', { r: rs.versusRound || 1 }) + ' (' + (rs.versusRoundScores.p1 || 0) + ':' + (rs.versusRoundScores.p2 || 0) + ')';
     }
 
-    var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Rest your hand to check your haul — buttons appearing...' : '先收起手指看看成绩单，按钮马上浮现…');
+    var waitCueTxt = (hud && hud.resultWaitCue) || (IS_EN ? 'Checking your haul...' : '正在点算本局战果…');
 
     var starRuleTxt = '';
     var stT = summary.starTargets || ((SIM.STAGE_DEFS && SIM.STAGE_DEFS[summary.stageIndex || 0] && SIM.STAGE_DEFS[summary.stageIndex || 0].starTargets) || { twoStarScore: 1400, threeStarScore: 2600 });
@@ -1155,7 +1481,16 @@
       }
     }
 
-    /* Viral Percentile & Contrast Block (Beat XX.X% of Players + Visual Ruler + PB vs Avg vs Kitchen Flex) */
+    var lbBoard = (currentMode === 'roguelike') ? 2 : 1;
+    var liveRankObj = (currentMode !== 'sandbox' && currentMode !== 'versus') ? (myLiveRankInfo[lbBoard] || null) : null;
+    var liveRankHtml = '';
+    if (liveRankObj && liveRankObj.rank > 0) {
+      liveRankHtml = '<span class="rs-live-rank-pill">' + escHtml(fmt(cmp.liveRankBadge || (IS_EN ? 'Live Rank #{rank}' : '真实榜第 {rank} 名'), { rank: liveRankObj.rank })) + '</span>';
+    } else if (topChampionInfo && topChampionInfo.ok && currentMode === 'daily') {
+      liveRankHtml = '<span class="rs-live-rank-pill">#1 ' + escHtml(topChampionInfo.nickname || '') + ' ' + Math.round(topChampionInfo.score || 0) + '</span>';
+    }
+
+    /* Viral Percentile & Contrast Block */
     var rankBannerHtml = '';
     if (currentMode !== 'versus' && rs.phase !== 'defeat') {
       var beatStr = Number(perf.beatPct || 0).toFixed(1);
@@ -1163,7 +1498,9 @@
       var pinLeft = Math.max(4, Math.min(97, Number(perf.beatPct || 0)));
       var pbChipTxt = '';
       var pbHot = false;
-      if (cInfo.isNewBest && cInfo.pbDelta > 0) {
+      if (currentMode === 'sandbox') {
+        pbChipTxt = IS_EN ? 'Sandbox Practice' : '实验台自由演练';
+      } else if (cInfo.isNewBest && cInfo.pbDelta > 0) {
         pbChipTxt = fmt(cmp.pbNew || 'NEW PB +{diff}', { diff: cInfo.pbDelta });
         pbHot = true;
       } else if (cInfo.isFirst) {
@@ -1179,14 +1516,14 @@
       }
 
       var avgChipTxt = perf.vsAvgDiff >= 0
-        ? fmt(cmp.vsAvgWin || '{ratio}x avg (+{diff})', { ratio: Number(perf.vsAvgRatio || 1).toFixed(1), diff: perf.vsAvgDiff })
-        : fmt(cmp.vsAvgLose || '{diff} below avg', { diff: Math.abs(perf.vsAvgDiff) });
+        ? fmt(cmp.vsAvgWin || '{ratio}x bench (+{diff})', { ratio: Number(perf.vsAvgRatio || 1).toFixed(1), diff: perf.vsAvgDiff })
+        : fmt(cmp.vsAvgLose || '{diff} below bench', { diff: Math.abs(perf.vsAvgDiff) });
       var avgHot = perf.vsAvgDiff > 0;
 
       var flexLine = isTamed
         ? (cmp.tamedFlex || 'Zero-harm peaceful tame!')
         : (perf.cps > 0
-            ? fmt(cmp.kitchenFlex || '{cps}/s ({ratio}x chef) · {dishes} platters', {
+            ? fmt(cmp.kitchenFlex || '{cps}/s ({ratio}x chef) · {dishes} plates', {
                 cps: Number(perf.cps).toFixed(1),
                 ratio: Number(perf.masterRatio || 1).toFixed(1),
                 dishes: perf.dishCount || 1
@@ -1203,8 +1540,9 @@
       rankBannerHtml =
         '<div class="rs-rank-banner' + (isTamed ? ' tamed' : '') + '">' +
           '<div class="rs-beat-row">' +
-            '<span class="rs-beat-big">' + escHtml(fmt(cmp.beatHeadline || 'Beat {pct}% of Players!', { pct: beatStr })) + '</span>' +
-            '<span class="rs-top-pill">' + escHtml(fmt(cmp.topBadge || 'TOP {top}%', { top: topStr })) + '</span>' +
+            '<span class="rs-beat-big">' + escHtml(fmt(cmp.beatHeadline || (IS_EN ? 'Outscored {pct}% of Benchmarks' : '战力击败 {pct}% 夜摊挑战线'), { pct: beatStr })) + '</span>' +
+            '<span class="rs-top-pill">' + escHtml(fmt(cmp.topBadge || (IS_EN ? 'TOP {top}%' : '夜摊前 {top}%'), { top: topStr })) + '</span>' +
+            liveRankHtml +
           '</div>' +
           '<div class="rs-tier-line">' + escHtml(tierObj.title + ' · ' + (isTamed ? fmt(cmp.tamedRare || 'Only {top}% tamed', { top: topStr }) : tierObj.tag)) + '</div>' +
           '<div class="rs-ruler">' +
@@ -1222,54 +1560,55 @@
         '</div>';
     }
 
-    var html = '<div class="rs-head">' +
-      '<div class="rs-kicker">' + escHtml(kicker + roundNote) + (reward > 0 ? (' · +' + reward) : '') + '</div>' +
-      '<div class="rs-title">' + escHtml(titleText) + '</div>' +
-      (currentMode !== 'versus' && rs.phase !== 'defeat' ? ('<div class="rs-stars">' + starsHtml + '</div>' + (starRuleTxt ? ('<div class="rs-star-rule">' + escHtml(starRuleTxt) + '</div>') : '')) : '') +
+    var actionsHtml = '';
+    if (currentMode === 'versus') {
+      actionsHtml += '<button class="btn primary" type="button" data-res="nextRound">' + ICONS.swords(16) + escHtml(btns.nextRound || 'Swap') + '</button>';
+    } else if (currentMode === 'story' && currentStageIndex < 11 && rs.phase !== 'defeat') {
+      actionsHtml += '<button class="btn primary" type="button" data-res="next">' + ICONS.arrowRight(16) + escHtml(btns.nextStage || 'Next') + '</button>';
+    } else if (currentMode === 'story' && currentStageIndex === 11 && rs.phase !== 'defeat') {
+      actionsHtml += '<button class="btn primary" type="button" data-res="ending">' + ICONS.lotus(16) + escHtml(countTamed() >= 12 ? LOC.ENDINGS.sanctuaryTrue.title : LOC.ENDINGS.bladeMaster.title) + '</button>';
+    }
+    actionsHtml += '<button class="btn ghost" type="button" data-res="retry">' + ICONS.retry(16) + escHtml(btns.retry || 'Retry') + '</button>' +
+      '<button class="btn jade" type="button" data-res="poster">' + ICONS.poster(16) + escHtml(cmp.shareFlex || btns.sharePoster || btns.poster || 'Poster') + '</button>' +
+      (isTamed ? ('<button class="btn ghost" type="button" data-res="sanctuary">' + ICONS.tank(16) + escHtml(btns.dockTank || btns.sanctuary || 'Tank') + '</button>') : '');
+
+    var html = '<div class="rs-col-left">' +
+      '<div class="rs-head">' +
+        '<div class="rs-kicker">' + escHtml(kicker + roundNote) + (reward > 0 ? (' · +' + reward) : '') + '</div>' +
+        '<div class="rs-title">' + escHtml(titleText) + '</div>' +
+        (currentMode !== 'versus' && rs.phase !== 'defeat' ? ('<div class="rs-stars">' + starsHtml + '</div>' + (starRuleTxt ? ('<div class="rs-star-rule">' + escHtml(starRuleTxt) + '</div>') : '')) : '') +
       '</div>' +
       rankBannerHtml +
-      '<div class="rs-stats">' +
-        '<div class="rs-stat"><span>' + escHtml(hud.score || 'Score') + '</span><b>' + Math.round(summary.score || 0) + '</b></div>' +
-        '<div class="rs-stat"><span>' + escHtml(hud.chops || 'Chops') + '</span><b>' + (summary.chops || 0) + '</b></div>' +
-        '<div class="rs-stat"><span>' + escHtml(hud.pieces || 'Slices') + '</span><b>' + (summary.feverPieces || 0) + '</b></div>' +
       '</div>' +
-      '<div class="rs-verdict">' +
-        '<div class="rs-rank' + (isTamed ? ' tamed' : '') + '">' + escHtml(verdict.rank || rankKey) + '</div>' +
-        '<div><div class="rs-roast-title">' + escHtml(verdict.title || '') + '</div>' +
-        '<div class="rs-roast">' + escHtml(isTamed ? (fishLoc.releaseQuote || verdict.roast) : verdict.roast) + '</div></div>' +
-      '</div>' +
-      '<div class="rs-wait-cue" id="rsWaitCue">' + escHtml(waitCueTxt) + '</div>' +
-      '<div class="rs-actions rs-locked" id="rsActions">';
-    if (currentMode === 'versus') {
-      html += '<button class="btn primary" type="button" data-res="nextRound">' + ICONS.swords(16) + escHtml(btns.nextRound || 'Swap') + '</button>';
-    } else if (currentMode === 'story' && currentStageIndex < 11 && rs.phase !== 'defeat') {
-      html += '<button class="btn primary" type="button" data-res="next">' + ICONS.arrowRight(16) + escHtml(btns.nextStage || 'Next') + '</button>';
-    } else if (currentMode === 'story' && currentStageIndex === 11 && rs.phase !== 'defeat') {
-      html += '<button class="btn primary" type="button" data-res="ending">' + ICONS.lotus(16) + escHtml(countTamed() >= 12 ? LOC.ENDINGS.sanctuaryTrue.title : LOC.ENDINGS.bladeMaster.title) + '</button>';
-    }
-    html += '<button class="btn ghost" type="button" data-res="retry">' + ICONS.retry(16) + escHtml(btns.retry || 'Retry') + '</button>' +
-      '<button class="btn jade" type="button" data-res="poster">' + ICONS.poster(16) + escHtml(cmp.shareFlex || btns.sharePoster || btns.poster || 'Poster') + '</button>' +
-      (isTamed ? ('<button class="btn ghost" type="button" data-res="sanctuary">' + ICONS.tank(16) + escHtml(btns.dockTank || btns.sanctuary || 'Tank') + '</button>') : '') +
+      '<div class="rs-col-right">' +
+        '<div>' +
+          '<div class="rs-stats">' +
+            '<div class="rs-stat"><span>' + escHtml(hud.score || 'Score') + '</span><b>' + Math.round(summary.score || 0) + '</b></div>' +
+            '<div class="rs-stat"><span>' + escHtml(hud.chops || 'Chops') + '</span><b>' + (summary.chops || 0) + '</b></div>' +
+            '<div class="rs-stat"><span>' + escHtml(hud.pieces || 'Slices') + '</span><b>' + (summary.feverPieces || 0) + '</b></div>' +
+          '</div>' +
+          '<div class="rs-verdict">' +
+            '<div class="rs-rank' + (isTamed ? ' tamed' : '') + '">' + escHtml(verdict.rank || rankKey) + '</div>' +
+            '<div><div class="rs-roast-title">' + escHtml(verdict.title || '') + '</div>' +
+            '<div class="rs-roast">' + escHtml(isTamed ? (fishLoc.releaseQuote || verdict.roast) : verdict.roast) + '</div></div>' +
+          '</div>' +
+          '<div class="rs-wait-cue" id="rsWaitCue">' + escHtml(waitCueTxt) + '</div>' +
+        '</div>' +
+        '<div class="rs-actions rs-locked" id="rsActions">' + actionsHtml + '</div>' +
       '</div>';
 
+    lastResultCache = { rs: rs, summary: summary, reward: reward, isTamed: isTamed };
     if (resultArmTimer) { clearTimeout(resultArmTimer); resultArmTimer = 0; }
     resultButtonsArmed = false;
     els.resultSheet.innerHTML = html;
     els.resultSheet.classList.remove('hidden');
+    els.body.classList.add('has-result');
 
-    /* Beat 2 -> Beat 3: Float scorecard first, then gently reveal & arm buttons once tapping stops! */
-    var minDelayMs = fromFever ? 950 : 520;
-    var quietMs = fromFever ? 380 : 280;
-    var shownAt = Date.now();
-    function tryArmButtons() {
-      if (els.resultSheet.classList.contains('hidden')) return;
-      var elapsed = Date.now() - shownAt;
-      var idleSinceTap = Date.now() - lastUserPointerTs;
-      if (elapsed < minDelayMs || idleSinceTap < quietMs) {
-        resultArmTimer = setTimeout(tryArmButtons, 110);
-        return;
-      }
+    /* UX-10: Hard-cap post-Fever lock <=850ms from shownAt; NEVER reset on resultSheet taps; ZERO 160ms dead zone! */
+    var maxLockMs = fromFever ? 850 : 420;
+    resultArmTimer = setTimeout(function () {
       resultArmTimer = 0;
+      if (els.resultSheet.classList.contains('hidden')) return;
       var cue = $('rsWaitCue');
       var acts = $('rsActions');
       if (cue) cue.classList.add('done');
@@ -1277,13 +1616,8 @@
         acts.classList.remove('rs-locked');
         acts.classList.add('rs-revealed');
       }
-      /* Tiny 160ms animation settle before accepting clicks so fingers lifting mid-fade never misclick */
-      resultArmTimer = setTimeout(function () {
-        resultArmTimer = 0;
-        if (!els.resultSheet.classList.contains('hidden')) resultButtonsArmed = true;
-      }, 160);
-    }
-    resultArmTimer = setTimeout(tryArmButtons, minDelayMs);
+      resultButtonsArmed = true;
+    }, maxLockMs);
   }
 
   function hideResultSheet() {
@@ -1292,6 +1626,7 @@
     resultButtonsArmed = false;
     els.resultSheet.classList.add('hidden');
     els.resultSheet.innerHTML = '';
+    els.body.classList.remove('has-result');
   }
 
   /* ==================== HUD & COMIC BUBBLE UPDATE ==================== */
@@ -1317,7 +1652,6 @@
     var starTag = (currentMode === 'story' || currentMode === 'daily')
       ? (' / ' + (curScore >= req3 ? (hud.starReached || '★★★!') : fmt(hud.starTargetShort || '★★★{score}', { score: req3 })))
       : '';
-    var hpTag = '';
     var hasMultiHp = !!(rs.fish && (rs.fish.bossMaxHp || 1) > 1 && rs.phase === 'playing');
     if (hasMultiHp) {
       if (currentMode === 'story') {
@@ -1327,10 +1661,24 @@
       var maxHp = rs.fish.bossMaxHp || 1;
       var pips = '';
       for (var hi = 0; hi < maxHp; hi++) pips += hi < curHp ? '◆' : '◇';
-      hpTag = ' ' + pips;
+      if (els.hudBossHp) {
+        els.hudBossHp.textContent = pips;
+        els.hudBossHp.classList.remove('hidden');
+      }
+    } else if (els.hudBossHp) {
+      els.hudBossHp.textContent = '';
+      els.hudBossHp.classList.add('hidden');
     }
-    els.hudStagePill.textContent = stageLabel + hpTag;
-    els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + curScore + starTag + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
+    els.hudStagePill.textContent = stageLabel;
+    var isCompactPhone = (root.innerWidth || 390) < 440;
+    if (isCompactPhone) {
+      var shortStar = (currentMode === 'story' || currentMode === 'daily')
+        ? ('/' + (curScore >= req3 ? '★★★' : ('★' + req3)))
+        : '';
+      els.hudStatPill.textContent = curScore + shortStar + ' · ' + (IS_EN ? 'C' : '钱') + profile.coins + ' · ' + (IS_EN ? 'G' : '糙') + (rs.gougeCount || 0);
+    } else {
+      els.hudStatPill.textContent = (hud.score || 'Score') + ' ' + curScore + starTag + ' · ' + (hud.coins || 'Coins') + ' ' + profile.coins + ' · ' + (hud.gouges || 'Gouges') + ' ' + (rs.gougeCount || 0);
+    }
 
     var inFever = !!(rs.fever && rs.fever.active && rs.phase === 'fever');
     els.feverBar.classList.toggle('hidden', !inFever);
@@ -1338,7 +1686,8 @@
       var pct = Math.max(0, Math.min(100, (rs.fever.timer / Math.max(0.1, rs.fever.maxTimer)) * 100));
       els.feverFill.style.width = pct.toFixed(1) + '%';
       var secTxt = fmt(hud.feverSec || '{s}s', { s: rs.fever.timer.toFixed(1) });
-      els.feverLabel.textContent = (rs.fever.isSuper ? (hud.superFeverTitle || 'SUPER FEVER!') : (hud.feverTitle || 'FEVER!')) + ' ' + secTxt;
+      els.feverLabel.textContent = rs.fever.isSuper ? (hud.superFeverTitle || 'SUPER x2!') : (hud.feverTitle || 'FEVER!');
+      if (els.feverTimer) els.feverTimer.textContent = secTxt;
       var feverStarHint = (currentMode === 'story' || currentMode === 'daily')
         ? (' · ' + (curScore >= req3
             ? (hud.starReached || '★★★!')
@@ -1448,12 +1797,22 @@
 
   /* ==================== MODAL SYSTEM ==================== */
   function openModal(title, html, kind) {
+    if (!modalKind && document.activeElement && typeof document.activeElement.focus === 'function') {
+      lastFocusedBeforeModal = document.activeElement;
+    }
     modalKind = kind || '';
     els.modalTitle.textContent = title || '';
     els.modalBody.innerHTML = html || '';
     els.modalClose.classList.toggle('hidden', modalKind === 'perk');
     els.modal.classList.remove('hidden');
     els.body.classList.add('modal-open');
+    setTimeout(function () {
+      if (!modalKind) return;
+      var focusTarget = (modalKind !== 'perk' && els.modalClose) ? els.modalClose : els.modalBody.querySelector('button');
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        try { focusTarget.focus(); } catch (e) {}
+      }
+    }, 30);
   }
 
   function closeModal(force) {
@@ -1465,6 +1824,13 @@
     els.modal.classList.add('hidden');
     els.modalBody.innerHTML = '';
     els.body.classList.remove('modal-open');
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      var target = lastFocusedBeforeModal;
+      lastFocusedBeforeModal = null;
+      if (document.body.contains(target)) {
+        try { target.focus(); } catch (e) {}
+      }
+    }
   }
 
   function openHubModal() {
@@ -1539,6 +1905,7 @@
   function openForgeModal(tab) {
     tab = tab || 'knives';
     var btns = LOC.BUTTONS || {};
+    var fLoc = LOC.FORGE || {};
     var html = '<div class="coin-banner"><span>' + ICONS.coin(18) + ' ' + profile.coins + '</span><span>' + escHtml(btns.workshop || 'Forge') + '</span></div>' +
       '<div class="tab-row">' +
         '<button class="tab-btn' + (tab === 'knives' ? ' on' : '') + '" type="button" data-forge-tab="knives">' + escHtml((LOC.SANDBOX && LOC.SANDBOX.pickKnife) || 'Knives') + ' (8)</button>' +
@@ -1552,13 +1919,30 @@
       var item = list[i];
       var isOwned = owned.indexOf(item.id) >= 0;
       var isEq = (equipped === item.id);
+      var mLv = (tab === 'knives' && profile.knifeMastery && profile.knifeMastery[item.id]) || 0;
       var actHtml = '';
-      if (isEq) actHtml = '<span class="card-tag jade">' + escHtml(btns.equipped || 'Equipped') + '</span>';
-      else if (isOwned) actHtml = '<button class="btn small primary" type="button" data-equip="' + tab + ':' + item.id + '">' + escHtml(btns.equip || 'Equip') + '</button>';
-      else actHtml = '<button class="btn small ghost" type="button" data-buy="' + tab + ':' + item.id + ':' + item.cost + '">' + ICONS.coin(14) + item.cost + '</button>';
+      if (isEq) {
+        actHtml = '<span class="card-tag jade">' + escHtml(btns.equipped || 'Equipped') + (tab === 'knives' && mLv > 0 ? (' · Lv.' + mLv) : '') + '</span>';
+      } else if (isOwned) {
+        actHtml = '<button class="btn small primary" type="button" data-equip="' + tab + ':' + item.id + '">' + escHtml(btns.equip || 'Equip') + '</button>';
+      } else if (tab === 'knives' && item.id === 'bamboo_heart') {
+        actHtml = '<span class="forge-gift-tag">' + escHtml(fLoc.freeGiftTag || (IS_EN ? 'Free Story Gift (Tame 1 fish)' : '剧情赠礼 (收服1条鱼)')) + '</span>';
+      } else {
+        var authDef = findLocById(tab === 'knives' ? SIM.KNIFE_DEFS : SIM.BOARD_DEFS, item.id);
+        var authCost = (authDef && isFinNum(authDef.cost)) ? authDef.cost : item.cost;
+        actHtml = '<button class="btn small ghost" type="button" data-buy="' + tab + ':' + item.id + '">' + ICONS.coin(14) + authCost + '</button>';
+      }
+      if (tab === 'knives' && isOwned) {
+        if (mLv < MASTERY_MAX_LV) {
+          var mLbl = fmt(fLoc.masteryBtn || (IS_EN ? 'Lv.{lv} ({cost})' : '精炼Lv.{lv} ({cost})'), { lv: mLv + 1, cost: MASTERY_COST });
+          actHtml += '<div class="forge-sub-act"><button class="btn ghost forge-mastery-btn" type="button" data-mastery="' + escHtml(item.id) + '">' + ICONS.spark(12) + escHtml(mLbl) + '</button></div>';
+        } else {
+          actHtml += '<div class="forge-sub-act"><span class="card-tag">' + escHtml(fLoc.masteryMax || (IS_EN ? 'MAX Lv.3' : '满阶 Lv.3')) + '</span></div>';
+        }
+      }
       html += '<div class="row-card' + (isEq ? ' on' : '') + '">' +
-        '<div class="row-ico">' + (tab === 'knives' ? ICONS.cleaver(20) : ICONS.forge(20)) + '</div>' +
-        '<div class="row-main"><div class="card-title">' + escHtml(item.name) + '</div>' +
+        '<div class="row-ico">' + (tab === 'knives' ? getKnifeIcon(item.id, 22) : getBoardIcon(item.id, 22)) + '</div>' +
+        '<div class="row-main"><div class="card-title">' + escHtml(item.name) + (tab === 'knives' && mLv > 0 ? (' <span class="card-tag">Lv.' + mLv + '</span>') : '') + '</div>' +
         '<div class="card-sub">' + escHtml(item.perkDesc || item.tagline || '') + '</div></div>' +
         '<div class="row-act">' + actHtml + '</div></div>';
     }
@@ -1626,26 +2010,16 @@
     if (perkArmTimer) { clearTimeout(perkArmTimer); perkArmTimer = 0; }
     perkDraftArmed = false;
     openModal((LOC.BUTTONS && LOC.BUTTONS.pickPerk) || 'Pick Perk', html, 'perk');
-    var minDelay = fromFever ? 860 : 480;
-    var quietNeed = fromFever ? 360 : 240;
-    var openedAt = Date.now();
-    function tryArmPerk() {
-      if (modalKind !== 'perk') return;
-      if ((Date.now() - openedAt) < minDelay || (Date.now() - lastUserPointerTs) < quietNeed) {
-        perkArmTimer = setTimeout(tryArmPerk, 110);
-        return;
-      }
+    var maxLockMs = fromFever ? 850 : 420;
+    perkArmTimer = setTimeout(function () {
       perkArmTimer = 0;
+      if (modalKind !== 'perk') return;
       var cue = $('perkWaitCue');
       var wrap = $('perkChoicesWrap');
       if (cue) cue.classList.add('done');
       if (wrap) wrap.classList.remove('perk-locked');
-      perkArmTimer = setTimeout(function () {
-        perkArmTimer = 0;
-        if (modalKind === 'perk') perkDraftArmed = true;
-      }, 140);
-    }
-    perkArmTimer = setTimeout(tryArmPerk, minDelay);
+      perkDraftArmed = true;
+    }, maxLockMs);
   }
 
   function openDailyModal() {
@@ -1681,23 +2055,43 @@
     for (i = 0; i < 4; i++) {
       cells += '<span class="code-cell">' + escHtml(onlineRoom.keypadBuf.charAt(i) || '') + '</span>';
     }
+    var waitBoxHtml = '';
+    if (onlineRoom.code && !onlineRoom.connected) {
+      var invLink = onlineRoom.inviteUrl || (arena && typeof arena.buildInviteUrl === 'function' ? arena.buildInviteUrl(onlineRoom.code) : '');
+      var invTxt = onlineRoom.inviteText || (invLink || ((IS_EN ? 'Join my Demon Fish room: #' : '来夜摊跟我 1v1 切鱼，房号：') + onlineRoom.code));
+      waitBoxHtml = '<div class="room-wait-box">' +
+        '<div class="card-tag">' + escHtml(IS_EN ? ('WAITING · ROOM #' + onlineRoom.code) : ('等待对手 · 房号 #' + onlineRoom.code)) + '</div>' +
+        '<div class="room-invite-text">' + escHtml(invTxt) + '</div>' +
+        '<button class="btn primary small" type="button" data-vs="copyInvite">' + ICONS.spark(14) + escHtml(IS_EN ? 'Copy / Share Invite' : '一键复制/分享房间邀请') + '</button>' +
+      '</div>';
+    }
     var padHtml = '';
     if (arena) {
       padHtml = '<div class="sec-h">' + escHtml(v.onlineLobbyTitle || 'Online Lobby') + '</div>' +
+        waitBoxHtml +
         '<div class="btn-row">' +
           '<button class="btn primary" type="button" data-vs="quick">' + escHtml(v.quickMatch || 'Quick Match') + '</button>' +
           '<button class="btn ghost" type="button" data-vs="create">' + escHtml(v.createRoom || 'Create Room') + '</button>' +
         '</div>' +
-        '<div class="code-box">' + cells + '</div>' +
-        '<div class="keypad">';
-      for (i = 0; i < ROOM_CHARS.length; i++) {
-        padHtml += '<button class="key-btn" type="button" data-kp="' + ROOM_CHARS.charAt(i) + '">' + ROOM_CHARS.charAt(i) + '</button>';
-      }
-      padHtml += '</div><div class="btn-row">' +
-        '<button class="btn ghost small" type="button" data-kp="CLR">' + escHtml(btns.clearKey || 'Clear') + '</button>' +
-        '<button class="btn jade small" type="button" data-vs="join">' + escHtml(btns.start1v1 || 'Join') + '</button>' +
-      '</div>' +
-      (onlineRoom.status ? ('<p class="lead-p" style="color:#f2bc52;text-align:center">' + escHtml(onlineRoom.status) + '</p>') : '');
+        '<button class="btn ghost small keypad-toggle-btn" type="button" data-vs="toggleKeypad">' +
+          escHtml(versusKeypadOpen ? (IS_EN ? 'Hide Room Code Keypad ▲' : '收起房号键盘 ▲') : (IS_EN ? 'Enter 4-Char Room Code ▼' : '输入 4 位房号加入 ▼')) +
+        '</button>' +
+        (versusKeypadOpen ? (
+          '<div class="code-box">' + cells + '</div>' +
+          '<div class="keypad">' +
+          (function () {
+            var kpStr = '';
+            for (i = 0; i < ROOM_CHARS.length; i++) {
+              kpStr += '<button class="key-btn" type="button" data-kp="' + ROOM_CHARS.charAt(i) + '">' + ROOM_CHARS.charAt(i) + '</button>';
+            }
+            return kpStr;
+          })() +
+          '</div><div class="btn-row">' +
+            '<button class="btn ghost small" type="button" data-kp="CLR">' + escHtml(btns.clearKey || 'Clear') + '</button>' +
+            '<button class="btn jade small" type="button" data-vs="join">' + escHtml(btns.start1v1 || 'Join') + '</button>' +
+          '</div>'
+        ) : '') +
+        (onlineRoom.status && !waitBoxHtml ? ('<p class="lead-p" style="color:#f2bc52;text-align:center">' + escHtml(onlineRoom.status) + '</p>') : '');
     }
     var html = '<p class="lead-p">' + escHtml(v.subtitle || '') + '</p>' +
       '<div class="story-box"><p>' + escHtml((LOC.HINTS && LOC.HINTS.versusChef) || '') + '</p><p>' + escHtml((LOC.HINTS && LOC.HINTS.versusFish) || '') + '</p></div>' +
@@ -1721,19 +2115,21 @@
       '<div class="sec-h">' + escHtml(sb.pickFish || 'Fish') + '</div><div class="grid-3">';
     var i;
     for (i = 0; i < fishes.length; i++) {
-      html += '<button class="btn small ' + (currentStageIndex === i ? 'primary' : 'ghost') + '" type="button" data-sb-fish="' + i + '" style="margin:2px">' + escHtml(fishes[i].name) + '</button>';
+      html += '<button class="btn small ' + (currentStageIndex === i ? 'primary' : 'ghost') + '" type="button" data-sb-fish="' + i + '">' + escHtml(fishes[i].name) + '</button>';
     }
     html += '</div><div class="sec-h">' + escHtml(sb.pickKnife || 'Knife') + '</div><div class="grid-2">';
     for (i = 0; i < knives.length; i++) {
-      html += '<button class="btn small ' + (sandboxKnife === knives[i].id ? 'primary' : 'ghost') + '" type="button" data-sb-knife="' + knives[i].id + '" style="margin:2px">' + escHtml(knives[i].shortName || knives[i].name) + '</button>';
+      var kOwned = isOwnedKnife(knives[i].id);
+      html += '<button class="btn small ' + (sandboxKnife === knives[i].id ? 'primary' : 'ghost') + '"' + (kOwned ? '' : ' disabled') + ' type="button" data-sb-knife="' + knives[i].id + '">' + (kOwned ? '' : (ICONS.lock(12) + ' ')) + escHtml(knives[i].shortName || knives[i].name) + '</button>';
     }
     html += '</div><div class="sec-h">' + escHtml(sb.pickBoard || 'Board') + '</div><div class="grid-2">';
     for (i = 0; i < boards.length; i++) {
-      html += '<button class="btn small ' + (sandboxBoard === boards[i].id ? 'primary' : 'ghost') + '" type="button" data-sb-board="' + boards[i].id + '" style="margin:2px">' + escHtml(boards[i].name) + '</button>';
+      var bOwned = isOwnedBoard(boards[i].id);
+      html += '<button class="btn small ' + (sandboxBoard === boards[i].id ? 'primary' : 'ghost') + '"' + (bOwned ? '' : ' disabled') + ' type="button" data-sb-board="' + boards[i].id + '">' + (bOwned ? '' : (ICONS.lock(12) + ' ')) + escHtml(boards[i].name) + '</button>';
     }
     html += '</div><div class="sec-h">' + escHtml(sb.dropIng || 'Ingredient') + '</div><div class="grid-2">';
     for (i = 0; i < ings.length; i++) {
-      html += '<button class="btn small ghost" type="button" data-sb-ing="' + ings[i].id + '" style="margin:2px">' + escHtml(ings[i].shortName || ings[i].name) + '</button>';
+      html += '<button class="btn small ghost" type="button" data-sb-ing="' + ings[i].id + '">' + escHtml(ings[i].shortName || ings[i].name) + '</button>';
     }
     html += '</div>';
     openModal(sb.title || 'Sandbox', html, 'sandbox');
@@ -1758,23 +2154,35 @@
     var summary = game ? game.getSummary() : { score: 0, chops: 0, feverPieces: 0, rank: 'ZERO', tamed: false, stageIndex: 0 };
     lastPosterDataUrl = buildPosterUrl(summary);
     var btns = LOC.BUTTONS || {};
+    var isXhs = !!(BRIDGE && typeof BRIDGE.isXhsContainer === 'function' && BRIDGE.isXhsContainer());
     var html = (lastPosterDataUrl ? ('<img class="poster-img" src="' + lastPosterDataUrl + '" alt="Scorecard Poster">') : '') +
       '<p class="lead-p" style="text-align:center">' + escHtml((LOC.POSTER && LOC.POSTER.saveHint) || '') + '</p>' +
       '<div class="btn-row">' +
         '<button class="btn primary" type="button" data-poster="save">' + ICONS.poster(16) + escHtml(btns.savePoster || 'Save Poster') + '</button>' +
         '<button class="btn jade" type="button" data-poster="share">' + ICONS.spark(16) + escHtml(btns.sharePoster || 'Share Poster') + '</button>' +
         '<button class="btn ghost" type="button" data-poster="comment">' + ICONS.book(16) + escHtml(btns.commentPhoto || 'Comment Photo') + '</button>' +
+        (isXhs ? ('<button class="btn primary" type="button" data-poster="note">' + ICONS.flame(16) + escHtml((LOC.POSTER && LOC.POSTER.noteChallengeBtn) || '发笔记挑战') + '</button>') : '') +
       '</div>';
     openModal(btns.poster || 'Poster', html, 'poster');
   }
 
   function openVersionModal() {
-    var vm = LOC.VERSION_MODAL || { version: '1.0.0', title: 'v1.0.0', notes: [], upToDate: '', offlineSafeNote: '' };
+    var vm = LOC.VERSION_MODAL || { version: '1.4.0', title: 'v1.4.0', notes: [], upToDate: '', offlineSafeNote: '' };
+    var ageTip = vm.ageTip || (IS_EN ? 'Recommended Ages 8+' : '适龄提示：适合 8 周岁及以上玩家体验');
+    var aiNote = vm.aiNote || (IS_EN ? 'Selected audio tracks assisted by AI tools and manually mastered.' : '部分背景音效经 AI 工具辅助创作并人工精修。');
+    var audioCredits = vm.audioCredits || (IS_EN
+      ? 'Music Attribution: PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)'
+      : '音频署名：PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)');
     var html = '<div class="coin-banner"><span>v' + escHtml(vm.version) + '</span><span>' + escHtml(vm.upToDate || '') + '</span></div>' +
       '<ul class="ver-list">';
     var i;
     for (i = 0; i < (vm.notes || []).length; i++) html += '<li>' + escHtml(vm.notes[i]) + '</li>';
     html += '</ul><p class="lead-p">' + escHtml(vm.offlineSafeNote || '') + '</p>' +
+      '<div class="ver-compliance-box">' +
+        '<div class="ver-age-badge">' + escHtml(ageTip) + '</div>' +
+        '<p>' + escHtml(audioCredits) + '</p>' +
+        '<p>' + escHtml(aiNote) + '</p>' +
+      '</div>' +
       '<div class="btn-row"><button class="btn primary" type="button" data-close-modal="1">' + escHtml((LOC.BUTTONS && LOC.BUTTONS.continuePlay) || 'OK') + '</button></div>';
     openModal(vm.title || ('v' + vm.version), html, 'version');
   }
@@ -1802,8 +2210,10 @@
         onlineRoom.code = (msg && msg.roomCode) || '';
         onlineRoom.seat = 1;
         onlineRoom.isHost = true;
+        onlineRoom.inviteUrl = (msg && msg.inviteUrl) || '';
+        onlineRoom.inviteText = (msg && msg.inviteText) || '';
         onlineRoom.status = onlineRoom.code;
-        if (modalKind === 'versus') openVersusModal();
+        openVersusModal();
       },
       onMatchStart: function (msg) {
         onlineRoom.connected = true;
@@ -1834,9 +2244,20 @@
         if (modalKind === 'versus') openVersusModal();
       },
       onDisconnect: function () {
+        var wasConnected = onlineRoom.connected || !!onlineRoom.code;
         onlineRoom.connected = false;
         onlineRoom.code = '';
         onlineRoom.status = '';
+        onlineRoom.inviteUrl = '';
+        onlineRoom.inviteText = '';
+        onlineRoom.isHost = false;
+        onlineRoom.role = 'chef';
+        if (wasConnected) {
+          showToast(IS_EN ? 'Opponent disconnected - switched to local mode.' : '对手已断开连接，已切换回单机/同屏模式', 'warn', 2800);
+        }
+        updateUiVisibility();
+        renderSideStrips();
+        if (modalKind === 'versus') openVersusModal();
       }
     };
   }
@@ -1866,6 +2287,7 @@
     if (renderer && typeof renderer.resetBoardMarks === 'function') renderer.resetBoardMarks();
     if (onlineRoom.connected) {
       onlineRoom.role = (onlineRoom.role === 'chef') ? 'fish' : 'chef';
+      onlineRoom.isHost = (onlineRoom.role === 'chef');
       if (!fromRemote) sendOnlineAction({ type: 'next_round' });
     }
     updateUiVisibility();
@@ -1904,8 +2326,8 @@
     els.dockCodex.addEventListener('click', function () { playSfx('ui_tap'); setUiMode('sanctuary'); });
     els.dockModes.addEventListener('click', function () { playSfx('ui_tap'); openPosterModal(); });
 
-    /* Tapping the live tame guide chip pops up current stage 3-Star & Tame Guide card! */
-    els.tameChip.addEventListener('click', function () {
+    /* Tapping (or pressing Enter/Space on) tame guide chip pops up current stage 3-Star & Tame Guide card! */
+    function openStageGuideModal() {
       playSfx('ui_tap');
       var idx = game ? (game.getRenderState().stageIndex || currentStageIndex) : currentStageIndex;
       var st = (SIM.STAGE_DEFS && SIM.STAGE_DEFS[idx]) || { stageNum: idx + 1, starTargets: { twoStarScore: 1400, threeStarScore: 2600 } };
@@ -1928,6 +2350,13 @@
         '<div class="card-title" style="color:#f2bc52">' + ICONS.cleaver(14) + ' ' + escHtml(fl.counterHint || '') + '</div>' +
         '</div>';
       openModal((hud.stageGuideTitle) || '3-Star & Tame Guide', html, 'guide');
+    }
+    els.tameChip.addEventListener('click', openStageGuideModal);
+    els.tameChip.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.code === 'Space' || ev.key === ' ') {
+        ev.preventDefault();
+        openStageGuideModal();
+      }
     });
 
     /* Sanctuary Bar */
@@ -1951,25 +2380,112 @@
     }
     els.btnSancDance.addEventListener('click', function () { playBgm('fish_dance'); sanctuaryDanceBoost = 8.0; showToast('Music!', 'gold', 1600); });
     els.btnSancEnding.addEventListener('click', function () { openEndingModal(true); });
-    els.btnSancBack.addEventListener('click', function () { playBgm('night_stall'); setUiMode('play'); });
+    els.btnSancBack.addEventListener('click', function () {
+      sanctuaryDanceBoost = 0;
+      playBgm(prevBgmBeforeSanc || ((currentStageIndex === 11 && currentMode === 'story') ? 'boss_destiny' : 'night_stall'));
+      if (prevUiModeBeforeSanc === 'title') {
+        setUiMode('title');
+      } else if (resultShownForPhase && lastResultCache) {
+        setUiMode('play');
+        showResultSheet(lastResultCache.rs, lastResultCache.summary, lastResultCache.reward, lastResultCache.isTamed, false);
+      } else if (resultShownForPhase) {
+        createSimGame(currentMode, { stageIndex: currentStageIndex });
+        setUiMode('play');
+      } else {
+        setUiMode('play');
+      }
+    });
 
-    /* Versus Controls */
+    /* Versus Controls: isolated multi-touch + slidable 8-way virtual thumb-pad (zero P1 bubbling sabotage!) */
+    var dpadEl = els.vsFishPad.querySelector('.vs-dpad');
     var dBtns = els.vsFishPad.querySelectorAll('.dpad-btn');
-    var di;
-    function bindDir(btn, dir) {
-      function on(ev) { if (ev.cancelable) ev.preventDefault(); fishMove[dir] = true; }
-      function off() { fishMove[dir] = false; }
-      btn.addEventListener('pointerdown', on);
-      btn.addEventListener('pointerup', off);
-      btn.addEventListener('pointercancel', off);
-      btn.addEventListener('pointerleave', off);
-      btn.addEventListener('touchstart', on, { passive: false });
-      btn.addEventListener('touchend', off);
+    function stopPadEvent(ev) {
+      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
     }
-    for (di = 0; di < dBtns.length; di++) bindDir(dBtns[di], dBtns[di].getAttribute('data-dir'));
-    els.btnFishDash.addEventListener('click', function () { handleFishSkill('dash'); });
-    els.btnFishSplash.addEventListener('click', function () { handleFishSkill('splash'); });
-    els.btnFishTaunt.addEventListener('click', function () { handleFishSkill('taunt'); });
+    function setFishDirState(up, down, left, right) {
+      fishMove.up = !!up;
+      fishMove.down = !!down;
+      fishMove.left = !!left;
+      fishMove.right = !!right;
+      var bi;
+      for (bi = 0; bi < dBtns.length; bi++) {
+        var dir = dBtns[bi].getAttribute('data-dir');
+        var on = (dir === 'up' && fishMove.up) || (dir === 'down' && fishMove.down) || (dir === 'left' && fishMove.left) || (dir === 'right' && fishMove.right);
+        dBtns[bi].classList.toggle('active', on);
+      }
+    }
+    function updateDpadFromClient(cx, cy) {
+      if (!dpadEl) return;
+      var r = dpadEl.getBoundingClientRect();
+      var dx = cx - (r.left + r.width * 0.5);
+      var dy = cy - (r.top + r.height * 0.5);
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 10) {
+        setFishDirState(false, false, false, false);
+        return;
+      }
+      var nx = dx / dist;
+      var ny = dy / dist;
+      setFishDirState(ny < -0.38, ny > 0.38, nx < -0.38, nx > 0.38);
+    }
+    function resetDpad() {
+      dpadPointerId = null;
+      setFishDirState(false, false, false, false);
+    }
+    els.vsFishPad.addEventListener('pointerdown', stopPadEvent);
+    els.vsFishPad.addEventListener('pointermove', stopPadEvent);
+    els.vsFishPad.addEventListener('pointerup', stopPadEvent);
+    els.vsFishPad.addEventListener('pointercancel', stopPadEvent);
+    els.vsFishPad.addEventListener('touchstart', stopPadEvent, { passive: true });
+    els.vsFishPad.addEventListener('touchmove', stopPadEvent, { passive: true });
+    els.vsFishPad.addEventListener('touchend', stopPadEvent);
+    if (dpadEl) {
+      if (root.PointerEvent) {
+        dpadEl.addEventListener('pointerdown', function (ev) {
+          stopPadEvent(ev);
+          if (ev.cancelable) ev.preventDefault();
+          dpadPointerId = ev.pointerId;
+          if (typeof dpadEl.setPointerCapture === 'function') {
+            try { dpadEl.setPointerCapture(ev.pointerId); } catch (e) {}
+          }
+          updateDpadFromClient(ev.clientX, ev.clientY);
+        });
+        dpadEl.addEventListener('pointermove', function (ev) {
+          stopPadEvent(ev);
+          if (dpadPointerId === null || ev.pointerId !== dpadPointerId) return;
+          updateDpadFromClient(ev.clientX, ev.clientY);
+        });
+        dpadEl.addEventListener('pointerup', function (ev) {
+          stopPadEvent(ev);
+          if (ev.pointerId === dpadPointerId) resetDpad();
+        });
+        dpadEl.addEventListener('pointercancel', function (ev) {
+          stopPadEvent(ev);
+          if (ev.pointerId === dpadPointerId) resetDpad();
+        });
+        dpadEl.addEventListener('lostpointercapture', function () {
+          resetDpad();
+        });
+      } else {
+        dpadEl.addEventListener('touchstart', function (ev) {
+          stopPadEvent(ev);
+          if (ev.cancelable) ev.preventDefault();
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) updateDpadFromClient(t.clientX, t.clientY);
+        }, { passive: false });
+        dpadEl.addEventListener('touchmove', function (ev) {
+          stopPadEvent(ev);
+          if (ev.cancelable) ev.preventDefault();
+          var t = ev.changedTouches && ev.changedTouches[0];
+          if (t) updateDpadFromClient(t.clientX, t.clientY);
+        }, { passive: false });
+        dpadEl.addEventListener('touchend', function (ev) { stopPadEvent(ev); resetDpad(); });
+        dpadEl.addEventListener('touchcancel', function (ev) { stopPadEvent(ev); resetDpad(); });
+      }
+    }
+    els.btnFishDash.addEventListener('click', function (ev) { stopPadEvent(ev); handleFishSkill('dash'); });
+    els.btnFishSplash.addEventListener('click', function (ev) { stopPadEvent(ev); handleFishSkill('splash'); });
+    els.btnFishTaunt.addEventListener('click', function (ev) { stopPadEvent(ev); handleFishSkill('taunt'); });
 
     /* Result Sheet Delegation (strictly guarded until staggered reveal finishes!) */
     els.resultSheet.addEventListener('click', function (ev) {
@@ -2024,6 +2540,7 @@
         /* Vertical default angle (PI/2) so Stage 8 Umbrella blocks straight taps until player drags obliquely! */
         doChop(bp.x, bp.y, Math.PI * 0.5);
       }
+      startHoldSmash(cx, cy, bp.x, bp.y);
     }
 
     function onCanvasMove(cx, cy) {
@@ -2039,9 +2556,11 @@
         }
       }
       if (pointerDown) {
+        updateHoldSmashProgress(cx, cy);
         var dx = bp.x - downBoard.x;
         var dy = bp.y - downBoard.y;
         if (dx * dx + dy * dy > 1600) {
+          cancelHoldSmash();
           var ang = Math.atan2(dy, dx);
           downBoard = bp;
           doChop(bp.x, bp.y, ang);
@@ -2049,63 +2568,113 @@
       }
     }
 
-    function onCanvasUp() { pointerDown = false; }
+    function onCanvasUp() {
+      pointerDown = false;
+      activeCanvasPointerId = null;
+      cancelHoldSmash();
+    }
 
     if (root.PointerEvent) {
-      root.addEventListener('pointerdown', function () { lastUserPointerTs = Date.now(); }, true);
-      els.canvas.addEventListener('pointerdown', function (ev) { if (ev.cancelable) ev.preventDefault(); onCanvasDown(ev.clientX, ev.clientY, ev.button); });
-      root.addEventListener('pointermove', function (ev) { onCanvasMove(ev.clientX, ev.clientY); });
-      root.addEventListener('pointerup', onCanvasUp);
-      root.addEventListener('pointercancel', onCanvasUp);
+      root.addEventListener('pointerdown', function (ev) {
+        if (ev.target === els.canvas) lastUserPointerTs = Date.now();
+      }, true);
+      els.canvas.addEventListener('pointerdown', function (ev) {
+        if (ev.cancelable) ev.preventDefault();
+        activeCanvasPointerId = ev.pointerId;
+        onCanvasDown(ev.clientX, ev.clientY, ev.button);
+      });
+      root.addEventListener('pointermove', function (ev) {
+        if (activeCanvasPointerId !== null && ev.pointerId !== activeCanvasPointerId) return;
+        if (pointerDown && activeCanvasPointerId === null) return;
+        onCanvasMove(ev.clientX, ev.clientY);
+      });
+      root.addEventListener('pointerup', function (ev) {
+        if (activeCanvasPointerId === null || ev.pointerId !== activeCanvasPointerId) return;
+        onCanvasUp();
+      });
+      root.addEventListener('pointercancel', function (ev) {
+        if (activeCanvasPointerId === null || ev.pointerId !== activeCanvasPointerId) return;
+        onCanvasUp();
+      });
     } else {
-      root.addEventListener('touchstart', function () { lastUserPointerTs = Date.now(); }, true);
-      els.canvas.addEventListener('touchstart', function (ev) { if (ev.cancelable) ev.preventDefault(); var t = ev.touches[0]; if (t) onCanvasDown(t.clientX, t.clientY, 0); }, { passive: false });
+      root.addEventListener('touchstart', function (ev) {
+        if (ev.target === els.canvas) lastUserPointerTs = Date.now();
+      }, true);
+      els.canvas.addEventListener('touchstart', function (ev) { if (ev.cancelable) ev.preventDefault(); var t = ev.changedTouches && ev.changedTouches[0]; if (t) onCanvasDown(t.clientX, t.clientY, 0); }, { passive: false });
       els.canvas.addEventListener('touchmove', function (ev) { var t = ev.touches[0]; if (t) onCanvasMove(t.clientX, t.clientY); }, { passive: true });
       els.canvas.addEventListener('touchend', onCanvasUp);
+      els.canvas.addEventListener('touchcancel', onCanvasUp);
     }
     els.canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
-    /* Desktop Keyboard Shortcuts (NO fish auto-aimbot!) */
+    /* Desktop Keyboard Shortcuts (Guarded behind modals + IME ev.code fallback + Online R-guard!) */
     root.addEventListener('keydown', function (ev) {
       var code = ev.code || '';
       var key = (ev.key || '').toLowerCase();
+      if (key === 'escape' || code === 'Escape') {
+        closeModal(false);
+        return;
+      }
+      if (key === 'tab' && modalKind && els.modal) {
+        var focusables = els.modal.querySelectorAll('button:not([disabled]), [tabindex="0"]');
+        if (focusables && focusables.length > 0) {
+          var firstEl = focusables[0];
+          var lastEl = focusables[focusables.length - 1];
+          if (ev.shiftKey && document.activeElement === firstEl) { ev.preventDefault(); lastEl.focus(); }
+          else if (!ev.shiftKey && document.activeElement === lastEl) { ev.preventDefault(); firstEl.focus(); }
+        }
+        return;
+      }
+      var lobbyOpen = !!(document.querySelector && document.querySelector('.yumo-ld-mask.is-open'));
+      if (modalKind || lobbyOpen) return;
+
       if (currentMode === 'versus' && (!onlineRoom.connected || onlineRoom.role === 'fish')) {
-        if (key === 'w' || code === 'ArrowUp') fishMove.up = true;
-        if (key === 's' || code === 'ArrowDown') fishMove.down = true;
-        if (key === 'a' || code === 'ArrowLeft') fishMove.left = true;
-        if (key === 'd' || code === 'ArrowRight') fishMove.right = true;
-        if (key === 'e') handleFishSkill('taunt');
-        if (key === 'f' || code === 'ShiftLeft') handleFishSkill('dash');
-        if (key === 'g') handleFishSkill('splash');
+        if (key === 'w' || code === 'KeyW' || code === 'ArrowUp') fishMove.up = true;
+        if (key === 's' || code === 'KeyS' || code === 'ArrowDown') fishMove.down = true;
+        if (key === 'a' || code === 'KeyA' || code === 'ArrowLeft') fishMove.left = true;
+        if (key === 'd' || code === 'KeyD' || code === 'ArrowRight') fishMove.right = true;
+        if (key === 'e' || code === 'KeyE') handleFishSkill('taunt');
+        if (key === 'f' || code === 'KeyF' || code === 'ShiftLeft') handleFishSkill('dash');
+        if (key === 'g' || code === 'KeyG') handleFishSkill('splash');
       }
       if (code === 'Space' && uiMode === 'play') {
         ev.preventDefault();
         doSmash(lastPointerBoard.x, lastPointerBoard.y);
-      } else if (key === 'q' && uiMode === 'play') {
+      } else if ((key === 'q' || code === 'KeyQ') && uiMode === 'play') {
         triggerSleepBait();
-      } else if (key === 'r' && uiMode === 'play') {
+      } else if ((key === 'r' || code === 'KeyR') && uiMode === 'play') {
+        if (onlineRoom.connected) {
+          showToast(IS_EN ? 'Cannot restart mid-match online!' : '联机对决中不可直接重开！', 'warn', 1600);
+          return;
+        }
         createSimGame(currentMode, { stageIndex: currentStageIndex });
-      } else if (key >= '1' && key <= '8' && uiMode === 'play' && game) {
-        var idx = parseInt(key, 10) - 1;
+      } else if (((key >= '1' && key <= '8') || /^Digit[1-8]$/.test(code)) && uiMode === 'play' && game) {
+        var idx = (key >= '1' && key <= '8') ? (parseInt(key, 10) - 1) : (parseInt(code.charAt(5), 10) - 1);
         if (currentMode === 'sandbox' && ev.shiftKey && SIM.ING_DEFS[idx]) {
           game.spawnIngredient(SIM.ING_DEFS[idx].id);
         } else if (SIM.KNIFE_DEFS[idx]) {
           var kid = SIM.KNIFE_DEFS[idx].id;
-          if (currentMode === 'sandbox') { sandboxKnife = kid; game.setKnife(kid); renderSideStrips(); }
-          else if (isOwnedKnife(kid)) { game.setKnife(kid); profile.equippedKnife = kid; saveProfile(); renderSideStrips(); }
+          if (isOwnedKnife(kid)) {
+            if (currentMode === 'sandbox') { sandboxKnife = kid; game.setKnife(kid); renderSideStrips(); }
+            else {
+              game.setKnife(kid);
+              if (typeof game.setKnifeMastery === 'function') game.setKnifeMastery((profile.knifeMastery && profile.knifeMastery[kid]) || 0);
+              profile.equippedKnife = kid;
+              saveProfile();
+              renderSideStrips();
+            }
+          }
         }
-      } else if (key === 'escape') {
-        closeModal(false);
       }
     });
 
     root.addEventListener('keyup', function (ev) {
       var code = ev.code || '';
       var key = (ev.key || '').toLowerCase();
-      if (key === 'w' || code === 'ArrowUp') fishMove.up = false;
-      if (key === 's' || code === 'ArrowDown') fishMove.down = false;
-      if (key === 'a' || code === 'ArrowLeft') fishMove.left = false;
-      if (key === 'd' || code === 'ArrowRight') fishMove.right = false;
+      if (key === 'w' || code === 'KeyW' || code === 'ArrowUp') fishMove.up = false;
+      if (key === 's' || code === 'KeyS' || code === 'ArrowDown') fishMove.down = false;
+      if (key === 'a' || code === 'KeyA' || code === 'ArrowLeft') fishMove.left = false;
+      if (key === 'd' || code === 'KeyD' || code === 'ArrowRight') fishMove.right = false;
     });
 
     document.addEventListener('visibilitychange', function () {
@@ -2140,7 +2709,7 @@
       var drop = btn.getAttribute('data-drop-ing');
       if (drop && game) { game.spawnIngredient(drop); showToast(findLocById(LOC.INGREDIENTS, drop).shortName || drop, 'jade', 1100); }
       var qk = btn.getAttribute('data-quick-knife');
-      if (qk && game) { sandboxKnife = qk; game.setKnife(qk); renderSideStrips(); }
+      if (qk && game && isOwnedKnife(qk)) { sandboxKnife = qk; game.setKnife(qk); renderSideStrips(); }
     }
   }
 
@@ -2182,7 +2751,13 @@
     var eq = btn.getAttribute('data-equip');
     if (eq) {
       var ep = eq.split(':');
-      if (ep[0] === 'knives' && isOwnedKnife(ep[1])) { profile.equippedKnife = ep[1]; if (game && currentMode !== 'sandbox') game.setKnife(ep[1]); }
+      if (ep[0] === 'knives' && isOwnedKnife(ep[1])) {
+        profile.equippedKnife = ep[1];
+        if (game && currentMode !== 'sandbox') {
+          game.setKnife(ep[1]);
+          if (typeof game.setKnifeMastery === 'function') game.setKnifeMastery((profile.knifeMastery && profile.knifeMastery[ep[1]]) || 0);
+        }
+      }
       else if (ep[0] === 'boards' && isOwnedBoard(ep[1])) { profile.equippedBoard = ep[1]; if (game && currentMode !== 'sandbox') game.setBoard(ep[1]); if (renderer) renderer.resetBoardMarks(); }
       saveProfile();
       renderSideStrips();
@@ -2193,11 +2768,25 @@
     var buy = btn.getAttribute('data-buy');
     if (buy) {
       var bp = buy.split(':');
-      var cost = parseInt(bp[2], 10) || 0;
-      if (profile.coins >= cost) {
+      var bTab = bp[0];
+      var bId = bp[1];
+      if (bTab === 'knives' && bId === 'bamboo_heart') {
+        showToast((LOC.FORGE && LOC.FORGE.freeGiftTag) || (IS_EN ? 'Free Story Gift (Tame 1 fish)' : '剧情赠礼：收服任意1条鱼解锁'), 'jade', 2200);
+        openForgeModal(bTab);
+        return;
+      }
+      var authList = (bTab === 'knives') ? (SIM.KNIFE_DEFS || []) : (SIM.BOARD_DEFS || []);
+      var authItem = findLocById(authList, bId);
+      var ownedList = (bTab === 'knives') ? profile.unlockedKnives : profile.unlockedBoards;
+      if (!authItem || authItem.id !== bId || ownedList.indexOf(bId) >= 0) {
+        openForgeModal(bTab);
+        return;
+      }
+      var cost = isFinNum(authItem.cost) ? authItem.cost : 0;
+      if (cost >= 0 && profile.coins >= cost) {
         profile.coins -= cost;
-        if (bp[0] === 'knives') { profile.unlockedKnives.push(bp[1]); profile.equippedKnife = bp[1]; if (game && currentMode !== 'sandbox') game.setKnife(bp[1]); }
-        else { profile.unlockedBoards.push(bp[1]); profile.equippedBoard = bp[1]; if (game && currentMode !== 'sandbox') game.setBoard(bp[1]); if (renderer) renderer.resetBoardMarks(); }
+        if (bTab === 'knives') { profile.unlockedKnives.push(bId); profile.equippedKnife = bId; if (game && currentMode !== 'sandbox') game.setKnife(bId); }
+        else { profile.unlockedBoards.push(bId); profile.equippedBoard = bId; if (game && currentMode !== 'sandbox') game.setBoard(bId); if (renderer) renderer.resetBoardMarks(); }
         var aNew = runAchievementCheck();
         saveProfile();
         playSfx('tame_chime');
@@ -2206,7 +2795,29 @@
       } else {
         showToast((LOC.BUTTONS && LOC.BUTTONS.notEnoughCoins) || 'Not enough coins', 'warn', 1600);
       }
-      openForgeModal(bp[0]);
+      openForgeModal(bTab);
+      return;
+    }
+
+    var mastId = btn.getAttribute('data-mastery');
+    if (mastId) {
+      if (!isOwnedKnife(mastId)) return;
+      if (!profile.knifeMastery) profile.knifeMastery = {};
+      var curLv = profile.knifeMastery[mastId] || 0;
+      if (curLv >= MASTERY_MAX_LV) return;
+      if (profile.coins >= MASTERY_COST) {
+        profile.coins -= MASTERY_COST;
+        profile.knifeMastery[mastId] = curLv + 1;
+        saveProfile();
+        playSfx('tame_chime');
+        if (game && currentMode !== 'sandbox' && typeof game.setKnifeMastery === 'function') {
+          game.setKnifeMastery(profile.knifeMastery[mastId]);
+        }
+        showToast(IS_EN ? ('Knife Mastery Lv.' + (curLv + 1) + '!') : ('刀法精炼升至 Lv.' + (curLv + 1) + '！'), 'gold', 1800);
+      } else {
+        showToast((LOC.BUTTONS && LOC.BUTTONS.notEnoughCoins) || 'Not enough coins', 'warn', 1600);
+      }
+      openForgeModal('knives');
       return;
     }
 
@@ -2244,7 +2855,27 @@
     var vs = btn.getAttribute('data-vs');
     if (vs) {
       var arena = getOnlineArena();
-      if (vs === 'local') { closeModal(true); onlineRoom.connected = false; createSimGame('versus', { stageIndex: 4 }); setUiMode('play'); }
+      if (vs === 'local') { closeModal(true); onlineRoom.connected = false; onlineRoom.code = ''; createSimGame('versus', { stageIndex: 4 }); setUiMode('play'); }
+      else if (vs === 'toggleKeypad') { versusKeypadOpen = !versusKeypadOpen; openVersusModal(); }
+      else if (vs === 'copyInvite') {
+        var cCode = onlineRoom.code || '';
+        var cUrl = onlineRoom.inviteUrl || (arena && typeof arena.buildInviteUrl === 'function' ? arena.buildInviteUrl(cCode) : '');
+        var cText = onlineRoom.inviteText || cUrl || cCode;
+        if (arena && typeof arena.copyInvite === 'function') {
+          arena.copyInvite(cCode);
+          showToast(IS_EN ? ('Invite copied: #' + cCode) : ('已复制房间邀请：#' + cCode), 'jade', 2200);
+        } else if (root.navigator && typeof root.navigator.share === 'function' && cText) {
+          try {
+            root.navigator.share({ title: LOC.TITLE || '1v1', text: cText }).catch(function () {
+              showToast((IS_EN ? 'Select invite text above · #' : '请长按上方邀请文案复制 · #') + cCode, 'gold', 2600);
+            });
+          } catch (e) {
+            showToast((IS_EN ? 'Select invite text above · #' : '请长按上方邀请文案复制 · #') + cCode, 'gold', 2600);
+          }
+        } else {
+          showToast((IS_EN ? 'Room #' : '房号 #') + cCode + (IS_EN ? ' (long-press invite text above)' : '（长按上方邀请文案即可复制）'), 'gold', 2600);
+        }
+      }
       else if (vs === 'quick' && arena) arena.quickMatch(GAME_ID, makeOnlineHandlers());
       else if (vs === 'create' && arena) arena.createRoom(GAME_ID, makeOnlineHandlers());
       else if (vs === 'join' && arena && onlineRoom.keypadBuf.length === 4) arena.joinRoom(GAME_ID, onlineRoom.keypadBuf, makeOnlineHandlers());
@@ -2270,22 +2901,67 @@
     var sbFish = btn.getAttribute('data-sb-fish');
     if (sbFish !== null) { currentStageIndex = parseInt(sbFish, 10) || 0; if (game && currentMode === 'sandbox') game.loadStage(currentStageIndex, 0); openSandboxModal(); return; }
     var sbKnife = btn.getAttribute('data-sb-knife');
-    if (sbKnife) { sandboxKnife = sbKnife; if (game && currentMode === 'sandbox') game.setKnife(sbKnife); openSandboxModal(); return; }
+    if (sbKnife) { if (!isOwnedKnife(sbKnife)) return; sandboxKnife = sbKnife; if (game && currentMode === 'sandbox') game.setKnife(sbKnife); openSandboxModal(); return; }
     var sbBoard = btn.getAttribute('data-sb-board');
-    if (sbBoard) { sandboxBoard = sbBoard; if (game && currentMode === 'sandbox') game.setBoard(sbBoard); if (renderer) renderer.resetBoardMarks(); openSandboxModal(); return; }
+    if (sbBoard) { if (!isOwnedBoard(sbBoard)) return; sandboxBoard = sbBoard; if (game && currentMode === 'sandbox') game.setBoard(sbBoard); if (renderer) renderer.resetBoardMarks(); openSandboxModal(); return; }
     var sbIng = btn.getAttribute('data-sb-ing');
     if (sbIng) { if (!game || currentMode !== 'sandbox') { createSimGame('sandbox', { stageIndex: currentStageIndex }); setUiMode('play'); } game.spawnIngredient(sbIng); showToast(findLocById(LOC.INGREDIENTS, sbIng).shortName || sbIng, 'jade', 1100); return; }
 
     var pAct = btn.getAttribute('data-poster');
-    if (pAct && BRIDGE) {
-      if (pAct === 'save' && typeof BRIDGE.savePosterToAlbum === 'function') {
-        BRIDGE.savePosterToAlbum(lastPosterDataUrl).then(function (r) {
-          showToast(r && r.ok ? (LOC.POSTER && LOC.POSTER.stampTamed || 'Saved') : ((LOC.POSTER && LOC.POSTER.saveHint) || 'Long-press'), 'gold', 2200);
-        });
-      } else if (pAct === 'share' && typeof BRIDGE.shareImagePoster === 'function') {
-        BRIDGE.shareImagePoster(lastPosterDataUrl);
-      } else if (pAct === 'comment' && typeof BRIDGE.postCommentWithImage === 'function') {
-        BRIDGE.postCommentWithImage(lastPosterDataUrl, { gameId: GAME_ID, mode: currentMode, stage: currentStageIndex + 1 });
+    if (pAct) {
+      var pLoc = LOC.POSTER || {};
+      var savedOkMsg = pLoc.savedOk || (IS_EN ? 'Scorecard saved!' : '战报已保存！');
+      var shareFbMsg = pLoc.shareFallback || (IS_EN ? 'Scorecard ready - save image to share!' : '已生成高清战报，长按或点保存后发给好友');
+      var commentFbMsg = pLoc.commentFallback || (IS_EN ? 'Save scorecard above, then post it in the comments!' : '已生成高清战报，长按保存后去评论区发图吧！');
+      if (pAct === 'save') {
+        if (BRIDGE && typeof BRIDGE.savePosterToAlbum === 'function') {
+          BRIDGE.savePosterToAlbum(lastPosterDataUrl).then(function (r) {
+            showToast(r && r.ok ? savedOkMsg : (pLoc.saveHint || shareFbMsg), 'gold', 2400);
+          });
+        } else {
+          showToast(pLoc.saveHint || shareFbMsg, 'gold', 2400);
+        }
+      } else if (pAct === 'share') {
+        if (BRIDGE && typeof BRIDGE.shareImagePoster === 'function') {
+          var sProm = BRIDGE.shareImagePoster(lastPosterDataUrl);
+          if (sProm && typeof sProm.then === 'function') {
+            sProm.then(function (r) {
+              if (!r || !r.ok) showToast(shareFbMsg, 'gold', 2600);
+              else showToast(savedOkMsg, 'jade', 1800);
+            });
+          } else {
+            showToast(shareFbMsg, 'gold', 2400);
+          }
+        } else {
+          showToast(shareFbMsg, 'gold', 2600);
+        }
+      } else if (pAct === 'comment') {
+        if (BRIDGE && typeof BRIDGE.postCommentWithImage === 'function') {
+          var cProm = BRIDGE.postCommentWithImage(lastPosterDataUrl, { gameId: GAME_ID, mode: currentMode, stage: currentStageIndex + 1 });
+          if (cProm && typeof cProm.then === 'function') {
+            cProm.then(function (r) {
+              if (!r || !r.ok) showToast(commentFbMsg, 'gold', 2600);
+            });
+          } else {
+            showToast(commentFbMsg, 'gold', 2400);
+          }
+        } else {
+          showToast(commentFbMsg, 'gold', 2600);
+        }
+      } else if (pAct === 'note') {
+        if (BRIDGE && typeof BRIDGE.postChallengeNote === 'function') {
+          var nTitle = (LOC.TITLE || '这鱼成精了').slice(0, 20);
+          var nBody = (pLoc.searchCta || (IS_EN ? 'Beat my Demon Fish scorecard!' : '来挑战我的深夜刀客战报！'));
+          var nProm = BRIDGE.postChallengeNote(nTitle, nBody, lastPosterDataUrl);
+          if (nProm && typeof nProm.then === 'function') {
+            nProm.then(function (r) {
+              if (r && r.ok) showToast(savedOkMsg, 'jade', 2200);
+              else showToast(shareFbMsg, 'gold', 2600);
+            });
+          }
+        } else {
+          showToast(shareFbMsg, 'gold', 2600);
+        }
       }
     }
   }
@@ -2345,9 +3021,21 @@
     for (fi = 0; fi < fxList.length; fi++) {
       if (renderer.triggerFx) renderer.triggerFx(fxList[fi]);
       if (AUD && typeof AUD.playEvent === 'function') AUD.playEvent(fxList[fi]);
+      if (fxList[fi] && fxList[fi].type === 'aroma_ignite') showHintOnce('aromaCombo', 'gold', 2600);
     }
 
     var rs = game.getRenderState();
+    if (rs && rs.phase === 'playing' && rs.fish) {
+      var isDancing = (rs.fish.state === 'taunt_dance');
+      if (isDancing && !activeDanceBgm) {
+        activeDanceBgm = true;
+        playBgm('fish_dance');
+        if (currentMode === 'story' && currentStageIndex === 4) showHintOnce('danceInterrupt', 'gold', 3000);
+      } else if (!isDancing && activeDanceBgm) {
+        activeDanceBgm = false;
+        playBgm(currentStageIndex === 11 && currentMode === 'story' ? 'boss_destiny' : 'night_stall');
+      }
+    }
     renderer.render(rs, dt, 'play');
     handlePhaseTransition(rs);
     updateHud(rs);
@@ -2357,6 +3045,7 @@
   function init() {
     if (AUD && typeof AUD.init === 'function') AUD.init('./assets/audio/');
     if (BRIDGE) {
+      if (typeof BRIDGE.enableCloseRetention === 'function') BRIDGE.enableCloseRetention();
       if (typeof BRIDGE.setSharePosterProvider === 'function') {
         BRIDGE.setSharePosterProvider(function () { return lastPosterDataUrl || buildPosterUrl(game ? game.getSummary() : { score: 0 }); });
       }
@@ -2368,6 +3057,8 @@
       if (typeof BRIDGE.getTopChampion === 'function') {
         BRIDGE.getTopChampion(1).then(function (res) { if (res && res.ok) topChampionInfo = res; });
       }
+      loadMyLiveRank(1);
+      loadMyLiveRank(2);
     }
 
     renderer = R3D.create(els.canvas, { antialias: true });
@@ -2378,6 +3069,22 @@
     bindEvents();
     applyLayout();
     registerOnlineLobbyAdapter();
+
+    if (pendingBambooRefundToast) {
+      saveProfile();
+      showToast(IS_EN ? 'Bamboo Heart is now a Free Story Gift (+450c refunded!)' : '竹节素心刀现为剧情赠礼，已退还 450 铜钱！', 'gold', 3000);
+    }
+
+    var bootArena = getOnlineArena();
+    if (bootArena && typeof bootArena.getUrlRoomCode === 'function') {
+      var urlCode = bootArena.getUrlRoomCode();
+      if (urlCode && String(urlCode).length >= 4) {
+        onlineRoom.keypadBuf = String(urlCode).toUpperCase().slice(0, 4);
+        versusKeypadOpen = true;
+        openVersusModal();
+        bootArena.joinRoom(GAME_ID, onlineRoom.keypadBuf, makeOnlineHandlers());
+      }
+    }
 
     root.__DFC_DEBUG__ = {
       getState: function () {

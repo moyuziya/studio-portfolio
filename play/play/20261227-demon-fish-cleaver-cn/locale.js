@@ -31,8 +31,8 @@
       epithet: '十级漂移秋名山泥鳅',
       traitShort: '自带滑腻黏液，光滑板面一碰就飘',
       counterHint: '切青柠檬化黏液，撒粗盐或把木板砍出糙沟',
-      tameShort: '先切青柠檬去油，再切配菜/轻点收服',
-      tameHint: '切开青柠檬帮它洗去淤泥腥气，再用竹节素心刀轻点额头',
+      tameShort: '先切青柠檬去油，再切配菜或素心刀轻点收服',
+      tameHint: '切开青柠檬帮它洗去淤泥腥气，再切配菜喂饱或用素心刀轻点收服',
       loreTitle: '鱼生手札 · 二 · 沟渠漂移手',
       loreStory: '老巷拆迁前，它住在修车铺门口的雨水沟里，浑身沾满机油才学会打滑保命。洗掉那层厚油后，它其实只是一条爱听收音机评书的小泥鳅。',
       releaseQuote: '洗干净真清爽！以后夜里谁赖账，我溜去绊他一跤！',
@@ -53,8 +53,8 @@
       epithet: '全巷最爱抢镜的金鳞戏骨',
       traitShort: '刀一追就溜，越不理它越往刀口凑',
       counterHint: '别追鱼！专心切菜装无视，或静刃装睡等它自己上门',
-      tameShort: '全程不追鱼，切大葱配菜喂饱它',
-      tameHint: '全程一刀不追鱼，切满一桌五味拼盘让它当美食评委',
+      tameShort: '全程不追鱼，切齐4味配菜拼盘收服',
+      tameHint: '全程一刀不追鱼，切满一桌四味拼盘让它当美食评委',
       loreTitle: '鱼生手札 · 三 · 橱窗头牌',
       loreStory: '它曾在茶楼门口的金鱼缸里被客人们夸了三年，茶楼倒闭后没人再看它一眼。它拼命往刀口下钻，不过是想听人再喊一声“这鱼真俊”。',
       releaseQuote: '老陈你眼光真毒，后院玻璃缸的头牌位置归我了！',
@@ -96,7 +96,7 @@
       name: '七彩广场舞王鱼',
       epithet: '红裙红花压轴整活巨星',
       traitShort: '穿红褶裙戴小红花弹出 Music! 魔性尬舞嘲讽',
-      counterHint: '在它亮造型定格 0.3 秒瞬间劈下，或切辣椒拍蒜打断节拍触发 7 秒超级狂切',
+      counterHint: '趁它亮造型定格 0.85 秒瞬间劈下，或切辣椒/拍蒜打断节拍触发 7 秒超级狂切',
       tameShort: '别打断跳舞，陪跳完3轮红裙舞收服',
       tameHint: '在它跳舞时不打断，完整陪它跳完三轮招牌舞步',
       loreTitle: '鱼生手札 · 五 · 巷口领舞王',
@@ -119,8 +119,8 @@
       epithet: '叼葱格挡的江湖独行侠',
       traitShort: '叼起案板大葱当佩剑，正面格挡菜刀',
       counterHint: '绕侧劈断它嘴里的大葱，或用拍蒜震落佩剑',
-      tameShort: '拍蒜或侧砍卸掉葱剑，再切嫩姜收服',
-      tameHint: '只斩断它的葱剑不伤鱼身，切两段嫩姜以礼相待',
+      tameShort: '拍蒜震落葱剑不伤鱼身，再切嫩姜收服',
+      tameHint: '用拍蒜重震卸掉葱剑而不伤鱼身，再切嫩姜以礼相待',
       loreTitle: '鱼生手札 · 六 · 巷尾旧剑客',
       loreStory: '黑鲈曾在武侠片露天放映场下的水盆里住了半年，从此坚信有刀的地方就该有剑。虽然手里只有一根两块钱的大葱，架势却比谁都端得正。',
       releaseQuote: '老陈好刀法！这根葱赠你炝锅，在下后院候教！',
@@ -162,9 +162,9 @@
       name: '撑伞戏水石斑',
       epithet: '江南雨巷打伞雅客',
       traitShort: '小油纸伞挡竖劈，还会喷水冲平你的木板刀痕',
-      counterHint: '换横切/斜劈绕开伞面，或用碎冰冻水、粗盐锁地',
-      tameShort: '别砸伞，切海盐画避雨圈再切菜收服',
-      tameHint: '不砸破它的油纸伞，在板角撒盐画出一道避雨小亭',
+      counterHint: '横滑斜劈绕开伞面，或用碎冰冻水、粗盐锁地',
+      tameShort: '别砸伞，撒粗盐画避雨圈再切配菜收服',
+      tameHint: '撒粗海盐画避雨小亭再切配菜收服，素心刀轻点也能轻卸油纸伞',
       loreTitle: '鱼生手札 · 八 · 油纸伞客',
       loreStory: '老摊屋檐总漏雨，石斑曾躲在客人落下的破伞底下避过一场暴雨。它学着撑起竹骨油纸伞，只是怕这世上再也没有替自己遮风挡雨的地方。',
       releaseQuote: '屋檐修好了？那我收起伞，安心在你后院听雨。',
@@ -185,8 +185,8 @@
       epithet: '头顶锅盖的铁壁横冲王',
       traitShort: '头顶小铁锅盖硬抗轻刀，还会猛撞打乱节奏',
       counterHint: '用斩骨重刀或拍蒜震掉铁锅盖，再趁破甲一刀制胜',
-      tameShort: '拍蒜震飞铁锅盖后继续切蒜/配菜收服',
-      tameHint: '只震掉锅盖而不伤鱼体，切蒜泥蘸碟与它豪爽干杯',
+      tameShort: '拍蒜重震飞铁锅盖后继续切蒜/配菜收服',
+      tameHint: '用拍蒜重震或重刀震飞两层铁锅盖而不伤鱼体，再切蒜泥干杯',
       loreTitle: '鱼生手札 · 九 · 铁盖硬汉',
       loreStory: '它在海鲜大排档后厨顶着一只丢弃的小奶锅盖扛过了三个旺季。它把浑身绷得像块铁板，却忘了卸下盔甲后其实游得比谁都轻快。',
       releaseQuote: '卸了这铁锅盖，腰板真轻松！后院大缸归我站岗！',
@@ -207,8 +207,8 @@
       epithet: '越吃朝天椒越狂飙的红油猛将',
       traitShort: '反向博弈！沾朝天椒反而加速狂飙，唯独怕碎冰与老抽香醋',
       counterHint: '千万别切朝天椒给它加 Buff！改用碎冰冻尾 + 老抽香醋减速',
-      tameShort: '禁切辣椒！切碎冰+酱油/青柠降温收服',
-      tameHint: '用碎冰与香醋给它降火消暑，再切一根脆葱解腻',
+      tameShort: '禁切辣椒！切碎冰+大葱/酱油降温收服',
+      tameHint: '禁切辣椒！用碎冰与老抽香醋给它降火，再切脆大葱解腻收服',
       loreTitle: '鱼生手札 · 十 · 火锅底料精',
       loreStory: '它出生在老码头火锅店旁的活水池里，天天闻着牛油花椒香长大，脾气火爆得一点就着。其实它半夜总胃疼，最想喝一口清清凉凉的冰醋水。',
       releaseQuote: '嘶哈，这口冰醋真解辣！老陈你懂怎么顺毛！',
@@ -229,8 +229,8 @@
       epithet: '八秒换一套剧本的百变影帝',
       traitShort: '每 8 秒轮换红裙尬舞 / 墨镜分身 / 油纸伞 / 大葱剑四套绝活',
       counterHint: '看清它当下道具见招拆招：切姜破分身、拍蒜断舞步、横劈破纸伞',
-      tameShort: '不伤鱼身，依次用配菜回应四种变身',
-      tameHint: '四种形态各见招拆招回应一次而不伤命，为影帝鼓掌收官',
+      tameShort: '不伤鱼身，每次换装都切配菜鼓掌收服',
+      tameHint: '不伤鱼身，每轮变身时切配菜为它的四套绝活鼓掌，谢幕收服',
       loreTitle: '鱼生手札 · 十一 · 老戏院常客',
       loreStory: '老巷尽头的戏院拆了，鳜鱼记住了一整本折子戏的行头和唱腔。它不停换装，是怕一旦停下来，这整条巷子就再没人记得戏台上的光。',
       releaseQuote: '好角儿总算遇着好观众！后院水缸便是我的新戏台！',
@@ -250,9 +250,9 @@
       name: '巷口归海锦鲤',
       epithet: '三十年前赴约而来的宿命大鱼',
       traitShort: '三阶段终极试炼：水浪冲痕 + 秘术换装 + 金光华尔兹终局对决',
-      counterHint: '善用八味配菜联动与地形刀痕，抓住金光华尔兹定格或静刃破局',
-      tameShort: '切齐葱姜蒜柠檬四味故人宴和平收服',
-      tameHint: '用竹节素心刀或切齐葱姜蒜柠檬四味故人宴，轻声唤回三十年前的旧约',
+      counterHint: '善用九味配菜联动与地形刀痕，抓住金光华尔兹定格或静刃破局',
+      tameShort: '切齐葱/姜/蒜/柠檬四味不同配菜和平收服',
+      tameHint: '切齐大葱、独头蒜、嫩姜、青柠四味不同配菜（或配素心刀），唤回三十年前的旧约',
       loreTitle: '鱼生手札 · 十二 · 三十年之约',
       loreStory: '三十年前老陈刚支起夜宵摊，第一晚只捕到一条巴掌大的红白小锦鲤。看它眼里映着整片星河，老陈心一软放它回了河。如今巷口快拆迁，它领着整河不肯认命的鱼来陪老陈守这最后一夜。',
       releaseQuote: '老陈，当年你放我入海；今晚换我们十二条鱼，陪你把灯点到天亮。',
@@ -292,7 +292,7 @@
       name: '柳叶刺身薄刃',
       shortName: '薄刃',
       tagline: '出刀如银线，薄片似蝉翼',
-      perkDesc: '起手极快，狂切奖励时间内切块数与得分翻倍',
+      perkDesc: '起手极快，狂切奖励时间内多出初始鱼段并大幅提升切片得分',
       cost: 300,
       unlockHint: '工坊 300 铜钱锻造'
     },
@@ -310,7 +310,7 @@
       name: '炭钢拍蒜刀',
       shortName: '拍蒜刀',
       tagline: '一掌拍下去，全桌配菜齐震荡',
-      perkDesc: '拍击范围超大，切大蒜与辣椒引发全板辛辣冲击波',
+      perkDesc: '拍击范围超大，切大蒜与辣椒触发大范围辛辣震波，晕杀后狂切得分飙升',
       cost: 420,
       unlockHint: '工坊 420 铜钱锻造'
     },
@@ -319,7 +319,7 @@
       name: '鸳鸯双剪刃',
       shortName: '双剪刃',
       tagline: '左右开弓，双线封死退路',
-      perkDesc: '单次落刀斩出交叉双刃轨迹，一举封死高敏魔鱼走位',
+      perkDesc: '单次落刀斩出交叉双刃轨迹，狂切阶段同样触发双斩封位',
       cost: 500,
       unlockHint: '工坊 500 铜钱锻造'
     },
@@ -328,16 +328,16 @@
       name: '竹节素心钝刀',
       shortName: '素心刀',
       tagline: '留刀三分暖，化敌为故人',
-      perkDesc: '隐藏收服流专武：轻点鱼额不伤鱼命，大幅提升留刀收服进度',
-      cost: 450,
-      unlockHint: '工坊 450 铜钱锻造或收服 1 条魔鱼解锁'
+      perkDesc: '留刀收服帮手：轻点鱼额不伤鱼命并加好感，配合本关配菜稳步收服',
+      cost: 0,
+      unlockHint: '首条魔鱼留刀收服即赠'
     },
     {
       id: 'wok_spatula',
       name: '炽红铁锅铲刀',
       shortName: '锅铲刀',
       tagline: '自带锅气余温，切菜就爆香',
-      perkDesc: '切开大葱/大蒜/辣椒即刻引爆「爆香热雾」，致盲并大幅减速魔鱼',
+      perkDesc: '切开大葱/大蒜/辣椒引爆「爆香热雾」减速魔鱼，并带来顶级狂切倍率',
       cost: 580,
       unlockHint: '工坊 580 铜钱锻造'
     }
@@ -348,14 +348,14 @@
       id: 'camphor_wood',
       name: '三十年老樟木墩',
       tagline: '越剁越糙，自带老木清香',
-      perkDesc: '木质柔和吃刀深，每道永久刀痕提供双倍局部防滑摩擦',
+      perkDesc: '木质柔和吃刀深，每道永久刀痕大幅增强局部防滑摩擦',
       cost: 0
     },
     {
       id: 'bluestone_slab',
       name: '江南青石水案',
       tagline: '冷润如玉，盐醋留痕极久',
-      perkDesc: '石面难留深痕，但粗海盐、青柠檬与老抽醋的粘滞减速翻倍',
+      perkDesc: '石面难留深痕，但粗海盐、青柠檬与老抽香醋的粘滞减速翻倍',
       cost: 180
     },
     {
@@ -386,7 +386,7 @@
       id: 'garlic',
       name: '紫皮独头蒜',
       shortName: '独头蒜',
-      shortEffect: '拍碎喷蒜气，令魔鱼狂打喷嚏眩晕 0.65 秒',
+      shortEffect: '拍碎喷蒜气，令魔鱼狂打喷嚏眩晕 0.85 秒',
       comboHint: '拍蒜刀一拍覆盖大半案板'
     },
     {
@@ -501,7 +501,7 @@
     { id: 'ach_lemon_master', name: '青柠去油师', desc: '累计用青柠檬洗破魔鱼黏液盾 2 次', rewardCoins: 40, secret: false },
     { id: 'ach_salt_warden', name: '撒盐封路官', desc: '累计撒出 3 处粗海盐防滑阵', rewardCoins: 40, secret: false },
     { id: 'ach_frost_keeper', name: '寒冰镇尾', desc: '累计用碎冰冻住魔鱼尾鳍 3 次', rewardCoins: 45, secret: false },
-    { id: 'ach_ink_detective', name: '浓墨神探', desc: '累计用老抽香醋揪出魔鱼真身 2 次', rewardCoins: 50, secret: false },
+    { id: 'ach_ink_detective', name: '浓墨神探', desc: '在残影分身出现时，累计用老抽香醋揪出魔鱼真身 2 次', rewardCoins: 50, secret: false },
     { id: 'ach_wok_fog', name: '深夜爆炒魂', desc: '触发一次全板「爆香热雾」烟火联动', rewardCoins: 65, secret: false },
     { id: 'ach_fever_10', name: '利落快刀', desc: '单次狂切奖励时间内切出至少 10 块鱼段', rewardCoins: 45, secret: false },
     { id: 'ach_fever_20', name: '案板残影', desc: '单次狂切奖励时间内切出至少 20 块雪白鱼片', rewardCoins: 90, secret: false },
@@ -523,8 +523,8 @@
     { id: 'ach_armor_breaker', name: '掀翻铁锅盖', desc: '成功震飞铁甲皮皮大侠头顶的小铁锅盖', rewardCoins: 55, secret: false },
     { id: 'ach_leek_disarm', name: '空手夺白葱', desc: '斩断甩葱剑客黑鲈口中的大葱佩剑', rewardCoins: 55, secret: false },
     { id: 'ach_umbrella_flank', name: '侧锋破纸伞', desc: '用斜劈绕开撑伞石斑的小油纸伞命中', rewardCoins: 55, secret: false },
-    { id: 'ach_spicy_invert', name: '冰醋降火王', desc: '用冰醋反制川渝火辣红鲤并破除火辣狂飙', rewardCoins: 65, secret: false },
-    { id: 'ach_watch_dance', name: '最佳舞伴', desc: '不打断红裙舞王鱼并完整欣赏它的招牌舞步', rewardCoins: 55, secret: true },
+    { id: 'ach_spicy_invert', name: '冰醋降火王', desc: '在川渝火辣红鲤吃辣狂飙时，用碎冰或老抽香醋成功降温反制', rewardCoins: 65, secret: false },
+    { id: 'ach_watch_dance', name: '最佳舞伴', desc: '不打断红裙舞王鱼，完整欣赏完 1 轮招牌红裙舞步', rewardCoins: 55, secret: true },
     { id: 'ach_thousand_cuts', name: '八百八十八刀', desc: '生涯累计在案板上剁出 888 刀', rewardCoins: 140, secret: true }
   ];
 
@@ -557,7 +557,7 @@
     SS: {
       rank: '尊',
       title: '山海夜摊至尊',
-      roast: '八味邪道信手拈来，十二条成精灵鱼齐齐抱拳服气。'
+      roast: '九味邪道信手拈来，十二条成精灵鱼齐齐抱拳服气。'
     },
     TAMED: {
       rank: '仁',
@@ -630,7 +630,8 @@
       resume: '继续',
       soundOn: '音效开',
       soundOff: '已静音',
-      versionLabel: '版本 v1.3.0',
+      defeatTitle: '打烊超时！',
+      versionLabel: '版本 v1.4.0',
       checkUpdate: '检查更新',
       dailyStreakLabel: '连签',
       RARITY_LABELS: {
@@ -655,7 +656,7 @@
       roguelike: {
         name: '深夜厨神',
         short: '无尽肉鸽',
-        desc: '36 条厨魂秘籍五大流派构筑，迎战双鱼协同与变异头目'
+        desc: '限时连波挑战！36 条厨魂秘籍五大流派构筑，迎战双鱼协同与变异头目'
       },
       daily: {
         name: '今日一刀',
@@ -727,8 +728,8 @@
       sleepTrap: '按住不动或点装睡，等鱼贴刀脸再暴起一刀！',
       danceInterrupt: '趁红裙舞王定格瞬间落刀，或切辣椒断拍拿 7 秒超级狂切！',
       tameGuide: '不追鱼、切配菜喂饱或用竹节素心刀轻点，可触发隐藏留刀收服！',
-      desktopControls: '左键劈砍 · 右键/空格拍蒜重震 · Q 静刃装睡 · 1-8 切配菜/名刀',
-      mobileControls: '单指点按剁刀 · 长按拍蒜震波 · 停手 1.8 秒自动装睡诱敌',
+      desktopControls: '左键劈砍 · 右键/空格拍蒜重震 · Q 静刃装睡 · 1-8 切名刀',
+      mobileControls: '单指点按剁刀 · 点拍蒜键重震 · 停手 3.8 秒自动装睡诱敌',
       versusChef: '厨师方：点击落刀、砍糙案板、切配菜控场，劈中魔鱼即进狂切夺胜！',
       versusFish: '魔鱼方：操控滑步躲刀、泼水冲平刀痕、点「穿裙跳舞」攒满 100 挑衅分或撑满 45 秒即胜！',
       aromaCombo: '爆香热雾升腾！魔鱼视线模糊且移速骤降！'
@@ -797,8 +798,8 @@
         { id: 'mod_slick', name: '夜雨回潮', desc: '板面初始偏滑，需多砍糙痕或撒粗盐立稳阵脚' },
         { id: 'mod_spicy', name: '川味加麻', desc: '满桌朝天椒，控场极爽但切忌喂给火辣红鲤' },
         { id: 'mod_fever', name: '午夜加钟', desc: '狂切奖励时间延长 2 秒，拼的就是手速与连片数' },
-        { id: 'mod_zen', name: '静夜听风', desc: '装睡触发加速，姜太公埋伏流收益翻倍' },
-        { id: 'mod_feast', name: '八味拼盘', desc: '开局八味配菜齐全，鼓励花式联动破局' },
+        { id: 'mod_zen', name: '静夜听风', desc: '装睡触发加速，姜太公埋伏流收益大涨' },
+        { id: 'mod_feast', name: '九味拼盘', desc: '开局九味配菜齐全，鼓励花式联动破局' },
         { id: 'mod_dance', name: '舞厅返场', desc: '魔鱼格外爱穿红裙尬舞，抓准定格断拍一击冲分' }
       ],
       submitPoster: '生成今日战报海报',
@@ -812,11 +813,20 @@
       pickBoard: '切换案板',
       dropIng: '丢一份配菜',
       clearGouges: '磨平案板',
-      refillTable: '铺满八味菜',
+      refillTable: '铺满九味菜',
       chaosMode: '舞王全员嗨跳'
+    },
+    FORGE: {
+      masteryBtn: '精锻进阶 Lv.{lv}',
+      masteryMax: '满阶圆满 MAX',
+      freeGiftTag: '首鱼收服即赠'
     },
     POSTER: {
       brand: '这鱼成精了：深夜刀客',
+      brandTag: '墨羽AI工作室',
+      searchCta: 'B站 / 小红书 / 抖音搜「这鱼成精了」开玩',
+      savedOk: '战报已保存！晒去评论区比手速',
+      shareFallback: '已生成高清战报，长按或点保存后发给好友',
       stampBlade: '老巷刀客印',
       stampTamed: '留刀故人印',
       dateLabel: '夜摊记录',
@@ -825,22 +835,23 @@
       sliceLabel: '狂切鱼块',
       tameLabel: '收服灵鱼',
       verdictLabel: '魔鱼毒舌点评',
-      footerNote: '点案板即剁 · 十二魔鱼与八味邪道刀法',
+      footerNote: '点案板即剁 · 十二魔鱼与九味邪道刀法',
       saveHint: '长按或截屏保存 3:4 深夜战报，晒出你的刀法段位'
     },
     COMPARE: {
-      beatHeadline: '超越全网 {pct}% 网友',
-      topBadge: '全网前 {top}%',
-      tamedRare: '全网仅 {top}% 刀客真留刀收服',
+      beatHeadline: '战力击败 {pct}% 夜摊挑战线',
+      topBadge: '夜摊前 {top}%',
+      liveRankBadge: '真实榜第 {rank} 名',
+      tamedRare: '仅 {top}% 夜摊刀客完成留刀收服',
       pbNew: '破个人新高 +{diff}分',
       pbFirst: '本关首斩立榜',
       pbUp: '比上局多砍 +{diff}分',
       pbClose: '离个人最高差 {diff}分',
-      vsAvgWin: '全网均值 {ratio} 倍（+{diff}分）',
-      vsAvgLose: '暂低于全网均值 {diff}分',
+      vsAvgWin: '基准均值 {ratio} 倍（+{diff}分）',
+      vsAvgLose: '暂低于基准均值 {diff}分',
       kitchenFlex: '手速 {cps} 刀/秒（老厨 {ratio} 倍）· 够摆 {dishes} 盘鱼',
-      tamedFlex: '零伤鱼身和平收服 · 全网极少见仁心结局',
-      nextGap: '再加 {gap} 分杀进全网前 {nextTop}%！',
+      tamedFlex: '零伤鱼身和平收服 · 夜摊极少见仁心结局',
+      nextGap: '再加 {gap} 分杀进夜摊前 {nextTop}%！',
       rulerAvg: '均值50%',
       ruler3Star: '3★86%',
       rulerTop: '前1%',
@@ -848,24 +859,27 @@
       shareFlex: '晒排名战报'
     },
     PERF_TIERS: {
-      tamed_rare: { title: '仁心留刀大师', tag: '不挥一刀收服魔鱼，全网少见' },
-      legend_1: { title: '深夜无影刀王', tag: '全网顶尖手速，这条鱼连影都没看清' },
-      god_5: { title: '大排档镇街刀神', tag: '一刀入魂，甩开绝大多数深夜刀客' },
-      master_15: { title: '老巷快刀大师', tag: '刀法飞快，已站稳全网高分段位' },
-      pro_35: { title: '夜市熟手大厨', tag: '刀法稳健，再猛冲一波就能进前15%' },
-      rookie_60: { title: '菜场新手刀客', tag: '刚过全网中位线，试试断拍×2飙高分' },
-      novice: { title: '被鱼戏耍的新手', tag: '一半以上网友手速比你快，敢再来翻盘吗' }
+      tamed_rare: { title: '仁心留刀大师', tag: '不伤一刀收服魔鱼，夜摊极少见' },
+      legend_1: { title: '深夜无影刀王', tag: '顶尖手速，这条鱼连影都没看清' },
+      god_5: { title: '大排档镇街刀神', tag: '一刀入魂，甩开绝大多数夜摊刀客' },
+      master_15: { title: '老巷快刀大师', tag: '刀法飞快，稳居夜摊高分段位' },
+      pro_35: { title: '夜市熟手大厨', tag: '刀法稳健，再冲一波就能进前15%' },
+      rookie_60: { title: '菜场新手刀客', tag: '刚过夜摊中位线，试试断拍×2飙高分' },
+      novice: { title: '被鱼戏耍的新手', tag: '手速还没过挑战线，敢再来翻盘吗' }
     },
     VERSION_MODAL: {
-      version: '1.3.0',
-      title: '深夜鱼摊版本手记 v1.3.0',
+      version: '1.4.0',
+      title: '深夜鱼摊版本手记 v1.4.0',
       notes: [
-        '新增全网超越百分比实时排名、全网段位进度条、个人新高与均值对比战报，砍完一键晒排名',
-        '12关难度层层拉升：第6关起解锁二段/三段多血条魔鱼、更快躲刀与破段反击，越往后越刺激',
-        '3★ 高分门槛与后院玻璃缸撒葱花全端齐备，和平收服与极速狂切双线皆可冲榜'
+        '全面打磨 12 关战斗手感、刀痕防滑与魔鱼破招节奏，新增工坊名刀精锻进阶，首鱼留刀收服即赠素心刀',
+        '升级 3D 菜刀握感、终局灵鱼造型、后院玻璃缸与 3:4 高清战报，支持夜摊挑战线与真实榜双轨对比',
+        '重制干净单曲无缝循环配乐与均衡音效，新增版本配乐鸣谢与适龄提示'
       ],
-      upToDate: '当前已是最新 v1.3.0 完整版（离线本地可随时畅玩）',
-      offlineSafeNote: '本版本已完整适配手机竖屏与电脑横屏，进度自动保存'
+      upToDate: '当前已是最新 v1.4.0 完整版（离线本地可随时畅玩）',
+      offlineSafeNote: '本版本已完整适配手机竖屏与电脑横屏，进度自动保存',
+      audioCredits: '配乐鸣谢：PeriTune (CC BY 4.0) · Kevin MacLeod (CC BY 3.0)',
+      ageTip: '适龄提示：适合 8 周岁及以上玩家体验',
+      aiNote: '部分背景音效经 AI 工具辅助创作并人工精修'
     },
     FISHES: FISHES,
     KNIVES: KNIVES,

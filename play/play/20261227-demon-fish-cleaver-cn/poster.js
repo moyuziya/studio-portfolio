@@ -183,7 +183,7 @@
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff2d6';
     ctx.font = '800 42px ' + fontFam;
-    ctx.fillText(pText.brand || loc.TITLE || 'Cleaver vs. Demon Fish', W * 0.5, 112);
+    ctx.fillText(pText.brand || loc.TITLE || 'Cleaver vs. Demon Fish', W * 0.5, 112, W - 300);
 
     /* Mode / UTC+8 Date Pill */
     var dateKey = summary.dailyDateKey || '';
@@ -205,9 +205,9 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = '#f2bc52';
-    ctx.fillText(subTag, W * 0.5, 166);
+    ctx.fillText(subTag, W * 0.5, 166, 580);
 
-    /* Live 3D Board Snapshot Window (compact slightly to showcase giant Percentile Flex Bar!) */
+    /* Live 3D Board Snapshot Window (Desktop 1.35x center-zoom crop for clean framing!) */
     var imgX = 72;
     var imgY = 200;
     var imgW = W - 144;
@@ -225,8 +225,15 @@
       var sw = snapshot.width;
       var sh = snapshot.height;
       if (sr > dr) {
-        sw = snapshot.height * dr;
+        var zoom = sr >= 1.5 ? 1.35 : 1.0;
+        sh = snapshot.height / zoom;
+        sw = sh * dr;
+        if (sw > snapshot.width) {
+          sw = snapshot.width;
+          sh = sw / dr;
+        }
         sx = (snapshot.width - sw) * 0.5;
+        syc = Math.max(0, Math.min(snapshot.height - sh, (snapshot.height - sh) * 0.52));
       } else {
         sh = snapshot.width / dr;
         syc = Math.max(0, (snapshot.height - sh) * 0.56);
@@ -261,18 +268,18 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2bc52';
     ctx.font = '700 20px ' + fontFam;
-    ctx.fillText(pText.stageLabel || 'SUBJECT', imgX + 26, imgY + imgH - 68);
+    ctx.fillText(pText.stageLabel || 'SUBJECT', imgX + 26, imgY + imgH - 68, 430);
     ctx.fillStyle = '#fff5e1';
     ctx.font = '900 32px ' + fontFam;
-    ctx.fillText(opts.stageLabel || summary.stageId || '-', imgX + 26, imgY + imgH - 32);
+    ctx.fillText(opts.stageLabel || summary.stageId || '-', imgX + 26, imgY + imgH - 32, 460);
 
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e8c88c';
     ctx.font = '700 20px ' + fontFam;
-    ctx.fillText((loc.HUD && loc.HUD.score) || 'SCORE', imgX + imgW - 26, imgY + imgH - 68);
+    ctx.fillText((loc.HUD && loc.HUD.score) || 'SCORE', imgX + imgW - 26, imgY + imgH - 68, 220);
     ctx.fillStyle = '#ffda78';
     ctx.font = '900 38px ' + fontFam;
-    ctx.fillText(String(Math.round(summary.score || 0)), imgX + imgW - 26, imgY + imgH - 32);
+    ctx.fillText(String(Math.round(summary.score || 0)), imgX + imgW - 26, imgY + imgH - 32, 230);
 
     /* Cinnabar / Jade Seal Stamp */
     ctx.save();
@@ -295,20 +302,21 @@
     ctx.fillText(String(verdict.rank || rankKey), 0, -10);
     ctx.font = '700 15px ' + fontFam;
     ctx.fillStyle = '#ffe5ab';
-    ctx.fillText(isTamed ? (pText.stampTamed || 'TAMED') : (pText.stampBlade || 'STAMP'), 0, 30);
+    ctx.fillText(isTamed ? (pText.stampTamed || 'TAMED') : (pText.stampBlade || 'STAMP'), 0, 30, 96);
     ctx.restore();
 
-    /* Viral Percentile & Comparison Flex Banner (beatPct% + visual bar!) */
+    /* Percentile & Comparison Flex Banner (maxWidth clamped + visual ruler ticks!) */
+    var isEn = (loc.LANG === 'en');
     var perf = summary.perf || { beatPct: 0, topPct: 100, vsAvgRatio: 1.0, cps: 0, dishCount: 0, tierKey: 'novice' };
     var cmp = loc.COMPARE || {};
     var pTiers = loc.PERF_TIERS || {};
     var tierObj = pTiers[perf.tierKey] || { title: verdict.title || rankKey };
     var cInfo = opts.compareInfo || {};
-    var beatTxt = String(cmp.beatHeadline || 'Beat {pct}% of Players!').replace('{pct}', Number(perf.beatPct || 0).toFixed(1));
-    var topTxt = String(cmp.topBadge || 'TOP {top}%').replace('{top}', Number(perf.topPct || 100).toFixed(1));
+    var beatTxt = String(cmp.beatHeadline || (isEn ? 'Outscored {pct}% of Benchmarks' : '战力击败 {pct}% 夜摊挑战线')).replace('{pct}', Number(perf.beatPct || 0).toFixed(1));
+    var topTxt = String(cmp.topBadge || (isEn ? 'TOP {top}%' : '夜摊前 {top}%')).replace('{top}', Number(perf.topPct || 100).toFixed(1));
 
-    var bnY = 638;
-    var bnH = 128;
+    var bnY = 636;
+    var bnH = 142;
     roundRect(ctx, imgX, bnY, imgW, bnH, 18);
     ctx.fillStyle = isTamed ? 'rgba(31,111,102,0.34)' : 'rgba(209,69,43,0.26)';
     ctx.fill();
@@ -318,44 +326,79 @@
 
     ctx.textAlign = 'center';
     ctx.fillStyle = isTamed ? '#8effda' : '#ffe27c';
-    ctx.font = '900 36px ' + fontFam;
-    ctx.fillText(beatTxt + '  ·  ' + topTxt, W * 0.5, bnY + 38);
+    ctx.font = '900 32px ' + fontFam;
+    ctx.fillText(beatTxt + ' · ' + topTxt, W * 0.5, bnY + 34, imgW - 44);
 
-    /* Visual Percentile Ruler Bar inside Poster */
-    var rlX = imgX + 36;
-    var rlW = imgW - 72;
-    var rlY = bnY + 76;
-    roundRect(ctx, rlX, rlY, rlW, 14, 7);
+    /* Visual Percentile Ruler Bar + Ticks inside Poster */
+    var rlX = imgX + 40;
+    var rlW = imgW - 80;
+    var rlY = bnY + 62;
+    roundRect(ctx, rlX, rlY, rlW, 13, 6.5);
     var rGrad = ctx.createLinearGradient(rlX, rlY, rlX + rlW, rlY);
     rGrad.addColorStop(0, 'rgba(180,130,90,0.45)');
-    rGrad.addColorStop(0.52, '#e2ad44');
+    rGrad.addColorStop(0.50, '#e2ad44');
     rGrad.addColorStop(0.86, '#ef7832');
     rGrad.addColorStop(1, '#ffe47c');
     ctx.fillStyle = rGrad;
     ctx.fill();
+
+    var ticks = [
+      { pct: 0.50, lbl: cmp.rulerAvg || (isEn ? 'Avg 50%' : '均值50%'), align: 'center' },
+      { pct: 0.84, lbl: cmp.ruler3Star || (isEn ? '3★ 86%' : '3★86%'), align: 'center' },
+      { pct: 0.99, lbl: cmp.rulerTop || (isEn ? 'Top 1%' : '前1%'), align: 'right' }
+    ];
+    var ti;
+    ctx.fillStyle = 'rgba(255,244,218,0.82)';
+    ctx.font = '700 14px ' + fontFam;
+    for (ti = 0; ti < ticks.length; ti++) {
+      var tk = ticks[ti];
+      var tx = rlX + rlW * tk.pct;
+      ctx.fillRect(tx - 1, rlY - 3, 2, 19);
+      ctx.textAlign = tk.align;
+      ctx.fillText(tk.lbl, tk.align === 'right' ? rlX + rlW : tx, rlY + 29, 96);
+    }
+
     var pinX = rlX + rlW * (Math.max(3, Math.min(98, Number(perf.beatPct || 0))) / 100);
     ctx.fillStyle = '#fff9e6';
     ctx.beginPath();
-    ctx.arc(pinX, rlY + 7, 11, 0, Math.PI * 2);
+    ctx.arc(pinX, rlY + 6.5, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = isTamed ? '#1f8a74' : '#c9341e';
     ctx.lineWidth = 4;
     ctx.stroke();
 
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#ffeec8';
     ctx.font = '700 18px ' + fontFam;
-    var subFlex = tierObj.title + (cInfo.isNewBest && cInfo.pbDelta > 0 ? ('  ·  ' + String(cmp.pbNew || 'NEW PB +{diff}').replace('{diff}', cInfo.pbDelta)) : '');
-    ctx.fillText(subFlex, W * 0.5, bnY + 111);
+    var livePart = '';
+    if (opts.liveRank && opts.liveRank.rank > 0) {
+      livePart = ' · ' + String(cmp.liveRankBadge || (isEn ? 'Live Rank #{rank}' : '真实榜第 {rank} 名')).replace('{rank}', opts.liveRank.rank);
+    }
+    var pbPart = (cInfo.isNewBest && cInfo.pbDelta > 0)
+      ? (' · ' + String(cmp.pbNew || (isEn ? 'NEW PB +{diff}' : '破个人新高 +{diff}分')).replace('{diff}', cInfo.pbDelta))
+      : '';
+    ctx.fillText(String(tierObj.title || '') + pbPart + livePart, W * 0.5, bnY + 120, imgW - 44);
 
-    /* 3-Column Metrics Strip */
-    var statY = 782;
-    var statH = 98;
-    var gap = 18;
+    /* 3-Column Metrics Strip (ALWAYS keeps chop count visible alongside speed/slices!) */
+    var statY = 792;
+    var statH = 96;
+    var gap = 16;
     var cardW = (imgW - gap * 2) / 3;
+    var chopN = Math.round(summary.chops || 0);
+    var sliceN = Math.round(summary.feverPieces || 0);
+    var dishN = perf.dishCount || 0;
+    var chopVal = isEn ? (chopN + (chopN === 1 ? ' chop' : ' chops')) : (chopN + '刀');
+    if (perf.cps > 0) {
+      chopVal = isEn ? (chopN + ' · ' + Number(perf.cps).toFixed(1) + '/s') : (chopN + '刀 · ' + Number(perf.cps).toFixed(1) + '/秒');
+    }
+    var sliceVal = sliceN + (dishN > 0 ? (' (' + dishN + (isEn ? (dishN === 1 ? ' plate)' : ' plates)') : '盘)') + ')') : '');
+    var thirdVal = isTamed
+      ? (String(opts.tamedTotal || 0) + ' / 12')
+      : (Number(perf.vsAvgRatio || 1).toFixed(1) + (isEn ? 'x bench' : '倍均值'));
     var metrics = [
-      { label: pText.sliceLabel || 'SLICES', val: String(summary.feverPieces || 0) + (perf.dishCount ? (' (' + perf.dishCount + (loc.LANG === 'en' ? 'd)' : '盘)')) : '') },
-      { label: loc.LANG === 'en' ? 'SPEED' : '狂切手速', val: perf.cps > 0 ? (Number(perf.cps).toFixed(1) + (loc.LANG === 'en' ? '/s' : '刀/秒')) : (String(summary.chops || 0) + (loc.LANG === 'en' ? 'x' : '刀')) },
-      { label: loc.LANG === 'en' ? 'VS AVG' : '全网对比', val: isTamed ? (String(opts.tamedTotal || 0) + ' / 12') : (Number(perf.vsAvgRatio || 1).toFixed(1) + (loc.LANG === 'en' ? 'x' : '倍均值')) }
+      { label: pText.chopLabel || (isEn ? 'CHOPS / SPEED' : '落刀 / 手速'), val: chopVal },
+      { label: pText.sliceLabel || (isEn ? 'SLICES' : '狂切鱼块'), val: sliceVal },
+      { label: isTamed ? (pText.tameLabel || (isEn ? 'TAMED' : '收服灵鱼')) : (isEn ? 'VS BENCH' : '挑战对比'), val: thirdVal }
     ];
     var mi;
     for (mi = 0; mi < 3; mi++) {
@@ -369,16 +412,16 @@
 
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e5cba0';
-      ctx.font = '700 18px ' + fontFam;
-      ctx.fillText(metrics[mi].label, mx + cardW * 0.5, statY + 28);
+      ctx.font = '700 17px ' + fontFam;
+      ctx.fillText(metrics[mi].label, mx + cardW * 0.5, statY + 28, cardW - 20);
       ctx.fillStyle = '#fff3dc';
-      ctx.font = '900 30px ' + fontFam;
-      ctx.fillText(metrics[mi].val, mx + cardW * 0.5, statY + 68);
+      ctx.font = '900 28px ' + fontFam;
+      ctx.fillText(metrics[mi].val, mx + cardW * 0.5, statY + 67, cardW - 18);
     }
 
     /* Fish Verdict Parchment Panel */
-    var vY = 898;
-    var vH = 176;
+    var vY = 902;
+    var vH = 166;
     roundRect(ctx, imgX, vY, imgW, vH, 18);
     var parch = ctx.createLinearGradient(0, vY, 0, vY + vH);
     parch.addColorStop(0, '#f8ebd0');
@@ -391,26 +434,32 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = isTamed ? '#1f6f66' : '#a82d1c';
-    ctx.font = '800 20px ' + fontFam;
-    ctx.fillText(pText.verdictLabel || 'FISH VERDICT', imgX + 28, vY + 34);
+    ctx.font = '800 19px ' + fontFam;
+    ctx.fillText(pText.verdictLabel || 'FISH VERDICT', imgX + 28, vY + 32, imgW - 56);
 
     ctx.fillStyle = '#2d160b';
-    ctx.font = '900 30px ' + fontFam;
-    ctx.fillText(String(verdict.title || rankKey), imgX + 28, vY + 72);
+    ctx.font = '900 29px ' + fontFam;
+    ctx.fillText(String(verdict.title || rankKey), imgX + 28, vY + 68, imgW - 56);
 
     ctx.fillStyle = '#4e2c1a';
-    ctx.font = '700 22px ' + fontFam;
-    wrapText(ctx, String(verdict.roast || ''), imgX + 28, vY + 116, imgW - 56, 30, 2);
+    ctx.font = '700 21px ' + fontFam;
+    wrapText(ctx, String(verdict.roast || ''), imgX + 28, vY + 110, imgW - 56, 29, 2);
 
-    /* Footer */
+    /* Footer: Debate Trigger + Studio Brand & Compliant Zero-Link Search CTA (NO saveHint inside JPEG!) */
+    var debateLine = isEn
+      ? ('Cleared in ' + chopN + (chopN === 1 ? ' chop' : ' chops') + ', ' + sliceN + (sliceN === 1 ? ' slice' : ' slices') + ' · Can you beat Top ' + Number(perf.topPct || 100).toFixed(1) + '%?')
+      : ('用了 ' + chopN + ' 刀砍出 ' + sliceN + ' 块 · 不服来战，你排第几？');
+    var brandTag = pText.brandTag || (isEn ? 'Moyu AI Studio' : '墨羽AI工作室');
+    var searchCta = pText.searchCta || (isEn ? 'Play Cleaver vs. Demon Fish' : 'B站/小红书/抖音搜「这鱼成精了」开玩');
+
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f2bc52';
     ctx.font = '800 22px ' + fontFam;
-    ctx.fillText(pText.footerNote || '', W * 0.5, 1110);
+    ctx.fillText(debateLine, W * 0.5, 1104, imgW);
 
-    ctx.fillStyle = 'rgba(232,205,160,0.72)';
-    ctx.font = '600 18px ' + fontFam;
-    ctx.fillText(pText.saveHint || '', W * 0.5, 1144);
+    ctx.fillStyle = 'rgba(248,229,188,0.88)';
+    ctx.font = '700 18px ' + fontFam;
+    ctx.fillText(brandTag + ' · ' + searchCta, W * 0.5, 1140, imgW);
 
     try {
       return canvas.toDataURL('image/jpeg', 0.88);

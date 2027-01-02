@@ -99,6 +99,11 @@ body.feed-rail-safe .vault-card { height: 100%; max-height: 100%; padding: 10px;
 
 @media (min-width: 521px) and (min-height: 521px) {
   body { display: flex; align-items: center; justify-content: center; }
+  body.has-yumo-hub-bar {
+    padding-top: var(--host-top-bar, 48px);
+    box-sizing: border-box;
+    align-items: flex-start;
+  }
   .app,
   body.feed-rail-safe .app {
     width: 424px;
@@ -111,6 +116,12 @@ body.feed-rail-safe .vault-card { height: 100%; max-height: 100%; padding: 10px;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(4, 10, 28, 0.42));
     border: 2px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+  }
+  body.has-yumo-hub-bar .app {
+    height: calc(100vh - var(--host-top-bar, 48px) - 8px);
+    max-height: min(820px, calc(100vh - var(--host-top-bar, 48px) - 8px));
+    margin-top: 4px;
+    padding: 10px 14px;
   }
   body.feed-rail-safe .vault-modal,
   body.feed-rail-safe .result-overlay,
@@ -784,9 +795,9 @@ body.lang-en .res-code-val { font-size: 11px; }
   font-size: 11px; font-weight: 900; white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); pointer-events: none;
 }
-.canvas-wrap.has-online .combo-toast { top: 108px; left: 50%; transform: translateX(-50%); }
-body.has-host-left-fab .canvas-wrap.has-online .combo-toast { left: calc(50% + var(--host-left-fab, 0px) * 0.35); }
-.canvas-wrap.has-online .tap-coach { top: 108px; }
+.canvas-wrap.has-online .combo-toast { top: auto; bottom: 22px; left: 50%; transform: translateX(-50%); }
+body.has-host-left-fab .canvas-wrap.has-online .combo-toast { left: calc(50% + var(--host-left-fab, 0px) * 0.25); }
+.canvas-wrap.has-online .tap-coach { top: auto; bottom: 56px; }
 
 /* Online Arena + Challenge Code Hub & Self-Drawn Button Keypad Modal (ZERO input/textarea!) */
 .arena-modal {

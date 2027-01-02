@@ -574,7 +574,7 @@ window.YumoBridge = (function () {
           ok: true,
           source: res.source || "live",
           rank: 1,
-          nickname: top.nickname || top.name || top.uname || (isEnglishPage() ? "Player #1" : "\u73a9\u5bb6#1"),
+          nickname: top.nickname || top.name || top.uname || "Top #1",
           avatar: top.avatar || top.face || "",
           score: Number(top.score || 0),
           scoreNote: top.scoreNote || ""
