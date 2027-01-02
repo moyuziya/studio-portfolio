@@ -186,6 +186,12 @@
 
   function startTelemetry() {
     observeLocaleChanges();
+    if (
+      location.protocol === "file:" ||
+      /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/i.test(location.hostname)
+    ) {
+      return;
+    }
     if (!endpoint || !endpoint.startsWith("https://")) return;
 
     const siteId = inferSiteId();

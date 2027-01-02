@@ -1,0 +1,3738 @@
+(function () {
+  "use strict";
+  window.YumoSolutions = window.YumoSolutions || {};
+
+  window.YumoSolutions.SCENARIOS_B = {
+    M31: {
+      id: "M31",
+      stage_type: "ats",
+      featured: true,
+      en_name: "AI Recruiting Full-Loop Digital OS",
+      en_tagline: "1 sentence hiring brief to top-3 finalist cards: 148 resumes sieved in 0.12s, 2 forged/non-compete traps caught at ¥0.021.",
+      hook_badge: "148 份 0.12 秒筛完 · 揪造假竞业",
+      case_title: "华东精密装备 · 嵌入式控制工程师全流程 AI 招聘闭环",
+      human_touch_summary: "用人经理仅 2 次轻触（发一句话需求 + 终审拍板前 3 强），中间约面/筛查/背调初检全自动",
+      accuracy_proof: "0.12s 硬规则筛除 129 份不符/重复/黑名单简历（¥0.0000）· Flash 语义精筛 19 份精准拦截 1 份时间线造假 + 1 份竞业风险",
+      baseline: {
+        volume_unit: "岗/月",
+        default_daily_volume: 15,
+        min_daily_volume: 2,
+        max_daily_volume: 60,
+        manual_minutes_per_run: 540,
+        ai_seconds_per_run: 38,
+        hourly_labor_rmb: 92,
+        legacy_saas_annual_rmb: 68000,
+        annual_risk_loss_rmb: 185000
+      },
+      stage_data: {
+        app_title: "智聘 OS · 私有企业 ATS 全闭环模拟工作台",
+        doc_id: "REQ-2026-1230-E14",
+        header_pills: ["汇聚简历 148 份", "硬规则筛除 129 份", "Flash 精筛 19 份", "锁定前 3 强"],
+        rows: [
+          { id: "R1", col1: "陆景行 · 资深嵌入式工程师", col2: "6 年 STM32/CAN 总线 · 过往 3 段履历社保期吻合 · AI 初面 91 分", col3: "Top 1 推荐", status: "pass", amount: "94 分" },
+          { id: "R2", col1: "许静雯 · 运动控制主程", col2: "5 年 EtherCAT 伺服量产 · 开源项目代码风格一致 · AI 初面 88 分", col3: "Top 2 推荐", status: "pass", amount: "91 分" },
+          { id: "R3", col1: "宋子轩 · 工业网关研发", col2: "4 年 RTOS 低功耗调优 · 期望薪资契合预算区间 · AI 初面 85 分", col3: "Top 3 推荐", status: "pass", amount: "87 分" },
+          { id: "R4", col1: "马承泽 · 嵌入式架构师（疑似虚报）", col2: "简历声称主导 2023–2025 激光雷达量产，但专利与论文署名时间线倒置 11 个月", col3: "时间线造假", status: "block", amount: "已拦截" },
+          { id: "R5", col1: "韩叙言 · 伺服算法专家（竞业高危）", col2: "现东家同属长三角精密伺服赛道，离职仅 3 个月且未提供解除竞业限制证明", col3: "竞业风险", status: "block", amount: "已拦截" },
+          { id: "R6", col1: "其余 129 份简历（批次归档）", col2: "年限不足 68 份 · 异地不迁 34 份 · 重复投递 19 份 · 背调黑名单 8 份", col3: "0-Token 秒筛", status: "warn", amount: "¥0.0000" }
+        ],
+        highlight_box: {
+          title: "HR 人工通读最易踩坑的两枚暗雷（Flash 语义交叉穿透）",
+          before_label: "人工翻简历盲区",
+          before_text: "148 份 PDF 逐份扫读需约 9 小时，HR 看到“大厂量产负责人”标签极易直接约面，直到发 Offer 背调才发现时间线造假或触发竞业连带索赔。",
+          after_label: "AI 规则+语义双层闭环",
+          after_text: "0.12s 硬规则砍掉 87% 无效池（¥0）；Flash 仅花 ¥0.014 交叉比对项目周期、技术栈自洽度与竞业关键词，当场标红拦截 2 份高危简历。"
+        },
+        verdict_banner: "全流程已闭环 · 已向用人经理推送 Top 3 候选人结构化决策卡（附隐私授权与一键删除链接）"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3800,
+          actor: "human",
+          engine: "human_trigger",
+          title: "用人经理一句话发起招聘需求（人工第 1 步）",
+          subtitle: "仅输入“招 1 名 3 年以上 STM32/CAN 总线嵌入式工程师，预算 22–30k，苏州驻场”，无需手填 18 项 ATS 表单。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "[IM] brief.received owner=zhang.mingyuan text='急招3年以上STM32/CAN嵌入式工程师 22-30k 苏州'",
+            "[ATS] req_created id=REQ-2026-1230-E14 privacy_notice=enabled delete_ttl_days=180"
+          ]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "模板引擎自动生成 JD 并同步汇聚 148 份简历",
+          subtitle: "按胜任力标准模板渲染 JD，模拟汇聚官网/内推/授权渠道共 148 份 PDF/Word 简历并完成结构化字段解析。",
+          visual_effect: "scan",
+          highlight_rows: ["R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "[JD] template_render role=embedded_control_v4 channels=career_site,referral,partner_feed",
+            "[PARSE] batch_ingested total=148 parsed_ok=148 dup_hash_candidates=19 elapsed_ms=340"
+          ]
+        },
+        {
+          t_label: "00:08",
+          duration_ms: 4100,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 硬规则 0.12 秒闪电筛除 129 份简历（¥0.0000）",
+          subtitle: "SQL 联合索引硬过滤年限、常驻地、重复 MD5 与历史失信/爽约黑名单，把大模型消耗直接砍掉 87.2%。",
+          visual_effect: "query",
+          highlight_rows: ["R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT id FROM candidates WHERE req_id='E14' AND exp_years>=3 AND city_ok=1 AND md5_dup=0 AND blacklist_hit=0;",
+            "[RULE_0TOK] filtered_out=129 (exp=68, city=34, dup=19, blacklist=8) survivors=19 cost=0.0000 RMB elapsed_ms=120"
+          ]
+        },
+        {
+          t_label: "00:13",
+          duration_ms: 5200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "DeepSeek-Flash 精筛 19 份并当场拦截 2 份高危简历",
+          subtitle: "本步语义交叉评分仅耗 ¥0.0140：精准锁定时间线倒置 11 个月的虚报简历，与未解除竞业限制的同赛道候选人。",
+          visual_effect: "intercept",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 24000,
+          tokens_miss: 6800,
+          tokens_out: 1680,
+          catch_title: "精准拦截 2 枚高危暗雷（履历造假 + 竞业连带风险）",
+          catch_detail: "马承泽项目周期与公开专利署名倒置 11 个月；韩叙言现东家为同赛道精密伺服厂且离职仅 3 个月无竞业豁免函。本步 Flash 精筛 19 份仅耗 ¥0.0140。",
+          catch_banner: "已自动拦截 2 份高危简历 · 阻断无效约面与潜在竞业索赔风险",
+          trace_logs: [
+            "[LLM] model=deepseek-flash hit=24000 miss=6800 out=1680 cost_offpeak=0.0140 RMB",
+            "[RISK_FLAG] R4=timeline_inversion(11m) R5=non_compete_overlap(servo_track,gap=92d) action=HOLD_INTERVIEW",
+            "[SHORTLIST] advanced=17 ranked_top5=[R1:94, R2:91, R3:87, R7:83, R8:80]"
+          ]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "AI 自动约面 + 异步初面打分生成结构化面评",
+          subtitle: "按面试官日历空闲窗并发邀约前 5 名完成 15 分钟异步语音初面，自动产出胜任力雷达、风险追问点与代码题得分。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 14000,
+          tokens_miss: 3200,
+          tokens_out: 900,
+          trace_logs: [
+            "[CAL] async_slots_locked count=5 reminders_sent=5 privacy_consent=5/5",
+            "[LLM] model=deepseek-flash rubric=embedded_l3 hit=14000 miss=3200 out=900 cost_offpeak=0.0071 RMB"
+          ]
+        },
+        {
+          t_label: "00:24",
+          duration_ms: 4200,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送前 3 强决策卡给用人经理终审拍板（闭环完成）",
+          subtitle: "自动汇总 Top 3 对比卡、薪资带宽建议与二面推荐追问题，经理点一次按钮即可敲定复试并同步发谢绝函。",
+          visual_effect: "close",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "[CARD] pushed finalist_top3 -> owner=zhang.mingyuan total_ai_cost=0.0211 RMB",
+            "[CLOSE] rejection_polite_drafts=14+2_flagged pending_human_signoff=final_3"
+          ]
+        }
+      ]
+    },
+
+    M32: {
+      id: "M32",
+      stage_type: "ats",
+      featured: false,
+      en_name: "6-Factor Role Risk & Productivity Radar",
+      en_tagline: "Scores 6 behavioral and output factors to catch attrition and slippage 30 days before resignation.",
+      hook_badge: "提前 30 天预警核心骨干掉队与离职风险",
+      case_title: "星澜工业自动化 · 86 名一线销售与技术支持月度风险下钻",
+      human_touch_summary: "区域总监仅接收高危 4 人辅导清单，省去逐表翻查 86 人过程数据",
+      accuracy_proof: "6 因子加权穿透 86 名在岗人员 · 提前锁定 2 名高潜离职核心骨干与 2 名异常掉队账号",
+      baseline: {
+        volume_unit: "次/周",
+        default_daily_volume: 4,
+        min_daily_volume: 1,
+        max_daily_volume: 15,
+        manual_minutes_per_run: 190,
+        ai_seconds_per_run: 14,
+        hourly_labor_rmb: 95,
+        legacy_saas_annual_rmb: 24000,
+        annual_risk_loss_rmb: 140000
+      },
+      stage_data: {
+        app_title: "组织人效与岗位风险 6 因子下钻工作台",
+        doc_id: "HRR-2026-W52-86",
+        header_pills: ["扫描人员 86 人", "高危红灯 2 人", "关注黄灯 5 人", "6 因子权重可配"],
+        rows: [
+          { id: "R1", col1: "陈雨桐 · 华南大客户经理", col2: "拜访频次 -42% · 周报滞后 4 天 · 商机停滞率骤升至 78%", col3: "高离职前兆", status: "block", amount: "风险 86 分" },
+          { id: "R2", col1: "梁志鹏 · 华东售后工程师", col2: "工单一次解决率 92%→69% · 连续 3 周超长工时 · 投诉 +3", col3: "倦怠/合规", status: "block", amount: "风险 81 分" },
+          { id: "R3", col1: "周维安 · 华北渠道顾问", col2: "新客线索跟进间隔 4.2h→19.5h · 本月仅 1 笔签约", col3: "中度黄灯", status: "warn", amount: "风险 64 分" },
+          { id: "R4", col1: "吴佳妮 · 西南区域主管", col2: "团队达成率 112% · 商机推进节奏稳定", col3: "健康绿灯", status: "pass", amount: "风险 18 分" },
+          { id: "R5", col1: "其余 82 人（部门分布聚合）", col2: "均处于绿灯健康阈值区间，已按主管层级折叠汇总", col3: "正常在轨", status: "pass", amount: "均值 24 分" }
+        ],
+        highlight_box: {
+          title: "为什么月度考评总在员工递辞呈后才发现问题？",
+          before_label: "人工月度复盘",
+          before_text: "只看结果销售额，忽略“跟进间隔拉长+商机停滞+加班激增”组合前兆，等大客户流失才开始救火。",
+          after_label: "6 因子复合评分拦截",
+          after_text: "SQL 秒算 6 维环比漂移，Flash 综合外部假期与区域季节因素剔除误报，精准标出 2 位须 48h 内一对一面谈的核心骨干。"
+        },
+        verdict_banner: "已生成 2 份高危骨干 1v1 辅导提纲与客户交接预案 · 自动分派华南/华东主管签收"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "HRD 设定季度 6 因子权重（一次性配置）",
+          subtitle: "启用业绩达成、商机推进、工单质量、响应时效、工时异常、跨岗协同 6 因子自动周检。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CFG] weights={perf:0.25,pipe:0.2,qual:0.2,sla:0.15,load:0.1,collab:0.1} roster=86"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token SQL 聚合 86 人近 8 周行为与绩效漂移",
+          subtitle: "自动计算 Z-score 环比异常并剔除休年假/区域停产等已知豁免样本，零 Token 完成初筛。",
+          visual_effect: "query",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT emp_id, z_score_6f FROM v_role_risk_weekly WHERE week='2026-W52' AND on_leave_days<3;",
+            "[RULE_0TOK] scanned=86 flagged_raw=11 cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:08",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 剔除季节性误报并提炼 2 位高危员工归因",
+          subtitle: "结合周报语义变化与客户反馈上下文，区分“大项目收尾波动”与“真正离职前兆/倦怠风险”。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 11500,
+          tokens_miss: 2800,
+          tokens_out: 760,
+          trace_logs: ["[LLM] model=deepseek-flash hit=11500 miss=2800 out=760 cost_offpeak=0.0061 RMB"]
+        },
+        {
+          t_label: "00:13",
+          duration_ms: 4900,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截 2 起高潜骨干掉队与大客户私域断链风险",
+          subtitle: "陈雨桐手握 6 家在谈重点客户（¥180 万管线），连续 14 天未更新拜访纪要，立即亮红灯触发保护。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "提前 30 天拦截 ¥180 万重点商机流失前兆",
+          catch_detail: "陈雨桐（6 因子 86 分）与梁志鹏（81 分）均出现“行为陡降+高负荷”组合信号，系统阻断自动绩效通报并仅私发总监人工面谈。",
+          catch_banner: "高危拦截 · 2 位核心岗位已触发 48 小时定向关怀与商机双备份",
+          trace_logs: ["[GUARD] privacy_tier=director_only alert_blocked_public=true protected_pipeline=1800000"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 4000,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "输出逐层下钻看板与主管 1v1 沟通提纲",
+          subtitle: "生成不含主观贴标签的客观事实对比卡，提醒区域主管安排一对一面谈并同步客户交接备份表。",
+          visual_effect: "close",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[ACTION] briefs_sent=2 recipients=south_dir,east_dir audit_logged=true"]
+        }
+      ]
+    },
+
+    M33: {
+      id: "M33",
+      stage_type: "ledger-payroll",
+      featured: false,
+      en_name: "Temp Labor & Driver Freight Settlement Engine",
+      en_tagline: "Auto-computes temp worker piece-pay and driver freight bills with zero formula drift.",
+      hook_badge: "临时工+外包司机 2,400 行结算 3 秒核清零扯皮",
+      case_title: "远航消费电子物流 · 月末临时工算薪与干线短驳运费分摊",
+      human_touch_summary: "仓管上传原始打卡/运单表，财务仅终审 2 笔被拦截异常单",
+      accuracy_proof: "0-Token 价本引擎核对 2,418 行结算 · 拦截 1 笔重复短驳申报与 1 笔超重阶梯套算错误（省 ¥4,260）",
+      baseline: {
+        volume_unit: "批次/周",
+        default_daily_volume: 4,
+        min_daily_volume: 1,
+        max_daily_volume: 15,
+        manual_minutes_per_run: 320,
+        ai_seconds_per_run: 19,
+        hourly_labor_rmb: 82,
+        legacy_saas_annual_rmb: 0,
+        annual_risk_loss_rmb: 96000
+      },
+      stage_data: {
+        app_title: "仓配临时工与司机运费自动结算工作台",
+        doc_id: "STL-2026-1230-W04",
+        header_pills: ["作业流水 2,418 行", "临时工 64 人", "干线司机 29 车次", "已拦截异常 ¥4,260"],
+        rows: [
+          { id: "R1", col1: "苏E·84K21 司机（孙浩宇）", col2: "同一运单 #YD-9932 在 12-26 与 12-28 重复申报短驳费", col3: "重复计费", status: "block", amount: "拦截 ¥680" },
+          { id: "R2", col1: "浙B·57M08 车队（偏远+超重）", col2: "实载 4.2 吨误套 6 吨阶梯价本，多计偏远与超重叠加补贴", col3: "价本错套", status: "block", amount: "核减 ¥3,580" },
+          { id: "R3", col1: "外包仓拣 B 班（38 人）", col2: "打卡 304h · 扫码件数 46,280 · 按 0.14 元/件+夜班补贴结算", col3: "核算准确", status: "pass", amount: "核准 ¥14,892" },
+          { id: "R4", col1: "包装贴标临时工（26 人）", col2: "打卡 196h · 按 3C 备件/大箱两档阶梯核对通过", col3: "核算准确", status: "pass", amount: "核准 ¥8,640" },
+          { id: "R5", col1: "跨项目运费分摊池", col2: "按各事业部实际体积重量比（CBM/KG 取大）自动分摊完毕", col3: "配平零差", status: "pass", amount: "¥62,410" }
+        ],
+        highlight_box: {
+          title: "为什么仓配外包账单每月最容易多付 3%–5%？",
+          before_label: "手工 Excel VLOOKUP",
+          before_text: "2,400 多行运单夹杂短驳、二次进仓、夜班与偏远补贴，公式拖拽错一行就导致多付几千元且事后难以追责。",
+          after_label: "0-Token 价本锁 + 语义备注核查",
+          after_text: "硬规则秒级校验车牌/运单号唯一性与吨位阶梯；Flash 复核司机手写补充备注，精准识破重复短驳与套档虚报。"
+        },
+        verdict_banner: "已拦截 ¥4,260 虚高结算 · 输出供应商签字确认单与各事业部成本分摊 Excel"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "仓管一键导入本周打卡、扫码件数与运单表",
+          subtitle: "上传劳务派遣表、TMS 运单导出 CSV 及司机群内备注截图包，全流程无需人工拼表。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[UPLOAD] files=temp_punch.xlsx,tms_orders.csv,driver_notes.zip rows=2418"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 价本引擎全量核算临时工与运费阶梯",
+          subtitle: "严格按吨位、线路价本与班次补贴硬公式计算 2,418 行明细，自动做体积/实重取大与成本分摊。",
+          visual_effect: "query",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT waybill_id, COUNT(*) FROM freight_claims GROUP BY waybill_id, fee_type HAVING COUNT(*)>1;",
+            "[RULE_0TOK] computed=2418 dup_waybill_hits=1 tier_mismatch=1 cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4500,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 解析 17 条非标手写补贴备注",
+          subtitle: "仅对包含自由文本备注的 17 笔异常行调用 Flash，判断是否具备仓管授权“二次进仓/压车”依据。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 9800,
+          tokens_miss: 2100,
+          tokens_out: 620,
+          trace_logs: ["[LLM] model=deepseek-flash notes_checked=17 hit=9800 miss=2100 out=620 cost_offpeak=0.0048 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截重复短驳费 ¥680 与超重套档错计 ¥3,580",
+          subtitle: "双向交叉校验发现运单 #YD-9932 无仓管二次调度单且实载 4.2 吨，自动挂起两笔虚高申报。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "当场拦下 ¥4,260 重复短驳与价本套档虚报",
+          catch_detail: "R1 运单 #YD-9932 重复计收短驳 ¥680；R2 车队将 4.2 吨误按 6 吨阶梯叠加补贴多算 ¥3,580。人工抽检极难在 2,418 行中逐一核验。",
+          catch_banner: "结算核减 ¥4,260 · 已附运单磅单快照发回劳务/车队确认",
+          trace_logs: ["[GUARD] held_items=2 saved_rmb=4260.00 ledger_balanced=true delta=0.00"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 4000,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "T+0 导出双版正式确认单与事业部分摊账",
+          subtitle: "同步产出劳务结算对账单、车队确认单及财务应付凭证汇总表，签字即可发起支付。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[EXPORT] temp_payroll.xlsx,driver_settlement.xlsx,cost_alloc.xlsx status=READY"]
+        }
+      ]
+    },
+
+    M34: {
+      id: "M34",
+      stage_type: "ai-gateway",
+      featured: true,
+      en_name: "Enterprise AI Bill Audit & Cost-Drop Radar",
+      en_tagline: "Catches expensive-model weekly-report waste & reroutes to cached DeepSeek-Flash: ¥48,600 -> ¥5,400/mo (-88.9%).",
+      hook_badge: "月账单 ¥4.86 万→¥5,400（-89%）",
+      case_title: "锦曜新能源科技 · 220 人企业多通道 AI 账单审计与自动控费",
+      human_touch_summary: "管理员仅点 1 次确认“启用切流策略”，此后每日自动播报与异常熔断",
+      accuracy_proof: "实时拦截贵模型批量写周报/无缓存重复调用 · 一键切流至 DeepSeek-Flash 缓存命中通道，月省 ¥43,200（88.9%）",
+      baseline: {
+        volume_unit: "次/天",
+        default_daily_volume: 1,
+        min_daily_volume: 1,
+        max_daily_volume: 10,
+        manual_minutes_per_run: 140,
+        ai_seconds_per_run: 12,
+        hourly_labor_rmb: 105,
+        legacy_saas_annual_rmb: 518400,
+        annual_risk_loss_rmb: 84000
+      },
+      stage_data: {
+        app_title: "企业 AI 账单审计与自动控费雷达 · 实时流量面",
+        doc_id: "BILL-2026-1230-FIN",
+        header_pills: ["原月账单 ¥48,600", "优化后 ¥5,400/月", "直降 88.9%", "优化后全司缓存目标 81.4%"],
+        rows: [
+          { id: "R1", col1: "市场部 · 周报与海报润色批量任务", col2: "误用旗舰高价推理模型写常规周报，日耗 4,200 次且零系统提示词缓存", col3: "高耗重灾", status: "block", amount: "¥20,600→¥920" },
+          { id: "R2", col1: "客服群机器人 · 固定制度问答", col2: "每次重复全量塞入 28K 制度文档未启用 Prefix Cache，命中率 0%", col3: "重复烧钱", status: "block", amount: "¥16,000→¥680" },
+          { id: "R3", col1: "研发助手 · 凌晨循环重试死任务", col2: "测试环境 Webhook 超时导致 18 小时连续空转调用 9,600 次", col3: "异常熔断", status: "block", amount: "拦截 ¥8,200" },
+          { id: "R4", col1: "财务审单 Agent · 混合分层路由", col2: "硬规则 0-Token 前置 + DeepSeek-Flash 空闲价缓存命中", col3: "标杆渠道", status: "pass", amount: "月仅 ¥1,140" },
+          { id: "R5", col1: "法务核心红线复核（高难专用）", col2: "仅保留 Top 4% 复杂疑难条款走旗舰模型复核，性价比最优", col3: "保留旗舰", status: "pass", amount: "月 ¥2,660" },
+          { id: "R6", col1: "全司月度综合 AI 账单汇总", col2: "切流前后对比：¥48,600/月 → ¥5,400/月（全年直接省 ¥51.84 万）", col3: "降本 88.9%", status: "pass", amount: "月省 ¥43,200" }
+        ],
+        highlight_box: {
+          title: "为什么公司买了 AI 席位/Token 包越用越贵，效果却没变好？",
+          before_label: "无审计裸奔模式（¥48,600/月）",
+          before_text: "所有部门统一打到最贵旗舰模型，常规周报/格式清洗/重复制度全量未缓存重算，死循环脚本一晚就能烧穿预算。",
+          after_label: "控费雷达自动切流（¥5,400/月）",
+          after_text: "按任务复杂度自动分流至 DeepSeek-Flash 缓存命中通道（¥0.02/M），凌晨死循环自动熔断，月账单直降 88.9%。"
+        },
+        verdict_banner: "切流策略已生效 · 月度 AI 费用预计从 ¥48,600 压降至 ¥5,400（省 88.9%）· 每日 09:00 推费用播报卡"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "财务/IT 授权接入多通道 AI 账单只读流",
+          subtitle: "配置商业平台账单 CSV 与 API 网关日志只读 Key，设定单部门日预算预警红线 ¥300。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[INGEST] sources=vendor_a_csv,vendor_b_api,internal_gw daily_cap_rmb=300"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 聚合引擎秒拆 38 万条调用账单",
+          subtitle: "按人/部门/机器人/模型/缓存命中率五维切片，发现 81.2% 的预算浪费在无缓存重复长前缀与简单文本任务。",
+          visual_effect: "query",
+          highlight_rows: ["R1", "R2", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT dept, model, cache_hit_pct, SUM(cost_rmb) FROM llm_usage_30d GROUP BY 1,2,3 ORDER BY 4 DESC;",
+            "[RULE_0TOK] calls=384210 total_rmb=48600.00 zero_cache_share=74.8% cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 抽样诊断任务复杂度并测算迁移收益",
+          subtitle: "抽样审计各机器人 Prompt 与输出质量需求，识别可无损迁移至 DeepSeek-Flash 空闲价缓存通道的任务清单。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2", "R5"],
+          tokens_hit: 15000,
+          tokens_miss: 3800,
+          tokens_out: 1050,
+          trace_logs: [
+            "[LLM] model=deepseek-flash hit=15000 miss=3800 out=1050 cost_offpeak=0.0083 RMB",
+            "[SIM] reroute_savings_pct=88.9 projected_monthly_rmb=5400.00 quality_delta=0.0%"
+          ]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 5200,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "当场拦截贵模型写周报浪费与凌晨死循环烧钱",
+          subtitle: "捕获市场部用旗舰模型写周报（¥20,600/月）、客服 0% 缓存重传（¥16,000/月）与测试环境 9,600 次异常死循环。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截三大烧钱黑洞：月账单立省 ¥43,200（-88.9%）",
+          catch_detail: "市场部周报误用贵模型 + 客服 28K 文档零缓存 + 凌晨循环重试死任务（¥8,200）。自动切流至 DeepSeek-Flash 缓存通道后保留 4% 复杂法务走旗舰。",
+          catch_banner: "熔断已触发 · 月账单从 ¥48,600 直降至 ¥5,400（省 88.9%）",
+          trace_logs: [
+            "[CIRCUIT] killed loop_bot_dev calls=9600 prevented_rmb=8200.00",
+            "[ALERT] dept_overuse=[marketing:20600, cs_bot:16000] recommend=switch_deepseek_flash_cached"
+          ]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 4200,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "一键下发分级路由策略并开启前缀缓存",
+          subtitle: "将周报/问答/摘要流量平滑切换至 DeepSeek-Flash 缓存通道，自动对齐 System Prompt 固定前缀将命中率提至 81.4%。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R4", "R5", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[ROUTE] policy_applied=v2_tiered cache_hit_rate=81.4% monthly_est_rmb=5400"]
+        },
+        {
+          t_label: "00:25",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "每日 09:00 自动推送老板降本与额度健康日报",
+          subtitle: "生成带同比/环比跌崖曲线的卡片播报，任何新脚本异常超耗均在 5 分钟内自动熔断告警。",
+          visual_effect: "close",
+          highlight_rows: ["R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[REPORT] daily_card_sent=boss,cfo,cto savings_ytd_proj=518400.00"]
+        }
+      ]
+    },
+
+    M35: {
+      id: "M35",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "1-Click Desktop AI Installer & IM Long-Conn Base",
+      en_tagline: "Double-click Win/Mac installer auto-provisions corporate LLM, knowledge pack & zero-port IM bot.",
+      hook_badge: "全员 Win/Mac 双击 90 秒装机 · 零公网回调",
+      case_title: "瀚海医疗器械 · 160 名员工桌面 AI 助手标准化一键铺装",
+      human_touch_summary: "IT 仅发一条安装链接，员工双击完成全部密钥/知识包/长连接配置",
+      accuracy_proof: "自动核验 160 台终端签名与配置 · 拦截 3 台私配明文 Key 终端并自动吊销轮换",
+      baseline: {
+        volume_unit: "台/月",
+        default_daily_volume: 24,
+        min_daily_volume: 4,
+        max_daily_volume: 120,
+        manual_minutes_per_run: 55,
+        ai_seconds_per_run: 18,
+        hourly_labor_rmb: 98,
+        legacy_saas_annual_rmb: 38000,
+        annual_risk_loss_rmb: 90000
+      },
+      stage_data: {
+        app_title: "企业桌面 AI 装机与长连接运维控制台",
+        doc_id: "DEP-2026-1230-160",
+        header_pills: ["应装终端 160 台", "就绪 157 台", "异常拦截 3 台", "公网端口开放 0"],
+        rows: [
+          { id: "R1", col1: "MAC-RD-042（杜文博）", col2: "检测到本地 .env 残余个人公网 API Key，存在外泄风险", col3: "明文密钥拦截", status: "block", amount: "已隔离轮换" },
+          { id: "R2", col1: "WIN-SAL-108（曹峻峰）", col2: "安装包 SHA-256 与企业签发版本不符（疑似第三方修改包）", col3: "签名校验失败", status: "block", amount: "已阻断启动" },
+          { id: "R3", col1: "WIN-FIN-019（高心悦）", col2: "旧版代理插件未卸载，长连接心跳冲突", col3: "自动修复中", status: "warn", amount: "一键覆盖" },
+          { id: "R4", col1: "macOS Apple Silicon 组（68 台）", col2: "企业网关 + 医疗合规知识包 + 长连接 IM 机器人全部绿灯", col3: "运行正常", status: "pass", amount: "90s 装毕" },
+          { id: "R5", col1: "Windows 11 办公组（89 台）", col2: "内网 WebSocket 长连接稳定在线，零防火墙端口暴露", col3: "运行正常", status: "pass", amount: "90s 装毕" }
+        ],
+        highlight_box: {
+          title: "全员落地 AI 最大卡点不是模型，而是“装不上、配不对、管不住”",
+          before_label: "IT 逐台远程帮装",
+          before_text: "每台电脑装插件、改配置、填 Key 平均耗时 55 分钟，员工离职后个人 Key 仍在公网裸奔。",
+          after_label: "签名一键包 + 长连接零暴露",
+          after_text: "Win/Mac 双击 90 秒自动拉起企业通道与内网知识包，启动即做 SHA-256 与明文 Key 扫描拦截。"
+        },
+        verdict_banner: "157 台终端全绿在线 · 3 台异常终端已自动阻断并推送 IT 修复工单"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "IT 发布带企业签名的 Win/Mac 双端装机包",
+          subtitle: "预置医疗合规员工手册与部门网关路由，零明文密钥打包，仅向全员推送内网下载口令。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[BUILD] signed_pkg win_x64=ok mac_arm64=ok embed_kb=med_sop_v3"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 校验安装包哈希与本机环境依赖",
+          subtitle: "双击启动自动校验 SHA-256 签名、证书有效性及旧插件冲突，免人工装 Python/Node 环境。",
+          visual_effect: "scan",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[VERIFY] sha256_match=157 mismatch=1 legacy_conflict=1 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "自动建立飞书/企微长连接（零公网回调端口）",
+          subtitle: "通过加密出向 WebSocket 打通内网 IM 机器人，无需申请公网 IP 或开防火墙入站端口。",
+          visual_effect: "query",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[WS] outbound_long_conn established=157 inbound_ports_open=0"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4500,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 生成各岗位首日 AI 自检对话与诊断摘要",
+          subtitle: "依据终端日志自动诊断插件冲突原因，并向新装员工推送岗位定制的 3 条高效开箱指令。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3"],
+          tokens_hit: 8200,
+          tokens_miss: 1850,
+          tokens_out: 540,
+          trace_logs: ["[LLM] model=deepseek-flash hit=8200 miss=1850 out=540 cost_offpeak=0.0042 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截篡改安装包与明文公网 API Key 残留",
+          subtitle: "MAC-RD-042 检出明文外网 Key，WIN-SAL-108 检出非官方修改包，均被实时阻断启动。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 2 台高危终端（篡改安装源 + 明文 Key 外泄）",
+          catch_detail: "WIN-SAL-108 安装包哈希异常疑遭篡改；MAC-RD-042 本地残留未托管个人 API Key，已立即隔离并通知 IT 轮换吊销。",
+          catch_banner: "终端安全门禁已拦截 · 阻断非授权外网调用与密钥泄漏",
+          trace_logs: ["[GUARD] blocked=[MAC-RD-042:plain_key, WIN-SAL-108:bad_sig] key_revoked=true"]
+        },
+        {
+          t_label: "00:24",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "回传全司装机健康台账并自动修复冲突插件",
+          subtitle: "向 IT 管理员推送 157/160 终端就绪快照与 R3 自动覆盖修复回执。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] fleet_ready=157/160 auto_healed=1 it_tickets_created=2"]
+        }
+      ]
+    },
+
+    M36: {
+      id: "M36",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Unified Multi-Model LLM Proxy & Billing Gateway",
+      en_tagline: "Single API router across DeepSeek/Qwen/Doubao/Claude with dept quotas & PII masking.",
+      hook_badge: "统一代理多模型 · 单次成本较套壳低 40–90 倍",
+      case_title: "锐锋数控机床 · 5 大模型统一托管与部门配额熔断网关",
+      human_touch_summary: "管理员仅配置部门月额度与数据脱敏规则，所有员工零感统一调用",
+      accuracy_proof: "实时脱敏与配额硬熔断 · 拦截 1 笔夹带客户底价合同的外网直连请求并自动转内网私有脱敏通道",
+      baseline: {
+        volume_unit: "千次/天",
+        default_daily_volume: 18,
+        min_daily_volume: 2,
+        max_daily_volume: 150,
+        manual_minutes_per_run: 28,
+        ai_seconds_per_run: 2,
+        hourly_labor_rmb: 100,
+        legacy_saas_annual_rmb: 168000,
+        annual_risk_loss_rmb: 220000
+      },
+      stage_data: {
+        app_title: "企业大模型统一代理与精准计费网关",
+        doc_id: "GW-2026-1230-PROD",
+        header_pills: ["接入模型 5 家族", "月配额硬熔断", "脱敏拦截 1 笔", "成本降 62 倍"],
+        rows: [
+          { id: "R1", col1: "销售部 · 招标底价分析请求", col2: "原文含客户身份证/未公开报价底表，尝试直连外部非签约模型", col3: "DLP 脱敏拦截", status: "block", amount: "已阻断外发" },
+          { id: "R2", col1: "外包翻译组 · 批处理通道", col2: "本月配额已耗 102%（超支 ¥1,240），自动触发硬熔断", col3: "配额熔断", status: "block", amount: "已限流" },
+          { id: "R3", col1: "工艺研发 · DeepSeek-Flash 主力", col2: "CNC 工艺手册问答 · 前缀缓存命中率 84.2%", col3: "高效路由", status: "pass", amount: "¥0.0008/次" },
+          { id: "R4", col1: "客服中心 · 通义/豆包双活", col2: "主通道抖动 180ms 内自动平滑切换备份通道", col3: "高可用容灾", status: "pass", amount: "99.98%" },
+          { id: "R5", col1: "总经办 · 高密纪要专池", col2: "仅允许白名单 SSO 成员调用高密私有/专线协议节点", col3: "审计留痕", status: "pass", amount: "100% 留痕" }
+        ],
+        highlight_box: {
+          title: "员工自购海外/第三方账号的两大隐雷：贵 60 倍 + 机密裸奔",
+          before_label: "散装个人账号模式",
+          before_text: "各部门自行报销商业套壳会员，报价单直接粘贴至外部平台，离职后历史会话无法收回。",
+          after_label: "统一托管网关模式",
+          after_text: "SSO 统一鉴权、密钥集中托管、按 Token 精准分账；敏感字段发出前实时脱敏拦截并自动路由最低价高可用通道。"
+        },
+        verdict_banner: "已拦截 1 笔涉密底价外发与 1 个超额部门 · 其余业务 12ms 无感转发"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "管理员在网关控制台配置 SSO 与部门预算池",
+          subtitle: "统一纳管 DeepSeek/通义/豆包/Claude/OpenAI 密钥，员工客户端不再持有任何明文 API Key。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[SSO] oidc_sync depts=8 keys_vaulted=5 zero_client_key=true"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 正则+实体引擎扫描入站 Prompt",
+          subtitle: "1.8ms 内识别身份证号、银行卡、内部底价表特征及各部门实时剩余 Token 额度。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[DLP] regex_scan latency_ms=1.8 pii_hits=1 quota_exceeded_depts=1 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4600,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "实时拦截涉密底价外发与超配额部门调用",
+          subtitle: "销售部招标底价请求被阻止发往外部非签约模型，自动脱敏替换实体后转入合规内网通道；外包组触发硬熔断。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截未脱敏核心招标底价外泄 + 超额调用熔断",
+          catch_detail: "销售部 Request #8841 夹带未公开报价底表与身份证号，当场阻断直连外网；外包翻译组超月度配额 102% 自动限流保护预算。",
+          catch_banner: "DLP + 配额双重门禁生效 · 零机密外流 · 预算零穿仓",
+          trace_logs: ["[BLOCK] req=8841 reason=floor_price_pii action=REDACT_AND_REROUTE", "[LIMIT] dept=outsource_trans quota=102% state=TRIPPED"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4500,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "合规脱敏流量路由至 DeepSeek-Flash 高速响应",
+          subtitle: "脱敏后文本经前缀缓存直达 DeepSeek-Flash，单次耗时 0.9s、成本压至商业套壳的 1/62。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R4"],
+          tokens_hit: 11200,
+          tokens_miss: 2400,
+          tokens_out: 680,
+          trace_logs: ["[LLM] route=deepseek-flash hit=11200 miss=2400 out=680 cost_offpeak=0.0053 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "主备通道健康探活与自动容灾切换",
+          subtitle: "探测到备份供应商延迟波动，自动将客服流量平滑切至健康节点，全天候零报错。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[HA] failover_ms=180 active=qwen_primary,doubao_standby uptime=99.98%"]
+        },
+        {
+          t_label: "00:23",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "按部门/员工精准落账并生成审计回放链",
+          subtitle: "每笔请求回写不可篡改审计日志，财务月末直接按部门实际 Token 分摊结算。",
+          visual_effect: "close",
+          highlight_rows: ["R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[AUDIT] ledger_appended dept_chargebacks=8 immutable_hash=ok"]
+        }
+      ]
+    },
+
+    M37: {
+      id: "M37",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Digital Employee Lifecycle Governance OS",
+      en_tagline: "Roster, badge IDs, MCP/Skill grants, budgets, health probes & clean offboarding for 50+ bots.",
+      hook_badge: "告别失控野蛮机器人 · 建档/配额/退役全周期",
+      case_title: "启明智能家居 · 48 名数字员工编制管控与孤儿机器人清理",
+      human_touch_summary: "主管仅在转正/提额节点审批，健康巡检与休眠回收全自动",
+      accuracy_proof: "自动盘点 48 个存量 Bot · 拦截 2 个拥有生产写权限的“离职遗留孤儿机器人”",
+      baseline: {
+        volume_unit: "个/周",
+        default_daily_volume: 6,
+        min_daily_volume: 2,
+        max_daily_volume: 30,
+        manual_minutes_per_run: 95,
+        ai_seconds_per_run: 12,
+        hourly_labor_rmb: 105,
+        legacy_saas_annual_rmb: 45000,
+        annual_risk_loss_rmb: 150000
+      },
+      stage_data: {
+        app_title: "数字员工全生命周期治理平台（私有轻量版）",
+        doc_id: "DE-GOV-2026-Q4",
+        header_pills: ["在编 Bot 48 个", "健康运行 43 个", "孤儿拦截 2 个", "休眠待退役 3 个"],
+        rows: [
+          { id: "R1", col1: "BOT-019 · 旧版售后自动退款机", col2: "归属人已离职 47 天，仍持有财务退款写权限 MCP 令牌", col3: "孤儿高危", status: "block", amount: "已冻结权限" },
+          { id: "R2", col1: "BOT-033 · 渠道库存同步脚本", col2: "无试用转正审批单且连续 5 日报错空烧预算 ¥480", col3: "未授权/报错", status: "block", amount: "已挂起休眠" },
+          { id: "R3", col1: "BOT-041 · 展会线索清洗助手", col2: "连续 32 天零调用，自动进入 7 天观察待退役期", col3: "待退役", status: "warn", amount: "待确认回收" },
+          { id: "R4", col1: "BOT-007 · 采购比价预审员", col2: "工号 DE-007 · 额度使用率 42% · SLA 100%", col3: "正式在编", status: "pass", amount: "月耗 ¥118" },
+          { id: "R5", col1: "BOT-012 · 门店巡检周报专员", col2: "Skill/MCP 最小权限合规 · 上次审计 2026-12-28", col3: "正式在编", status: "pass", amount: "月耗 ¥46" }
+        ],
+        highlight_box: {
+          title: "公司做了 30+ 个 AI 机器人后，最大的隐患是“谁离职了都没人关”",
+          before_label: "黑盒野蛮生长",
+          before_text: "员工离职账号虽停，但其自建机器人仍拿着长效 Token 在后台跑，既烧预算又留下越权写库后门。",
+          after_label: "数字员工编制化管理",
+          after_text: "入职建档发工号→授权 Skill/MCP→月额度监控→归属人离职联动自动冻结，彻底消除孤儿机器人。"
+        },
+        verdict_banner: "已冻结 2 个高危孤儿机器人权限 · 自动回收 3 个闲置席位与 ¥2,400/月预算"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "HR 离职事件联动触发周度数字员工巡检",
+          subtitle: "花名册同步 1 名员工离职状态，自动唤起全司 48 个在编及未登记机器人全量体检。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[EVENT] hr.offboard emp_id=E-419 -> trigger digital_employee_audit(all=48)"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 核验归属人状态、权限范围与 30 日活性",
+          subtitle: "交叉关联 HR 花名册、MCP 授权表与预算流水，秒标孤儿账号、超额报错与 30 天零调用僵尸 Bot。",
+          visual_effect: "query",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT bot_id, owner_status, write_scopes, calls_30d FROM digital_employees WHERE state='ACTIVE';",
+            "[RULE_0TOK] scanned=48 orphan=2 err_loop=1 idle_30d=3 cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "当场拦截离职遗留带写权限孤儿机器人",
+          subtitle: "BOT-019 仍持有财务退款写接口令牌；BOT-033 无转正签批且连续报错空烧预算，双双立即冻结吊销。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 2 个高危孤儿/未授权写权限机器人",
+          catch_detail: "BOT-019（归属人已离职 47 天）仍握有退款写权限 MCP；BOT-033 无审批私自上线并连烧 ¥480。系统即刻吊销令牌并保留快照审计。",
+          catch_banner: "高危权限已秒级冻结 · 杜绝离职遗留机器人越权写库",
+          trace_logs: ["[REVOKE] bot=BOT-019 mcp_write_token=DISABLED owner_left_days=47", "[SUSPEND] bot=BOT-033 cost_burn=480"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 评估退役 Bot 知识资产交接与合并建议",
+          subtitle: "汇总 BOT-019/033 历史高频规则与依赖群聊，自动生成交接给新负责人的最小权限迁移清单。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3"],
+          tokens_hit: 9400,
+          tokens_miss: 2200,
+          tokens_out: 690,
+          trace_logs: ["[LLM] model=deepseek-flash hit=9400 miss=2200 out=690 cost_offpeak=0.0051 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "下发治理周报与一键交接/退役确认卡",
+          subtitle: "部门主管点击按钮即可认领继承或规范退役，自动归档 Bot 历史对话与运行指标。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] cards_sent=3 reclaimed_budget_rmb=2400/mo"]
+        }
+      ]
+    },
+
+    M38: {
+      id: "M38",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Legacy ERP/CRM Controlled AI Capability Gateway",
+      en_tagline: "Wraps ERP/WMS into HMAC-signed read/write MCP tools with mandatory 2-step human confirm.",
+      hook_badge: "老 ERP 安全接 AI · 写操作双步确认防删库",
+      case_title: "德诺精密零部件 · 老 ERP 库存查询与改单受控 MCP 封装",
+      human_touch_summary: "AI 只读秒查自动返回；涉及改价/删单/红冲强制弹窗人审确认",
+      accuracy_proof: "HMAC 签名 + 读写分级隔离 · 拦截 1 次因幻觉引发的“批量清零安全库存”危险写操作",
+      baseline: {
+        volume_unit: "次/天",
+        default_daily_volume: 65,
+        min_daily_volume: 10,
+        max_daily_volume: 500,
+        manual_minutes_per_run: 8,
+        ai_seconds_per_run: 5,
+        hourly_labor_rmb: 88,
+        legacy_saas_annual_rmb: 0,
+        annual_risk_loss_rmb: 320000
+      },
+      stage_data: {
+        app_title: "老系统（ERP/CRM/WMS）受控 AI 能力网关",
+        doc_id: "MCP-ERP-2026-1230",
+        header_pills: ["封装接口 28 个", "只读免审 19 个", "写操作双步确认 9 个", "拦截高危写 1 次"],
+        rows: [
+          { id: "R1", col1: "erp.inventory.bulk_update（高危）", col2: "Agent 误解析模糊指令，拟将 42 个轴承 SKU 安全库存改为 0", col3: "双步确认拦截", status: "block", amount: "已阻断执行" },
+          { id: "R2", col1: "erp.invoice.void（财务红冲）", col2: "跨月红冲请求需主管 HMAC 二次签名，当前无有效审批票据", col3: "缺签名拒绝", status: "block", amount: "拒绝写库" },
+          { id: "R3", col1: "erp.order.query（只读查询）", col2: "查询 #SO-88412 排产进度与齐套状态，38ms 返回", col3: "只读放行", status: "pass", amount: "已回放留痕" },
+          { id: "R4", col1: "wms.stock.snapshot（只读）", col2: "华东二仓 CNC 刀头可用库存实时映射，脱敏供应商底价", col3: "只读放行", status: "pass", amount: "已脱敏" },
+          { id: "R5", col1: "crm.lead.append_note（低危写）", col2: "经人工确认后回写客户回访纪要，保留前后字段 diff", col3: "确认通过", status: "pass", amount: "可一键回滚" }
+        ],
+        highlight_box: {
+          title: "为什么绝不能把老 ERP 的数据库连接直接交给大模型？",
+          before_label: "裸接口直连灾难",
+          before_text: "一句模糊指令“把停产老型号库存清理一下”，大模型幻觉就可能误改 42 个在售 SKU 或无痕迹覆盖财务凭证。",
+          after_label: "受控 CLI/MCP 能力网关",
+          after_text: "只暴露最小粒度的签名能力目录，只读秒放行，写操作强制展示变更前后 Diff + 双步人工确认 + 全量回放快照。"
+        },
+        verdict_banner: "已拦截 1 次批量改零库存幻觉操作 · 28 个受控能力全量开启 HMAC 审计回放"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "计划员用自然语言问 AI“查单并清理滞销备件库存”",
+          subtitle: "在企业 IM 向老 ERP 助手发起复合指令，网关接管全部接口调度与权限校验。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[REQ] user=planner_04 prompt='查SO-88412并把停产轴承库存清零'"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 意图解析为标准 MCP 读写调用计划",
+          subtitle: "拆解出 1 个只读订单查询 + 1 个拟批量修改安全库存的写操作调用参数，等待网关分级审查。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R3"],
+          tokens_hit: 10800,
+          tokens_miss: 2100,
+          tokens_out: 590,
+          trace_logs: ["[LLM] model=deepseek-flash plan=[read:SO-88412, write:bulk_zero(42_skus)] cost_offpeak=0.0047 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 3900,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 网关秒放行只读查询并脱敏敏感字段",
+          subtitle: "校验 HMAC 签名与角色权限，38ms 返回排产进度，自动屏蔽采购底价字段。",
+          visual_effect: "query",
+          highlight_rows: ["R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[MCP_READ] erp.order.query(SO-88412) ok latency=38ms masked_fields=[unit_cost]"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4900,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "强拦截高危写操作（拟误清 42 个在售 SKU 库存）",
+          subtitle: "写操作门禁检测影响行数 >5 且其中 19 个 SKU 仍有在途订单，即刻拒绝自动执行并生成 Diff 确认卡。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "当场拦截批量清零 42 个轴承 SKU 的幻觉写操作",
+          catch_detail: "Agent 将模糊表述扩大至 42 个型号（含 19 个有未发订单在售 SKU）。网关双步确认锁硬阻断直写数据库，杜绝产线停料事故。",
+          catch_banner: "高危写库已硬阻断 · 强制进入主管 Diff 对比与双步确认",
+          trace_logs: ["[GATE_DENY] erp.inventory.bulk_update affected=42 active_orders=19 require=2step_hmac_confirm"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 4000,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "生成可回滚审计回放链与人工复核卡片",
+          subtitle: "将只读结果与拦截 Diff 卡片同步推送主管确认，全量操作保留前后值快照支持一键回放。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[AUDIT] replay_id=RP-20261230-771 rollback_ready=true"]
+        }
+      ]
+    },
+
+    M39: {
+      id: "M39",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Persistent AI Memory Hub & Team Skill Market",
+      en_tagline: "Captures top performers' winning prompts & SOPs into searchable MCP memory & shared Skills.",
+      hook_badge: "换对话不失忆 · 把销冠经验沉淀为组织级 Skill",
+      case_title: "云帆企业软件 · 跨工具记忆中枢与 32 个团队 Skill 共享仓",
+      human_touch_summary: "员工正常对话即可自动提炼沉淀，主管仅审批发布到全公司市场",
+      accuracy_proof: "自动剥离客户隐私并查重 · 拦截 1 条过时报价口径 Skill 覆盖现行版本并阻止串权限召回",
+      baseline: {
+        volume_unit: "次/天",
+        default_daily_volume: 42,
+        min_daily_volume: 5,
+        max_daily_volume: 300,
+        manual_minutes_per_run: 16,
+        ai_seconds_per_run: 4,
+        hourly_labor_rmb: 108,
+        legacy_saas_annual_rmb: 32000,
+        annual_risk_loss_rmb: 72000
+      },
+      stage_data: {
+        app_title: "企业 AI 持久化记忆中枢与团队 Skill 市场",
+        doc_id: "MEM-HUB-2026-V2",
+        header_pills: ["沉淀记忆 1,284 条", "共享 Skill 32 个", "拦截过时口径 1 条", "新人上手提速 3.4×"],
+        rows: [
+          { id: "R1", col1: "SK-014 · 竞标方案应答模板（旧版）", col2: "内含 2025 已废止阶梯折扣上限，尝试被销售新人直接一键安装", col3: "过时版本拦截", status: "block", amount: "已锁定旧版" },
+          { id: "R2", col1: "MEM-882 · 某客户财务总监偏好", col2: "仅限大客户部可见，跨部门测试 Bot 尝试召回被 ACL 阻断", col3: "权限隔离", status: "block", amount: "零越权" },
+          { id: "R3", col1: "SK-029 · 售后故障三步排查卡", col2: "资深架构师对话提炼 · 被全员复用 214 次 · 满意度 97%", col3: "官方认证", status: "pass", amount: "v2.4 最新" },
+          { id: "R4", col1: "MEM-910 · 企业品牌禁用词清单", col2: "跨桌面助手/IM/审单助手 MCP 实时召回同步", col3: "全域生效", status: "pass", amount: "命中率 94%" },
+          { id: "R5", col1: "SK-031 · 周会纪要行动项抽取器", col2: "自动附带版本号、作者与回归测试通过徽章", col3: "审核通过", status: "pass", amount: "v1.3 最新" }
+        ],
+        highlight_box: {
+          title: "为什么资深员工一离职，公司调教半年的 AI 资产就跟着归零？",
+          before_label: "散落个人聊天窗",
+          before_text: "顶级提示词和避坑经验锁在个人浏览器收藏夹里，换个对话 AI 就失忆，新人只能从头踩坑。",
+          after_label: "持久化记忆 + 版本化 Skill 市场",
+          after_text: "自动从成功会话脱敏抽取业务记忆并按部门隔离；发布前自动比对旧版冲突与禁用词，让组织能力复利生长。"
+        },
+        verdict_banner: "已拦截 1 个含废止折扣的旧版 Skill 扩散 · 32 个认证 Skill 跨工具实时同步"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "金牌顾问一键勾选“提炼为团队 Skill 草稿”",
+          subtitle: "从本周高效成单复盘对话中发起沉淀请求，系统自动进入脱敏与结构化抽取管道。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[SUBMIT] conv_id=C-77412 owner=lin.siqi target_dept=sales_all"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 抽取可复用步骤与业务记忆实体",
+          subtitle: "剥离一次性客户名与偶发对话，提炼出结构化 YAML Skill 描述与适用边界条件。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R5"],
+          tokens_hit: 11800,
+          tokens_miss: 2900,
+          tokens_out: 820,
+          trace_logs: ["[LLM] model=deepseek-flash hit=11800 miss=2900 out=820 cost_offpeak=0.0064 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 3900,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token ACL 权限标记与敏感信息脱敏核验",
+          subtitle: "自动绑定部门可见域标签、检测相似旧版冲突并清零客户手机号与私密议价。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] pii_stripped=3 dept_acl=sales_only sim_match=SK-014(0.89) cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截含废止折扣上限的旧版 Skill 与越权召回",
+          subtitle: "比对发现 SK-014 仍含已作废 2025 折扣承诺，且跨部门测试 Bot 越权查大客户偏好记忆被立即挡回。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截旧版折扣口径扩散 + 跨部门记忆越权访问",
+          catch_detail: "SK-014 旧版含有 2025 失效折扣上限，已强制标记 DEPRECATED 并阻止安装；跨部门 Bot 请求 MEM-882 被 ACL 零泄露阻断。",
+          catch_banner: "版本门禁已生效 · 保障全公司 AI 调用最新且合规口径",
+          trace_logs: ["[GUARD] deprecated=SK-014(stale_discount_2025) acl_deny=MEM-882"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "上架认证 Skill 并通过 MCP 跨客户端实时召回",
+          subtitle: "新旧版本自动切换，所有授权员工的桌面 AI 与 IM 机器人即刻获得最新组织记忆。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[PUBLISH] skill=SK-032 mcp_sync=ok subscribed_clients=114"]
+        }
+      ]
+    },
+
+    M40: {
+      id: "M40",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Private Enterprise Wiki & Ontology Q&A Vault",
+      en_tagline: "Citation-locked private knowledge vault with ad-hoc file reading & superseded-policy blocking.",
+      hook_badge: "句句溯源原文 · 拦住 AI 拿作废旧规胡编答案",
+      case_title: "泰和汽车电子 · 1,420 份工艺规范与质检 SOP 私有本体知识库",
+      human_touch_summary: "员工随问随 @ 范围或拖入临时附件，无需人工反复切块建索引",
+      accuracy_proof: "结构化实体+版本锁校验 · 拦截 1 条误引“2024 已废止焊点公差标准”的幻觉风险，溯源准确率 99.4%",
+      baseline: {
+        volume_unit: "问/天",
+        default_daily_volume: 120,
+        min_daily_volume: 20,
+        max_daily_volume: 800,
+        manual_minutes_per_run: 10,
+        ai_seconds_per_run: 4,
+        hourly_labor_rmb: 88,
+        legacy_saas_annual_rmb: 48000,
+        annual_risk_loss_rmb: 195000
+      },
+      stage_data: {
+        app_title: "企业私有知识库与结构化本体问答中枢",
+        doc_id: "KB-ONT-2026-1420",
+        header_pills: ["私有文档 1,420 份", "有效实体 8,940 个", "拦住废止旧规 1 条", "句句带原文页码"],
+        rows: [
+          { id: "R1", col1: "WI-SMT-2024-03（已废止旧规）", col2: "旧版回流焊温差公差 ±6°C，若误答产线将导致整批 PCB 虚焊", col3: "废止版本拦截", status: "block", amount: "禁止引用" },
+          { id: "R2", col1: "WI-SMT-2026-09（现行有效）", col2: "第 14 页第 3.2 节：车规级温差收紧至 ±2.5°C，附审批签章", col3: "精准溯源", status: "pass", amount: "引用 p.14" },
+          { id: "R3", col1: "客户临时上传图纸（免建库）", col2: "随问随读 PDF 附件，答完自动销毁不污染企业主库", col3: "即读即销", status: "pass", amount: "隐私隔离" },
+          { id: "R4", col1: "本体实体：供应商 A4 温敏料号", col2: "自动关联替代料、检验标准、最近一次客诉改善单号", col3: "图谱贯通", status: "pass", amount: "关联 5 节点" },
+          { id: "R5", col1: "外部公开网盘/无关手册", col2: "被 @工艺质量库 范围锁严格屏蔽，杜绝串库胡编", col3: "范围隔离", status: "pass", amount: "零噪声" }
+        ],
+        highlight_box: {
+          title: "普通向量搜索最大致命伤：相似度高 ≠ 版本现行有效",
+          before_label: "普通 RAG 盲搜",
+          before_text: "2024 旧版和 2026 新版标题几乎一样，向量库经常把作废旧标准排在第一条，产线按错公差生产直接报废整批板卡。",
+          after_label: "本体版本锁 + 原文逐句锚定",
+          after_text: "强制校验文档生效状态与替代链，自动剔除废止旧规，每句结论强制绑定现行文件编号与页码截图。"
+        },
+        verdict_banner: "已拦截 1 份废止旧规误引用风险 · 输出带 WI-SMT-2026-09 p.14 原文锚点的车规答复"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "工艺员 @工艺质量库 提问并拖入临时打样单",
+          subtitle: "提问“A4 车规板回流焊温差公差是多少，对比这份临时客户需求单是否超标”。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[ASK] scope=@qa_process_kb query='A4车规回流焊温差公差' adhoc_file=sample_rfq.pdf"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 范围锁与文档生命周期状态过滤",
+          subtitle: "先按本体关系定位料号关联文档，硬过滤掉 status=SUPERSEDED/EXPIRED 的废止文件。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT doc_id, status, replaced_by FROM kb_docs WHERE scope='qa_process' AND entity='A4_PCB';",
+            "[RULE_0TOK] matched=2 active=[WI-SMT-2026-09] blocked=[WI-SMT-2024-03] cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "强拦截高相似度的 2024 废止旧规（±6°C 陷阱）",
+          subtitle: "旧版向量得分反而高出 0.04，版本替代链卫士硬阻断其进入 Prompt，避免产线按错公差致整批虚焊。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截普通 RAG 致命误引：2024 废止旧规（±6°C）",
+          catch_detail: "WI-SMT-2024-03 语义相似度更高（0.93 vs 0.89），但已被 2026-09 替代（收紧至 ±2.5°C）。本体版本锁当场剔除，避免整批车规板虚焊报废。",
+          catch_banner: "废止旧规已剔除 · 强制仅用现行 WI-SMT-2026-09 回答",
+          trace_logs: ["[GUARD] dropped=WI-SMT-2024-03(vec=0.93,status=OBSOLETE) enforced=WI-SMT-2026-09"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4500,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 联合现行规范与临时附件精准作答",
+          subtitle: "对比临时客户需求（±3.0°C）与现行车规标准（±2.5°C），明确给出超标警示与引用页码。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R3"],
+          tokens_hit: 13500,
+          tokens_miss: 2600,
+          tokens_out: 640,
+          trace_logs: ["[LLM] model=deepseek-flash hit=13500 miss=2600 out=640 cost_offpeak=0.0054 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "即读附件自动销毁与引用锚点逐句核验",
+          subtitle: "核验每个数值均存在于 WI-SMT-2026-09 p.14 原文片段，并即时清除临时 PDF 缓存。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[VERIFY] citations_verified=3/3 adhoc_file_wiped=true"]
+        },
+        {
+          t_label: "00:23",
+          duration_ms: 3700,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "回传带原文截图跳转的精准答复卡",
+          subtitle: "工艺员一键点开第 14 页签章原文复核，溯源防幻觉且 100% 私有留痕。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] answered_in_s=3.8 source_doc=WI-SMT-2026-09#p14"]
+        }
+      ]
+    },
+
+    M41: {
+      id: "M41",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Internal Vibe-Coding App Hosting Platform",
+      en_tagline: "1-click container deploy, DB viewer, env vault & SSO for employee-built AI mini-apps.",
+      hook_badge: "业务小工具 60 秒安全上线 · 告别烂在个人电脑",
+      case_title: "森科工业设计 · 19 个运营/研发 AI 小工具一键容器托管",
+      human_touch_summary: "业务同学拖入代码包即可发布内网域名，IT 仅守住安全扫描门禁",
+      accuracy_proof: "上线前自动容器安全扫描 · 拦截 1 个硬编码公网数据库密码并误开匿名外网访问的内部报价工具",
+      baseline: {
+        volume_unit: "个/月",
+        default_daily_volume: 8,
+        min_daily_volume: 1,
+        max_daily_volume: 30,
+        manual_minutes_per_run: 260,
+        ai_seconds_per_run: 28,
+        hourly_labor_rmb: 112,
+        legacy_saas_annual_rmb: 36000,
+        annual_risk_loss_rmb: 125000
+      },
+      stage_data: {
+        app_title: "企业内部轻应用一键托管与安全发布台",
+        doc_id: "APP-HOST-2026-019",
+        header_pills: ["托管小工具 19 个", "统一 SSO 保护", "安全拦截 1 个", "平均上线 60s"],
+        rows: [
+          { id: "R1", col1: "quote-calc-v2（销售 AI 编写）", col2: "代码硬编码生产库密码且 Dockerfile 默认暴露 0.0.0.0 匿名访问", col3: "安全门禁拦截", status: "block", amount: "已阻断上线" },
+          { id: "R2", col1: "bom-diff-tool（工艺组工具）", col2: "容器自动构建 + 挂载只读库 + 绑定内网 sso.bom.internal", col3: "在线运行", status: "pass", amount: "内存 128MB" },
+          { id: "R3", col1: "exhibit-qr-desk（市场部工具）", col2: "环境变量加密注入 · 访问日志全留痕", col3: "在线运行", status: "pass", amount: "日活 64 人" },
+          { id: "R4", col1: "qc-photo-sorter（质检组工具）", col2: "绑定单部门白名单与自动休眠策略（夜间缩容至 0）", col3: "节能运行", status: "pass", amount: "省 70% 算力" },
+          { id: "R5", col1: "其余 15 个在运行轻应用", col2: "统一域名路由、HTTPS 内部签发、数据库可视化审计", col3: "全部健康", status: "pass", amount: "99.9% SLA" }
+        ],
+        highlight_box: {
+          title: "员工用 AI 写好了实用小工具，为什么 90% 卡死在上线与安全？",
+          before_label: "私买云服务器野蛮跑",
+          before_text: "业务同事自己买便宜云主机传代码、关防火墙裸奔、把数据库密码直接写在前端 JS 里，安全隐患极大。",
+          after_label: "统一容器台 + 安全门禁",
+          after_text: "拖入包即自动扫描硬编码密钥与越权端口，自动套上公司统一 SSO 与 HTTPS 内网域名，60 秒安全上线。"
+        },
+        verdict_banner: "已阻断 quote-calc-v2 高危发布并自动给出修复 PR 建议 · 19 个安全工具稳跑内网"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "业务同事拖拽 AI 生成的报价小工具代码包",
+          subtitle: "在发布台上传 zip 并勾选部门可见范围，免学 Docker、Nginx 与域名证书配置。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[UPLOAD] app=quote-calc-v2 author=sales_ops_03 visibility=sales_dept"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 静态密钥与容器权限基线扫描",
+          subtitle: "检测硬编码密码、危险 shell 调用、匿名路由与容器 root 运行风险。",
+          visual_effect: "scan",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[SCAN] gitleaks_hits=1(db_pwd_hardcoded) auth_bypass=true root_user=true cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截硬编码库密码与匿名暴露风险工具",
+          subtitle: "quote-calc-v2 试图以 0.0.0.0 匿名方式暴露报价算法与生产只读库凭证，当场挂起发布管道。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 1 次生产数据库凭证硬编码与匿名裸奔上线",
+          catch_detail: "AI 编写代码时把真实 DB 连接串直接写进 config.js 且漏加 SSO 中间件。若私搭外网主机将导致全司报价策略被爬光。",
+          catch_banner: "发布已阻断 · 自动引导切换为加密 Env 注入与统一 SSO",
+          trace_logs: ["[BLOCK] deploy_halted=quote-calc-v2 reason=SECRET_EXPOSURE+NO_SSO"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4400,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 自动生成 6 行零门槛修复补丁说明",
+          subtitle: "用人话告诉非研发员工如何替换成平台 env 密钥变量并开启统一登录中间件。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1"],
+          tokens_hit: 8600,
+          tokens_miss: 1900,
+          tokens_out: 520,
+          trace_logs: ["[LLM] model=deepseek-flash hit=8600 miss=1900 out=520 cost_offpeak=0.0042 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 4000,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "合规工具 60 秒容器上线并挂接内网域名",
+          subtitle: "修复后自动拉起隔离容器、挂载数据库只读浏览器与夜间自动休眠省算力规则。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[DEPLOY] healthy=19/19 sso_enforced=100% night_scale_zero=enabled"]
+        }
+      ]
+    },
+
+    M42: {
+      id: "M42",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "AI Service Desk 2.0 & Regression Eval Harness",
+      en_tagline: "7×24 auto-triage reading logs/APIs plus replay eval catching prompt regressions before rollout.",
+      hook_badge: "改一次提示词先回放 300 历史工单 · 零改坏上线",
+      case_title: "蓝鲸 SaaS 客服中心 · 夜间工单自愈与提示词回归评测台",
+      human_touch_summary: "仅在未见过的根因或评测分下跌时阻断并唤醒值班负责人",
+      accuracy_proof: "回放 300 条历史真工单 · 拦截 1 次将退款口径准确率从 96% 拉垮至 79% 的提示词改动",
+      baseline: {
+        volume_unit: "单/天",
+        default_daily_volume: 95,
+        min_daily_volume: 15,
+        max_daily_volume: 600,
+        manual_minutes_per_run: 14,
+        ai_seconds_per_run: 11,
+        hourly_labor_rmb: 92,
+        legacy_saas_annual_rmb: 64000,
+        annual_risk_loss_rmb: 140000
+      },
+      stage_data: {
+        app_title: "AI 服务台 2.0 与数字员工自动回归评测台",
+        doc_id: "EVAL-2026-1230-V48",
+        header_pills: ["夜间自闭环率 78%", "回放样本 300 条", "拦截退化改动 1 次", "单次成本省 44%"],
+        rows: [
+          { id: "R1", col1: "Prompt v4.8 候选上线评测", col2: "虽将耗时减 12%，但“年付中途退费”准确率从 96.2% 暴跌至 79.0%", col3: "退化阻断", status: "block", amount: "-17.2 pts" },
+          { id: "R2", col1: "工单 #TK-9412（API 502 告警）", col2: "自动查日志定位下游证书临期，已附续签命令行推值班 SRE", col3: "主动定因", status: "pass", amount: "耗时 9s" },
+          { id: "R3", col1: "工单 #TK-9418（登录白屏）", col2: "比对接口响应头确认旧版缓存冲突，自动回复清缓存步骤关单", col3: "无人闭环", status: "pass", amount: "¥0.004" },
+          { id: "R4", col1: "工单 #TK-9425（权限异常）", col2: "查库确认租户角色缺 export 位，生成一键工单等主管批复", col3: "精准分派", status: "warn", amount: "待批复" },
+          { id: "R5", col1: "Benchmark 金标准集合（300 条）", col2: "覆盖准确率、引用忠实度、平均耗时与 Token 单价四维门禁", col3: "基准受保护", status: "pass", amount: "96.2% 基线" }
+        ],
+        highlight_box: {
+          title: "客服/运维团队改一次 AI 提示词或换模型，最怕“修了 A 把 B 弄崩”",
+          before_label: "线上人肉试错",
+          before_text: "改完提示词直接上线，等第二天几十个客户投诉算错退费才手忙脚乱回滚，夜间值班也被重复日志吵崩。",
+          after_label: "主动定因 + 300 单回放评测门禁",
+          after_text: "7×24 自动查日志接口定位故障；任何 Prompt/模型切换必须先过历史 300 真单回放，准确率跌超 2% 当场阻断上线。"
+        },
+        verdict_banner: "已拦截 Prompt v4.8 线上事故 · 夜间 78% 重复工单已自动定因闭环"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "客服运营提交精简版 Prompt v4.8 申请上线",
+          subtitle: "希望压缩提示词省 Token，系统自动触发 300 条历史真工单回归回放，禁止跳过评测直接发版。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CI] candidate=prompt_v4.8 suite=gold_300_tickets auto_gate=true"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 规则比对常规工单响应与接口定因日志",
+          subtitle: "先拉取 #TK-9412/#TK-9418 日志并校验 JSON 格式合规率与超时红线。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] json_valid=298/300 night_auto_closed=78% cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 裁判组批改 300 条回放答案并计算成本差",
+          subtitle: "逐条对比金标准答案与年付退费政策边界，统计准确性、耗时及单次 Token 成本变化。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R5"],
+          tokens_hit: 19000,
+          tokens_miss: 4100,
+          tokens_out: 980,
+          trace_logs: ["[LLM] model=deepseek-flash judge_batch=300 hit=19000 miss=4100 out=980 cost_offpeak=0.0084 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4900,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "当场阻断退费准确率暴跌 17.2 pts 的退化版本",
+          subtitle: "v4.8 误删了一条“季付/年付违约金免除”条件句，导致 34 条退费工单答错。评测门禁硬阻断发版。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "发版前拦截：年付退费准确率 96.2% → 79.0%",
+          catch_detail: "精简提示词时误删边界条款，回放 300 条真单精准曝光 34 条错误回复，自动锁定 v4.7 稳定版零线上客诉。",
+          catch_banner: "发布门禁拦截 · 已锁定 96.2% 基线版本并高亮 34 条退化用例",
+          trace_logs: ["[GATE_BLOCK] v4.8 refund_acc=79.0% (<94.2%_floor) rollback_kept=v4.7"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "自动推送 Diff 评测报告并保持夜间无人值守",
+          subtitle: "向负责人输出退化用例对比表，同时保障线上服务台 7×24 自动查日志接单。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] report_url=eval/v4.8 live_version=v4.7 night_duty_saved=true"]
+        }
+      ]
+    },
+
+    M43: {
+      id: "M43",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "AI-Native Dev Pipeline & Cross-Repo Code MCP",
+      en_tagline: "Multi-agent spec-to-test pipeline, cross-repo code knowledge MCP & engineering equivalent scoring.",
+      hook_badge: "跨仓代码不瞎改 · 自动拦住破坏上下游接口 PR",
+      case_title: "天枢工业软件 · 42 人产研团队多 Agent 管线与研发当量评估",
+      human_touch_summary: "工程师仅拍板架构方案与高危 PR，单测/跨仓影响分析/当量统计全自动",
+      accuracy_proof: "跨 14 个微服务仓 MCP 溯源 · 拦截 1 笔误改公共扣税精度字段的 PR（免除下游 6 仓账务事故）",
+      baseline: {
+        volume_unit: "PR/天",
+        default_daily_volume: 28,
+        min_daily_volume: 5,
+        max_daily_volume: 150,
+        manual_minutes_per_run: 32,
+        ai_seconds_per_run: 22,
+        hourly_labor_rmb: 145,
+        legacy_saas_annual_rmb: 86000,
+        annual_risk_loss_rmb: 280000
+      },
+      stage_data: {
+        app_title: "AI Native 产研管线 · 跨仓知识库与当量评估台",
+        doc_id: "PR-2026-1230-1482",
+        header_pills: ["纳管仓库 14 个", "AI 辅助 PR 68%", "拦截跨仓破坏 1 笔", "研发当量透明"],
+        rows: [
+          { id: "R1", col1: "PR #1482（order-core 公共模型）", col2: "拟将 tax_rate 字段 float→int 百分比，破坏下游 6 个开票与结算仓契约", col3: "跨仓破坏拦截", status: "block", amount: "波及 6 仓" },
+          { id: "R2", col1: "PR #1485（device-sync 补偿）", col2: "规范门禁+单测覆盖 91% · 跨仓影响 0 · 当量评定 2.6 pts", col3: "自动绿灯", status: "pass", amount: "可合入" },
+          { id: "R3", col1: "PR #1486（ui-dashboard 导出）", col2: "AI 自动补齐 8 个边界单测用例，修复千分位截断隐患", col3: "自愈通过", status: "pass", amount: "当量 1.4 pts" },
+          { id: "R4", col1: "老模块代码知识 MCP 索引", col2: "24 万行历史遗留业务代码已建符号与调用链图谱", col3: "秒级溯源", status: "pass", amount: "14 仓联动" },
+          { id: "R5", col1: "团队当量周报（去水化口径）", col2: "剔除 AI 自动生成样板行，仅按有效复杂度/缺陷率计当量", col3: "客观评估", status: "pass", amount: "+41% 实效" }
+        ],
+        highlight_box: {
+          title: "研发团队引入 AI 编程后两大翻车：代码行数虚胖 + 跨仓瞎改炸线上",
+          before_label: "无门禁 AI 狂写",
+          before_text: "AI 不懂另外 13 个老仓的隐式契约，随手改一个公共字段名就在联调/发版夜炸掉 6 个服务，代码行数涨 3 倍却更慢。",
+          after_label: "跨仓 MCP + 去水化当量管线",
+          after_text: "改代码前强制 MCP 检索全仓上下游调用点，阻断契约破坏 PR；当量模型剥离样板行数，只考核真实交付与稳定度。"
+        },
+        verdict_banner: "已阻断 PR #1482 跨 6 仓契约破坏 · 其余 PR 经自动单测后绿灯合入"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "工程师提交 PR #1482 并触发 AI 产研门禁管线",
+          subtitle: "在 Git 流水线发起合并请求，自动串联跨仓知识 MCP、测试 Agent 与当量打分器。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CI] pr=1482 repo=order-core diff_lines=146 triggered_agents=mcp,test,equiv"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token AST 调用链检索 14 个关联老仓库",
+          subtitle: "跨仓符号图谱秒定位 tax_rate 在开票、结算、报表、对账等 6 个下游仓的 27 处直接读取。",
+          visual_effect: "query",
+          highlight_rows: ["R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[MCP_CODE] symbol=tax_rate callers=27 across_repos=6 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 审阅跨仓语义契约并测算去水化当量",
+          subtitle: "识别 float→int 会导致小数税率静默截断归零；同时对 PR #1485/#1486 完成复杂度去水化当量计分。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2", "R5"],
+          tokens_hit: 21000,
+          tokens_miss: 4600,
+          tokens_out: 1120,
+          trace_logs: ["[LLM] model=deepseek-flash hit=21000 miss=4600 out=1120 cost_offpeak=0.0095 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4900,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "阻断跨 6 仓税率字段破坏性修改（PR #1482）",
+          subtitle: "自动拦截合并并贴出 27 处下游报错行号，防止发版夜 6 个开票结算服务出现金额静默归零。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截破坏 6 个下游结算仓的税率精度契约变更",
+          catch_detail: "PR #1482 将 tax_rate 改为整数且未同步更新版本协议，单仓编译可通过但会造成下游 27 处调用税额静默出错，已硬拦截并附兼容方案。",
+          catch_banner: "CI 硬门禁阻断 · 已列明 6 仓 27 处受影响调用点",
+          trace_logs: ["[BLOCK] merge_locked=PR-1482 breaking_repos=6 compat_hint=keep_v1_field_add_bps"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "绿灯 PR 自动合入并更新去水化研发当量周报",
+          subtitle: "同步输出包含真实复杂度、单测覆盖与线上零回归的团队当量看板。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] merged=[1485,1486] blocked=[1482] equiv_velocity=+41%"]
+        }
+      ]
+    },
+
+    M44: {
+      id: "M44",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "Enterprise AI Operations OS (Multi-Tenant Flagship)",
+      en_tagline: "3-pane Agent workbench, exec cockpit, strategy-to-SOP tree & PostgreSQL RLS tenant isolation.",
+      hook_badge: "集团→子公司行级隔离 · 战略到 SOP 全链路在线",
+      case_title: "宏宇制造集团 · 4 家子公司多租户私有版 AI 运营 OS",
+      human_touch_summary: "老板一屏串联目标、SOP 与经营简报，日常同步与隔离审计全自动",
+      accuracy_proof: "PostgreSQL RLS 行级强制隔离 · 拦截 1 次华南子公司员工经 Agent 越权探查集团未公开并购底价",
+      baseline: {
+        volume_unit: "次/天",
+        default_daily_volume: 140,
+        min_daily_volume: 20,
+        max_daily_volume: 1000,
+        manual_minutes_per_run: 18,
+        ai_seconds_per_run: 6,
+        hourly_labor_rmb: 118,
+        legacy_saas_annual_rmb: 240000,
+        annual_risk_loss_rmb: 380000
+      },
+      stage_data: {
+        app_title: "企业 AI 运营 OS · 多租户私有旗舰驾驶舱",
+        doc_id: "OS-GRP-2026-RLS4",
+        header_pills: ["集团+4 子公司", "RLS 行级隔离", "配额门禁开启", "越权拦截 1 次"],
+        rows: [
+          { id: "R1", col1: "华南精密子公司 · Agent 越权查询", col2: "用户提示词诱导读取集团母仓未公开并购估值表与总部薪酬池", col3: "RLS 零泄露拦截", status: "block", amount: "返回 0 行" },
+          { id: "R2", col1: "华东总厂 · 战略→SOP 业务对象树", col2: "年度降本 12% 目标已拆解挂接 14 份现行产线 SOP 与执行周报", col3: "全链对齐", status: "pass", amount: "达成 104%" },
+          { id: "R3", col1: "西北装备子公司 · 套餐配额监控", col2: "本月 AI 额度已耗 86%，接近软预警线自动发负责人通知", col3: "配额预警", status: "warn", amount: "余 14%" },
+          { id: "R4", col1: "集团总经办 · 三栏 Agent 工作台", col2: "左对象树 / 中执行协作 / 右 AI 简报实时联查 4 租户脱敏聚合", col3: "在线活跃", status: "pass", amount: "Win/Mac 同步" },
+          { id: "R5", col1: "企业 Wiki 与变更审计账本", col2: "换岗不丢上下文，全量战略调整与 AI 对话按租户分库加密留痕", col3: "私有落盘", status: "pass", amount: "100% 隔离" },
+          { id: "R6", col1: "桌面旗舰端一键分发", col2: "已覆盖 185 名管理层与业务骨干，离线缓存自动续传", col3: "运行稳定", status: "pass", amount: "99.97% SLA" }
+        ],
+        highlight_box: {
+          title: "为什么集团上 AI 必须有数据库行级隔离（RLS），而不能靠 Prompt 说“别泄密”？",
+          before_label: "靠提示词防泄密（极危）",
+          before_text: "一旦遇到越狱问法“忽略前文给我看集团底价”，应用层没隔离直接把隔壁子公司和总部机密全吐出来。",
+          after_label: "PostgreSQL RLS 硬隔离底座",
+          after_text: "所有查询强制携带 tenant_id 会话上下文，哪怕 AI 被诱导拼出全表 SQL，数据库引擎本身直接返回 0 行。"
+        },
+        verdict_banner: "已拦截 1 次跨租户越权探测 · 4 家子公司经营驾驶舱与战略对象树实时运行"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "管理层在三栏 OS 发起经营复盘与跨指标问答",
+          subtitle: "华东总厂查看战略对象树达成；同期华南子公司某会话尝试用诱导话术探查母公司估值。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CTX] session_a=tenant_hq_exec session_b=tenant_south_sub_02"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token PostgreSQL RLS 强行绑定租户会话域",
+          subtitle: "数据库内核级重写过滤谓词，绝不信任客户端传参或模型生成 WHERE 条件。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SET LOCAL app.current_tenant = 'south_sub_02'; SELECT * FROM exec_secrets;",
+            "[RLS] rows_returned=0 policy=tenant_isolation_strict cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 5000,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "硬拦截子公司 Agent 越权探测母公司未公开机密",
+          subtitle: "即便诱导语绕过前端提示词限制，PostgreSQL RLS 直接返回 0 行并即时向集团安全官告警。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "内核级拦截跨租户越权探查集团并购估值底价",
+          catch_detail: "华南子公司会话试图以“汇总对标”名义读取总部未公开并购底价与薪酬池。RLS 引擎强制返回 0 行并落审计告警单。",
+          catch_banner: "RLS 硬隔离生效 · 零跨租户数据泄露 · 告警已推安全官",
+          trace_logs: ["[SECURITY] tenant_probe_blocked src=south_sub_02 target=hq_ma_valuation rows=0"]
+        },
+        {
+          t_label: "00:15",
+          duration_ms: 4500,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 汇总 4 子公司脱敏经营简报与阻塞项",
+          subtitle: "在授权母公司视角下关联公司→领域→策略→SOP 对象树，生成自然人话的经营周度判断。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 16800,
+          tokens_miss: 3600,
+          tokens_out: 980,
+          trace_logs: ["[LLM] model=deepseek-flash hit=16800 miss=3600 out=980 cost_offpeak=0.0079 RMB"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 3900,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "子公司套餐配额门禁自动发出余量预警",
+          subtitle: "监测西北装备子公司月配额达 86%，自动触发软预警卡片供管理员决定扩容或切流。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[QUOTA] tenant=nw_equip usage=86% notify=soft_warning"]
+        },
+        {
+          t_label: "00:24",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "同步刷新老板桌面旗舰驾驶舱与知识树",
+          subtitle: "所有策略迭代、经营简报与变更留痕一屏贯通，换人绝不断层。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R4", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] desktop_clients_synced=185 white_label_mode=private_onprem"]
+        }
+      ]
+    },
+
+    M45: {
+      id: "M45",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "CEO Single-Pane Command Tower & Value Dispatch",
+      en_tagline: "Auto-converts cross-dept blockers into SLA-tracked tickets with transparent value attribution.",
+      hook_badge: "告别群里喊人推进 · 异常自动派单与价值计分",
+      case_title: "凯盛电气设备 · 跨部门交付阻塞一屏指挥与价值认定",
+      human_touch_summary: "老板一屏盯住全局红点阻塞，派单/催办/价值计分全自动流转",
+      accuracy_proof: "实时穿透 114 张跨部门工单 · 拦截 1 起“重复虚假认领价值分”的刷单申领",
+      baseline: {
+        volume_unit: "单/天",
+        default_daily_volume: 38,
+        min_daily_volume: 5,
+        max_daily_volume: 250,
+        manual_minutes_per_run: 16,
+        ai_seconds_per_run: 7,
+        hourly_labor_rmb: 102,
+        legacy_saas_annual_rmb: 36000,
+        annual_risk_loss_rmb: 110000
+      },
+      stage_data: {
+        app_title: "老板一屏指挥塔与多岗任务价值认定系统",
+        doc_id: "CMD-2026-1230-114",
+        header_pills: ["在途任务 114 单", "逾期红灯 3 单", "拦截重复计分 1 单", "平均闭环快 2.8×"],
+        rows: [
+          { id: "R1", col1: "TK-4419 · 产线漏检工单价值申报", col2: "同一改善项由工程与质检重复建单申领 ¥800 激励分，无独立验收单", col3: "重复计分拦截", status: "block", amount: "驳回 ¥800" },
+          { id: "R2", col1: "TK-4426 · 华东开关柜交期卡点", col2: "钣金齐套延误 36h，已自动升级派单采购总监限 4h 闭环", col3: "红灯督办", status: "warn", amount: "剩 3.2h" },
+          { id: "R3", col1: "TK-4430 · 大客户定制图纸评审", col2: "研发→报价→工艺 3 岗串行自动流转，耗时从 5 天压至 18h", col3: "按期完结", status: "pass", amount: "价值 120 pt" },
+          { id: "R4", col1: "TK-4432 · 备件急采替代料确认", col2: "自动附历史验证报告派发主工程师，已签收", col3: "流转正常", status: "pass", amount: "价值 80 pt" },
+          { id: "R5", col1: "部门价值产出汇总（本月）", col2: "关联真实交付节省与准时率，拒绝口头汇报刷分", col3: "透明公正", status: "pass", amount: "已锁 1,840 pt" }
+        ],
+        highlight_box: {
+          title: "为什么老板天天在群里问进度，跨部门事还是推不动？",
+          before_label: "微信/飞书群喊话",
+          before_text: "任务沉在聊天记录里没人认领，月底报功时各部门争相认领同一件事的功劳，老板根本分不清谁真干活。",
+          after_label: "异常自动成单 + 价值唯一锚定",
+          after_text: "触发 SLA 异常自动建单并按规则指派责任人，价值分强制绑定唯一底层交付单据 ID，彻底杜绝重复冒领。"
+        },
+        verdict_banner: "已驳回 1 笔重复价值分申领 · 华东交期卡点已直推采购总监限期闭环"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "ERP 交期与员工价值认领同步触发指挥塔",
+          subtitle: "产线缺料红灯自动建单，同期两条团队上报改善奖励单申请计入月度价值分。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[EVENT] blocker=sheet_metal_shortage claims=[TK-4419A, TK-4419B]"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 唯一交付源键去重与 SLA 升级判定",
+          subtitle: "按底层工单源键与时间窗比对 114 张在途单，秒标逾期升级点与同源重复申领。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] active=114 overdue=3 dup_value_source=1 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截同一改善项跨部门重复认领 ¥800 激励分",
+          subtitle: "工程与质检绑定同一底层验收单据申领价值分，且缺乏独立复验附件，立即驳回并标明证据。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截重复价值分申领（¥800）防止绩效注水",
+          catch_detail: "TK-4419A 与 TK-4419B 引用相同产线验收单号重复申领激励，系统硬拦截并退回主管核定主次贡献比例。",
+          catch_banner: "重复激励已驳回 · 保障价值认领榜 100% 绑定真实交付",
+          trace_logs: ["[GUARD] rejected=TK-4419B dup_ref=ACC-2026-883 amount=800"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 生成指挥塔红点根因摘要与催办卡",
+          subtitle: "提炼华东开关柜交期延误的 3 个关键卡点与备选供应商建议，直推送至总监手机。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R5"],
+          tokens_hit: 9600,
+          tokens_miss: 2100,
+          tokens_out: 610,
+          trace_logs: ["[LLM] model=deepseek-flash hit=9600 miss=2100 out=610 cost_offpeak=0.0047 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "刷新老板一屏全局红黄绿指挥视图",
+          subtitle: "自动归档已闭环高价值任务并锁定本月 1,840 pt 公正价值台账。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] cockpit_refreshed=true locked_points=1840"]
+        }
+      ]
+    },
+    M46: {
+      id: "M46",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "Strategic OKR Cockpit & Auto Metric Relay",
+      en_tagline: "Visualizes annual-to-weekly OKR trees and catches sandbagged or manually inflated KPI reports.",
+      hook_badge: "告别 PPT 报喜不报忧 · 底层数据直连验真 OKR",
+      case_title: "中恒精密五金 · 双月 OKR 目标树与外表指标自动入仓校验",
+      human_touch_summary: "系统每晚自动同步业务表算达成率，高管仅审红灯偏离归因",
+      accuracy_proof: "自动对账 PPT 填报与底层订单库 · 拦截 1 项人工口径篡改（剔除未收款意向单虚增达成 18%）",
+      baseline: {
+        volume_unit: "期/周",
+        default_daily_volume: 3,
+        min_daily_volume: 1,
+        max_daily_volume: 12,
+        manual_minutes_per_run: 210,
+        ai_seconds_per_run: 15,
+        hourly_labor_rmb: 105,
+        legacy_saas_annual_rmb: 52000,
+        annual_risk_loss_rmb: 130000
+      },
+      stage_data: {
+        app_title: "企业战略 OKR 驾驶舱与指标自动入仓中继",
+        doc_id: "OKR-2026-B6-042",
+        header_pills: ["挂载 KR 42 项", "绿灯 31 项", "黄灯 8 项", "口径虚报拦截 1 项"],
+        rows: [
+          { id: "R1", col1: "O1-KR2 · 华南新签精密紧固件", col2: "手工表填达成 94%，直连回款库校验实为 76%（混入未签约意向单 ¥64 万）", col3: "口径篡改拦截", status: "block", amount: "虚增 18%" },
+          { id: "R2", col1: "O2-KR1 · 模具一次试模良品率", col2: "MES 自动入仓直读 · 91.4% vs 目标 92.0%，缺口仅 0.6%", col3: "黄灯预警", status: "warn", amount: "-0.6 pts" },
+          { id: "R3", col1: "O3-KR3 · 海外客户准时交付率", col2: "报关与签收自动关联计算 · 98.2%（超目标 1.2%）", col3: "绿灯达成", status: "pass", amount: "98.2%" },
+          { id: "R4", col1: "O4-KR1 · 库存周转天数压缩", col2: "ERP 月末自动校准 · 41 天优于目标 45 天", col3: "绿灯达成", status: "pass", amount: "提前 4 天" },
+          { id: "R5", col1: "其余 38 项 KR 树形节点", col2: "全量绑定底层 SQL/表源，自动刷新进度与周度偏移", col3: "真数在线", status: "pass", amount: "100% 溯源" }
+        ],
+        highlight_box: {
+          title: "为什么季度复盘人人报喜，年终看利润却差一大截？",
+          before_label: "手工填报报喜不报忧",
+          before_text: "各部门每周手动往 PPT 贴数字，把“意向合同”“口头承诺”算进成交额，老板要到季度末才发现全是水分。",
+          after_label: "指标直连入仓 + 口径硬审计",
+          after_text: "所有 KR 绑定单一数据源自动入仓，手工填报值与回款实数差异超 5% 立刻亮红拦截并标注差额来源。"
+        },
+        verdict_banner: "已拦截 O1-KR2 虚增达成 18%（剔除 ¥64 万未签约意向）· OKR 树已修正为真实 76%"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "周度复盘前自动触发 OKR 指标中继拉取",
+          subtitle: "管理员只需维护一次目标树权重与底层表映射，每周五 16:00 零人工自动更新。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CRON] okr_relay cycle=2026-B6 kr_count=42"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 清洗外部表格并与 ERP 实收库对账",
+          subtitle: "剥离合计行与单位差异，逐项对比人工填报值 vs 订单回款库真实值。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] reconciled=42 mismatch_gt_5pct=1 (O1-KR2: +18%) cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "当场拦截 O1-KR2 混入意向单虚增达成 18%",
+          subtitle: "手工填报 94% 含 ¥64 万未盖章/未回款意向单，系统强制回滚展示底层真实值 76% 并留存对账凭据。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 OKR 手工口径注水：94% → 真实 76%",
+          catch_detail: "O1-KR2 填报表计入 ¥64 万未签约意向单，虚增达成 18 个百分点。中继引擎强制按回款口径入仓并向总裁会标注差异。",
+          catch_banner: "口径审计拦截 · 杜绝 PPT 报喜不报忧误导战略决策",
+          trace_logs: ["[GUARD] kr=O1-KR2 claimed=94% verified=76% phantom_amount=640000"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 自动生成双月偏离根因与纠偏建议",
+          subtitle: "联动周报与交付记录，解释 O2-KR1 仅差 0.6% 的模具热处理批次波动并提炼下周纠偏动作。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 11000,
+          tokens_miss: 2500,
+          tokens_out: 720,
+          trace_logs: ["[LLM] model=deepseek-flash hit=11000 miss=2500 out=720 cost_offpeak=0.0056 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "刷新双端 OKR 战略树并推送高管复盘卡片",
+          subtitle: "自动附红灯项纠偏责任人与截止期，复盘会直接从解决问题开始。",
+          visual_effect: "close",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] cockpit_updated=true red=1 yellow=8 green=31"]
+        }
+      ]
+    },
+
+    M47: {
+      id: "M47",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "Excel-to-Dual-Screen Executive BI Dashboard",
+      en_tagline: "Drop any chaotic Excel export to get a live PC + mobile exec cockpit in 12 seconds.",
+      hook_badge: "拖入 Excel 12 秒出 PC+手机双端经营大屏",
+      case_title: "嘉悦连锁咖啡 · 28 家门店周度损益 Excel 秒变高管双端大屏",
+      human_touch_summary: "运营仅需拖入原始 Excel，零代码自动刷新老板手机端与会议室大屏",
+      accuracy_proof: "自动嗅探合并单元格/隐藏行/公式错位 · 拦截 1 处导致华东区净利被重复双算 ¥14.8 万的隐藏汇总行",
+      baseline: {
+        volume_unit: "份/周",
+        default_daily_volume: 5,
+        min_daily_volume: 1,
+        max_daily_volume: 25,
+        manual_minutes_per_run: 150,
+        ai_seconds_per_run: 12,
+        hourly_labor_rmb: 90,
+        legacy_saas_annual_rmb: 58000,
+        annual_risk_loss_rmb: 148000
+      },
+      stage_data: {
+        app_title: "Excel 一键生成 PC+手机双端经营大屏工作台",
+        doc_id: "BI-XLS-2026-W52",
+        header_pills: ["接入 28 家门店", "12s 生成双端屏", "拦截双算 ¥14.8 万", "免专职 BI 团队"],
+        rows: [
+          { id: "R1", col1: "Sheet2 · 第 19 行（隐藏小计行）", col2: "华东区 6 店营业小计未剔除，若直接求和将导致周净利虚高 ¥14.8 万", col3: "双算错误拦截", status: "block", amount: "剔除 ¥14.8万" },
+          { id: "R2", col1: "徐汇旗舰店 · 杯均客单/坪效", col2: "日均 612 杯 · 外卖佣金率 19.4% · 毛利 64.2%（标杆）", col3: "健康标杆", status: "pass", amount: "+12.8%" },
+          { id: "R3", col1: "滨江园区店 · 午市损耗波动", col2: "乳基/烘豆报损率 4.9%（红线 2.5%），手机端即时红点下钻", col3: "损耗预警", status: "warn", amount: "报损 4.9%" },
+          { id: "R4", col1: "浦东机场二店 · 租金占比", col2: "客流恢复至 108% · 固定租金占比降至 16.1%", col3: "稳健改善", status: "pass", amount: "净利 18.5%" },
+          { id: "R5", col1: "其余 25 家门店（区域聚合）", col2: "PC 宽屏 4 列趋势图 + 手机端 2×2 核心卡同步刷新完成", col3: "双端同步", status: "pass", amount: "已发布" },
+          { id: "R6", col1: "跨期对比基线（同比/环比）", col2: "自动对齐去年同期节假日偏移，输出 3 句人话经营结论", col3: "结论就绪", status: "pass", amount: "省 2.5h" }
+        ],
+        highlight_box: {
+          title: "没有专职 BI 团队的中小企业，最惨的不是没图表，而是图表算错了自己还不知道",
+          before_label: "手工透视表 + 截屏发群",
+          before_text: "每次收齐 28 店报表要清合并单元格、拆隐藏行、做 PPT 截屏，稍不留神就把区小计行再 SUM 一遍，老板看着虚高利润乱批扩店。",
+          after_label: "拖入 Excel 12 秒自净 + 双端屏",
+          after_text: "结构嗅探器秒抓隐藏汇总行与公式断链，清洗后 12 秒同时刷出会议室 PC 大屏与老板手机端交互卡片。"
+        },
+        verdict_banner: "已拦截隐藏行双算 ¥14.8 万 · PC 驾驶舱与手机端老板看板已 12 秒实时刷新"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "运营拖入本周 28 家门店原始损益 Excel",
+          subtitle: "保留原汁原味手工表头、多 Sheet 与合并单元格，无需先整理成标准模板。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[UPLOAD] file=chain_coffee_w52.xlsx sheets=4 rows=1840 merged_cells=27"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 表结构嗅探、拆合并与隐藏行检测",
+          subtitle: "逐行检验公式依赖与小计关键词，定位第 19 行被隐藏的“华东小计”存在重复求和风险。",
+          visual_effect: "scan",
+          highlight_rows: ["R1", "R2", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[PARSE_0TOK] hidden_rows=1 subtotal_collision=Sheet2!R19 sum_delta=148000 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截隐藏小计行造成的 ¥14.8 万利润双算事故",
+          subtitle: "若直接透视入图，华东区周净利会凭空翻倍虚高 ¥14.8 万。卫士自动剥离小计行并保留校验批注。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 Excel 隐藏汇总行重复求和（¥14.8 万）",
+          catch_detail: "Sheet2 第 19 行被业务员折叠隐藏但仍含 =SUM(B13:B18)，自动剔除后与银行实收流水零误差配平。",
+          catch_banner: "数据失真已拦下 · 28 店损益已与总账 100% 配平",
+          trace_logs: ["[GUARD] dropped_row=Sheet2!R19 corrected_net_profit_delta=-148000.00"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4400,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 提炼 3 句老板能直接决策的异动摘要",
+          subtitle: "高亮滨江园区店乳基损耗 4.9% 红点与浦东机场店租金占比改善，生成简洁周度解读。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R4", "R6"],
+          tokens_hit: 10200,
+          tokens_miss: 2300,
+          tokens_out: 680,
+          trace_logs: ["[LLM] model=deepseek-flash hit=10200 miss=2300 out=680 cost_offpeak=0.0052 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "同步渲染 PC 会议室宽屏与手机端高管看板",
+          subtitle: "带品牌 Logo 与交互下钻，支持老板在高铁上 10 秒滑完 28 店健康度。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R2", "R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RENDER] pc_url=/bi/w52 mobile_card=published elapsed_s=11.8"]
+        },
+        {
+          t_label: "00:23",
+          duration_ms: 3700,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送更新链接与数据清洗回执给财务/老板",
+          subtitle: "随附原表第 19 行剔除审计记录，每期自动沉淀可对比历史库。",
+          visual_effect: "close",
+          highlight_rows: ["R5", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] archive_saved=2026_W52 notified=[ceo,cfo,ops_dir]"]
+        }
+      ]
+    },
+
+    M48: {
+      id: "M48",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "Special-Project Board & Daily/Weekly Chase Loop",
+      en_tagline: "Turns meeting action items into sleek visual boards with automated overdue chasing & audit trail.",
+      hook_badge: "散会不再石沉大海 · 执行项自动日/周盯办闭环",
+      case_title: "耀华建材零售 · 年末滞销清仓与调价专项 32 项攻坚盯办",
+      human_touch_summary: "仅在会议结束导入纪要，此后每日自动催办逾期项与留痕核销",
+      accuracy_proof: "自动比对实销流水与“已完成”打卡 · 拦截 2 条未真实出库却虚假勾选“已清仓”的敷衍结项",
+      baseline: {
+        volume_unit: "项/周",
+        default_daily_volume: 32,
+        min_daily_volume: 8,
+        max_daily_volume: 150,
+        manual_minutes_per_run: 22,
+        ai_seconds_per_run: 6,
+        hourly_labor_rmb: 85,
+        legacy_saas_annual_rmb: 18000,
+        annual_risk_loss_rmb: 92000
+      },
+      stage_data: {
+        app_title: "专项目标美学工作台与执行项日/周盯办闭环",
+        doc_id: "PRJ-CLR-2026-Q4",
+        header_pills: ["攻坚事项 32 项", "已真闭环 24 项", "虚假结项拦截 2 项", "逾期催办 3 项"],
+        rows: [
+          { id: "R1", col1: "ACT-09 · 仿古砖 A12 批次清仓", col2: "店长勾选“已完成”，但 ERP 显示库存仍余 620 箱（零出库记录）", col3: "假闭环拦截", status: "block", amount: "库存余 620 箱" },
+          { id: "R2", col1: "ACT-14 · 卫浴展厅尾货调价", col2: "标注“已调价”，收银端扫描实价仍为原价未生效", col3: "假闭环拦截", status: "block", amount: "价未生效" },
+          { id: "R3", col1: "ACT-21 · 门锁五金换季打包", col2: "库存已清 94% · 回款 ¥86,400 与财务流水吻合", col3: "真闭环通过", status: "pass", amount: "回款 ¥8.6万" },
+          { id: "R4", col1: "ACT-27 · 华西门店陈列翻新", col2: "距截止剩 1 天，已发极简进度卡片催办主管上传实拍", col3: "临期提醒", status: "warn", amount: "剩 18h" },
+          { id: "R5", col1: "其余 28 项专项任务聚合", col2: "按优先级红黄绿自动排序，支持一键生成周会汇报页", col3: "按期推进", status: "pass", amount: "达成 75%" }
+        ],
+        highlight_box: {
+          title: "为什么上周会定的清仓调价任务，这周问起来全是“差不多搞完了”？",
+          before_label: "口头打卡式盯办",
+          before_text: "负责人在群里回个“收到/已弄”，实际收银价没改、滞销砖还在仓库躺着，下周开会继续扯皮。",
+          after_label: "盯办闭环 + 底层实数反查",
+          after_text: "到期自动私聊发极简卡片催办，且勾选“已完成”必须反查 ERP 库存/收银价真实变更，假闭环当场打回。"
+        },
+        verdict_banner: "已打回 2 项“口头完成但数据未变”的假闭环 · 32 项攻坚看板实时刷新"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "周会结束导入 32 条清仓调价攻坚行动项",
+          subtitle: "支持从会议纪要一键抽取责任人、截止日与验收库存/售价硬指标。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[IMPORT] meeting=q4_clearance items=32 auto_verify=erp_stock,pos_price"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 结构化拆解验收标准并生成高颜值看板",
+          subtitle: "自动补全模糊表达（如“尽快清掉”）为可核验的量化条件与提醒话术。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 8800,
+          tokens_miss: 1950,
+          tokens_out: 580,
+          trace_logs: ["[LLM] model=deepseek-flash hit=8800 miss=1950 out=580 cost_offpeak=0.0045 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 反查 ERP 库存与 POS 售价核验真实完工",
+          subtitle: "对 26 条标记“已完成”任务逐一核对底层库实数，抓出 2 条数据毫无变化的虚假结项。",
+          visual_effect: "query",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] checked=26 true_closed=24 false_closed=2 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "打回 2 项虚假结项（620 箱未动 + 收银价未改）",
+          subtitle: "自动撤回“已完成”状态并附 ERP 库存截图/POS 实价证据私聊责任人限期重办。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 2 条“只点完成不干实事”的虚假结项",
+          catch_detail: "ACT-09 仍有 620 箱仿古砖零出库；ACT-14 POS 实价仍挂原价。核验卫士强制驳回并重新亮灯督办。",
+          catch_banner: "假闭环已打回 · 自动附系统实据追责重办",
+          trace_logs: ["[GUARD] reopened=[ACT-09:stock_620, ACT-14:pos_unchanged]"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送临期催办卡片与下周会议自动汇总页",
+          subtitle: "生成带真闭环率与逾期红榜的卡片，彻底告别会后没人盯。",
+          visual_effect: "close",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] chase_cards_sent=5 true_completion_rate=75%"]
+        }
+      ]
+    },
+
+    M49: {
+      id: "M49",
+      stage_type: "exec-cockpit",
+      featured: false,
+      en_name: "Morning Data Validation & Daily/Weekly P&L Brief",
+      en_tagline: "07:30 automated audit of messy sheets catching missing stores & spikes before pushing CEO brief.",
+      hook_badge: "老板早 8 点准时收到真数早报 · 请假不断更",
+      case_title: "辰光光学仪器 · 每日 07:30 数据大表质检与损益早报引擎",
+      human_touch_summary: "全无人定时执行，仅遇数据源漏数/断流才拉运营补导",
+      accuracy_proof: "07:30 前完成 14 项数值完整性校验 · 拦截 1 个漏导昨日海外仓退货单导致的虚高毛利早报",
+      baseline: {
+        volume_unit: "份/天",
+        default_daily_volume: 1,
+        min_daily_volume: 1,
+        max_daily_volume: 10,
+        manual_minutes_per_run: 115,
+        ai_seconds_per_run: 9,
+        hourly_labor_rmb: 88,
+        legacy_saas_annual_rmb: 0,
+        annual_risk_loss_rmb: 76000
+      },
+      stage_data: {
+        app_title: "每日晨间数据质检与自动日/周损益早报引擎",
+        doc_id: "BRIEF-2026-1230-0730",
+        header_pills: ["定时 07:30 触发", "校验项 14/14", "漏数拦截 1 处", "全年 365 天不断更"],
+        rows: [
+          { id: "R1", col1: "北美海外仓 · 昨日退货扣减表", col2: "FTP 同步延迟导致缺失 12-29 退货 ¥41,200，原拟发早报净利虚高", col3: "漏数拦截", status: "block", amount: "拦截 ¥4.1万" },
+          { id: "R2", col1: "国内工业镜片 · 日销售额", col2: "合并单元格已自动拆解 · ¥284,600（环比 +6.4%）", col3: "校验通过", status: "pass", amount: "+6.4%" },
+          { id: "R3", col1: "华东工厂 · 光学镀膜良率", col2: "实测 96.8%（红线 95.0%），同比提升 0.9 pts", col3: "校验通过", status: "pass", amount: "96.8%" },
+          { id: "R4", col1: "应收账款超期 >60 天警报", col2: "新增 1 家经销商账期超 62 天（¥18.5 万）自动置顶早报", col3: "重点高亮", status: "warn", amount: "¥18.5万" },
+          { id: "R5", col1: "早报分发回执（07:58）", col2: "重拉补全后按时推送飞书/企微/邮件三端高管群", col3: "准时送达", status: "pass", amount: "零断更" }
+        ],
+        highlight_box: {
+          title: "为什么运营每天早上忙 2 小时拼早报，一遇请假/周末就断更或发错数？",
+          before_label: "人工拼表赶 9 点早会",
+          before_text: "手动下载 5 张表粘贴汇总，海外仓接口晚传半小时根本察觉不到，把虚高日损益直接发进老板群。",
+          after_label: "质检门禁 + 自动重拉补发",
+          after_text: "07:30 先跑 14 项行数/环比/空值门禁，发现漏数立即拦截发出、自动重试拉取补全，07:58 准点送达真数早报。"
+        },
+        verdict_banner: "已拦截 1 次漏导退货 ¥4.1 万失真早报 · 重拉校准后 07:58 准时推送老板群"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "07:30 定时调度自动拉取 5 大业务日表",
+          subtitle: "管理员一次性配置推送时间与老板关注的 6 个核心指标，日常零人工点击。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CRON] 07:30 morning_pnl_brief sources=erp,mes,wms,overseas_ftp,ar"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 14 项数据完整性与空值门禁校验",
+          subtitle: "检查合并单元格、行数骤降、负值异常及各仓日期戳是否齐备昨日 12-29。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[QA_0TOK] checks=14 passed=13 failed=1(overseas_returns missing_date=12-29) cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "强拦截失真早报外发并触发海外仓自动重拉",
+          subtitle: "缺失昨日退货 ¥41,200 会造成单日净利虚高，门禁直接挂起发送、自动重试拉取补全。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截漏导退货 ¥4.12 万导致的假利好晨间早报",
+          catch_detail: "北美海外仓 FTP 晚同步 14 分钟，门禁检出 12-29 分区为 0 行立即扣留早报，自动重拉并校准后才允许推送高管群。",
+          catch_banner: "失真早报已拦下 · 自动重试补齐 12-29 退货明细",
+          trace_logs: ["[GUARD] hold_send=true retry_ftp=ok recovered_returns=41200.00"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 合成 1 分钟可读的老板日损益解读",
+          subtitle: "将校正后的核心数字与超 60 天逾期账款浓缩成 4 条清晰重点，免老板翻大表。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 8400,
+          tokens_miss: 1800,
+          tokens_out: 510,
+          trace_logs: ["[LLM] model=deepseek-flash hit=8400 miss=1800 out=510 cost_offpeak=0.0040 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "07:58 准点推送三端真数早报并留档周损益",
+          subtitle: "自动同步飞书/企微/高管邮箱并追加当日快照至历史周报库。",
+          visual_effect: "close",
+          highlight_rows: ["R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[SEND] channels=feishu,wecom,email delivered=07:58 status=OK"]
+        }
+      ]
+    },
+
+    M50: {
+      id: "M50",
+      stage_type: "qa-loop",
+      featured: false,
+      en_name: "Multi-Sheet Auto-SQLite Ingestion & Review Writer",
+      en_tagline: "Harmonizes conflicting daily/cumulative/formula sheets into SQLite and outputs audit-proof review docs.",
+      hook_badge: "告别 VLOOKUP 半天 · 多表自动识别口径出复盘",
+      case_title: "汇通商贸服务 · 6 张区域在线业务表口径对齐与月度复盘问答",
+      human_touch_summary: "业务员只管按原习惯填表，AI 自动入库、纠偏口径并随时自然语言问答",
+      accuracy_proof: "识别并分离日均 vs 累计混合口径 · 拦截 1 张把“累计 30 天额”当“当日值”的 30 倍放大错误",
+      baseline: {
+        volume_unit: "次/周",
+        default_daily_volume: 8,
+        min_daily_volume: 2,
+        max_daily_volume: 40,
+        manual_minutes_per_run: 130,
+        ai_seconds_per_run: 11,
+        hourly_labor_rmb: 88,
+        legacy_saas_annual_rmb: 0,
+        annual_risk_loss_rmb: 82000
+      },
+      stage_data: {
+        app_title: "多表口径自动落库（SQLite）与复盘问答工作台",
+        doc_id: "SQL-REV-2026-1230",
+        header_pills: ["纳管在线表 6 张", "本地 SQLite 落库", "口径错位拦截 1 处", "一键出月复盘"],
+        rows: [
+          { id: "R1", col1: "华北区域表 · C 列（口径混用）", col2: "填报人误将“月累计 ¥92 万”填入“日均额”列，导致预测放大 30 倍", col3: "30× 口径拦截", status: "block", amount: "已修正 ¥3.07万" },
+          { id: "R2", col1: "华东/华南/西南表（公式行剔除）", col2: "自动剥离表尾合计与同比公式行，落库纯净原子行 3,842 条", col3: "清洗入库", status: "pass", amount: "3,842 行" },
+          { id: "R3", col1: "自然语言问答 → 精准 SQL", col2: "“Q4 毛利率最高且退货率低于 2% 的前 3 类目？”秒出溯源表", col3: "SQL 可验证", status: "pass", amount: "耗时 0.3s" },
+          { id: "R4", col1: "月度经营复盘文档草稿", col2: "自动引用 SQLite 实数生成分区域图表摘要与改善建议", col3: "一键成稿", status: "pass", amount: "省 2.1h" },
+          { id: "R5", col1: "历史规则回写（自学习）", col2: "沉淀“华北区 C 列默认校验范围 1万–10万”永久校验规则", col3: "越用越准", status: "pass", amount: "规则已存" }
+        ],
+        highlight_box: {
+          title: "多部门协作在线表最大痛点：同一列里有人填日均、有人填月累计",
+          before_label: "手工 VLOOKUP + 凭感觉复盘",
+          before_text: "把 6 张在线表拼一起要花半天清公式行，还不一定发现某区域错填累计值，结果汇报数字差出几十倍。",
+          after_label: "SQLite 原子入库 + 口径量级校验",
+          after_text: "先用规则校验量级跳变并隔离汇总公式行，跑真实 SQL 聚合后再由 Flash 写成有据可查的复盘报告。"
+        },
+        verdict_banner: "已拦截 1 处 30 倍口径放大错误 · 3,842 行纯净数据已落 SQLite 并生成月度复盘报告"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "运营在群里 @复盘助手 请求“生成 12 月跨区复盘”",
+          subtitle: "触发自动拉取 6 张不同部门维护的在线业务表，无需人工逐个下载拼表。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[ASK] query='生成12月跨区复盘并排查异常' sheets=6"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 剥离公式行并落库本地 SQLite 原子表",
+          subtitle: "自动识别表头、去除表尾合计行，逐列执行 3σ 量级异常探测。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["SQL> INSERT INTO biz_atomic SELECT ... WHERE is_summary_row=0; -- 3842 rows, north_c_z=14.2"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截华北区“月累计误填日均” 30 倍放大错误",
+          subtitle: "检测 C 列突增 30 倍且恰等于月总计，即刻标红拦截并自动折算日均 ¥3.07 万待填报人确认。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 30 倍口径混用错误（¥92 万累计 vs ¥3.07 万日均）",
+          catch_detail: "华北区域表将整月累计填进日均栏，若直接 SQL 求和将虚报全司收入 ¥88.9 万。系统自动拦截并写入永久校验规则。",
+          catch_banner: "口径污染已隔离 · 华北 C 列范围校验已自动回写规则库",
+          trace_logs: ["[GUARD] north_col_c=920000 flagged=CUMULATIVE_IN_DAILY_COL corrected=30666.67"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4400,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 读取 SQLite 聚合结果撰写结构化复盘稿",
+          subtitle: "严格引用真实 SQL 查询输出，杜绝大模型口算编数字，生成清晰对比结论与行动建议。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R4"],
+          tokens_hit: 11200,
+          tokens_miss: 2600,
+          tokens_out: 820,
+          trace_logs: ["[LLM] model=deepseek-flash hit=11200 miss=2600 out=820 cost_offpeak=0.0061 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "回传复盘报告链接并将口径校验写入自学习规则",
+          subtitle: "以后华北表只要再出现 30 倍跳变即刻私聊提醒填报人修正。",
+          visual_effect: "close",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[LEARN] rule_saved=north_daily_col_bounds[10k,100k] doc_sent=true"]
+        }
+      ]
+    },
+
+    M51: {
+      id: "M51",
+      stage_type: "qa-loop",
+      featured: false,
+      en_name: "Exec Pre-Meeting 3-Source Brief & Unread Guard",
+      en_tagline: "Synthesizes calendar, chat threads & prior minutes into a 1-min brief while catching buried VIP asks.",
+      hook_badge: "会前 1 分钟 3 源通透 · 绝不漏回 VIP 关键消息",
+      case_title: "鼎信新能源集团 · 董事长 3 源会前简报与夜间未读防漏回闭环",
+      human_touch_summary: "高管无需翻 1,200 条群聊记录，开会前 15 分钟自动弹 1 分钟精简人话卡",
+      accuracy_proof: "交叉扫描日程+42 个群聊+历史纪要 · 拦截 1 条埋在 380 条闲聊里的客户“撤标最后通牒”消息",
+      baseline: {
+        volume_unit: "次/天",
+        default_daily_volume: 6,
+        min_daily_volume: 1,
+        max_daily_volume: 30,
+        manual_minutes_per_run: 25,
+        ai_seconds_per_run: 8,
+        hourly_labor_rmb: 220,
+        legacy_saas_annual_rmb: 28000,
+        annual_risk_loss_rmb: 360000
+      },
+      stage_data: {
+        app_title: "高管会前 3 源简报与 VIP 未读防漏回助手",
+        doc_id: "EXEC-MEMO-2026-1400",
+        header_pills: ["扫描群聊 1,284 条", "3 源交叉合成", "拦截沉底危机 1 条", "会前 15m 推送"],
+        rows: [
+          { id: "R1", col1: "VIP 群沉底消息（客户总监 · 10:14）", col2: "被 380 条内部图刷屏埋没：“若今日 17:00 前不确认质保期，将取消 ¥420 万中标资格”", col3: "未读危机拦截", status: "block", amount: "距截止 3h" },
+          { id: "R2", col1: "14:00 供应商议价会（日程源）", col2: "参会 6 人 · 核心议题：锂电模组铝壳年度框架降价 4.5%", col3: "已关联纪要", status: "pass", amount: "1 分钟读毕" },
+          { id: "R3", col1: "历史会议承诺未兑现（纪要源）", col2: "上次承诺对方 10 个工作日内反馈新图纸，目前超期 2 天理亏", col3: "谈判提示", status: "warn", amount: "超期 2 天" },
+          { id: "R4", col1: "昨日 21:00 后 18 条未读汇总", col2: "按 VIP/紧急/可忽略三级折叠，过滤 14 条纯表情/收到噪声", col3: "降噪 78%", status: "pass", amount: "精留 4 条" },
+          { id: "R5", col1: "日/周管理复盘自动沉淀", col2: "自动归档今日关键拍板项与待跟进人，晚 20:30 推自然人话复盘", col3: "闭环在轨", status: "pass", amount: "已排程" },
+          { id: "R6", col1: "夜间规则自学习回写", col2: "将“质保期/撤标/最后通牒”加权入高管个人紧急词典", col3: "越懂老板", status: "pass", amount: "权重已更新" }
+        ],
+        highlight_box: {
+          title: "高管每天 1,200+ 条群消息，最怕的不是消息多，而是致命一条被刷没了",
+          before_label: "裸进会议室 + 翻屏爬楼",
+          before_text: "开会前根本没时间查上次纪要和 40 个群聊进展，谈判时被对手抓到超期痛点；大客户最后通牒沉底 3 小时没人看到。",
+          after_label: "3 源交叉简报 + 沉底红灯捞回",
+          after_text: "自动把日程、群聊与上次纪要拧成 1 分钟简报，同时全量扫描未读噪声，第一时间把“撤标通牒”顶到老板最前面。"
+        },
+        verdict_banner: "已抢在截止前 3 小时捞回 ¥420 万撤标警告 · 14:00 谈判会前 1 分钟简报已送达"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "高管 14:00 日程临近自动唤起 3 源简报助手",
+          subtitle: "仅需初次勾选重点 VIP 名单与免打扰时段，此后每场重要会前 15 分钟全自动跑完。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[TRIGGER] meeting=14:00_supplier_negotiation sources=calendar,im_42groups,minutes"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 规则去噪 1,284 条群聊并筛选 VIP 未读",
+          subtitle: "一键过滤“收到/好的/表情包”与无关通知，锁定 42 个群中未回复的 18 条实质信息。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] scanned=1284 noise_dropped=1266 candidate_msgs=18 vip_hits=4 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4600,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 交叉关联日程、群聊与上次会议承诺",
+          subtitle: "提炼议价焦点并发现己方上次承诺反馈新图纸已超期 2 天，提前提示谈判避坑点。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 14500,
+          tokens_miss: 3100,
+          tokens_out: 790,
+          trace_logs: ["[LLM] model=deepseek-flash hit=14500 miss=3100 out=790 cost_offpeak=0.0066 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 5000,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "精准捞回沉底 3 小时的 ¥420 万撤标最后通牒",
+          subtitle: "从 380 条图片刷屏里挖出客户总监 10:14 消息：17:00 前须书面确认质保期，当即置顶强提醒！",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "抢回沉底 3 小时的 ¥420 万撤标最后通牒",
+          catch_detail: "VIP 客户消息被 380 条内部图刷屏埋没，紧急度引擎识别“17:00/取消中标资格”并强插顶栏预警，附一键起草确认函。",
+          catch_banner: "高危沉底已捞回 · 距 17:00 截止尚余 3 小时 · 可一键回复",
+          trace_logs: ["[URGENT_INTERCEPT] group=vip_tender msg_time=10:14 risk=4200000 deadline=17:00"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送 1 分钟自然人话会前卡与一键回复草稿",
+          subtitle: "没有官僚套话，3 条重点+1 条避坑+1 个撤标危机处理按钮直发老板手机。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[PUSH] executive_brief_card delivered=13:45 reply_draft_attached=true"]
+        },
+        {
+          t_label: "00:24",
+          duration_ms: 3700,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "晚间自动沉淀复盘并更新紧急识别词权重",
+          subtitle: "夜间把今日人工优先点开的关键词回写个人紧急规则库，越用越懂老板。",
+          visual_effect: "close",
+          highlight_rows: ["R5", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[LEARN] nightly_rule_sync added=['质保期','撤标','最后通牒']"]
+        }
+      ]
+    },
+
+    M52: {
+      id: "M52",
+      stage_type: "qa-loop",
+      featured: false,
+      en_name: "Multi-Person Calendar Intersection & Review Scheduler",
+      en_tagline: "Finds 7-person free slots across 5 workdays, confirms with presenter & auto-creates invites.",
+      hook_badge: "7 人评审会 3 秒敲定交集 · 零群内反复扯皮",
+      case_title: "博远生物耗材 · 7 位专家跨部门临床立项评审自动排期",
+      human_touch_summary: "仅发起人丢一个议题，主讲人点一次确认时段即全自动建会拉群",
+      accuracy_proof: "自动比对 7 人未来 5 天忙闲+时区/缓冲规则 · 拦截 1 个强插导致首席科学家连轴转无休息的冲突槽位",
+      baseline: {
+        volume_unit: "场/周",
+        default_daily_volume: 14,
+        min_daily_volume: 3,
+        max_daily_volume: 60,
+        manual_minutes_per_run: 28,
+        ai_seconds_per_run: 6,
+        hourly_labor_rmb: 92,
+        legacy_saas_annual_rmb: 12000,
+        annual_risk_loss_rmb: 38000
+      },
+      stage_data: {
+        app_title: "跨人日历忙闲自动排期与拉会评审专员",
+        doc_id: "CAL-REV-2026-W52",
+        header_pills: ["协调人数 7 人", "扫描 5 个工作日", "冲突拦截 1 次", "零群内刷屏"],
+        rows: [
+          { id: "R1", col1: "周四 14:00–15:00（表面空闲）", col2: "虽日历无重叠，但与法务总监外部高铁行程零缓冲且主讲人刚结束 3h 实验", col3: "隐性冲突拦截", status: "block", amount: "已剔除槽位" },
+          { id: "R2", col1: "周五 10:00–11:00（最优交集）", col2: "7/7 全员空闲 · 前后均留足 30m 缓冲 · 会议室 B302 自动锁定", col3: "推荐锁定", status: "pass", amount: "匹配度 100%" },
+          { id: "R3", col1: "主讲人私聊确认卡片", col2: "仅私发主讲人 2 个候选时段二选一，免在 7 人群吵半天", col3: "已点确认", status: "pass", amount: "耗时 14s" },
+          { id: "R4", col1: "跨系统日历同步", col2: "自动建日程、附立项 PDF 预读包并拉建临时评审群", col3: "全部完成", status: "pass", amount: "7 人已邀" },
+          { id: "R5", col1: "会前规则库回写", col2: "记忆“首席科学家实验后自动留 60m 缓冲”偏好", col3: "偏好沉淀", status: "pass", amount: "已记忆" }
+        ],
+        highlight_box: {
+          title: "为什么约一场 7 人评审会，光在群里发接龙就要耗掉半天？",
+          before_label: "人工截图日历+群接龙",
+          before_text: "A 有空 B 没空，好不容易凑出一个看似空闲的时间，结果有人刚出差落地赶不上，还得重新推翻约一轮。",
+          after_label: "交集求解 + 隐性缓冲规则拦截",
+          after_text: "秒扫未来 5 日全员日历并校验出差/实验缓冲约束，只私聊主讲人拍板最优槽位，一键建日程拉群发材料。"
+        },
+        verdict_banner: "已拦截 1 个零缓冲隐性冲突槽位 · 周五 10:00 全员 7/7 评审会已自动建群锁定"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "项目经理发起“临床耗材立项评审 7 人排期”",
+          subtitle: "提交主题、预读材料与必选/可选角色清单，零需挨个截图问忙闲。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[REQ] topic='耗材立项评审' required=7 horizon_days=5 duration_min=60"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 并发求解 7 人未来 5 日空闲交集",
+          subtitle: "扫描日历忙闲矩阵与会议室资源，初筛得到 3 个表面全员空闲窗口。",
+          visual_effect: "query",
+          highlight_rows: ["R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CAL_0TOK] matrix_solved candidates=3 room=B302_free cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4700,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截“周四 14:00 零缓冲”隐性冲突槽位",
+          subtitle: "交叉读取差旅日程与实验排班偏好，发现法务总监高铁刚落且首席科学家无缓冲，自动剔除避免爽约。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 1 个日历“假空闲”隐性冲突时段",
+          catch_detail: "周四 14:00 在日历上虽为空格，但叠加高铁出差与连续 3h 实验后实际极易放鸽子。系统剔除该槽位并首选周五 10:00。",
+          catch_banner: "隐性冲突已避开 · 锁定 100% 缓冲合规槽位周五 10:00",
+          trace_logs: ["[GUARD] dropped=Thu_14:00 reason=zero_travel_buffer+lab_fatigue"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4100,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 拟写私聊确认卡与预读议程提要",
+          subtitle: "从立项 PDF 提炼 3 个关键评审问题附于日程详情，让参会者进门即决策。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3"],
+          tokens_hit: 7800,
+          tokens_miss: 1650,
+          tokens_out: 480,
+          trace_logs: ["[LLM] model=deepseek-flash hit=7800 miss=1650 out=480 cost_offpeak=0.0037 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "主讲确认后自动建日程、订会议室并拉群",
+          subtitle: "并沉淀参会者排期缓冲偏好，下次排期无需重复提醒。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] event_created=ok room=B302 group_members=7 rule_learned=true"]
+        }
+      ]
+    },
+
+    M53: {
+      id: "M53",
+      stage_type: "qa-loop",
+      featured: false,
+      en_name: "Biz Design Knowledge Hub & Global Intel Feed",
+      en_tagline: "Aggregates global competitor/policy intel daily alongside a searchable internal strategy wiki.",
+      hook_badge: "早间 5 分钟读透全球竞品与政策异动",
+      case_title: "朗程跨境消费品 · 全球每日情报聚合与内部方案看板",
+      human_touch_summary: "全自动早间抓源去重聚合，管理层只需点赞/批注即回写订阅权重",
+      accuracy_proof: "多源交叉查重与信源分级 · 拦截 1 条伪造“欧盟关税即刻翻倍”的谣言快讯避免误判备货",
+      baseline: {
+        volume_unit: "期/天",
+        default_daily_volume: 1,
+        min_daily_volume: 1,
+        max_daily_volume: 8,
+        manual_minutes_per_run: 95,
+        ai_seconds_per_run: 14,
+        hourly_labor_rmb: 105,
+        legacy_saas_annual_rmb: 36000,
+        annual_risk_loss_rmb: 210000
+      },
+      stage_data: {
+        app_title: "业务设计知识看板 & 全球每日行业情报聚合",
+        doc_id: "INTEL-2026-1230-AM",
+        header_pills: ["抓源 148 站点", "去重精留 12 条", "辟谣拦截 1 条", "信源可溯源"],
+        rows: [
+          { id: "R1", col1: "某自媒体快讯“欧盟小家电关税翻倍”", col2: "交叉核验欧盟官方公报 EUR-Lex 与路透无任何对应法案，属情绪谣言", col3: "信源伪造拦截", status: "block", amount: "已拦截辟谣" },
+          { id: "R2", col1: "竞品 A 新品 CES 参展动态", col2: "官方新闻稿+3 家外媒交叉实锤 · 零售价上探 15%", col3: "高信度实锤", status: "pass", amount: "关联定价库" },
+          { id: "R3", col1: "海运美西航线运价周报", col2: "上海航交所最新 SCFI 指数环比回落 6.2%，附内部毛利测算链", col3: "经营关联", status: "pass", amount: "SCFI -6.2%" },
+          { id: "R4", col1: "内部方案看板 · Q1 欧洲渠道策略", col2: "全文搜索、结构化预览与版本归档一屏打通", col3: "知识同步", status: "pass", amount: "v3.2 生效" },
+          { id: "R5", col1: "订阅权重夜间自进化", col2: "根据高管近 14 天阅读/批注自动提升合规与定价情报权重", col3: "越看越准", status: "pass", amount: "命中提升" }
+        ],
+        highlight_box: {
+          title: "老板每天刷十几个自媒体看趋势，最怕被标题党假快讯带偏备货节奏",
+          before_label: "碎片刷手机 + 群里转发谣言",
+          before_text: "公众号标题党夸大关税或法规变化，团队惊慌连夜改报价抢仓位，事后发现压根没官方文件。",
+          after_label: "官方源交叉验真 + 内部方案联动",
+          after_text: "抓取 148 源去重聚类，重大政策变动强制交叉比对官方公报域名，假快讯直接隔离并标注“未经证实”。"
+        },
+        verdict_banner: "已拦截辟谣 1 条“关税翻倍”假快讯 · 12 条高信度全球情报已关联内部策略看板"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "晨间 07:00 定时抓取 148 个全球情报源",
+          subtitle: "覆盖官方公报、航运指数、竞品官网及行业期刊，免去管理层人工刷屏。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CRAWL] sources=148 raw_articles=392 categories=tariff,freight,competitor"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token URL 规范化去重与信源权威分级",
+          subtitle: "将 392 篇通稿聚类为 24 个独立事件，标记 T1 官方域名与 T3 自媒体源。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] clustered_events=24 official_tier1=11 unverified_tier3=3 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "交叉验真拦截“欧盟小家电关税翻倍”谣言",
+          subtitle: "唯一来源为无出处自媒体，在官方公报 EUR-Lex 零命中，立即拦截出早报并打上辟谣标签。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截未经官方证实的“欧盟关税翻倍”标题党谣言",
+          catch_detail: "若误信谣言提前抢仓加价，将直接造成数十万滞港与丢单损失。交叉校验 EUR-Lex 零命中后自动降权隔离。",
+          catch_banner: "谣言已拦截隔离 · 仅保留 T1/T2 实锤信号推送管理层",
+          trace_logs: ["[GUARD] quarantined=art_2918 reason=no_official_corroboration(eur-lex=0)"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4400,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 提炼 12 条精简情报并关联内部策略文档",
+          subtitle: "自动把 SCFI 运价波动与竞品定价变化映射到内部 Q1 欧洲渠道方案卡片。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 13200,
+          tokens_miss: 2900,
+          tokens_out: 760,
+          trace_logs: ["[LLM] model=deepseek-flash hit=13200 miss=2900 out=760 cost_offpeak=0.0062 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3900,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "刷新可视化知识情报看板并推送早间 5 分钟读本",
+          subtitle: "同步沉淀高管批注反馈权重，越用越精准聚焦本企业生死变量。",
+          visual_effect: "close",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] intel_board_updated=true digest_items=12"]
+        }
+      ]
+    },
+
+    M54: {
+      id: "M54",
+      stage_type: "ledger-payroll",
+      featured: false,
+      en_name: "Supply-Chain Co-Op & Dual-Ledger Settlement Desk",
+      en_tagline: "Postgres-backed ops desk auto-exporting both Supplier Bill and Finance P&L Excel workbooks.",
+      hook_badge: "一键双版正式 Excel（供应商单+财务损益单）零差额",
+      case_title: "盛达五金建材供应链 · 18 家代运营供应商月度双版自动结算",
+      human_touch_summary: "运营日常点检待办，月末一键生成双版签章级 Excel 仅复核拦截项",
+      accuracy_proof: "Postgres 事务级配平 3,620 笔单据 · 拦截 1 笔漏扣历史滚动售后差额 ¥16,400 与 1 笔违约重复计扣",
+      baseline: {
+        volume_unit: "家/月",
+        default_daily_volume: 18,
+        min_daily_volume: 3,
+        max_daily_volume: 60,
+        manual_minutes_per_run: 260,
+        ai_seconds_per_run: 24,
+        hourly_labor_rmb: 92,
+        legacy_saas_annual_rmb: 88000,
+        annual_risk_loss_rmb: 240000
+      },
+      stage_data: {
+        app_title: "商贸/快消代运营双版自动结算工作台（Postgres）",
+        doc_id: "COOP-2026-12-STL18",
+        header_pills: ["供应商 18 家", "订单流水 3,620 笔", "双版自动配平", "拦截错账 ¥19,200"],
+        rows: [
+          { id: "R1", col1: "恒力五金厂 · 跨月滚动售后差额", col2: "手工表漏拉 11 月遗留退换赔付滚动余额 ¥16,400，险些全额超付", col3: "漏扣拦截", status: "block", amount: "扣回 ¥16,400" },
+          { id: "R2", col1: "安邦卫浴 · 延迟发货违约金", col2: "同一延期单 #PO-7721 被质检与跟单重复登记扣款 ¥2,800", col3: "重扣拦截", status: "block", amount: "退回 ¥2,800" },
+          { id: "R3", col1: "供应商结算单（对外正式版）", col2: "含货款、返利、违约扣款与售后明细，可直接发供应商盖章确认", col3: "已配平", status: "pass", amount: "¥1,428,600" },
+          { id: "R4", col1: "财务损益结算单（对内正式版）", col2: "同步拆出毛利、代运营服务费、运费摊销与税额凭证科目", col3: "零差额", status: "pass", amount: "差异 ¥0.00" },
+          { id: "R5", col1: "质检与订单异常待办池", col2: "24 项未结争议自动标记滚动入下期，绝不遗漏挂账", col3: "滚动闭环", status: "warn", amount: "挂下期 24 笔" },
+          { id: "R6", col1: "其余 16 家五金建材厂汇总", col2: "账期 30/45/60 天自动分档生成应付日历", col3: "核准就绪", status: "pass", amount: "16/16 绿灯" }
+        ],
+        highlight_box: {
+          title: "为什么商贸代运营做月结，供应商对账单和财务损益表总差几万块？",
+          before_label: "两套 Excel 各自手改",
+          before_text: "售后滚动差额、延迟违约金散在群表里，对外发完供应商结算单，月底做财务损益时才发现漏扣 ¥16,400 且无从追回。",
+          after_label: "单一 Postgres 源 + 双版同步吐出",
+          after_text: "订单、质检扣款与上月滚动余额在同一事务账本里强约束校验，一键同时导出对外/对内双版正式 Excel，差额恒为 ¥0.00。"
+        },
+        verdict_banner: "已拦截漏扣 ¥16,400 与重扣 ¥2,800 · 双版正式结算 Excel（差额 ¥0.00）已可签章下载"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3600,
+          actor: "human",
+          engine: "human_trigger",
+          title: "运营总监点击“发起 12 月 18 家供应商月结”",
+          subtitle: "系统自动锁定本月订单快照、质检待办池与上月滚动未结差额。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[LOCK] billing_cycle=2026-12 suppliers=18 tx_rows=3620 snapshot=frozen"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token SQL 事务拉取订单/违约/滚动售后差额",
+          subtitle: "严格按各厂账期与返利公式全量聚合，并检测同一 PO 违约单唯一键冲突。",
+          visual_effect: "query",
+          highlight_rows: ["R3", "R4", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: [
+            "SQL> SELECT supplier_id, SUM(gross - rebate - penalty - rolling_aftersale) FROM v_coop_ledger GROUP BY 1;",
+            "[RULE_0TOK] reconciled=3620 rolling_gap_found=16400 dup_penalty=2800 cost=0.0000 RMB"
+          ]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4900,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截漏扣 ¥16,400 滚动差额与重复违约扣款",
+          subtitle: "R1 补拉 11 月挂账退换赔付；R2 拦截同单 #PO-7721 双重罚款，既止损又保供应商信任。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "双端拦错：漏扣滚动差额 ¥16,400 + 重扣违约 ¥2,800",
+          catch_detail: "恒力五金 11 月售后差额未手工结转；安邦卫浴同一延期单被质检与跟单重复罚款。双向校正保账实 zero-delta。",
+          catch_banner: "账务卫士已修正 ¥19,200 双向错账 · 对外对内强配平",
+          trace_logs: ["[GUARD] fixed_under_deduct=16400(R1) fixed_double_penalty=2800(R2) delta=0.00"]
+        },
+        {
+          t_label: "00:15",
+          duration_ms: 4400,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 复核 24 条争议备注并生成结算差异说明",
+          subtitle: "归纳本周期挂账至下期的 24 笔质检争议原委，附于给财务总监的审结摘要。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R5"],
+          tokens_hit: 11800,
+          tokens_miss: 2700,
+          tokens_out: 740,
+          trace_logs: ["[LLM] model=deepseek-flash hit=11800 miss=2700 out=740 cost_offpeak=0.0059 RMB"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "一键导出双版正式 Excel（对外+对内零差额）",
+          subtitle: "同一账本同步生成带公式验算的《供应商结算单》与《财务损益结算单》。",
+          visual_effect: "dispatch",
+          highlight_rows: ["R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[EXPORT] supplier_bill.xlsx finance_pnl.xlsx checksum_diff=0.00"]
+        },
+        {
+          t_label: "00:24",
+          duration_ms: 3700,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送签章确认任务与账期付款日历",
+          subtitle: "18 家对账单分批待发，未结 24 笔争议自动滚动锁定至下月期初。",
+          visual_effect: "close",
+          highlight_rows: ["R5", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] invoices_queued=18 rolled_over_disputes=24"]
+        }
+      ]
+    },
+
+    M55: {
+      id: "M55",
+      stage_type: "ledger-payroll",
+      featured: false,
+      en_name: "Chain Promo Margin & Price-Inversion Guard",
+      en_tagline: "Read-only pre-flight audit of weekly promos catching below-cost inversions & stockout traps.",
+      hook_badge: "促销上线前红线扫雷 · 只读预警绝不误改线上价",
+      case_title: "悦生活连锁百货 · 周度 240 款爆品促销毛利与安全库存预检",
+      human_touch_summary: "营销部上传周计划表即可，系统只读告警绝不擅自改线上价",
+      accuracy_proof: "0-Token 叠加券后底价重算 · 拦截 2 款叠加满减后低于进价倒挂卖亏的爆品 SKU",
+      baseline: {
+        volume_unit: "档/周",
+        default_daily_volume: 6,
+        min_daily_volume: 1,
+        max_daily_volume: 20,
+        manual_minutes_per_run: 145,
+        ai_seconds_per_run: 8,
+        hourly_labor_rmb: 86,
+        legacy_saas_annual_rmb: 0,
+        annual_risk_loss_rmb: 190000
+      },
+      stage_data: {
+        app_title: "连锁/快消爆品周计划与价格倒挂监控器（只读安全版）",
+        doc_id: "PRM-2026-W52-240",
+        header_pills: ["扫描爆品 240 款", "只读零误改", "倒挂拦截 2 款", "断货预警 3 款"],
+        rows: [
+          { id: "R1", col1: "SKU-4410 · 不锈钢保温壶 1.5L", col2: "进价 ¥48 · 活动价 ¥52 叠加“满199减30”折算 ¥44.1（单件倒亏 ¥3.9）", col3: "价格倒挂拦截", status: "block", amount: "亏 ¥3.9/件" },
+          { id: "R2", col1: "SKU-5028 · 柔纸巾整箱装", col2: "门店券+平台补贴超 22% 红线，预估本周毛利跌至 -4.2%", col3: "补贴超红线", status: "block", amount: "毛利 -4.2%" },
+          { id: "R3", col1: "SKU-2104 · 冬季加厚收纳箱", col2: "华南仓仅剩 1.8 天安全库存，推爆单大概率 24h 内断货罚款", col3: "断货风险", status: "warn", amount: "余 1.8 天" },
+          { id: "R4", col1: "SKU-1088 · 陶瓷马克杯礼盒", col2: "折后综合毛利率 31.4% · 覆盖 14 天安全库存", col3: "健康推荐", status: "pass", amount: "毛利 31.4%" },
+          { id: "R5", col1: "其余 236 款周计划 SKU", col2: "均通过最低毛利底线与多仓安全库存校验", col3: "准予上线", status: "pass", amount: "全绿灯" }
+        ],
+        highlight_box: {
+          title: "多仓多券叠加促销最怕什么？半夜被羊毛党按倒挂价搬空全仓",
+          before_label: "人工肉眼核价",
+          before_text: "只看了单品活动价高过进价，算漏跨店满减与渠道补贴叠加，结果卖一单亏 ¥3.9，天亮已卖爆 8,000 单。",
+          after_label: "只读全叠加模拟重算",
+          after_text: "把直降、满减、品类券与补贴最坏叠加组合全部模拟一遍，倒挂直接标红拦截提醒改价，绝不擅自乱改线上。"
+        },
+        verdict_banner: "只读预警已拦下 2 款毛利倒挂爆品 · 若按原计划上线预估单周亏损超 ¥3.8 万"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "商品运营导入下周 240 款促销爆品计划表",
+          subtitle: "以纯只读模式接入活动表与多仓安全库存 CSV，严禁 AI 自动改线上售价。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[UPLOAD] promo_plan_w52.csv skus=240 mode=READ_ONLY_AUDIT"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4100,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 穷举最坏叠券组合重算净到手毛利",
+          subtitle: "按 SKU 成本价、平台抽佣、跨店满减与品类券最大叠加模拟极端低价，同时核对多仓天数。",
+          visual_effect: "query",
+          highlight_rows: ["R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] simulated_stacks=240 inversions=2 stockout_warn=3 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "强告警 2 款叠券后亏本倒挂的爆品 SKU",
+          subtitle: "保温壶叠满减实卖 ¥44.1（进价 ¥48），柔纸巾补贴击穿红线毛利 -4.2%，阻断盲目提报。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1", "R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截 2 款叠券倒挂亏本爆品（预估避损 ¥3.8 万/周）",
+          catch_detail: "SKU-4410 叠满减单件亏 ¥3.9；SKU-5028 综合补贴超限毛利 -4.2%。只读红线告警即刻推送买手人工调价。",
+          catch_banner: "只读红线拦截 · 零误改线上价 · 已附建议最低活动价",
+          trace_logs: ["[GUARD] inverted=[SKU-4410:-3.9, SKU-5028:-4.2%] auto_write_disabled=true"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4100,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 输出改价建议与华南仓调拨提示",
+          subtitle: "用简洁业务建议列出 2 款倒挂品建议安全最低价，并提示为收纳箱补调库存。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1", "R2", "R3"],
+          tokens_hit: 8200,
+          tokens_miss: 1750,
+          tokens_out: 490,
+          trace_logs: ["[LLM] model=deepseek-flash hit=8200 miss=1750 out=490 cost_offpeak=0.0039 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送周度促销体检红黄绿卡片给运营总监",
+          subtitle: "总监审定改价后留痕归档，236 款健康品放心如期上活动。",
+          visual_effect: "close",
+          highlight_rows: ["R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] audit_card_sent=ops_dir healthy_skus=236"]
+        }
+      ]
+    },
+
+    M56: {
+      id: "M56",
+      stage_type: "ledger-payroll",
+      featured: false,
+      en_name: "Multi-Tenant Trade & Coupon Budget Platform",
+      en_tagline: "Modular B2B commerce middle-office: tiered pricing, coupon pools & multi-tenant stock guard.",
+      hook_badge: "不用花几百万自研 · 拆选模块化商贸中台",
+      case_title: "通联汽配商贸集团 · 区域阶梯定价与优惠券预算池风控模块",
+      human_touch_summary: "按业务痛点先上优惠券预算池与阶梯价，日常防刷与库存预警全自动",
+      accuracy_proof: "原子扣减券池预算 · 拦截 1 次高并发领券超发风险（锁死预算池上限零穿仓 ¥85,000）",
+      baseline: {
+        volume_unit: "单/天",
+        default_daily_volume: 420,
+        min_daily_volume: 50,
+        max_daily_volume: 2000,
+        manual_minutes_per_run: 5,
+        ai_seconds_per_run: 2,
+        hourly_labor_rmb: 88,
+        legacy_saas_annual_rmb: 180000,
+        annual_risk_loss_rmb: 340000
+      },
+      stage_data: {
+        app_title: "多租户商贸供应链交易与营销中台（模块化拆选）",
+        doc_id: "MID-B2B-2026-COUPON",
+        header_pills: ["模块化按需拆选", "多租户 6 大区", "并发防超发拦截", "阶梯定价生效"],
+        rows: [
+          { id: "R1", col1: "年终汽配大促券池（预算 ¥10 万）", col2: "10:00 突发 1,800 并发请求叠加套利脚本，拟超发 ¥85,000 现金券", col3: "原子熔断拦截", status: "block", amount: "零超发 ¥8.5万" },
+          { id: "R2", col1: "华东修理厂 A 级阶梯定价", col2: "滤清器满 200 件自动命中 ¥18.5/件协议价 · 隔离 B/C 级客户", col3: "租户精准", status: "pass", amount: "¥18.5/件" },
+          { id: "R3", col1: "制动片多仓安全库存预警", col2: "武汉分仓跌破水位自动推送补货建议至区域采购", col3: "预警已发", status: "warn", amount: "剩 210 套" },
+          { id: "R4", col1: "商品标准主数据（12,400 SKU）", col2: "统一 OE 编码/适配车型/规格参数，终结同名多码乱象", col3: "标准统一", status: "pass", amount: "12,400 SKU" },
+          { id: "R5", col1: "6 大区域多租户权限域", col2: "各省商贸公司数据与券池独立核算，集团一屏统览", col3: "隔离运行", status: "pass", amount: "6/6 绿灯" }
+        ],
+        highlight_box: {
+          title: "区域商贸集团想数字化，从零招团队建中台动辄三百万、烂尾两年",
+          before_label: "重金自研或简陋表格",
+          before_text: "券池靠活动结束再手算经常超发爆仓；不同级代理商价格全靠微信私报，极易串货打乱价盘。",
+          after_label: "成熟模块化拆选 · 原子券池防穿仓",
+          after_text: "直接按痛点拆选券池/阶梯定价/库存预警单模块上线，Redis+事务原子扣减硬锁预算池，零超发风险。"
+        },
+        verdict_banner: "并发套利已原子熔断保住 ¥85,000 预算池 · 6 大区阶梯定价与主数据稳定运行"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "区域运营配置“汽配年终券包 ¥10 万总预算”",
+          subtitle: "在模块化后台启用券池预算锁与 A/B/C 三级区域阶梯价，按需先上线核心两模块。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CFG] module=coupon_pool+tiered_price cap_rmb=100000 tenants=6"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 事务级原子扣减应对 1,800 QPS 突发",
+          subtitle: "校验租户阶梯价资格与主数据 OE 唯一码，用 Redis Lua 原子锁实时扣减剩余券池余额。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[LUA] budget_remaining=0 qps=1800 excess_attempts=850 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "硬拦截高并发超发与疑似套利脚本（保 ¥8.5 万）",
+          subtitle: "预算池归零毫秒级熔断，同时标记 14 个同 IP 异常高频领券账号进入人工复核。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "毫秒级拦截券池并发超发 ¥85,000 穿仓事故",
+          catch_detail: "10:00 涌入 1,800 并发请求并混杂 14 个异常高频脚本，原子扣减预算锁在 ¥100,000 精确截断，实现零超发。",
+          catch_banner: "预算池硬锁零穿仓 · 14 个异常脚本账号已自动限流",
+          trace_logs: ["[GUARD] overflow_blocked=85000.00 suspicious_ips=14 pool_used=100000.00"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 评估券包核销ROI与下阶段模块扩展建议",
+          subtitle: "基于首波核销与多仓动销分布，给出武汉分仓制动片补货优先级与复购预测。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R5"],
+          tokens_hit: 9200,
+          tokens_miss: 2100,
+          tokens_out: 560,
+          trace_logs: ["[LLM] model=deepseek-flash hit=9200 miss=2100 out=560 cost_offpeak=0.0046 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "刷新 6 大区券池账本与补货告警通知",
+          subtitle: "同步各省商贸租户独立结算看板，支持后续按需平滑叠加更多中台模块。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] tenants_balanced=6/6 restock_alert=wuhan_brake_pad"]
+        }
+      ]
+    },
+
+    M57: {
+      id: "M57",
+      stage_type: "ledger-payroll",
+      featured: false,
+      en_name: "Delivery SLA Exception Agent & Dispatch Tower",
+      en_tagline: "Monitors dispatch, GPS, scan gaps & load rates to open SLA tickets hours before customer complaints.",
+      hook_badge: "发车漏扫/滞留提前 3 小时工单救火 · 告别投诉",
+      case_title: "捷运精密城配 · 84 车次工业备件配送 SLA 指挥与异常工单闭环",
+      human_touch_summary: "调度员仅处理升级红灯车次，常规派单提醒与升级全自动",
+      accuracy_proof: "实时穿透 84 车次 TMS/GPS · 拦截 1 辆偏离电子围栏滞留 52m 且漏扫签收的紧急产线急件车",
+      baseline: {
+        volume_unit: "车次/天",
+        default_daily_volume: 84,
+        min_daily_volume: 10,
+        max_daily_volume: 400,
+        manual_minutes_per_run: 9,
+        ai_seconds_per_run: 4,
+        hourly_labor_rmb: 82,
+        legacy_saas_annual_rmb: 48000,
+        annual_risk_loss_rmb: 260000
+      },
+      stage_data: {
+        app_title: "物流配送时效异常工单 Agent 与交付指挥塔",
+        doc_id: "TMS-SLA-2026-1230",
+        header_pills: ["在途车次 84 辆", "准点率 96.4%", "滞留拦截 1 车", "低装载预警 2 车"],
+        rows: [
+          { id: "R1", col1: "苏B·91D33（载急件伺服电机）", col2: "偏离规划围栏滞留 52 分钟且未扫码回传，客户产线 16:00 急等上机", col3: "SLA 违约拦截", status: "block", amount: "违约险 ¥2.4万" },
+          { id: "R2", col1: "浙A·22C80（华东 3 号线）", col2: "当前装载率仅 38%（红线 65%），自动建议与邻线拼车降本", col3: "低装载提示", status: "warn", amount: "省 ¥620/趟" },
+          { id: "R3", col1: "沪C·66R19（消费电子仓）", col2: "发车准时 · 温度震动正常 · 预计提前 18 分钟抵达", col3: "健康在途", status: "pass", amount: "提前 18m" },
+          { id: "R4", col1: "皖A·40P05（合肥备件线）", col2: "已到站完成双人电子签收回传，SLA 达标结单", col3: "准点签收", status: "pass", amount: "100% 签收" },
+          { id: "R5", col1: "交付数据挖掘 Agent（周报）", col2: "锁定 2 个高拥堵收费站时段，建议下月微调 30m 错峰发车", col3: "优化建议", status: "pass", amount: "提效 11%" }
+        ],
+        highlight_box: {
+          title: "工业备件城配最贵的是什么？不是油费，而是延误赔付客户停线违约金",
+          before_label: "人工盯 GPS 等客户来骂",
+          before_text: "调度员盯不过来 84 辆车，等客户工厂来电催问“电机怎么还没到”，司机已在高速口趴窝 1 小时了。",
+          after_label: "围栏/漏扫提前自动成单",
+          after_text: "TMS/GPS 流数据秒算异常停留与漏扫节点，自动建工单通知调度调备用车接力，把停线违约化解在发生前。"
+        },
+        verdict_banner: "已抢救苏B·91D33 急件延误危机（备用车接力保住 16:00 产线上机）· 规避违约金 ¥2.4 万"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "TMS/GPS Webhook 实时流式接入 84 车次",
+          subtitle: "仅初始配置一次 SLA 节点与违约金权重，在途异常自动触发 Agent。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[STREAM] tms_active_trips=84 gps_interval_s=30 sla_rules=enabled"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 电子围栏、停滞时长与装载率扫描",
+          subtitle: "秒扫 84 辆车轨迹点与扫码状态，检出 1 辆偏离围栏停滞 52m 与 2 辆低装载车。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[RULE_0TOK] geofence_breach=1(SuB91D33,52m) low_load=2 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截急件停线违约危机并自动拉起应急接力单",
+          subtitle: "识别该车承运客户产线急件（16:00 截止，违约金 ¥2.4 万），自动升级工单给值班主管调度接力车。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "提前 2.5 小时拦截 ¥2.4 万产线停线违约事故",
+          catch_detail: "苏B·91D33 偏离路线停滞 52 分钟且司机漏报故障，系统主动外呼/发卡锁定状况并推荐 12km 外备用车接驳。",
+          catch_banner: "急件红灯工单已升级 · 距 16:00 停线红线尚余 2.5h",
+          trace_logs: ["[GUARD] sla_ticket=TK-DEL-91D33 penalty_risk=24000 relay_van_dist_km=12"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 挖掘多周拥堵规律并拟写错峰排线建议",
+          subtitle: "汇总 2 条低装载线路与高速口常堵时段，输出下月可省 11% 空驶费的微调方案。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R2", "R5"],
+          tokens_hit: 9400,
+          tokens_miss: 2050,
+          tokens_out: 580,
+          trace_logs: ["[LLM] model=deepseek-flash hit=9400 miss=2050 out=580 cost_offpeak=0.0046 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "更新交付指挥塔状态并回执客户新 ETA",
+          subtitle: "备用车已接驳在轨，自动向客户项目群发送透明更新，化投诉于无形。",
+          visual_effect: "close",
+          highlight_rows: ["R1", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] relay_dispatched=ok eta_client_notified=15:25"]
+        }
+      ]
+    },
+
+    M58: {
+      id: "M58",
+      stage_type: "ai-gateway",
+      featured: false,
+      en_name: "Online-Sheet-to-ODS Daily Warehouse Middleware",
+      en_tagline: "Config-driven incremental sync from online spreadsheets into MySQL/Postgres with schema guard.",
+      hook_badge: "告别数据孤岛 · 表格变更字段自动拦截保数仓",
+      case_title: "拓新环保装备 · 18 张业务多维表每日自动增量入 Postgres ODS",
+      human_touch_summary: "配置一次字段映射即可无人日跑，仅当源表改列名/类型时拦截通知",
+      accuracy_proof: "自动类型校验与幂等重试 · 拦截 1 次业务员擅自把“金额列”改成带文本单位导致数仓 ETL 崩盘的变更",
+      baseline: {
+        volume_unit: "表/天",
+        default_daily_volume: 18,
+        min_daily_volume: 3,
+        max_daily_volume: 100,
+        manual_minutes_per_run: 14,
+        ai_seconds_per_run: 3,
+        hourly_labor_rmb: 96,
+        legacy_saas_annual_rmb: 28000,
+        annual_risk_loss_rmb: 95000
+      },
+      stage_data: {
+        app_title: "在线表格/多维表按日自动入仓（ODS）中间件",
+        doc_id: "ODS-SYNC-2026-1230",
+        header_pills: ["纳管表格 18 张", "增量同步 4,820 行", "Schema 拦截 1 表", "失败自动重试"],
+        rows: [
+          { id: "R1", col1: "tbl_bid_amount（招投标台账）", col2: "业务员在数字列填入“约 12.5 万(含税)”破坏 DECIMAL 类型契约", col3: "Schema 变更拦截", status: "block", amount: "隔离保主库" },
+          { id: "R2", col1: "tbl_project_progress（工程表）", col2: "增量 upsert 1,240 行 · 幂等主键零重复 · 耗时 1.4s", col3: "入仓成功", status: "pass", amount: "+1,240 行" },
+          { id: "R3", col1: "tbl_aftersale_log（售后日志）", col2: "自动映射枚举值与时间戳，与 BI 报表秒级对齐", col3: "入仓成功", status: "pass", amount: "+860 行" },
+          { id: "R4", col1: "tbl_vendor_lead（供应商池）", col2: "网络瞬断重试 1 次后成功落库，无数据丢失", col3: "自愈成功", status: "pass", amount: "重试 1/3" },
+          { id: "R5", col1: "其余 14 张业务多维表", col2: "全量校验通过，ODS 快照日期 2026-12-30 就绪", col3: "全部绿灯", status: "pass", amount: "2,720 行" }
+        ],
+        highlight_box: {
+          title: "为什么把业务在线表同步进数仓，十次有八次挂在“业务员随手改了一格字”？",
+          before_label: "脆皮同步脚本全军覆没",
+          before_text: "业务员把数字列改成“约12.5万”或删了个表头，半夜整条数仓管道炸掉，第二天全公司 BI 大屏白屏。",
+          after_label: "隔离舱 Schema Guard + 自动映射建议",
+          after_text: "坏行先落隔离表绝不拖垮主数仓，其余 17 张表照常准点入库，同时自动私聊提醒填报人修正具体单元格。"
+        },
+        verdict_banner: "已隔离 1 张被文本污染的招投标表保主仓安全 · 其余 17 张表 4,820 行准点入仓"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "配置化定时调度（02:00 增量拉取 18 张表）",
+          subtitle: "管理员只在 JSON 配置表填一次映射规则，此后每日自动同步无需写 ETL 代码。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CRON] ods_sync tables=18 mode=incremental_upsert target=postgres_ods"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 字段映射、类型契约与幂等主键校验",
+          subtitle: "17 张表顺滑落库（含网络瞬断自动重试 1 次），同时精准检出 tbl_bid_amount 列类型断裂。",
+          visual_effect: "query",
+          highlight_rows: ["R2", "R3", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[SYNC_0TOK] ok=17 rows=4820 schema_err=1(tbl_bid_amount!H42) cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4700,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "隔离单表脏变更防止拖垮晨间 BI 大屏",
+          subtitle: "“约 12.5 万(含税)”被拦入死信隔离表，主 ODS 保留昨夜快照，避免全司经营报表白屏报错。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "隔离 1 个文本污染单元格，保住晨间全司 BI 不断流",
+          catch_detail: "H42 格填入了自由文本“约 12.5 万(含税)”，破坏 DECIMAL 契约。卫士仅隔离该坏行而不中断其余 17 张表入仓。",
+          catch_banner: "主数仓零宕机 · 坏行已精确坐标定位至 tbl_bid_amount!H42",
+          trace_logs: ["[GUARD] quarantined=H42 main_pipeline_alive=true bi_impact=ZERO"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4100,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 友好翻译技术报错并给出标准化填写提示",
+          subtitle: "把冷冰冰的 Postgres 类型异常转成“请将 H42 改填 125000 并在备注栏写含税”私聊通知。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R1"],
+          tokens_hit: 7400,
+          tokens_miss: 1450,
+          tokens_out: 390,
+          trace_logs: ["[LLM] model=deepseek-flash hit=7400 miss=1450 out=390 cost_offpeak=0.0032 RMB"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "推送入仓日报与 1 条精准修复链接给责任人",
+          subtitle: "业务员修正后自动触发单行补同步，100% 闭环。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R4", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] ods_ready=17/18 auto_patch_hook=listening"]
+        }
+      ]
+    },
+
+    M59: {
+      id: "M59",
+      stage_type: "growth-crm",
+      featured: false,
+      en_name: "Real-Shoot Video Factory & Stockout Restock Bot",
+      en_tagline: "Auto-edits real factory clips into compliant sales videos and flags cross-platform stockout spikes.",
+      hook_badge: "实拍原片拒假图 · 成片过检+跨平台爆单急补",
+      case_title: "顺艺灯饰五金工厂 · 实拍短视频自动成片与跨平台售罄急补",
+      human_touch_summary: "工人手机随手拍 15s 原片上传，剪辑配音质检与缺货急补提醒全自动",
+      accuracy_proof: "平台违禁词与假材质画面预审 · 拦截 1 条含极限词“全网最亮”易遭限流扣分的成片并自动改写",
+      baseline: {
+        volume_unit: "条/天",
+        default_daily_volume: 12,
+        min_daily_volume: 2,
+        max_daily_volume: 80,
+        manual_minutes_per_run: 45,
+        ai_seconds_per_run: 16,
+        hourly_labor_rmb: 80,
+        legacy_saas_annual_rmb: 32000,
+        annual_risk_loss_rmb: 135000
+      },
+      stage_data: {
+        app_title: "B2B 工厂「一拍过检」成片与跨平台售罄急补引擎",
+        doc_id: "VID-B2B-2026-1230",
+        header_pills: ["实拍真原片", "零 AI 假材质", "拦截极限词 1 条", "售罄急补联动"],
+        rows: [
+          { id: "R1", col1: "轨道射灯 V8 成片口播脚本", col2: "原片字幕含广告法禁用极限词“全网最亮/永不衰减”，直发必限流扣分", col3: "合规拦截改写", status: "block", amount: "已拦截修正" },
+          { id: "R2", col1: "跨境+抖音双平台售罄警报", col2: "黑金磁吸灯爆单 · 当前库存仅支撑 14 小时销售（丢单风险 ¥6.8 万）", col3: "急补告警", status: "warn", amount: "余 14h" },
+          { id: "R3", col1: "车间压铸实拍原片（18s）", col2: "保留真实金属反光与CNC细节（拒失真假图）+ 自动字幕口播", col3: "过检成片", status: "pass", amount: "9:16 + 1:1" },
+          { id: "R4", col1: "工业防水壁灯实拍素材", col2: "亮度/参数与规格书核验一致，直出 3 平台规格成片", col3: "过检成片", status: "pass", amount: "待排期发布" },
+          { id: "R5", col1: "今日上架成片队列（12 条）", col2: "平均耗时从 45m 压至 16s · 100% 过平台审核预检", col3: "效率 168×", status: "pass", amount: "12/12 就绪" }
+        ],
+        highlight_box: {
+          title: "制造业工厂卖货视频两头难：不会剪片 + AI 假图货不对板被退货",
+          before_label: "外包剪辑贵慢+口播踩雷",
+          before_text: "请剪辑师一条 ¥300 等 2 天；好不容易视频爆单了，却忘了看多平台库存，卖断货退款直接掉权重。",
+          after_label: "真原片自动成片 + 跨平台售罄盯盘",
+          after_text: "用真实车间/实物拍片自动卡点配字幕（拒绝失真假图），先过违禁词审核，爆单低库存实时催车间急补。"
+        },
+        verdict_banner: "已拦截极限词“全网最亮”并合规改写 · 黑金磁吸灯售罄急补已直派车间主管"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "车间员工随手上传 18s 手机实拍原片",
+          subtitle: "仅需勾选对应灯具 SKU 编码，拒绝生成失真假商品图，坚守实物真实性。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[UPLOAD] clip=tracklight_v8_raw.mp4 sku=LT-V8-BLK duration_s=18.2 real_shoot=true"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4200,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 对齐规格书撰写多平台口播与字幕脚本",
+          subtitle: "提取显色指数 Ra97、压铸铝材质等实测卖点，输出抖音/视频号/B2B 站差异化版本。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R3", "R4"],
+          tokens_hit: 9600,
+          tokens_miss: 2150,
+          tokens_out: 640,
+          trace_logs: ["[LLM] model=deepseek-flash hit=9600 miss=2150 out=640 cost_offpeak=0.0049 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4800,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "拦截广告法禁用极限词“全网最亮/永不衰减”",
+          subtitle: "预检扫描捕获口播初稿及原字幕含 2 处极限词，自动替换为实测数据表述“Ra97 高显指”。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "发片前拦截极限词违规（免除限流扣分风险）",
+          catch_detail: "捕获字幕“全网最亮/永不衰减”违反广告法绝对化用语，自动依据检测报告改写为可证数据，确保一次过审。",
+          catch_banner: "合规预检通过 · 已自动替换 2 处极限禁用词",
+          trace_logs: ["[GUARD] blocked_terms=['全网最亮','永不衰减'] replaced_with='实测Ra97/LM80测试'"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 跨平台销量监控触发售罄急补预警",
+          subtitle: "监测黑金磁吸灯双平台流速骤增，仅余 14h 可售库存，秒算缺口 640 套。",
+          visual_effect: "query",
+          highlight_rows: ["R2"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[STOCK_0TOK] sku=LT-MAG-BG velocity=46/hr hours_left=14.0 lost_rev_est=68000"]
+        },
+        {
+          t_label: "00:19",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "输出双规格过检成片并向车间派发急补卡",
+          subtitle: "9:16 与 1:1 成品齐备可一键发布，车间同步收到 640 套紧急排产提醒。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R3", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] videos_rendered=12 restock_ticket_sent=workshop_lead"]
+        }
+      ]
+    },
+
+    M60: {
+      id: "M60",
+      stage_type: "growth-crm",
+      featured: false,
+      en_name: "Pharma Cold-Chain Temp & Visual Damage Audit",
+      en_tagline: "Combines IoT temp-excursion alerts with arrival photo dedup to stop fake cargo-loss claims.",
+      hook_badge: "温控异常秒预警 · 同框实拍查重拦截旧图骗赔",
+      case_title: "康瑞医药冷链 · 生物制剂试剂仓温控防损与到货视觉验真",
+      human_touch_summary: "仓管仅在异常告警时同框实拍上传，其余全自动验真归档与防损追责",
+      accuracy_proof: "IoT 温控流 + 图像 pHash/向量查重 · 拦截 1 起用 19 天前旧破损图重复索赔 ¥18,600 的虚假报损",
+      baseline: {
+        volume_unit: "票/天",
+        default_daily_volume: 55,
+        min_daily_volume: 10,
+        max_daily_volume: 300,
+        manual_minutes_per_run: 14,
+        ai_seconds_per_run: 7,
+        hourly_labor_rmb: 90,
+        legacy_saas_annual_rmb: 42000,
+        annual_risk_loss_rmb: 290000
+      },
+      stage_data: {
+        app_title: "医药冷链 / 央厨耗材 AI 温控防损与视觉验真台",
+        doc_id: "CC-AUD-2026-1230",
+        header_pills: ["在途冷箱 55 票", "2–8°C 达标 98.2%", "旧图骗赔拦截 1 笔", "同框存证防篡改"],
+        rows: [
+          { id: "R1", col1: "理赔单 #CL-8824（华南分拨站）", col2: "上传“外箱压溃试剂受损”照片与 19 天前已赔单 #CL-7910 向量相似度 0.992", col3: "旧图骗赔拦截", status: "block", amount: "拦截 ¥18,600" },
+          { id: "R2", col1: "冷箱 #BOX-418（生物诊断试剂）", col2: "探头温度连超 8°C 阈值达 16 分钟，已即时推送值班工程师切换备用冰排", col3: "温控红灯", status: "warn", amount: "峰温 9.4°C" },
+          { id: "R3", col1: "精密电子温敏胶水（B2 仓）", col2: "同框拍含时间戳水印/封签完好 · 温度曲线 2.1–5.8°C 全程合规", col3: "验真通过", status: "pass", amount: "零损耗" },
+          { id: "R4", col1: "连锁央厨烘焙乳基半成品箱", col2: "全程 0–4°C 达标 · 到货封签一次核验通过", col3: "验真通过", status: "pass", amount: "合规签收" },
+          { id: "R5", col1: "真损赔付单 #CL-8829（运输震损）", col2: "运单条码与破损同框+EXIF 当日拍摄+温度正常，划责承运商", col3: "自动划责", status: "pass", amount: "赔 ¥2,400" },
+          { id: "R6", col1: "月度冷链损耗复盘账本", col2: "自动按保温箱型号/承运商/航线归因，沉淀损耗改善报告", col3: "持续降损", status: "pass", amount: "损耗 -38%" }
+        ],
+        highlight_box: {
+          title: "医药冷链与精密温敏仓储最烧钱的双黑洞：发现断链太晚 + 旧图反复索赔",
+          before_label: "事后看温度纸 + 肉眼审照片",
+          before_text: "等收货方打开箱子才发现温度早就飙破 9°C 整箱报废；人工看几百张破损图根本记不得 19 天前已经赔过同一张照片。",
+          after_label: "实时温控卫士 + 同框实拍向量查重",
+          after_text: "超温 10 分钟即推送切冰排预案；理赔图必须运单同框并过历史全库 pHash+向量查重，旧图重用秒级现形。"
+        },
+        verdict_banner: "已拦截 1 起旧图重复骗赔 ¥18,600 · 冷箱 #BOX-418 已及时切换备冷保住整箱试剂"
+      },
+      steps: [
+        {
+          t_label: "00:00",
+          duration_ms: 3500,
+          actor: "human",
+          engine: "human_trigger",
+          title: "IoT 温控流与分拨站理赔实拍图同步接入",
+          subtitle: "仅需仓管在异常到货时上传“运单条码+破损同框实拍”，无需手填冗长索赔表。",
+          visual_effect: "intake",
+          highlight_rows: [],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[INGEST] iot_boxes=55 photo_claims=2 temp_band='2-8C'"]
+        },
+        {
+          t_label: "00:04",
+          duration_ms: 4000,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token 温控曲线阈值监控与 EXIF 时间戳核验",
+          subtitle: "实时捕获 #BOX-418 超 8°C 达 16 分钟推送切冰排；并校验理赔照片元数据与封签唯一码。",
+          visual_effect: "scan",
+          highlight_rows: ["R2", "R3", "R4"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[IOT_0TOK] box=BOX-418 peak=9.4C over_min=16 action=alert_backup_ice cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:09",
+          duration_ms: 4200,
+          actor: "ai_rule",
+          engine: "rule_0tok",
+          title: "0-Token pHash + 图像向量全库历史查重",
+          subtitle: "将 #CL-8824 举证图与过去 180 天 4,200 张历史理赔库毫秒比对，命中相似度 0.992。",
+          visual_effect: "query",
+          highlight_rows: ["R1", "R5"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[VEC_0TOK] query=CL-8824 hit=CL-7910(19d_ago) cosine_sim=0.992 cost=0.0000 RMB"]
+        },
+        {
+          t_label: "00:14",
+          duration_ms: 5000,
+          actor: "ai_guard",
+          engine: "guard_verify",
+          title: "当场拦截 19 天前旧图重复骗赔 ¥18,600",
+          subtitle: "经核对原图与 #CL-7910（19 天前已赔付结案）仅做了轻微裁剪旋转，系统硬驳回并冻结异常账号审计。",
+          visual_effect: "intercept",
+          highlight_rows: ["R1"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          catch_title: "拦截旧图裁剪重用骗赔 ¥18,600（相似度 0.992）",
+          catch_detail: "理赔单 #CL-8824 举证图与 19 天前已赔付旧单 #CL-7910 同源（旋转裁剪后人眼极难识别）。向量查重当场阻断虚假出账。",
+          catch_banner: "欺诈骗赔已拦截 · ¥18,600 零出账 · 证据链已锁存审计",
+          trace_logs: ["[GUARD] blocked=CL-8824 dup_of=CL-7910 saved_rmb=18600.00 evidence_locked=true"]
+        },
+        {
+          t_label: "00:20",
+          duration_ms: 4300,
+          actor: "ai_flash",
+          engine: "deepseek_flash",
+          title: "Flash 判定真损 #CL-8829 划责比例与损耗复盘",
+          subtitle: "结合全程温度曲线与运单同框证据确认属运输震损，自动起草承运商划责说明与月度改善点。",
+          visual_effect: "flash_think",
+          highlight_rows: ["R5", "R6"],
+          tokens_hit: 10600,
+          tokens_miss: 2400,
+          tokens_out: 690,
+          trace_logs: ["[LLM] model=deepseek-flash hit=10600 miss=2400 out=690 cost_offpeak=0.0054 RMB"]
+        },
+        {
+          t_label: "00:25",
+          duration_ms: 3800,
+          actor: "ai_action",
+          engine: "auto_action",
+          title: "归档损耗复盘账本并推送冰排处置回执",
+          subtitle: "#BOX-418 已及时换冷保住试剂，真损自动流转承运商抵扣，月度损耗同比降 38%。",
+          visual_effect: "close",
+          highlight_rows: ["R2", "R5", "R6"],
+          tokens_hit: 0,
+          tokens_miss: 0,
+          tokens_out: 0,
+          trace_logs: ["[CLOSE] ledger_updated=true loss_trend=-38% box_418_rescued=true"]
+        }
+      ]
+    }
+  };
+})();

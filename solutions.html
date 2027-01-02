@@ -1,15 +1,1054 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8" />
-  <title>Redirecting to Enterprise AI-Native Transformation — YU MO AI LAB</title>
-  <meta http-equiv="refresh" content="0; url=./solutions/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>企业级 AI 原生转型馆 · 60 模块实时剧场 — 墨羽AI工作室 · YU MO AI LAB</title>
+  <meta name="description" content="墨羽AI工作室企业级 AI 原生转型馆：3D 企业 AI 神经星枢、60 套可交互双平面 X 光实时演示剧场、官方 DeepSeek-Flash 实时算力透明账本、6 大 NDA 真实落地系统截图与 4 套高 ROI 落地组合套餐。" />
+  <meta name="theme-color" content="#0d1119" />
+  <link rel="icon" type="image/png" href="./assets/brand/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/brand/favicon.png" />
   <link rel="canonical" href="https://moyuziya.github.io/studio-portfolio/solutions/" />
-  <script>
-    window.location.replace("./solutions/" + window.location.search + window.location.hash);
+  <meta property="og:title" content="企业级 AI 原生转型馆 · 60 模块实时剧场 — 墨羽AI工作室 · YU MO AI LAB" />
+  <meta property="og:description" content="60 套生产级企业 AI 模块双平面 X 光实时剧场：左侧模拟企业软件精准拦截，右侧透明实时 DeepSeek-Flash Token 账单与 ROI 回本测算。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://moyuziya.github.io/studio-portfolio/solutions/" />
+  <meta property="og:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Enterprise AI-Native Transformation Showroom — YU MO AI LAB" />
+  <meta name="twitter:description" content="Interactive 3D neural constellation, 60 playable Dual-Plane X-Ray enterprise AI theaters, transparent DeepSeek-Flash RMB cost math, and NDA-redacted production UI dossiers." />
+  <meta name="twitter:image" content="https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "YU MO AI LAB · 墨羽AI工作室",
+    "url": "https://moyuziya.github.io/studio-portfolio/solutions/",
+    "image": "https://moyuziya.github.io/studio-portfolio/assets/brand/og-studio.jpg",
+    "email": "mailto:moyuziya@163.com",
+    "description": "Independent creative and AI engineering studio leading enterprise AI-native transformations, 60 customizable enterprise AI modules, core workflow refactoring, Apple-native apps, and Steam/iOS games.",
+    "areaServed": "Worldwide"
+  }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400&family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" />
+  <link rel="stylesheet" href="./solutions.css?v=20270102g" />
+  <style>
+    html, body { overflow-x: clip; }
+    :focus-visible { outline: 2px solid oklch(77.5% 0.095 74); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+  <script defer src="./telemetry.js?v=20270102c" data-site="studio-portfolio"></script>
 </head>
-<body style="background:#051117;color:#f3d598;font-family:system-ui,sans-serif;padding:40px;text-align:center;">
-  <p>Redirecting to <a href="./solutions/" style="color:#f3d598;">Enterprise AI-Native Transformation</a>…</p>
+<body class="solutions-page">
+  <!-- Unified 墨羽AI工作室 Sticky Header -->
+  <header class="hub-header" id="top">
+    <div class="hub-header-inner">
+      <a class="hub-brand" href="./" aria-label="墨羽AI工作室 · YU MO AI LAB">
+        <span class="hub-brand-crest">
+          <img src="./assets/brand/studio-ym-emblem.webp" alt="YM Emblem" width="38" height="38" />
+        </span>
+        <span class="hub-brand-words">
+          <span class="hub-brand-cn-row">
+            <span class="hub-brand-cn" data-sol-i18n="brand_cn">墨羽AI工作室</span>
+            <span class="hub-brand-seal" data-sol-title="seal_title" title="墨羽随形草书印">
+              <img src="./assets/brand/moyu-seal.webp" data-sol-alt="seal_title" alt="墨羽随形草书印" width="16" height="20" decoding="async" />
+            </span>
+          </span>
+          <span class="hub-brand-en" data-sol-i18n="brand_en">YU MO AI LAB</span>
+        </span>
+      </a>
+
+      <nav class="hub-nav" aria-label="Studio and Showroom Navigation">
+        <a href="./" data-sol-i18n="nav_home">← 返回工作室主页</a>
+        <a href="./works/" data-sol-i18n="nav_works">游戏与作品</a>
+        <a href="./play/" data-sol-i18n="nav_playables">互动游乐场</a>
+        <a href="#flagship" class="is-active" data-sol-i18n="nav_solutions">企业 AI 转型</a>
+        <a href="#catalog" data-sol-i18n="nav_catalog">60 模块库</a>
+        <a href="#cases" data-sol-i18n="nav_cases">实景与成效</a>
+        <a href="#bundles" data-sol-i18n="nav_bundles">落地套餐</a>
+      </nav>
+
+      <div class="hub-controls">
+        <button type="button" id="btn-open-cmdk" class="hdr-cmdk-btn" aria-haspopup="dialog" aria-controls="cmdk-dialog" data-sol-aria="aria_search_modules" aria-label="搜索 60 个企业 AI 模块">
+          <svg class="cmdk-search-ico" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
+          <span class="cmdk-label" data-sol-i18n="nav_cmdk">搜索模块</span>
+          <span class="kbd-chip" aria-hidden="true">⌘K</span>
+        </button>
+
+        <button type="button" id="btn-open-cart" class="hdr-cart-btn" aria-expanded="false" aria-controls="cart-drawer">
+          <span data-sol-i18n="nav_cart">方案单</span>
+          <span id="hdr-cart-count" class="cart-badge">0</span>
+        </button>
+
+        <div class="hub-langs" role="group" aria-label="Language Switcher">
+          <button class="hub-lang-btn active" type="button" data-sol-lang="zh-Hans" aria-pressed="true">简中</button>
+          <button class="hub-lang-btn" type="button" data-sol-lang="en" aria-pressed="false">EN</button>
+          <button class="hub-lang-btn" type="button" data-sol-lang="ko" aria-pressed="false">한국어</button>
+          <button class="hub-lang-btn" type="button" data-sol-lang="ja" aria-pressed="false">日本語</button>
+          <button class="hub-lang-btn" type="button" data-sol-lang="zh-Hant" aria-pressed="false">繁中</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hub-mobile-spokes" aria-label="Quick Spoke Navigation">
+      <a href="./" data-sol-i18n="nav_home_short">← 总览</a>
+      <a href="./works/" data-sol-i18n="nav_works">游戏与作品</a>
+      <a href="./play/" data-sol-i18n="nav_playables">互动游乐场</a>
+      <a href="#flagship" class="is-active" data-sol-i18n="nav_flagship">王牌剧场</a>
+      <a href="#catalog" data-sol-i18n="nav_catalog">60 模块库</a>
+      <a href="#cases" data-sol-i18n="nav_cases">实景与成效</a>
+      <a href="#bundles" data-sol-i18n="nav_bundles">落地套餐</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ACT 1: SEAMLESS ATELIER HERO · ETHEREAL LIGHT CORE & ORBITING ORBS -->
+    <section class="hero-stage-section" aria-labelledby="hero-heading">
+      <div class="hero-atelier-bg" aria-hidden="true">
+        <img class="hero-atelier-img" src="./assets/brand/studio-hero-atelier-bg.webp" alt="" loading="eager" decoding="async" />
+        <div class="hero-atelier-aurora"></div>
+        <div class="hero-atelier-scrim"></div>
+      </div>
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-copy-col">
+            <div class="hero-kicker-row">
+              <span class="hero-eyebrow-pill">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span data-sol-i18n="hero_eyebrow">墨羽AI工作室 · 企业级 AI 原生转型馆（60 套生产级可演示模块）</span>
+              </span>
+            </div>
+
+            <h1 id="hero-heading" class="hero-title" data-sol-i18n="hero_title">承接企业级 AI 原生转型与系统重构——看得见实景，算得清每一分 Token 账。</h1>
+
+            <p class="hero-lead" data-sol-i18n="hero_lead">不拼概念 PPT，不把脆弱聊天框贴在旧表格上。每一套模块都内置双平面 X 光实时演示剧场：左侧模拟真实企业软件业务流与精准风控拦截，右侧实时公开底层规则引擎与 DeepSeek-Flash 官方算力跳表，帮你一眼看清省多少钱、提速几倍、拦住哪些人工盲区。</p>
+
+            <div class="hero-actions">
+              <button type="button" id="btn-hero-play-flagship" class="btn-primary">
+                <span aria-hidden="true">▶</span>
+                <span data-sol-i18n="cta_flagship">立即观看 6 大王牌剧场</span>
+              </button>
+              <a href="#catalog" class="btn-secondary" data-sol-i18n="cta_catalog">浏览 60 模块矩阵</a>
+              <a href="#inquiry" class="btn-emerald" data-sol-i18n="cta_brief">1 分钟生成企业转型需求单</a>
+            </div>
+
+            <div class="hero-kpi-grid">
+              <div class="hero-kpi-card">
+                <div class="hero-kpi-head">
+                  <span class="hero-kpi-label" data-sol-i18n="imp1_k">综合成本节省</span>
+                  <button type="button" class="info-tip-btn" data-tip-key="rate" aria-controls="vfirst-popover" data-sol-aria="rate_title" aria-label="DeepSeek-Flash 费率说明" aria-expanded="false">?</button>
+                </div>
+                <strong class="hero-kpi-val is-gold tabular" data-sol-i18n="imp1_v">50%–85%+</strong>
+                <span class="hero-kpi-sub" data-sol-i18n="hero_hud_stat_zero">90%+ 0-Token</span>
+              </div>
+
+              <div class="hero-kpi-card">
+                <div class="hero-kpi-head">
+                  <span class="hero-kpi-label" data-sol-i18n="imp2_k">业务时效提速</span>
+                </div>
+                <strong class="hero-kpi-val is-cyan tabular" data-sol-i18n="imp2_v">5×–30×</strong>
+                <span class="hero-kpi-sub" data-sol-i18n="hero_hud_stat_stages">8 类领域舞台</span>
+              </div>
+
+              <div class="hero-kpi-card">
+                <div class="hero-kpi-head">
+                  <span class="hero-kpi-label" data-sol-i18n="imp3_k">准确率与风控止损</span>
+                </div>
+                <strong class="hero-kpi-val is-emerald tabular" data-sol-i18n="imp3_v">100% 全量预审</strong>
+                <span class="hero-kpi-sub" data-sol-i18n="hero_hud_stat_modules">60 可演模块</span>
+              </div>
+
+              <div class="hero-kpi-card">
+                <div class="hero-kpi-head">
+                  <span class="hero-kpi-label" data-sol-i18n="imp4_k">组织治理与源码归属</span>
+                </div>
+                <strong class="hero-kpi-val tabular" data-sol-i18n="imp4_v">零厂商锁定</strong>
+                <span class="hero-kpi-sub" data-sol-i18n="hero_hud_stat_rate">¥0.02/M 缓存</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-3d-col" aria-label="Enterprise AI Ethereal Luminous Core and Orbiting Orbs">
+            <div class="hero-core-media" aria-hidden="true">
+              <img class="hero-core-img" src="./assets/brand/solutions-ethereal-core.webp?v=20270102f" alt="" width="1344" height="756" decoding="async" fetchpriority="high" />
+            </div>
+            <canvas id="constellation-canvas" data-sol-aria="aria_3d_canvas" aria-label="企业 AI 光学神经星枢实时交互舞台"></canvas>
+            <div class="stage3d-fallback-visual" aria-hidden="true">
+              <div>
+                <p class="section-eyebrow">OPTICAL NEURAL CORE</p>
+                <p class="section-sub" data-sol-i18n="stage3d_fallback">当前环境暂不支持实时画布，已自动切换为高清静帧视图</p>
+              </div>
+            </div>
+            <div id="stage3d-labels" class="stage3d-labels" aria-label="Enterprise Domain Telemetry Callouts"></div>
+
+            <div class="stage3d-hud-top">
+              <div class="hud-badge">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span data-sol-i18n="hero_hud_title">企业 AI 神经星枢 · 点击任意业务域聚焦</span>
+              </div>
+              <button type="button" id="btn-stage3d-reset" class="hud-reset-btn" data-sol-i18n="hero_hud_reset">重置焦点</button>
+            </div>
+
+            <div class="stage3d-hud-bottom">
+              <div id="stage3d-spotlight" class="stage3d-spotlight" aria-live="polite">
+                <span id="stage3d-spot-badge" class="spot-mod-badge tabular">M06</span>
+                <span id="stage3d-spot-text" class="spot-text">0.18s 穿透 6 个月台账 · 拦死离职冒领 + 跨月重报 ¥360</span>
+                <span id="stage3d-spot-cost" class="spot-cost tabular">¥0.0053</span>
+                <button type="button" id="btn-stage3d-spot-play" class="spot-play-btn">
+                  <span aria-hidden="true">▶</span>
+                  <span data-sol-i18n="hero_spotlight_play">演示</span>
+                </button>
+              </div>
+              <div class="stage3d-active-readout">
+                <span id="stage3d-readout-name" class="stage3d-readout-name" data-sol-i18n="hero_hud_all">全部 7 大域 (60)</span>
+                <span id="stage3d-readout-hint" class="stage3d-readout-hint" data-sol-i18n="hero_hud_hint">移动鼠标感知光学视差 · 点击业务域筛选模块</span>
+              </div>
+              <div id="stage3d-domain-pills" class="stage3d-domain-pills" role="group" aria-label="Enterprise Domain Focus Controls"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 2: 6-FLAGSHIP INSTANT CINEMA STRIP -->
+    <section class="flagship-section" id="flagship" aria-labelledby="flagship-heading">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <p class="section-eyebrow" data-sol-i18n="flagship_eyebrow">INTERACTIVE CINEMA · 6 大王牌双平面实时剧场</p>
+            <h2 id="flagship-heading" class="section-title" data-sol-i18n="flagship_title">点开即看：AI 如何在几厘钱内完成人眼根本查不过来的全量闭环</h2>
+            <p class="section-sub" data-sol-i18n="flagship_sub">以下 6 套王牌场景配备 6 步高密度编排演示、历史台账穿透对比、精准红章风控拦截与可拖动业务量回本计算器。</p>
+          </div>
+          <div class="hud-badge">
+            <span data-sol-i18n="rate_title">2026 官方 DeepSeek-Flash 费率透明公示</span>
+            <button type="button" class="info-tip-btn" data-tip-key="rate" aria-controls="vfirst-popover" data-sol-aria="rate_title" aria-label="查看 DeepSeek-Flash 官方费率公式" aria-expanded="false">?</button>
+          </div>
+        </div>
+
+        <div id="flagship-grid" class="flagship-grid"></div>
+      </div>
+    </section>
+
+    <!-- ACT 3: 60-MODULE FILTERABLE DEEP-FUSION MATRIX -->
+    <section class="matrix-section" id="catalog" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <p class="section-eyebrow" data-sol-i18n="cat_eyebrow">60-MODULE MATRIX · 全行业 60 套可定制 AI 模块矩阵</p>
+            <h2 id="catalog-heading" class="section-title" data-sol-i18n="cat_title">按业务域与价值类型筛选，任意点击即可打开专属 X 光演示剧场</h2>
+            <p class="section-sub" data-sol-i18n="cat_sub">覆盖财务止血、法务合规、增长私域、算薪招聘、AI 控费底座、老板驾驶舱与行业重型中台。全部报价均按官方标准透明区间展示，可自由组合或按套餐叠加立省。</p>
+          </div>
+        </div>
+
+        <div id="matrix-toolbar" class="matrix-toolbar">
+          <div class="matrix-toolbar-top">
+            <div class="matrix-search-wrap">
+              <label for="matrix-search" class="sr-only" data-sol-i18n="aria_search_modules">搜索模块</label>
+              <input id="matrix-search" class="matrix-search-input" type="search" data-sol-placeholder="cat_search_ph" placeholder="搜索模块名、痛点、编号（如 M06 / 合同 / 团建 / 算薪）…" autocomplete="off" />
+              <button type="button" id="matrix-search-clear" class="matrix-search-clear" data-sol-aria="aria_clear_search" aria-label="清空搜索">×</button>
+            </div>
+
+            <div id="family-tabs" class="matrix-family-tabs" role="tablist" data-sol-aria="aria_family_tabs" aria-label="按 7 大业务域筛选"></div>
+
+            <div class="matrix-toolbar-controls">
+              <div class="matrix-sort-wrap">
+                <label for="matrix-sort" class="sr-only" data-sol-i18n="sort_default">精选默认</label>
+                <select id="matrix-sort" class="matrix-sort-select" data-sol-aria="sort_default" aria-label="排序方式">
+                  <option value="default" data-sol-i18n="sort_default">精选默认</option>
+                  <option value="payback" data-sol-i18n="sort_payback">最快回本</option>
+                  <option value="savings" data-sol-i18n="sort_savings">年省最高</option>
+                  <option value="setup_asc" data-sol-i18n="sort_setup_asc">落地价低→高</option>
+                  <option value="ai_asc" data-sol-i18n="sort_ai_asc">单次AI最低</option>
+                </select>
+              </div>
+
+              <div class="view-segmented" role="group" aria-label="Catalog View Mode">
+                <button type="button" id="btn-view-grid" class="view-seg-btn is-active" data-view-mode="grid" aria-pressed="true">
+                  <span aria-hidden="true">⊞</span>
+                  <span class="view-seg-lbl" data-sol-i18n="view_grid">卡片视图</span>
+                </button>
+                <button type="button" id="btn-view-table" class="view-seg-btn" data-view-mode="table" aria-pressed="false">
+                  <span aria-hidden="true">☰</span>
+                  <span class="view-seg-lbl" data-sol-i18n="view_table">CFO 报价表</span>
+                </button>
+              </div>
+
+              <button type="button" id="btn-mobile-facets" class="mobile-facets-btn" aria-expanded="false" aria-controls="matrix-facets-drawer" data-sol-aria="aria_family_tabs" aria-label="筛选条件">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M4.2 8h7.6M6.5 12.5h3"/></svg>
+                <span id="mobile-facets-dot" class="mobile-facets-dot" hidden></span>
+              </button>
+            </div>
+          </div>
+
+          <div id="matrix-facets-drawer" class="matrix-toolbar-bottom">
+            <div id="value-filter-pills" class="matrix-value-pills" role="group" data-sol-aria="aria_value_filters" aria-label="按价值类型筛选"></div>
+            <div class="matrix-status-inline">
+              <span id="matrix-count" class="tabular"></span>
+              <button type="button" id="btn-reset-filters" class="btn-ghost btn-reset-inline" data-sol-i18n="cat_reset_filters" hidden>重置筛选条件</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="matrix-grid" class="matrix-grid"></div>
+        <div id="cfo-table-dock" class="cfo-table-dock" hidden></div>
+        <div id="matrix-expand-wrap" class="matrix-expand-wrap" hidden></div>
+      </div>
+    </section>
+
+    <!-- ACT 4: 6 REAL NDA PRODUCTION UI DOSSIERS -->
+    <section class="cases-section" id="cases" aria-labelledby="cases-heading">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <p class="section-eyebrow" data-sol-i18n="cases_eyebrow">REAL PRODUCTION UI &amp; OUTCOMES · 六大转型领域实景与量化成效</p>
+            <h2 id="cases-heading" class="section-title" data-sol-i18n="cases_title">企业级 AI 原生转型大框架下的 6 类代表性改造（点击图片可放大细看）</h2>
+          </div>
+
+          <div class="case-filters" role="group" data-sol-aria="aria_case_filters" aria-label="筛选实景案例">
+            <button type="button" class="filter-pill is-active" data-case-filter="all" aria-pressed="true" data-sol-i18n="flt_all">全部转型案例 (6)</button>
+            <button type="button" class="filter-pill" data-case-filter="ops" aria-pressed="false" data-sol-i18n="flt_ops">核心运营与门店</button>
+            <button type="button" class="filter-pill" data-case-filter="audit" aria-pressed="false" data-sol-i18n="flt_audit">法务与财务风控</button>
+            <button type="button" class="filter-pill" data-case-filter="bi" aria-pressed="false" data-sol-i18n="flt_bi">AI 治理与增长</button>
+          </div>
+        </div>
+
+        <div class="nda-strip">
+          <span class="nda-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2.5l6 2.5v5c0 4-2.6 6.5-6 7.5-3.4-1-6-3.5-6-7.5V5l6-2.5z"/><path d="M7.5 10l1.8 1.8 3.4-3.6"/></svg>
+          </span>
+          <span data-sol-i18n="nda_strip">严格保密承诺（NDA）：案例 01–05 为基于真实落地系统的脱敏实景架构界面（合作方名称、姓名、单号与具体金额已局部模糊），案例 06 为工作室自用实时运行工具；量化成果为真实落地项目的脱敏区间参考。</span>
+        </div>
+
+        <div class="dossier-list" id="dossier-list">
+          <!-- CASE 01 -->
+          <article class="dossier-card" id="case-recruit" data-cat="ops">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c1_badge">转型 01 · 招聘与人力 AI 重构</span>
+                  <span class="shot-nda-tag" data-sol-i18n="shot_nda_badge">脱敏架构界面</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-01-recruit.webp?v=4" data-zoom-title="c1_h" data-zoom-caption="c1_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-01-recruit.webp?v=4" data-sol-alt="c1_img_alt" alt="AI 原生全链路招聘操作系统脱敏实景界面" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c1_before">多门店靠表格群聊传简历、高价外部招聘 SaaS 订阅吃预算、平均 24 天才能到岗且流失无预警。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c1_after">A1–E1 全链统一驾驶舱 + 94% 硬性条件零 Token 前置拦截 + 异步 AI 初面 + 24h 超期自动催办。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c1_sector">人力与招聘 AI 原生重构 · 多区域连锁</span>
+                <span class="dossier-scope" data-sol-i18n="c1_scope">全链招聘 OS + 规则前置引擎 + AI 初面</span>
+              </div>
+              <h3 data-sol-i18n="c1_h">AI 原生全链路招聘操作系统</h3>
+              <p class="dossier-lead" data-sol-i18n="c1_lead">从风险背调、编制审批、多渠道简历汇聚、AI 评分初筛到异步初面与入职闭环，把整条招聘业务重构为高透明四效驾驶舱。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c1_r1_v">综合降本 82%+</strong>
+                    <small data-sol-i18n="c1_r1_d">替代高价外部招聘 SaaS，94% 硬筛选零 Token 消耗</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c1_r2_v">到岗 24天 → 9.4天</strong>
+                    <small data-sol-i18n="c1_r2_d">全链提速 2.6×，超期 24h 自动触发 IM 督办防流失</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c1_r3_v">精准命中率 +41%</strong>
+                    <small data-sol-i18n="c1_r3_d">100% 前置风险核验，跨区域门店筛选口径完全统一</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c1_r4_v">HR 机械减负 -78%</strong>
+                    <small data-sol-i18n="c1_r4_d">彻底退出表格搬运与重复约面，只聚焦核心复试与谈薪</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c1_t1">94% 零耗硬规则</span>
+                  <span data-sol-i18n="c1_t2">A1–E1 全链漏斗</span>
+                  <span data-sol-i18n="c1_t3">异步 AI 初面</span>
+                  <span data-sol-i18n="c1_t4">Token 熔断账本</span>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M31"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M31</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 02 -->
+          <article class="dossier-card" id="case-tower" data-cat="ops">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c2_badge">转型 02 · 供应链调度与自动结算</span>
+                  <span class="shot-nda-tag" data-sol-i18n="shot_nda_badge">脱敏架构界面</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-02-tower.webp?v=4" data-zoom-title="c2_h" data-zoom-caption="c2_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-02-tower.webp?v=4" data-sol-alt="c2_img_alt" alt="多岗位智能派单与价值核算指挥塔脱敏实景界面" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c2_before">分拣/质检/出库靠口头派活，忙闲极度不均，月底财务人工算工分要核对 3 天且频发结算争议。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c2_after">6 岗位动态负载均衡派单 + SLA 提前 35 分钟提级告警 + 每笔任务 T+0 实时可见价值账本。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c2_sector">供应链与现场营运重构 · 大型中心枢纽</span>
+                <span class="dossier-scope" data-sol-i18n="c2_scope">实时智能派单塔 + SLA 雷达 + T+0 价值账本</span>
+              </div>
+              <h3 data-sol-i18n="c2_h">多岗位智能派单与价值核算指挥塔</h3>
+              <p class="dossier-lead" data-sol-i18n="c2_lead">把高吞吐仓储班次的跨岗调度、超时预警与透明绩效核算融为一体，让班组长一屏控场、一线当班见账、财务一键出薪。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c2_r1_v">核薪人力 -70%</strong>
+                    <small data-sol-i18n="c2_r1_d">消除月底手工录表、交叉核对与跨部门成本分摊耗时</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c2_r2_v">月结 3天 → 5分钟</strong>
+                    <small data-sol-i18n="c2_r2_d">T+0 实时出账，SLA 倒计时提前 35 分钟触发借调预警</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c2_r3_v">结算误差 &lt;0.1%</strong>
+                    <small data-sol-i18n="c2_r3_d">全链路不可篡改留痕，0 笔漏算错付、彻底平息扯皮</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c2_r4_v">履约准时率 98.4%</strong>
+                    <small data-sol-i18n="c2_r4_d">跨岗交接准时率提升 24.6%，AI 自动给出临时支援建议</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c2_t1">6 岗负载均衡</span>
+                  <span data-sol-i18n="c2_t2">SLA 提前预警</span>
+                  <span data-sol-i18n="c2_t3">T+0 价值账本</span>
+                  <span data-sol-i18n="c2_t4">财务一键导出</span>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M33"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M33</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 03 -->
+          <article class="dossier-card" id="case-audit" data-cat="audit">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c3_badge">转型 03 · 法务合同与财务风控重构</span>
+                  <span class="shot-nda-tag" data-sol-i18n="shot_nda_badge">脱敏架构界面</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-03-audit.webp?v=4" data-zoom-title="c3_h" data-zoom-caption="c3_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-03-audit.webp?v=4" data-sol-alt="c3_img_alt" alt="法务合同巡检与财务审批 AI 风控核查中台脱敏实景界面" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c3_before">法务人工审长合同动辄数小时，财务靠 10% 人工抽检易漏掉重复报销、里程虚报与跨表单超预算。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c3_after">14.2 秒三阶段合同红线扫描 + 100% 付款/差旅自动预审 + 数学级共享预算池硬锁止损。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c3_sector">法务合规 × 财务审批 AI 风控重构</span>
+                <span class="dossier-scope" data-sol-i18n="c3_scope">合同红线 AI + 付款交叉稽核 + 共享预算池</span>
+              </div>
+              <h3 data-sol-i18n="c3_h">法务合同巡检与财务审批 AI 风控核查中台</h3>
+              <p class="dossier-lead" data-sol-i18n="c3_lead">打通合同条文审阅、请款与合同交叉核验、差旅里程稽核以及跨表共享预算池，把事后救火升级为事前 100% 自动预审把关。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c3_r1_v">审单人工 -75%</strong>
+                    <small data-sol-i18n="c3_r1_d">法务与财务只聚焦被标红的真异常，不再通读常规材料</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c3_r2_v">单据 14.2 秒预审</strong>
+                    <small data-sol-i18n="c3_r2_d">长合同秒级出红线批注，并支持一键导出原生 Word 批注版</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c3_r3_v">100% 全量预审</strong>
+                    <small data-sol-i18n="c3_r3_d">提前标红并拦住付款脱节陷阱、缺验收单请款与异常里程重复申报</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c3_r4_v">预算池硬锁止损</strong>
+                    <small data-sol-i18n="c3_r4_d">共享预算池先填先占实时扣减，触红线硬阻断 + 人工终审</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c3_t1">合同红线扫描</span>
+                  <span data-sol-i18n="c3_t2">付款合同交叉稽核</span>
+                  <span data-sol-i18n="c3_t3">差旅里程预审</span>
+                  <span data-sol-i18n="c3_t4">共享预算池硬控</span>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M12"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M12</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 04 -->
+          <article class="dossier-card" id="case-merchant" data-cat="ops">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c4_badge">转型 04 · 渠道与合作门店 AI 副驾</span>
+                  <span class="shot-nda-tag" data-sol-i18n="shot_nda_badge">脱敏架构界面</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-04-store.webp?v=4" data-zoom-title="c4_h" data-zoom-caption="c4_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-04-store.webp?v=4" data-sol-alt="c4_img_alt" alt="渠道与合作门店 AI 运营副驾脱敏实景界面" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c4_before">资深运营靠经验和手工拉表盯店，截单前顾不过来，断货和囤货积压频发，准备复盘简报耗时 2 小时。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c4_after">每日 07:30 自动诊断全网门店、提前 48h 预警断货、预生成补货草稿并 30 秒产出伙伴简报。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c4_sector">连锁加盟与渠道运营 AI 重构 · 多门店网络</span>
+                <span class="dossier-scope" data-sol-i18n="c4_scope">门店健康雷达 + 辅助补货 + 合规巡检 + 自动简报</span>
+              </div>
+              <h3 data-sol-i18n="c4_h">合作门店 AI 运营副驾与智能补货守护台</h3>
+              <p class="dossier-lead" data-sol-i18n="c4_lead">把每日销售曲线、库存周转与顾问服务履约记录整合进同一工作台，让每一位运营都拥有数据驱动的 AI 副驾。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c4_r1_v">过量积压 -31%</strong>
+                    <small data-sol-i18n="c4_r1_d">提前锁定慢动 SKU 给出调拨促销建议，减少折价损失</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c4_r2_v">简报 2小时 → 30秒</strong>
+                    <small data-sol-i18n="c4_r2_d">每日自动产出门店一页纸诊断要点，可直接转发伙伴沟通</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c4_r3_v">畅销断货 -46%</strong>
+                    <small data-sol-i18n="c4_r3_d">提前 48h 预警缺口，服务与补贴合规巡检达 99.2%</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c4_r4_v">单人承载 3.2×</strong>
+                    <small data-sol-i18n="c4_r4_d">单名运营可稳健托管 32+ 门店，AI 补货草稿采纳率 89%</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c4_t1">48h 断货预警</span>
+                  <span data-sol-i18n="c4_t2">人工确认补货流</span>
+                  <span data-sol-i18n="c4_t3">服务履约巡检</span>
+                  <span data-sol-i18n="c4_t4">30秒自动简报</span>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M47"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M47</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 05 -->
+          <article class="dossier-card" id="case-cockpit" data-cat="bi">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c5_badge">转型 05 · 数字员工治理与高管驾驶舱</span>
+                  <span class="shot-nda-tag" data-sol-i18n="shot_nda_badge">脱敏架构界面</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-05-governance.webp?v=4" data-zoom-title="c5_h" data-zoom-caption="c5_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-05-governance.webp?v=4" data-sol-alt="c5_img_alt" alt="企业数字员工治理台与高管全景 OKR 作战室脱敏实景界面" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c5_before">各部门私建脚本权限混乱、算力费用无上限，高管周复盘前要花半天核对打架的数据口径和手拼 PPT。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c5_after">数字员工四道门禁分权上岗 + 一键熔断急停 + 全景目标树直连实时 BI 与证据化因果复盘。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c5_sector">企业 AI 安全治理 × 高管战略决策作战室</span>
+                <span class="dossier-scope" data-sol-i18n="c5_scope">数字员工上岗治理 + 全景 OKR + 实时 BI 同步</span>
+              </div>
+              <h3 data-sol-i18n="c5_h">企业数字员工治理台与全景 OKR / BI 作战室</h3>
+              <p class="dossier-lead" data-sol-i18n="c5_lead">解决企业规模化上 AI 后最怕的「管不住、算不清、越权误操作」难题，把安全治理和战略目标追踪合进同一张活作战图。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c5_r1_v">备会耗时 -85%</strong>
+                    <small data-sol-i18n="c5_r1_d">彻底告别每周手工截图拼 PPT，单席算力设硬上限防失控</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c5_r2_v">延期提前 5 天预警</strong>
+                    <small data-sol-i18n="c5_r2_d">里程碑偏离与指标断档自动标红，秒级下钻证据链</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c5_r3_v">越权事故 0 次</strong>
+                    <small data-sol-i18n="c5_r3_d">预览校验 → 人工确认 → 写入复核三重门禁 + 一键急停</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c5_r4_v">18+ 席位受控运行</strong>
+                    <small data-sol-i18n="c5_r4_d">全员通过四道上岗门禁、最小权限隔离与一键紧急熔断</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c5_t1">四门禁上岗审批</span>
+                  <span data-sol-i18n="c5_t2">一键紧急熔断</span>
+                  <span data-sol-i18n="c5_t3">实时 BI 口径同步</span>
+                  <span data-sol-i18n="c5_t4">证据链因果复盘</span>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M37"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M37</span></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- CASE 06 -->
+          <article class="dossier-card" id="case-growth" data-cat="bi">
+            <div class="dossier-visual-col">
+              <div class="shot-window">
+                <div class="shot-chrome">
+                  <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="shot-title-tag" data-sol-i18n="c6_badge">转型 06 · 增长指挥舱与开源 macOS AI</span>
+                  <span class="shot-nda-tag is-live" data-sol-i18n="shot_live_badge">真实运行实拍</span>
+                </div>
+                <button type="button" class="shot-trigger" data-zoom-src="./assets/cases/case-06-growth.webp?v=4" data-zoom-title="c6_h" data-zoom-caption="c6_zoom_cap" data-sol-aria="zoom_aria" aria-label="放大查看高清实景界面截图">
+                  <img src="./assets/cases/case-06-growth.webp?v=4" data-sol-alt="c6_img_alt" alt="全局自动化营销中枢与原生 macOS AI 悬浮伴侣实拍图" width="1440" height="860" loading="lazy" decoding="async" />
+                  <span class="shot-zoom-pill">
+                    <span data-sol-i18n="btn_zoom">点击放大看清细节</span>
+                  </span>
+                </button>
+              </div>
+              <div class="ba-strip">
+                <div class="ba-box ba-before">
+                  <span data-sol-i18n="lbl_before">改造前 · 传统人肉流</span>
+                  <p data-sol-i18n="c6_before">昂贵外部统计 SaaS、跨平台发帖因字数/重复踩坑限流、AI 工作流消耗多少 Token 与额度全凭盲猜。</p>
+                </div>
+                <div class="ba-arrow" aria-hidden="true">→</div>
+                <div class="ba-box ba-after">
+                  <span data-sol-i18n="lbl_after">改造后 · AI 原生重构态</span>
+                  <p data-sol-i18n="c6_after">Cloudflare Worker + D1 近零成本边缘统计、18 平台规则守门自动化指挥舱 + 开源 macOS 原生 AI 伴侣。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="dossier-content">
+              <div class="dossier-meta">
+                <span class="dossier-sector" data-sol-i18n="c6_sector">增长运营自动化 &amp; 原生桌面 AI 效率工具</span>
+                <span class="dossier-scope" data-sol-i18n="c6_scope">边缘统计 + 自动化增长中枢 + 开源 macOS 应用</span>
+              </div>
+              <h3 data-sol-i18n="c6_h">全局自动化增长指挥舱 &amp; macOS 原生 AI 悬浮伴侣</h3>
+              <p class="dossier-lead" data-sol-i18n="c6_lead">我们自己每天都在真实运行的公开实战工程——没有花架子，代码与体验可直接上 GitHub 与官网现场检验。</p>
+
+              <div class="roi-block">
+                <div class="roi-head" data-sol-i18n="roi_heading">改造成效与四维量化结果（真实落地脱敏区间）</div>
+                <div class="roi-grid">
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_cost">成本节省</span>
+                    <strong data-sol-i18n="c6_r1_v">近零云端运维成本</strong>
+                    <small data-sol-i18n="c6_r1_d">Cloudflare Worker + D1 无 Cookie 统计替代高价外部 SaaS</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_speed">时效提速</span>
+                    <strong data-sol-i18n="c6_r2_v">每日 07:00 自动落盘</strong>
+                    <small data-sol-i18n="c6_r2_d">多站流量归因、外联追踪与一键顺次发布流全自动协同</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_risk">准确与止损</span>
+                    <strong data-sol-i18n="c6_r3_v">18 平台合规守门</strong>
+                    <small data-sol-i18n="c6_r3_d">发前硬拦截字数超限、内容重复与限流踩坑，保住账号权重</small>
+                  </div>
+                  <div class="roi-cell">
+                    <span class="roi-dim" data-sol-i18n="dim_gov">人效与治理</span>
+                    <strong data-sol-i18n="c6_r4_v">GitHub 开源公开可验</strong>
+                    <small data-sol-i18n="c6_r4_d">实时监控上下文、Token 速度与账号额度的原生 macOS HUD</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dossier-foot">
+                <div class="dossier-tags">
+                  <span data-sol-i18n="c6_t1">Cloudflare Worker + D1</span>
+                  <span data-sol-i18n="c6_t2">18 平台合规门禁</span>
+                  <span data-sol-i18n="c6_t3">原生 macOS HUD</span>
+                  <a href="https://github.com/moyuziya/gemini-composer-hud" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+                <button type="button" class="btn-secondary" data-play-demo="M21"><span aria-hidden="true">▶</span> <span data-sol-i18n="btn_case_theater_prefix">进入实时剧场：</span><span class="mono-num">M21</span></button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="roi-footnote" data-sol-i18n="roi_footnote">成效口径说明：以上成本降幅、时效压缩与风控覆盖率均来自真实生产落地项目的脱敏成效基准；新项目启动前会先在第一阶段基于贵司实盘基线共同核定清晰可验的 ROI 目标。</p>
+      </div>
+    </section>
+
+    <!-- ACT 5A: 4 LANDING BUNDLES -->
+    <section class="bundles-section" id="bundles" aria-labelledby="bundles-heading">
+      <div class="container">
+        <p class="section-eyebrow" data-sol-i18n="bnd_eyebrow">PROVEN BUNDLES · 四大高 ROI 组合落地套餐</p>
+        <h2 id="bundles-heading" class="section-title" data-sol-i18n="bnd_title">不想逐个挑？直接选经过验证的场景组合包，最高立省数万元</h2>
+        <p class="section-sub" data-sol-i18n="bnd_sub">加入套餐内全部模块时，方案单会自动触发套餐组合价并展示立省明细，支持多套叠加与单模块自由增配。</p>
+
+        <div id="bundles-grid" class="bundles-grid"></div>
+      </div>
+    </section>
+
+    <!-- ACT 5B: 1-MINUTE INQUIRY BRIEF COMPOSER -->
+    <section class="inquiry-section" id="inquiry" aria-labelledby="inquiry-heading">
+      <div class="container">
+        <div class="inquiry-shell">
+          <div class="inquiry-left">
+            <p class="section-eyebrow" data-sol-i18n="inq_eyebrow">COMMISSION &amp; TRANSFORMATION BRIEF · 1 分钟发起需求</p>
+            <h2 id="inquiry-heading" class="section-title" data-sol-i18n="inq_title">聊聊你想重构的业务，或准备打造的产品</h2>
+            <p class="section-sub" data-sol-i18n="inq_sub">点选下方的合作方向与期望节奏，右侧会自动同步你已勾选的方案模块并生成一份清晰的需求单——一键拉起邮件直发，或复制发微信/飞书/小红书沟通，零注册、零追踪。</p>
+
+            <div class="brief-group">
+              <span class="brief-label" data-sol-i18n="inq_step1">1. 你希望推进哪些方向？（可多选）</span>
+              <div class="brief-chips" id="brief-tracks">
+                <button type="button" class="brief-chip active" aria-pressed="true" data-track="transform" data-sol-i18n="tr_transform">企业级 AI 原生全面转型与系统重构</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-track="ai" data-sol-i18n="tr_ai">AI 智能体、合同/财务风控审核</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-track="system" data-sol-i18n="tr_sys">派单指挥塔 / 门店运营 / BI 驾驶舱</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-track="apple" data-sol-i18n="tr_apple">iOS / iPadOS / macOS 原生应用</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-track="game" data-sol-i18n="tr_game">Steam / iOS 独立游戏共研</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-track="web" data-sol-i18n="tr_web">五语种旗舰官网与增长站</button>
+              </div>
+            </div>
+
+            <div class="brief-group">
+              <span class="brief-label" data-sol-i18n="inq_step2">2. 期望推进节奏</span>
+              <div class="brief-chips" id="brief-timelines">
+                <button type="button" class="brief-chip active" aria-pressed="true" data-time="fast" data-sol-i18n="tm_fast">1–2 周单点快速验证</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-time="standard" data-sol-i18n="tm_std">1–3 个月完整重构交付</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-time="partner" data-sol-i18n="tm_part">长期企业转型顾问/共研</button>
+                <button type="button" class="brief-chip" aria-pressed="false" data-time="explore" data-sol-i18n="tm_exp">先聊现状做一次免费诊断</button>
+              </div>
+            </div>
+
+            <div class="brief-group">
+              <label class="brief-label" for="brief-notes" data-sol-i18n="inq_step3">3. 补充几句企业规模、当前卡点或参考案例（选填）</label>
+              <textarea id="brief-notes" class="brief-textarea" rows="3" maxlength="1200" placeholder="例如：我们是一家 200 人规模的连锁/制造/服务企业，希望围绕招聘、合同财务审批和经营看板做一套 AI 原生重构……"></textarea>
+            </div>
+          </div>
+
+          <div class="inquiry-right">
+            <div class="preview-card">
+              <div class="preview-head">
+                <span class="preview-badge" data-sol-i18n="inq_preview_badge">实时生成需求单</span>
+                <span class="preview-mail">moyuziya@163.com</span>
+              </div>
+              <div class="brief-cart-bridge" id="brief-cart-bridge">
+                <span id="brief-cart-summary" class="tabular"></span>
+                <button type="button" id="btn-brief-edit-cart" class="mini-copy-pill" data-sol-i18n="btn_brief_edit_cart">返回调整方案单</button>
+              </div>
+              <pre class="preview-body" id="brief-preview"></pre>
+              <ul class="preview-guarantees">
+                <li data-sol-i18n="g_nda">默认签署严格 NDA 保密协议，绝不外泄任何企业业务与数据</li>
+                <li data-sol-i18n="g_direct">工作室主理人兼总架构师直接落地，拒绝中间商层层转包</li>
+                <li data-sol-i18n="g_source">完整交付可自主运维的源码仓库、SOP 手册与后续演进支持</li>
+              </ul>
+              <div class="preview-actions">
+                <button type="button" id="btn-brief-consult" class="btn-primary" data-sol-i18n="btn_direct_consult">微信 / 飞书直连咨询</button>
+                <a id="brief-mailto" class="btn-secondary" href="mailto:moyuziya@163.com" data-sol-i18n="inq_send_mail">一键打开邮件直发</a>
+                <button type="button" id="brief-copy-btn" class="btn-emerald" data-sol-i18n="inq_copy_btn">一键复制需求单</button>
+              </div>
+              <div class="direct-pills">
+                <button type="button" class="mini-copy-pill" data-copy-val="moyuziya@163.com" data-sol-i18n="pill_copy_email">复制邮箱：moyuziya@163.com</button>
+                <button type="button" class="mini-copy-pill" data-copy-val="495286617" data-sol-i18n="pill_copy_xhs">复制小红书号：495286617</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compliance-disclaimer" id="compliance-disclaimer" data-sol-i18n="disclaimer_text">
+          合规与交付边界说明：本菜单全部合同/财务/法务 AI 工具均定位为企业内部提效与风险初筛辅助软件，不构成执业律师法律意见、注册会计师审计意见或强制资金划转指令；所有涉及客户隐私、外呼线路或第三方开放平台（企微/飞书/钉钉/电子签/报销系统）的模块，均由客户自备合规主体资质与官方授权凭据，100% 隔离部署于客户指定环境。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified 墨羽AI工作室 Footer -->
+  <footer class="hub-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="./assets/brand/studio-ym-emblem.webp" alt="YM Emblem" width="44" height="44" loading="lazy" />
+          <div>
+            <div class="footer-brand-names">
+              <span data-sol-i18n="brand_cn">墨羽AI工作室</span>
+              <span class="footer-brand-seal" data-sol-title="seal_title" title="墨羽随形草书印">
+                <img src="./assets/brand/moyu-seal.webp" data-sol-alt="seal_title" alt="墨羽随形草书印" width="16" height="20" loading="lazy" decoding="async" />
+              </span>
+              <span aria-hidden="true">·</span>
+              <span data-sol-i18n="brand_en">YU MO AI LAB</span>
+            </div>
+            <p class="footer-brand-motto" data-sol-i18n="footer_motto">小实验，真作品 · Steam / iOS 独立游戏、苹果原生应用与企业级 AI 原生转型工坊。</p>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a href="./" data-sol-i18n="nav_home_short">← 总览</a>
+          <a href="./works/" data-sol-i18n="nav_works">游戏与作品</a>
+          <a href="./play/" data-sol-i18n="nav_playables">互动游乐场</a>
+          <a href="https://moyuziya.github.io/stacking-legends/" target="_blank" rel="noopener noreferrer">Stacking Legends</a>
+          <a href="https://moyuziya.github.io/takeout-odyssey/" target="_blank" rel="noopener noreferrer">Takeout Odyssey</a>
+          <a href="https://moyuziya.github.io/worthii-legal/" target="_blank" rel="noopener noreferrer">Worthii</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026–2027 墨羽AI工作室 · YU MO AI LAB (Moyuziya Studio). <span data-sol-i18n="footer_rights">全部作品与企业级转型交付均严守保密协议、独立原创打磨。</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dual-Plane X-Ray Interactive Cinema Theater Dialog (mounted by solutions-theater.js?v=20270102b) -->
+  <dialog id="demo-theater-dialog" aria-label="Dual-Plane X-Ray Interactive Cinema Theater"></dialog>
+
+  <!-- ⌘K Global Command Palette Dialog -->
+  <dialog id="cmdk-dialog" aria-labelledby="cmdk-title">
+    <div class="cmdk-panel">
+      <div class="cmdk-head">
+        <span class="cmdk-prompt" aria-hidden="true">›</span>
+        <label id="cmdk-title" for="cmdk-input" class="sr-only" data-sol-i18n="cmdk_title">快速检索 60 套模块、7 大业务域与 4 套套餐</label>
+        <input id="cmdk-input" class="cmdk-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="cmdk-list" data-sol-placeholder="cmdk_ph" placeholder="输入关键词：M31 / 团建 / 合同 / 报销 / 招聘 / 降本…" autocomplete="off" />
+        <button type="button" id="cmdk-close-btn" class="kbd-chip" data-sol-aria="aria_close_cmdk" aria-label="关闭命令面板">ESC</button>
+      </div>
+      <div id="cmdk-list" class="cmdk-list" role="listbox" data-sol-aria="aria_cmdk_list" aria-label="搜索结果"></div>
+      <div class="cmdk-foot">
+        <span data-sol-i18n="cmdk_hint_nav">↑↓ 切换</span>
+        <span data-sol-i18n="cmdk_hint_open">Enter 打开剧场 / 聚焦业务域</span>
+        <span data-sol-i18n="cmdk_hint_close">Esc 关闭</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Right-Edge Slide-Over Cart & Proposal Drawer -->
+  <div id="cart-backdrop" class="cart-backdrop" hidden></div>
+  <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-heading" aria-hidden="true">
+    <div class="cart-drawer-head">
+      <div>
+        <h2 id="cart-drawer-heading" class="cart-drawer-title" data-sol-i18n="cart_title">我的企业方案单</h2>
+        <small class="hero-kpi-sub" data-sol-i18n="cart_sub">自动识别套餐组合优惠，一键生成可转发微信 / 飞书 / 邮件的正式提案文本</small>
+      </div>
+      <button type="button" id="btn-close-cart" class="cart-close-btn" data-sol-aria="aria_close_cart" aria-label="关闭方案单">×</button>
+    </div>
+
+    <div id="cart-drawer-body" class="cart-drawer-body"></div>
+
+    <div class="cart-drawer-foot">
+      <button type="button" id="btn-cart-consult" class="btn-primary" data-sol-i18n="btn_direct_consult">微信 / 飞书直连咨询</button>
+      <div class="cart-foot-row">
+        <button type="button" id="btn-cart-copy" class="btn-secondary" data-sol-i18n="cart_copy_proposal">一键复制完整提案文本</button>
+        <a id="btn-cart-mailto" class="btn-emerald" href="mailto:moyuziya@163.com" data-sol-i18n="cart_send_mail">带清单发邮件咨询</a>
+      </div>
+      <div class="cart-foot-row">
+        <button type="button" id="btn-cart-share-link" class="btn-ghost" data-sol-i18n="btn_copy_cart_link">复制方案链接</button>
+        <button type="button" id="btn-cart-go-brief" class="btn-ghost" data-sol-i18n="btn_cart_go_brief">前往生成需求单</button>
+        <button type="button" id="btn-cart-clear" class="btn-ghost btn-danger-ghost" data-sol-i18n="cart_clear">清空清单</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zero-PII Direct Consult / WeChat Copy-Brief Modal -->
+  <dialog id="consult-modal" class="consult-modal" aria-labelledby="consult-modal-title">
+    <div class="consult-shell">
+      <div class="consult-head">
+        <div>
+          <h2 id="consult-modal-title" class="consult-title" data-sol-i18n="consult_title">直连架构师 · 24h 内 1v1 评估</h2>
+          <p class="consult-sub" data-sol-i18n="consult_sub">零表单上传、零 Tracking Cookie：完整需求单仅在您的浏览器本地生成，一键复制后通过任意常用渠道发送即可。</p>
+        </div>
+        <button type="button" id="btn-close-consult" class="cart-close-btn" data-sol-aria="aria_close_consult" aria-label="关闭直连咨询弹窗">×</button>
+      </div>
+
+      <div class="consult-body">
+        <div class="consult-step-block">
+          <div class="consult-step-head">
+            <label for="consult-brief-textarea" class="consult-step-label" data-sol-i18n="consult_step1">第一步：确认并复制本地生成的完整需求单</label>
+            <button type="button" id="btn-consult-copy-brief" class="btn-primary consult-copy-btn" data-sol-i18n="consult_copy_brief">一键复制完整需求单</button>
+          </div>
+          <textarea id="consult-brief-textarea" class="consult-brief-textarea" rows="6" readonly></textarea>
+        </div>
+
+        <div class="consult-step-block">
+          <span class="consult-step-label" data-sol-i18n="consult_step2">第二步：选择最顺手的沟通渠道发给主理人</span>
+          <div class="consult-channels">
+            <div class="consult-channel-card is-primary">
+              <div class="consult-ch-head">
+                <strong data-sol-i18n="consult_wx_title">微信 / 企业微信 / 飞书直连</strong>
+                <span class="consult-ch-badge">CN / Mobile</span>
+              </div>
+              <p data-sol-i18n="consult_wx_desc">最适合国内与手机端沟通：复制需求单后，直接粘贴发给主理人，24h 内给出架构与落地周期评估。</p>
+              <small class="consult-ch-note" data-sol-i18n="consult_wx_note">也可先复制小红书号或邮件发送需求单，回复后立即拉起微信/飞书 1v1 专群对接。</small>
+            </div>
+
+            <div class="consult-channel-card">
+              <div class="consult-ch-head">
+                <strong data-sol-i18n="consult_xhs_title">小红书私信（ID：495286617）</strong>
+                <span class="consult-ch-badge mono-num">495286617</span>
+              </div>
+              <p data-sol-i18n="consult_xhs_desc">在小红书搜索工作室账号 495286617，粘贴刚复制的需求单发送私信即可。</p>
+              <div class="consult-ch-actions">
+                <button type="button" id="btn-consult-copy-xhs" class="btn-secondary" data-consult-copy="495286617" data-sol-i18n="consult_xhs_copy">复制小红书号</button>
+              </div>
+            </div>
+
+            <div class="consult-channel-card">
+              <div class="consult-ch-head">
+                <strong data-sol-i18n="consult_mail_title">邮件直发（moyuziya@163.com）</strong>
+                <span class="consult-ch-badge mono-num">Email</span>
+              </div>
+              <p data-sol-i18n="consult_mail_desc">适合发送正式招标清单、脱敏样表或 NDA 保密协议模板。</p>
+              <div class="consult-ch-actions">
+                <a id="btn-consult-mailto" class="btn-emerald" href="mailto:moyuziya@163.com" data-sol-i18n="consult_open_mail">拉起邮件客户端发送</a>
+                <button type="button" id="btn-consult-copy-mail" class="btn-ghost" data-consult-copy="moyuziya@163.com" data-sol-i18n="consult_mail_copy">复制邮箱地址</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="consult-guarantees">
+          <li data-sol-i18n="g_nda">默认签署严格 NDA 保密协议，绝不外泄任何企业业务与数据</li>
+          <li data-sol-i18n="g_direct">工作室主理人兼总架构师直接落地，拒绝中间商层层转包</li>
+          <li data-sol-i18n="g_source">完整交付可自主运维的源码仓库、SOP 手册与后续演进支持</li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- High-Res NDA Case Lightbox Dialog -->
+  <dialog id="shot-lightbox" aria-labelledby="lightbox-title" aria-describedby="lightbox-caption">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lightbox-title"></strong>
+          <small id="lightbox-caption"></small>
+        </div>
+        <button type="button" class="btn-ghost" id="lightbox-close" data-sol-i18n="btn_close">关闭大图 (ESC)</button>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" alt="" />
+      </div>
+    </div>
+  </dialog>
+
+  <!-- VFIRST-R7 Floating Edge-Flipping Explainer Popover (CLS = 0) -->
+  <div id="vfirst-popover" class="vfirst-popover" role="region" aria-labelledby="vfirst-popover-title" hidden>
+    <div id="vfirst-popover-title" class="vfirst-popover-title"></div>
+    <div id="vfirst-popover-body" class="vfirst-popover-body"></div>
+  </div>
+
+  <!-- Floating Back-to-Top Control -->
+  <button type="button" id="btn-back-top" class="btn-back-top" data-sol-aria="aria_back_top" data-sol-title="btn_back_top" aria-label="返回顶部" title="返回顶部" hidden>
+    <span aria-hidden="true">↑</span>
+  </button>
+
+  <!-- Live Status Toast -->
+  <div class="toast" id="sol-toast" role="status" aria-live="polite"></div>
+
+  <!-- Authoritative Script Load Order (Zero Three.js overhead) -->
+  <script src="./solutions-i18n.js?v=20270102c" defer></script>
+  <script src="./solutions-scenarios-a.js?v=20270102c" defer></script>
+  <script src="./solutions-scenarios-b.js?v=20270102c" defer></script>
+  <script src="./solutions-core.js?v=20270102c" defer></script>
+  <script src="./solutions-stage3d.js?v=20270102f" defer></script>
+  <script src="./solutions-theater.js?v=20270102c" defer></script>
+  <script src="./solutions.js?v=20270102f" defer></script>
 </body>
 </html>
