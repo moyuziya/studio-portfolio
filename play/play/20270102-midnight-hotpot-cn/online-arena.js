@@ -820,6 +820,7 @@
     if (!cfg || !cfg.gameId) return;
     customAdapter = cfg;
     if (lobbyMounted) {
+      attachLauncher();
       refreshLobbyData();
       renderLauncherLabel();
     }
@@ -879,13 +880,83 @@
     return s;
   }
 
+  function makeSvgIcon(kind, cls) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', cls || 'yumo-lb-svg');
+    function add(tag, attrs) {
+      var node = document.createElementNS(NS, tag);
+      var k;
+      for (k in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+          node.setAttribute(k, String(attrs[k]));
+        }
+      }
+      svg.appendChild(node);
+    }
+    if (kind === 'home') {
+      add('path', { d: 'M4 11.2 12 4.5l8 6.7', stroke: '#fde68a', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('path', { d: 'M6.5 10.4V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-8.6', stroke: '#34d399', 'stroke-width': '1.9', 'stroke-linejoin': 'round' });
+      add('rect', { x: '10', y: '14', width: '4', height: '6', rx: '1', fill: '#fde68a' });
+    } else if (kind === 'home-dark') {
+      add('path', { d: 'M4 11.2 12 4.5l8 6.7', stroke: '#062319', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('path', { d: 'M6.5 10.4V19a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-8.6', stroke: '#062319', 'stroke-width': '2', 'stroke-linejoin': 'round' });
+      add('rect', { x: '10', y: '14', width: '4', height: '6', rx: '1', fill: '#062319' });
+    } else if (kind === 'swords') {
+      add('path', { d: 'M5 19 19 5M14.5 5H19v4.5M19 19 5 5M9.5 5H5v4.5', stroke: '#f87171', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      add('circle', { cx: '12', cy: '12', r: '2.2', fill: '#fde68a' });
+    } else {
+      add('circle', { cx: '12', cy: '12', r: '8.5', stroke: '#4ade80', 'stroke-width': '1.9' });
+      add('ellipse', { cx: '12', cy: '12', rx: '3.8', ry: '8.5', stroke: '#fde68a', 'stroke-width': '1.5' });
+      add('path', { d: 'M3.8 12h16.4M5.4 7.8h13.2M5.4 16.2h13.2', stroke: '#4ade80', 'stroke-width': '1.4', 'stroke-linecap': 'round' });
+    }
+    return svg;
+  }
+
+  function updateAnchorBadge(rooms) {
+    if (!customAdapter || !customAdapter.anchorSelector) return;
+    var anchor = null;
+    try { anchor = document.querySelector(customAdapter.anchorSelector); } catch (e) {}
+    if (!anchor) return;
+    var badge = anchor.querySelector('.yumo-lobby-anchor-badge');
+    var safeCode = cleanCode(activeRoomBadgeCode);
+    var label = '';
+    var tone = '';
+    if (activeRoomBadgeMode === 'live') {
+      label = isEnglish() ? 'LIVE' : '战';
+      tone = ' is-live';
+    } else if (activeRoomBadgeMode === 'waiting' && safeCode) {
+      label = safeCode;
+      tone = ' is-pulse';
+    } else if (rooms > 0) {
+      label = String(rooms);
+      tone = '';
+    }
+    if (!label) {
+      if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      anchor.appendChild(badge);
+    }
+    badge.className = 'yumo-lobby-anchor-badge' + tone;
+    badge.textContent = label;
+  }
+
   function renderLauncherLabel() {
-    if (!launcherBtn) return;
     var en = isEnglish();
-    var isBar = launcherBtn.classList.contains('yumo-lobby-bar-btn');
     var rooms = (lastLobbyData && lastLobbyData.waitingRooms) ? lastLobbyData.waitingRooms.length : 0;
     var totalOnline = (lastLobbyData && typeof lastLobbyData.totalSiteOnline === 'number') ? lastLobbyData.totalSiteOnline : 0;
     var safeCode = cleanCode(activeRoomBadgeCode);
+
+    updateAnchorBadge(rooms);
+
+    if (!launcherBtn) return;
+    var isBar = launcherBtn.classList.contains('yumo-lobby-bar-btn');
 
     while (launcherBtn.firstChild) launcherBtn.removeChild(launcherBtn.firstChild);
 
@@ -894,7 +965,7 @@
         launcherBtn.appendChild(makeSpan('yumo-lb-dot is-pulse'));
         launcherBtn.appendChild(makeSpan('', en ? ('Room ' + safeCode) : ('等待中 · ' + safeCode)));
       } else {
-        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🏠'));
+        launcherBtn.appendChild(makeSvgIcon('home', 'yumo-lb-svg'));
         launcherBtn.appendChild(makeSpan('yumo-lb-txt', safeCode));
       }
       return;
@@ -904,7 +975,7 @@
         launcherBtn.appendChild(makeSpan('yumo-lb-dot is-live'));
         launcherBtn.appendChild(makeSpan('', en ? 'Live Match' : '实时对战中'));
       } else {
-        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '⚔️'));
+        launcherBtn.appendChild(makeSvgIcon('swords', 'yumo-lb-svg'));
         launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'LIVE' : '对战中'));
       }
       return;
@@ -922,7 +993,7 @@
       if (rooms > 0) {
         launcherBtn.appendChild(makeSpan('yumo-lb-fab-badge', String(rooms)));
       }
-      launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🌐'));
+      launcherBtn.appendChild(makeSvgIcon('globe', 'yumo-lb-svg'));
       launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'Lobby' : '联机'));
     }
   }
@@ -971,7 +1042,7 @@
       empty.className = 'yumo-ld-empty';
       empty.textContent = en
         ? 'No public rooms waiting right now. Tap "Create Public Room" above to host in 1s, or tap "Quick Match"!'
-        : '当前暂无等待中的公开房。点上方「🏠 建公开房」1 秒挂到大厅等人来战，或点「⚡ 随机秒匹」马上开打！';
+        : '当前暂无等待中的公开房。点上方「创建公开房」1 秒挂到大厅等人来战，或点「随机秒匹」马上开打！';
       listEl.appendChild(empty);
     } else {
       for (var i = 0; i < waiting.length; i++) {
@@ -1118,6 +1189,11 @@
       '.yumo-lobby-fab .yumo-lb-txt{margin-top:1px;}' +
       '.yumo-lobby-fab:active{transform:scale(0.95);}' +
       '.yumo-lb-ico{font-size:16px;line-height:1;}' +
+      '.yumo-lb-svg{width:17px;height:17px;display:block;flex-shrink:0;}' +
+      '.yumo-ld-ico-svg{width:14px;height:14px;display:inline-block;margin-right:4px;flex-shrink:0;vertical-align:middle;}' +
+      '.yumo-lobby-anchor-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;margin-left:4px;padding:0 4px;border-radius:999px;background:#10b981;color:#062319;font-size:10px;font-weight:900;line-height:1;vertical-align:middle;}' +
+      '.yumo-lobby-anchor-badge.is-pulse{background:#fbbf24;color:#1c1204;animation:yumoLbPulse 1.2s infinite;}' +
+      '.yumo-lobby-anchor-badge.is-live{background:#ef4444;color:#fff;}' +
       '.yumo-lb-txt{font-size:10px;font-weight:900;color:#fde68a;line-height:1.1;}' +
       '.yumo-lb-fab-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #0b0d12;}' +
       'body.in-online-race #yumo-online-lobby-launcher{opacity:0 !important;pointer-events:none !important;}' +
@@ -1139,10 +1215,10 @@
       '.yumo-ld-stat b{display:block;font-size:18px;font-weight:900;color:#fde68a;line-height:1.1;}' +
       '.yumo-ld-stat span{display:block;font-size:10.5px;color:#b4b0a8;margin-top:3px;}' +
       '.yumo-ld-actions{display:flex;margin:0 -4px 8px;}' +
-      '.yumo-ld-btn{flex:1 1 0;min-width:0;margin:0 4px;min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;}' +
+      '.yumo-ld-btn{flex:1 1 0;min-width:44px;margin:0 4px;min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;}' +
       '.yumo-ld-btn.is-primary{background:linear-gradient(135deg,#ff9442,#e6c178);color:#16110b;box-shadow:0 6px 18px rgba(255,148,66,0.26);}' +
       '.yumo-ld-btn.is-emerald{background:linear-gradient(135deg,#10b981,#34d399);color:#062319;box-shadow:0 6px 18px rgba(16,185,129,0.24);}' +
-      '.yumo-ld-vis-btn{width:100%;min-height:44px;padding:6px 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#d6d3d1;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
+      '.yumo-ld-vis-btn{width:100%;min-width:44px;min-height:44px;padding:6px 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#d6d3d1;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
       '.yumo-ld-vis-btn.is-public{border-color:rgba(74,222,128,0.4);color:#bbf7d0;background:rgba(74,222,128,0.08);}' +
       '.yumo-ld-sec-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 7px;}' +
       '.yumo-ld-sec-title{font-size:12px;font-weight:800;color:#e6c178;letter-spacing:.4px;}' +
@@ -1168,7 +1244,7 @@
       '@media(max-width:360px){.yumo-ld-kp-key{width:calc(20% - 4px);}}' +
       '.yumo-ld-kp-key:active{background:#e6c178;color:#14110c;}' +
       '.yumo-ld-kp-foot{display:flex;margin:8px -3px 0;}' +
-      '.yumo-ld-kp-act{flex:1 1 0;min-width:0;margin:0 3px;min-height:44px;height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f5f5f4;font-size:12px;font-weight:800;cursor:pointer;}' +
+      '.yumo-ld-kp-act{flex:1 1 0;min-width:44px;margin:0 3px;min-height:44px;height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f5f5f4;font-size:12px;font-weight:800;cursor:pointer;}' +
       '.yumo-ld-kp-act.is-go{flex:2 1 0;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;}' +
       '.yumo-ld-kp-act:disabled{opacity:0.42;cursor:not-allowed;}' +
       '@keyframes yumoLbPulse{0%,100%{opacity:1;}50%{opacity:0.35;}}';
@@ -1196,7 +1272,8 @@
     var hLeft = document.createElement('div');
     var kicker = document.createElement('div');
     kicker.className = 'yumo-ld-kicker';
-    kicker.textContent = en ? 'LIVE MULTIPLAYER LOBBY' : '🌐 实时在线联机大厅';
+    kicker.appendChild(makeSvgIcon('globe', 'yumo-ld-ico-svg'));
+    kicker.appendChild(document.createTextNode(en ? 'LIVE MULTIPLAYER LOBBY' : '实时在线联机大厅'));
     var gTitle = document.createElement('div');
     gTitle.className = 'yumo-ld-title';
     var statusBadge = document.createElement('div');
@@ -1253,7 +1330,16 @@
     createBtn.type = 'button';
     createBtn.id = 'yumo-ld-create-btn';
     createBtn.className = 'yumo-ld-btn is-emerald';
-    createBtn.textContent = en ? '🏠 Create Room' : '🏠 创建公开房';
+    function renderCreateBtnLabel() {
+      while (createBtn.firstChild) createBtn.removeChild(createBtn.firstChild);
+      if (lobbyCreatePublic) {
+        createBtn.appendChild(makeSvgIcon('home-dark', 'yumo-ld-ico-svg'));
+        createBtn.appendChild(document.createTextNode(en ? 'Create Public Room' : '创建公开房'));
+      } else {
+        createBtn.appendChild(document.createTextNode(en ? 'Create Private Room' : '创建私密房'));
+      }
+    }
+    renderCreateBtnLabel();
     createBtn.addEventListener('click', function () { dispatchLobbyAction('create'); });
     actRow.appendChild(quickBtn);
     actRow.appendChild(createBtn);
@@ -1265,9 +1351,7 @@
     visToggle.className = 'yumo-ld-vis-btn is-public';
     visToggle.addEventListener('click', function () {
       lobbyCreatePublic = !lobbyCreatePublic;
-      createBtn.textContent = lobbyCreatePublic
-        ? (en ? '🏠 Create Public Room' : '🏠 创建公开房')
-        : (en ? '🔒 Create Private Room' : '🔒 创建私密房');
+      renderCreateBtnLabel();
       renderLobbyDrawer();
     });
     body.appendChild(visToggle);
@@ -1399,7 +1483,14 @@
 
   function attachLauncher() {
     var hubBar = document.querySelector('.yumo-hub-bar');
+    var hideFab = !!(customAdapter && customAdapter.hideFloatingFab === true);
     if (launcherBtn && launcherBtn.parentNode) {
+      if (hideFab && !hubBar && launcherBtn.classList.contains('yumo-lobby-fab')) {
+        launcherBtn.parentNode.removeChild(launcherBtn);
+        launcherBtn = null;
+        renderLauncherLabel();
+        return;
+      }
       // If hub-bar appeared after initial mount, relocate FAB into hub-bar center
       if (hubBar && !launcherBtn.classList.contains('yumo-lobby-bar-btn')) {
         launcherBtn.parentNode.removeChild(launcherBtn);
@@ -1407,6 +1498,10 @@
       } else {
         return;
       }
+    }
+    if (hideFab && !hubBar) {
+      renderLauncherLabel();
+      return;
     }
     var btn = document.createElement('button');
     btn.type = 'button';

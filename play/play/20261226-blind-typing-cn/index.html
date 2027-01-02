@@ -6,6 +6,17 @@
   <link rel="icon" href="./hero-kbd.webp" />
   <title>无字母盲打键盘 · 11章330词双人PK客制化大师</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="把26键和9键字母全擦掉！新增双人盲打PK、11大章节330热梗词库、禁退格/限时/闪现挑战、26键热力图与36种物理合成机械键音！">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="无字母盲打键盘：客制化大师">
+  <meta property="og:description" content="把26键和9键字母全擦掉！新增双人盲打PK、11大章节330热梗词库、禁退格/限时/闪现挑战、26键热力图与36种物理合成机械键音！">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261226-blind-typing-cn/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/blind-typing-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="无字母盲打键盘：客制化大师">
+  <meta name="twitter:description" content="把26键和9键字母全擦掉！新增双人盲打PK、11大章节330热梗词库、禁退格/限时/闪现挑战、26键热力图与36种物理合成机械键音！">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/blind-typing-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261226-blind-typing-cn/index.html">
 </head>
 <body class="theme-ivory">
   <div class="app-shell" id="app-shell">
@@ -28,7 +39,7 @@
     </header>
 
     <!-- Visible Daily Streak & Milestone Chest Hook Strip -->
-    <div class="daily-hook-strip" id="ui-daily-hook">今日5词未破 (+90起) · 连签 0天 · 3天+180 / 7天+420</div>
+    <div class="daily-hook-strip" id="ui-daily-hook" role="button" tabindex="0">今日5词未破 (+85起) · 连签 0天 · 点此开打/领补给</div>
 
     <!-- Metrics & Switcher Strip -->
     <div class="metrics-bar">
@@ -107,6 +118,7 @@
       </div>
       <div class="slots-area" id="ui-slots"></div>
       <div class="prompt-meta" id="ui-meta">全拼 9 键位 · 0/9</div>
+      <div class="ftue-hint is-hidden" id="ui-ftue-hint"></div>
       <div class="gear-spec-pill" id="ui-gear-pill">象牙黄铜 · 01 麻将音·石子轴 · FR4 均衡</div>
       <div class="prompt-roast is-hidden" id="ui-roast"></div>
     </section>
@@ -281,6 +293,7 @@
       <div class="lab-tabs">
         <button class="lab-tab is-active" id="tab-lab-chapters" type="button">11大章节</button>
         <button class="lab-tab" id="tab-lab-gear" type="button">键帽与轴体</button>
+        <button class="lab-tab" id="tab-lab-supply" type="button">补给库<span class="tab-dot is-hidden" id="dot-tab-supply"></span></button>
         <button class="lab-tab" id="tab-lab-bounties" type="button">20项悬赏<span class="tab-dot is-hidden" id="dot-tab-bounties"></span></button>
       </div>
       <div class="lab-toast is-hidden" id="lab-toast"></div>
@@ -350,7 +363,7 @@
       <div class="modal-head">
         <div class="lab-head-info">
           <div class="modal-title" id="ol-modal-title">在线 1v1 同词盲打飙车</div>
-          <div class="modal-sub" id="ol-modal-sub">同种子10词竞速 · 打词充能，满100%点⚡放闪黑，50%点🛡开盾或秒解</div>
+          <div class="modal-sub" id="ol-modal-sub">同词10轮实时飙车 · 打词充能，满100%点⚡放闪黑，50%点🛡开盾或秒解</div>
         </div>
         <button class="pill-btn" id="btn-ol-close" type="button">关闭</button>
       </div>

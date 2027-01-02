@@ -1,4 +1,4 @@
-/* 无字母盲打键盘：客制化大师 v4.2 | 11大主题章节(330词库/66★/5类机制挑战) + 12客制化键帽 + 12机械轴体 x 3定位板(36声学) + 20项悬赏
+/* 无字母盲打键盘：客制化大师 | 11大主题章节(330词库/66★/5类机制挑战) + 12客制化键帽 + 12机械轴体 x 3定位板(36声学) + 5项大师典藏 + 20项悬赏
  * Pure ES5, zero LLM em-dashes, 100% pure ASCII A-Z full pinyin so 26-Key QWERTY & 9-Key T9 are 100% deterministic!
  */
 (function (global) {
@@ -57,14 +57,14 @@
       id: 'ch04_festive', num: 4, diff: 2, mod: 'nobksp',
       name: '第4章 · 节庆祈福夜', tag: '跨年新春吉言 · 禁退格',
       words: [
-        ['shengdankuaile','圣诞快乐','SHENGDANKUAILE'], ['kuaniankuaile','跨年快乐','KUANIANKUAILE'], ['baofubaomei','暴富暴美','BAOFUBAOMEI'],
+        ['shengdankuaile','圣诞快乐','SHENGDANKUAILE','xmas'], ['kuaniankuaile','跨年快乐','KUANIANKUAILE'], ['baofubaomei','暴富暴美','BAOFUBAOMEI'],
         ['pinganxile','平安喜乐','PINGANXILE'], ['jinlifuti','锦鲤附体','JINLIFUTI'], ['xinnianfacai','新年发财','XINNIANFACAI'],
         ['yanhuahaomei','烟花好美','YANHUAHAOMEI'], ['kuaniandaoshu','跨年倒数','KUANIANDAOSHU'], ['xinnianhaoyun','新年好运','XINNIANHAOYUN'],
         ['xuehuapiaopiao','雪花飘飘','XUEHUAPIAOPIAO'], ['shunfengshunshui','顺风顺水','SHUNFENGSHUNSHUI'], ['xinxiangshicheng','心想事成','XINXIANGSHICHENG'],
         ['wanshishunyi','万事顺意','WANSHISHUNYI'], ['caishendao','财神到','CAISHENDAO'], ['xinniandaji','新年大吉','XINNIANDAJI'],
         ['nianyefan','年夜饭','NIANYEFAN'], ['tuanyuanfan','团圆饭','TUANYUANFAN'], ['denglonggao','灯笼高挂','DENGLONGGAOGUA'],
         ['chunjielian','春联贴好','CHUNLIANTIEHAO'], ['yuanxiaojie','元宵佳节','YUANXIAOJIAJIE'], ['zhongqiuyue','中秋明月','ZHONGQIUMINGYUE'],
-        ['xuyuanshu','许愿树','XUYUANSHU'], ['lingdangxiang','铃铛响','LINGDANGXIANG'], ['xingyuner','幸运儿','XINGYUNER'],
+        ['xuyuanshu','许愿树','XUYUANSHU'], ['lingdangxiang','铃铛响','LINGDANGXIANG','xmas'], ['xingyuner','幸运儿','XINGYUNER'],
         ['fuxinggaozhao','福星高照','FUXINGGAOZHAO'], ['haoyunlianlian','好运连连','HAOYUNLIANLIAN'], ['riziyuetian','日子越甜','RIZIYUETIAN'],
         ['jixiangruyi','吉祥如意','JIXIANGRUYI'], ['xiaokouchangkai','笑口常开','XIAOKOUCHANGKAI'], ['suisuipingan','岁岁平安','SUISUIPINGAN']
       ]
@@ -90,10 +90,10 @@
       name: '第6章 · 电竞键盘侠', tag: '12秒开黑速打 · 极限响应',
       words: [
         ['shanghaoshang','上号开黑','SHANGHAOKAIHEI'], ['qifeila','直接起飞','ZHIJIEQIFEI'], ['wenzhu','稳住别浪','WENZHUBIELANG'],
-        ['kaituandale','开团了啊','KAITUANLEA'], ['baohoushou','保后排啊','BAOHOUPAIA'], ['fayuyixia','发育一下','FAYUYIXIA'],
-        ['naidalong','打大龙了','DADALONGLE'], ['tuitale','快推塔啊','KUAITUITAA'], ['sisha','四杀起飞','SISHAQIFEI'],
+        ['kaituandale','直接开团','ZHIJIEKAITUAN'], ['baohoushou','保护后排','BAOHUHOUPAI'], ['fayuyixia','发育一下','FAYUYIXIA'],
+        ['naidalong','打大龙了','DADALONGLE'], ['tuitale','集合推塔','JIHETUITA'], ['sisha','四杀起飞','SISHAQIFEI'],
         ['wusha','五杀封神','WUSHAFENGSHEN'], ['chaoshhen','超神连胜','CHAOSHENLIANSHENG'], ['yixue','一血拿下','YIXUENAXIA'],
-        ['kanyeshu','看野区啊','KANYEQUA'], ['dundiao','蹲草丛里','DUNCAOCONGLI'], ['shanxian','交闪现了','JIAOSHANXIANLE'],
+        ['kanyeshu','守住野区','SHOUZHUYEQU'], ['dundiao','蹲草丛里','DUNCAOCONGLI'], ['shanxian','交闪现了','JIAOSHANXIANLE'],
         ['meidanle','没大招了','MEIDAZHAOLE'], ['chengzhuang','神装成型','SHENZHUANGCHENGXING'], ['fanpan','绝地翻盘','JUEDIFANPAN'],
         ['lianzhan','十连胜啦','SHILIANSHENGLA'], ['shangwangzhe','上王者了','SHANGWANGZHELE'], ['chijila','大吉大利','DAJIDALI'],
         ['luodichenghe','落地成盒','LUODICHENGHE'], ['kongtou','追空投去','ZHUIKONGTOUQU'], ['suoquan','缩毒圈了','SUODUQUANLE'],
@@ -107,9 +107,9 @@
       words: [
         ['jixiejianpan','机械键盘','JIXIEJIANPAN'], ['mangdajianshen','盲打键神','MANGDAJIANSHEN'], ['majiangyin','麻将音轴','MAJIANGYINZHOU'],
         ['shizizhou','石子音轴','SHIZIYINZHOU'], ['jingdianrong','静电容轴','JINGDIANRONGZHOU'], ['shengshui','润轴弹簧','RUNZHOUTANHUANG'],
-        ['weixingzhou','卫星轴调','WEIXINGZHOUTIAO'], ['dingweiban','定位板材','DINGWEIBANCAI'], ['lvtuotuo','铝坨坨壳','LVTUOTUOKE'],
+        ['weixingzhou','调卫星轴','TIAOWEIXINGZHOU'], ['dingweiban','定位板材','DINGWEIBANCAI'], ['lvtuotuo','铝坨坨壳','LVTUOTUOKE'],
         ['sanmowuxian','三模无线','SANMOWUXIAN'], ['recha','热插拔座','RECHABAZUO'], ['gasket','软弹手感','RUANTANSHOUGAN'],
-        ['pbtjianmao','热升华帽','RESHENGHUAMAO'], ['ersec','二色注塑','ERSEZHUSU'], ['ceke','侧刻无字','CEKEWUZI'],
+        ['pbtjianmao','双色键帽','SHUANGSEJIANMAO'], ['ersec','二色注塑','ERSEZHUSU'], ['ceke','侧刻无字','CEKEWUZI'],
         ['wuke','无刻盲打','WUKEMANGDA'], ['chufayali','触发压力','CHUFAYALI'], ['xianxingzhou','线性顺滑','XIANXINGSHUNHUA'],
         ['duanluozhou','提前段落','TIQIANDUANLUO'], ['qingzhou','清脆青轴','QINGCUIQINGZHOU'], ['chazhou','万能茶轴','WANNENGCHAZHOU'],
         ['hongzhou','轻盈红轴','QINGYINGHONGZHOU'], ['heizhou','重压黑轴','ZHONGYAHEIZHOU'], ['yindao','声音包满','SHENGYINBAOMAN'],
@@ -121,7 +121,7 @@
       id: 'ch08_poetry', num: 8, diff: 3, mod: 'flash',
       name: '第8章 · 国风古韵集', tag: '2.2秒闪现记忆 · 诗词盲打',
       words: [
-        ['chunmianbujue','春眠不觉','CHUNMIANBUJUE'], ['mingyuejishi','明月几时','MINGYUEJISHI'], ['qingshanlvshui','青山绿水','QINGSHANLVSHUI'],
+        ['chunmianbujue','春风十里','CHUNFENGSHILI'], ['mingyuejishi','明月清风','MINGYUEQINGFENG'], ['qingshanlvshui','青山绿水','QINGSHANLVSHUI'],
         ['yunjuanyunshu','云卷云舒','YUNJUANYUNSHU'], ['huakaiyueluo','花开花落','HUAKAIHUALUO'], ['xinghegun','星河滚烫','XINGHEGUNTANG'],
         ['shanhaike','山海可平','SHANHAIKEPING'], ['qingfengxulai','清风徐来','QINGFENGXULAI'], ['shuimodanqing','水墨丹青','SHUIMODANQING'],
         ['jiangnanyanyu','江南烟雨','JIANGNANYANYU'], ['taohuatan','桃花潭水','TAOHUATANSHUI'], ['changfengpolang','长风破浪','CHANGFENGPOLANG'],
@@ -140,7 +140,7 @@
         ['beijinggugong','北京故宫','BEIJINGGUGONG'], ['shanghaiwaitan','上海外滩','SHANGHAIWAITAN'], ['chengduchunxilu','成都春熙路','CHENGDUCHUNXILU'],
         ['chongqinghongya','重庆洪崖洞','CHONGQINGHONGYADONG'], ['hangzhouxihu','杭州西湖','HANGZHOUXIHU'], ['suzhouyuanlin','苏州园林','SUZHOUYUANLIN'],
         ['xianbingmayong','西安城墙','XIANCHENGQIANG'], ['dalierhai','大理洱海','DALIERHAI'], ['lijianggucheng','丽江古城','LIJIANGGUCHENG'],
-        ['xiamengulangyu','鼓浪屿岛','GULANGYUDAO'], ['qingdaozhanqiao','青岛海边','QINGDAOHAIBIAN'], ['sanyayalongwan','三亚看海','SANYAKANHAI'],
+        ['xiamengulangyu','厦门鼓浪屿','XIAMENGULANGYU'], ['qingdaozhanqiao','青岛海边','QINGDAOHAIBIAN'], ['sanyayalongwan','三亚看海','SANYAKANHAI'],
         ['haerbinbingxue','哈尔滨冰雪','HAERBINBINGXUE'], ['changbaishan','长白山顶','CHANGBAISHANDING'], ['jiuzhaigou','九寨沟水','JIUZHAIGOUSHUI'],
         ['zhangjiajie','张家界峰','ZHANGJIAJIEFENG'], ['guilinshanshui','桂林山水','GUILINSHANSHUI'], ['huangshan','黄山云海','HUANGSHANYUNHAI'],
         ['lasa','拉萨布宫','LASABUGONG'], ['xinjiangkana','新疆喀纳斯','XINJIANGKANASI'], ['beijiguang','冰岛极光','BINGDAOJIGUANG'],
@@ -156,8 +156,8 @@
         ['huafeihuihuifa','化肥挥发','HUAFEIHUIFA'], ['hongliyulvliyu','红鲤绿鲤','HONGLILVLI'], ['shishizi','十只狮子','SHIZHISHIZI'],
         ['chiputao','吃葡萄皮','CHIPUTAOPI'], ['pilipala','噼里啪啦','PILIPALA'], ['xilihutu','稀里糊涂','XILIHUTU'],
         ['lianyegaixuqiu','连夜改需求','LIANYEGAIXUQIU'], ['buhaoyisi','不好意思','BUHAOYISI'], ['shouzhibuzai','手指不听话','SHOUZHIBUTINGHUA'],
-        ['banzhang','班长帮张','BANZHANGBANGZHANG'], ['fenhongfeng','粉红凤凰','FENHONGFENGHUANG'], ['niunai','牛郎恋刘娘','NIULANGLIANLIUNIANG'],
-        ['sishishisi','四是四啊','SISHISIA'], ['baibaibai','白石塔白','BAISHITABAI'], ['heihua','黑化肥发灰','HEIHUAFEIFAHUI'],
+        ['banzhang','粉红墙上','FENHONGQIANGSHANG'], ['fenhongfeng','粉红凤凰','FENHONGFENGHUANG'], ['niunai','牛郎恋刘娘','NIULANGLIANLIUNIANG'],
+        ['sishishisi','四是四十','SISHISISHI'], ['baibaibai','白石白塔','BAISHIBAITA'], ['heihua','黑化肥发灰','HEIHUAFEIFAHUI'],
         ['huihuafei','灰化肥挥发','HUIHUAFEIHUIFA'], ['qiaogu','敲鼓打锣','QIAOGUDALUO'], ['maimao','买帽卖帽','MAIMAOMAIMAO'],
         ['zhizhi','知之为知之','ZHIZHIWEIZHIZHI'], ['pangpao','葡萄皮不吐','PUTAOPIBUTU'], ['banzhuan','搬砖不累','BANZHUANBULEI'],
         ['shizheng','实事求是','SHISHIQIUSHI'], ['zhuanzhuan','转圈圈呀','ZHUANQUANQUANYA'], ['qiliang','凄凄惨惨','QIQICANCAN'],
@@ -167,18 +167,18 @@
     },
     {
       id: 'ch11_viral27', num: 11, diff: 2, isHot: true, mod: 'master',
-      name: '第11章 · 2027爆梗王', tag: '禁退格+限时 · 热梗翻车区',
+      name: '第11章 · 2027热梗王', tag: '禁退格+限时 · 热梗翻车区',
       words: [
         ['yilaoshile','已老实了','YILAOSHILE'], ['nazalema','那咋了嘛','NAZALEMA'], ['banweitaizhong','班味太重','BANWEITAIZHONG'],
-        ['caotaibanzi','草台班子','CAOTAIBANZI'], ['shuilinglingde','水灵灵的','SHUILINGLINGDE'], ['songchiganman','松弛感满','SONGCHIGANMAN'],
-        ['yingkonglewo','硬控了我','YINGKONGLEWO'], ['guaikeaide','怪可爱的','GUAIKEAIDE'], ['cuipidagongren','脆皮打工人','CUIPIDAGONGREN'],
-        ['jingshenmeili','精神美丽','JINGSHENMEILI'], ['baodemeiwenti','包的没问题','BAODEMEIWENTI'], ['chouxiangdashi','抽象大师','CHOUXIANGDASHI'],
-        ['chunaizhanshen','纯爱战神','CHUNAIZHANSHEN'], ['tezhongbingshi','特种兵式','TEZHONGBINGSHI'], ['qingxujiazhi','情绪价值','QINGXUJIAZHI'],
+        ['caotaibanzi','草台班子','CAOTAIBANZI'], ['shuilinglingde','水灵灵的','SHUILINGLINGDE'], ['songchiganman','主打松弛','ZHUDASONGCHI'],
+        ['yingkonglewo','硬控了我','YINGKONGLEWO'], ['guaikeaide','怪可爱的','GUAIKEAIDE'], ['cuipidagongren','精神股东','JINGSHENGUDONG'],
+        ['jingshenmeili','情绪稳定','QINGXUWENDING'], ['baodemeiwenti','包的没问题','BAODEMEIWENTI'], ['chouxiangdashi','抽象大师','CHOUXIANGDASHI'],
+        ['chunaizhanshen','含金量高','HANJINLIANGGAO'], ['tezhongbingshi','赛博搭子','SAIBODAZI'], ['qingxujiazhi','情绪价值','QINGXUJIAZHI'],
         ['wutongshangban','无痛上班','WUTONGSHANGBAN'], ['shuangwenjuben','爽文剧本','SHUANGWENJUBEN'], ['zhijiekaibai','直接开摆','ZHIJIEKAIBAI'],
         ['fengganlaman','疯感拉满','FENGGANLAMAN'], ['kuaitaobiekan','快逃别看','KUAITAOBIEKAN'], ['zhenshitaijue','真是太绝','ZHENSHITAIJUE'],
-        ['dianzizhacai','电子榨菜','DIANZIZHACAI'], ['meishibani','没事吧你','MEISHIBANI'], ['zhuanfajinli','转发锦鲤','ZHUANFAJINLI'],
+        ['dianzizhacai','熬夜冠军','AOYEGUANJUN'], ['meishibani','没事吧你','MEISHIBANI'], ['zhuanfajinli','反内卷王','FANNEIJUANWANG'],
         ['yanwobenren','演我本人','YANWOBENREN'], ['saiboyangsheng','赛博养生','SAIBOYANGSHENG'], ['jujueneihao','拒绝内耗','JUJUENEIHAO'],
-        ['ganjinshoushou','赶紧收手','GANJINSHOUSHOU'], ['xianyanbaoa','显眼包啊','XIANYANBAOA'], ['haodongxiya','好东西呀','HAODONGXIYA']
+        ['ganjinshoushou','赶紧收手','GANJINSHOUSHOU'], ['xianyanbaoa','纯属整活','CHUNSHUZHENGHUO'], ['haodongxiya','云端摸鱼','YUNDUANMOYU']
       ]
     }
   ];
@@ -195,7 +195,8 @@
         word: tuple[1],
         pinyin: py,
         pack: ch.id,
-        chapterIdx: c
+        chapterIdx: c,
+        seasonal: tuple[3] || ''
       });
     }
   }
@@ -236,11 +237,20 @@
     { id: 'pc',    name: 'PC 闷弹',  desc: '低沉软弹 · 极致丝滑解压' }
   ];
 
+  // 5 Master Prestige Sinks (850-2,200 Keycaps, total 7,600 -> grand sink 11,560 caps for 10-100h mastery)
+  var PRESTIGE = [
+    { id: 'pr_tungsten', cost: 850,  name: '钨钢配重底壳',   desc: '大师声学改装 · 沉稳底座金纹边框，按键更稳厚' },
+    { id: 'pr_stab',     cost: 1150, name: '手润卫星轴套件', desc: '大键无钢丝杂音 · 敲击背光波纹强化' },
+    { id: 'pr_poron',    cost: 1500, name: 'Poron 满配声音包', desc: '夹心底棉全拉满 · 键盘底座星光流溢' },
+    { id: 'pr_artisan',  cost: 1900, name: '24K 鎏金个性帽', desc: '典藏纯金定位条 + 专属大师战报印章' },
+    { id: 'pr_monolith', cost: 2200, name: 'CNC 钛合金铭牌', desc: '终极客制化殿堂徽记 · 全场黑金星环光效' }
+  ];
+
   var BOUNTIES = [
     { id: 'bt_ch1',     caps: 80,  target: 1,   stat: 'chaptersCleared', name: '初入盲打',   desc: '通关任意 1 个主题章节（准度≥60%）' },
     { id: 'bt_ch5',     caps: 160, target: 5,   stat: 'chaptersCleared', name: '半程老手',   desc: '通关 5 个不同主题章节' },
     { id: 'bt_ch10',    caps: 340, target: 10,  stat: 'chaptersCleared', name: '十章破阵',   desc: '通关 10 个不同主题章节' },
-    { id: 'bt_viral27', caps: 180, target: 1,   stat: 'viral27Cleared',  name: '爆梗冲浪',   desc: '通关第11章【2027爆梗王】（准度≥60%）' },
+    { id: 'bt_viral27', caps: 180, target: 1,   stat: 'viral27Cleared',  name: '热梗冲浪',   desc: '通关第11章【2027热梗王】（准度≥60%）' },
     { id: 'bt_duel1',   caps: 120, target: 1,   stat: 'duelsPlayed',     name: '双人对决',   desc: '完成任意 1 局【双人盲打竞速】对决' },
     { id: 'bt_dual5',   caps: 220, target: 5,   stat: 't9Cleared',       name: '九键宗师',   desc: '在 9 键模式下通关 5 个不同章节' },
     { id: 'bt_dual10',  caps: 440, target: 10,  stat: 't9Cleared',       name: '双栖键圣',   desc: '在 9 键模式下通关 10 个以上章节' },
@@ -274,6 +284,7 @@
     THEMES: THEMES,
     SWITCHES: SWITCHES,
     PLATES: PLATES,
+    PRESTIGE: PRESTIGE,
     BOUNTIES: BOUNTIES,
     RANKS: RANKS,
     MAX_STARS: CHAPTERS.length * 2 * 3 // 11 chapters x 2 modes x 3 stars = 66 stars

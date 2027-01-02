@@ -1,8 +1,8 @@
 /* YU MO Arcane Gomoku — Universal Online Arena + Quickmatch Adapter v5.0
- * Strictly injected ONLY into Web Hub and Bilibili Toy builds!
- * NEVER bundled into Xiaohongshu offline ZIP or Douyin offline static mirror.
+ * Enabled ONLY in online-capable web and arcade builds.
+ * Excluded from standalone offline archives.
  * Connects to the shared online arena transport via window.YumoOnlineArena.
- * Pure ES5 (Chrome 61+ / iOS Safari 12+ compatible). Zero <input>, zero flex gap, zero inset.
+ * Pure ES5 (Chrome 61+ / iOS Safari 12+ compatible). Zero free-text fields, zero flex gap, zero inset.
  */
 (function (global) {
   'use strict';
@@ -37,7 +37,7 @@
     return global.YumoOnlineArena || null;
   }
 
-  function injectGuofengLobbyTheme() {
+  function applyArenaLobbyTheme() {
     if (typeof document === 'undefined' || !document.head) return;
     if (document.getElementById('yumo-gomoku-lobby-theme')) return;
     var st = document.createElement('style');
@@ -109,7 +109,7 @@
     var tag = 'QM' + String(10 + Math.floor(Math.random() * 89));
     return {
       roomCode: tag,
-      opponentName: (isEnglish() ? '[AI] ' : '[演练] ') + nick + ' (' + oppElo + ')',
+      opponentName: (isEnglish() ? '[Practice] ' : '[切磋] ') + nick + ' (' + oppElo + ')',
       oppElo: oppElo,
       isGhost: true
     };
@@ -141,7 +141,7 @@
           status: 'searching',
           message: isEnglish()
             ? 'Scanning live Grandmaster lobby (~2.5s)...'
-            : '正在匹配全服在线棋友（约2.5秒开战）...'
+            : '正在匹配全服高段棋圣（约2.5秒开战）...'
         });
       },
       onMatched: function (msg) {
@@ -293,7 +293,7 @@
   }
 
   function boot() {
-    injectGuofengLobbyTheme();
+    applyArenaLobbyTheme();
     var eng = getEngine();
     var arena = getArena();
     if (!eng || typeof eng.registerOnlineTransport !== 'function' || !arena) return;
@@ -311,7 +311,7 @@
           status: 'searching',
           message: isEnglish()
             ? 'Scanning live Grandmaster lobby (~2.5s)...'
-            : '正在匹配全服在线棋友（约2.5秒开战）...'
+            : '正在匹配全服高段棋圣（约2.5秒开战）...'
         });
         arena.quickMatch(GAME_ID, h);
       },

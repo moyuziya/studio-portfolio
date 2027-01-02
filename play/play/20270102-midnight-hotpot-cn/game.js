@@ -559,15 +559,15 @@
           } else if (phase === 'title' && titleFabTop >= 0) {
             el.style.setProperty('top', titleFabTop + 'px', 'important');
             el.style.setProperty('bottom', 'auto', 'important');
-            el.style.setProperty('left', (sLeft + 6) + 'px', 'important');
-            el.style.setProperty('right', 'auto', 'important');
-            el.style.removeProperty('transform');
+            el.style.setProperty('right', (sRight + 6) + 'px', 'important');
+            el.style.setProperty('left', 'auto', 'important');
+            el.style.setProperty('transform', 'none', 'important');
           } else {
             // Gameplay: keep clear of host right interaction rail & safe edges
-            el.style.removeProperty('transform');
+            el.style.setProperty('transform', 'none', 'important');
             el.style.setProperty('bottom', 'auto', 'important');
             if (isLobbyFab || (isEmbedded && w <= 520)) {
-              var yPos = Math.max(sTop + 44, dynPlayTop - leftStackIdx * 42);
+              var yPos = Math.max(sTop + 52, dynPlayTop - leftStackIdx * 52);
               leftStackIdx += 1;
               el.style.setProperty('top', yPos + 'px', 'important');
               el.style.setProperty('left', (sLeft + 4) + 'px', 'important');

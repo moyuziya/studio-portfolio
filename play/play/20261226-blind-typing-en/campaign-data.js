@@ -1,4 +1,4 @@
-/* Blind Keycaps: Custom Lab v4.2 (EN) - 11 Chapters (330 Prompts / 66 Stars), 12 Themes, 12 Switches x 3 Plates (36 Acoustics), 20 Bounties
+/* Blind Keycaps: Custom Lab (EN) - 11 Chapters (330 Prompts / 66 Stars), 12 Themes, 12 Switches x 3 Plates (36 Acoustics), 5 Master Mods, 20 Bounties
  * Pure ES5, ZERO Han characters, ZERO em-dashes, ZERO brand trademarks, 100% pure ASCII A-Z targets!
  */
 (function (global) {
@@ -57,15 +57,15 @@
       id: 'ch04_festive', num: 4, diff: 2, mod: 'nobksp',
       name: 'Ch.4 · Holiday Lights', tag: 'No-Backspace Purist',
       words: [
-        ['merryxmas','MERRY XMAS','MERRYXMAS'], ['happynewyear','HAPPY NEW YEAR','HAPPYNEWYEAR'], ['silentnight','SILENT NIGHT','SILENTNIGHT'],
-        ['jinglebells','JINGLE BELLS','JINGLEBELLS'], ['snowglobe','SNOW GLOBE','SNOWGLOBE'], ['countdown','COUNTDOWN','COUNTDOWN'],
+        ['merryxmas','MERRY XMAS','MERRYXMAS','xmas'], ['happynewyear','HAPPY NEW YEAR','HAPPYNEWYEAR'], ['silentnight','SILENT NIGHT','SILENTNIGHT','xmas'],
+        ['jinglebells','JINGLE BELLS','JINGLEBELLS','xmas'], ['snowglobe','SNOW GLOBE','SNOWGLOBE'], ['countdown','COUNTDOWN','COUNTDOWN'],
         ['fireworks','FIREWORKS','FIREWORKS'], ['goodluck','GOOD LUCK','GOODLUCK'], ['wintermagic','WINTER MAGIC','WINTERMAGIC'],
         ['hotcocoa','HOT COCOA','HOTCOCOA'], ['midnightwish','MIDNIGHT WISH','MIDNIGHTWISH'], ['freshstart','FRESH START','FRESHSTART'],
-        ['silverbell','SILVER BELL','SILVERBELL'], ['snowflakes','SNOWFLAKES','SNOWFLAKES'], ['cozyfire','COZY FIRE','COZYFIRE'],
-        ['sparklers','SPARKLERS','SPARKLERS'], ['goldstar','GOLD STAR','GOLDSTAR'], ['candycane','CANDY CANE','CANDYCANE'],
-        ['gingerbread','GINGERBREAD','GINGERBREAD'], ['frostynight','FROSTY NIGHT','FROSTYNIGHT'], ['winterglow','WINTER GLOW','WINTERGLOW'],
+        ['silverbell','SILVER BELL','SILVERBELL','xmas'], ['snowflakes','SNOWFLAKES','SNOWFLAKES'], ['cozyfire','COZY FIRE','COZYFIRE'],
+        ['sparklers','SPARKLERS','SPARKLERS'], ['goldstar','GOLD STAR','GOLDSTAR'], ['candycane','CANDY CANE','CANDYCANE','xmas'],
+        ['gingerbread','GINGERBREAD','GINGERBREAD','xmas'], ['frostynight','FROSTY NIGHT','FROSTYNIGHT'], ['winterglow','WINTER GLOW','WINTERGLOW'],
         ['champagne','CHAMPAGNE','CHAMPAGNE'], ['confetti','CONFETTI','CONFETTI'], ['warmscarf','WARM SCARF','WARMSCARF'],
-        ['northpole','NORTH POLE','NORTHPOLE'], ['starlight','STARLIGHT','STARLIGHT'], ['joyfulday','JOYFUL DAY','JOYFULDAY'],
+        ['northpole','NORTH POLE','NORTHPOLE','xmas'], ['starlight','STARLIGHT','STARLIGHT'], ['joyfulday','JOYFUL DAY','JOYFULDAY'],
         ['brightyear','BRIGHT YEAR','BRIGHTYEAR'], ['dreamchaser','DREAM CHASER','DREAMCHASER'], ['peaceful','PEACEFUL','PEACEFUL']
       ]
     },
@@ -169,12 +169,12 @@
       id: 'ch11_viral27', num: 11, diff: 2, isHot: true, mod: 'master',
       name: 'Ch.11 · 2027 Viral Core', tag: 'No-Bksp + 12s Trending Chaos',
       words: [
-        ['delulumode','DELULU MODE','DELULUMODE'], ['brainrot','BRAIN ROT','BRAINROT'], ['girlmath','GIRL MATH','GIRLMATH'],
-        ['lockinnow','LOCK IN NOW','LOCKINNOW'], ['verydemure','VERY DEMURE','VERYDEMURE'], ['cookedfr','COOKED FR','COOKEDFR'],
+        ['delulumode','DELULU MODE','DELULUMODE'], ['brainrot','ZERO LAG','ZEROLAG'], ['girlmath','PURE MOTION','PUREMOTION'],
+        ['lockinnow','LOCK IN NOW','LOCKINNOW'], ['verydemure','NO NOTES','NONOTES'], ['cookedfr','COOKED FR','COOKEDFR'],
         ['zerothoughts','NO THOUGHTS','NOTHOUGHTS'], ['leftnocrumbs','LEFT NO CRUMBS','LEFTNOCRUMBS'], ['plusaura','PLUS AURA','PLUSAURA'],
-        ['minusaura','MINUS AURA','MINUSAURA'], ['romanempire','ROMAN EMPIRE','ROMANEMPIRE'], ['bedrotting','BED ROTTING','BEDROTTING'],
-        ['doomscroll','DOOM SCROLL','DOOMSCROLL'], ['canonevent','CANON EVENT','CANONEVENT'], ['lethimcook','LET HIM COOK','LETHIMCOOK'],
-        ['itsgiving','ITS GIVING','ITSGIVING'], ['unhinged','UNHINGED','UNHINGED'], ['plotarmor','PLOT ARMOR','PLOTARMOR'],
+        ['minusaura','MINUS AURA','MINUSAURA'], ['romanempire','PEAK FORM','PEAKFORM'], ['bedrotting','VIBE CODING','VIBECODING'],
+        ['doomscroll','DOOM SCROLL','DOOMSCROLL'], ['canonevent','COOKING NOW','COOKINGNOW'], ['lethimcook','LET HIM COOK','LETHIMCOOK'],
+        ['itsgiving','MAIN MENU','MAINMENU'], ['unhinged','UNHINGED','UNHINGED'], ['plotarmor','PLOT ARMOR','PLOTARMOR'],
         ['npcenergy','NPC ENERGY','NPCENERGY'], ['ghostedme','GHOSTED ME','GHOSTEDME'], ['realtalk','REAL TALK','REALTALK'],
         ['hardlaunch','HARD LAUNCH','HARDLAUNCH'], ['cozyvibes','COZY VIBES','COZYVIBES'], ['skillissue','SKILL ISSUE','SKILLISSUE'],
         ['speedrunner','SPEED RUNNER','SPEEDRUNNER'], ['lowbattery','LOW BATTERY','LOWBATTERY'], ['overthink','OVERTHINK','OVERTHINK'],
@@ -194,7 +194,8 @@
         word: tuple[1],
         pinyin: py,
         pack: ch.id,
-        chapterIdx: c
+        chapterIdx: c,
+        seasonal: tuple[3] || ''
       });
     }
   }
@@ -215,7 +216,7 @@
   ];
 
   var SWITCHES = [
-    { id: '01', cost: 0,   name: '01 Creamy Thock',  desc: 'Deep pebble bottom-out resonance' },
+    { id: '01', cost: 0,   name: '01 Mahjong Pebble',desc: 'Deep pebble bottom-out resonance' },
     { id: '02', cost: 0,   name: '02 Red ABS',       desc: 'Crisp linear featherweight clack' },
     { id: '03', cost: 0,   name: '03 Black PBT',     desc: 'Heavy low-pitched damped thud' },
     { id: '04', cost: 0,   name: '04 Brown PBT',     desc: 'Subtle tactile bump, warm tone' },
@@ -233,6 +234,15 @@
     { id: 'fr4',   name: 'FR4 Balanced', desc: 'Clean resonant daily thock' },
     { id: 'brass', name: 'Brass Crisp',  desc: 'Bright metallic high snap' },
     { id: 'pc',    name: 'PC Deep Soft', desc: 'Muted velvety soft bounce' }
+  ];
+
+  // 5 Master Prestige Sinks (850-2,200 Keycaps, total 7,600 -> grand sink 11,560 Keycaps)
+  var PRESTIGE = [
+    { id: 'pr_tungsten', cost: 850,  name: 'Tungsten Weight Base', desc: 'Master chassis mod with brushed gold rail & dense feel' },
+    { id: 'pr_stab',     cost: 1150, name: 'Hand-Lubed Stabs Kit', desc: 'Zero wire rattle · enhanced tactile press glow' },
+    { id: 'pr_poron',    cost: 1500, name: 'Full Poron Foam Kit',  desc: 'Complete acoustic chamber dampening & chassis halo' },
+    { id: 'pr_artisan',  cost: 1900, name: '24K Gold Artisan Cap', desc: 'Collector gilded homing bar & master receipt crest' },
+    { id: 'pr_monolith', cost: 2200, name: 'Titanium CNC Crest',   desc: 'Grandmaster hall-of-fame obsidian-gold starlight frame' }
   ];
 
   var BOUNTIES = [
@@ -273,6 +283,7 @@
     THEMES: THEMES,
     SWITCHES: SWITCHES,
     PLATES: PLATES,
+    PRESTIGE: PRESTIGE,
     BOUNTIES: BOUNTIES,
     RANKS: RANKS,
     MAX_STARS: CHAPTERS.length * 2 * 3

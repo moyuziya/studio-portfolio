@@ -4,7 +4,7 @@
   global.BLIND_LOCALE = {
     lang: 'en',
     appTitle: 'Blind Keycaps',
-    appSub: 'Custom Blank Keycap Atelier',
+    appSub: 'YU MO AI LAB · Custom Blank Atelier',
     dailyBtn: 'Daily 5',
     labBtn: 'Lab',
     duelBtn: '2P Duel',
@@ -13,7 +13,7 @@
     endlessBtn: 'Endless',
     scoreLabel: 'Score',
     roundLabel: 'Word',
-    soundPrefix: 'Sw',
+    soundPrefix: '',
     mode26: 'QWERTY ⇄',
     mode9: 'T9 9-Key ⇄',
     switchTo9: '2P Blind Duel →',
@@ -53,37 +53,40 @@
     roastDriftL:  'Thumb drift alert: you drifted 1 key to the LEFT!',
     roastChaos:   'Pure alien Morse code! Your muscle memory lied!',
     rankPillFmt: function (rk, st, maxSt) { return rk + ' · ' + st + '/' + maxSt + '★'; },
-    capsFmt: function (n) { return 'Caps ' + n; },
-    dailyHookOpenFmt: function (st) { return 'Daily 5 Open (90+ Caps) · ' + st + 'd Streak · 3d +180 / 7d +420'; },
+    capsFmt: function (n) { return 'Keycaps ' + n; },
+    dailyHookOpenFmt: function (st) { return 'Daily 5 Open (85+ Keycaps) · ' + st + 'd Streak · Tap for Daily & Supply'; },
     dailyHookDoneFmt: function (st) {
       var to3 = st < 3 ? (3 - st) : 0;
       var to7 = 7 - (st % 7);
       var tip = to3 > 0 ? (to3 + 'd to +180') : (to7 + 'd to +420');
-      return 'Daily 5 Cleared ✓ · ' + st + 'd Streak · ' + tip;
+      return 'Daily 5 Cleared ✓ · ' + st + 'd Streak · ' + tip + ' · Tap Supply';
     },
     capsEarnedFmt: function (earned, total, dailyB, chestB, starsGained, reason) {
-      if (reason === 'endless_zero') return 'Clear 1+ word at 70%+ to earn Caps (Vault ' + total + ')';
-      if (reason === 'low_acc') return 'Hit 60%+ accuracy to earn Caps & Stars (Vault ' + total + ')';
+      if (reason === 'endless_zero') return 'Clear 1+ word at 70%+ to earn Keycaps (Vault ' + total + ')';
+      if (reason === 'endless_capped') return 'Daily Endless cap reached (600/day · Vault ' + total + ')';
+      if (reason === 'low_acc') return 'Hit 60%+ accuracy to earn Keycaps & Stars (Vault ' + total + ')';
       var extra = [];
       if (starsGained > 0) extra.push('+' + starsGained + '★');
       if (chestB > 0) extra.push('Chest +' + chestB);
       else if (dailyB > 0) extra.push('Daily +' + dailyB);
-      if (reason === 'phys_kbd') extra.push('PC Practice');
-      return 'Earned +' + earned + ' Caps' + (extra.length ? (' (' + extra.join(' · ') + ')') : '') + ' · Vault ' + total;
+      if (reason === 'phys_kbd') extra.push('PC Run');
+      return 'Earned +' + earned + ' Keycaps' + (extra.length ? (' (' + extra.join(' · ') + ')') : '') + ' · Vault ' + total;
     },
     labTitle: 'Custom Keycap Lab · 11 Chapters',
-    labTabs: { chapters: '11 Chapters', gear: 'Caps & Switches', bounties: '20 Bounties' },
+    labTabs: { chapters: '11 Chapters', gear: 'Gear & Mods', supply: 'Supply', bounties: '20 Bounties' },
     labGearThemesTab: '12 Themes',
     labGearSwitchesTab: '12 Sw × 3 Plates',
+    labGearPrestigeTab: 'Master Mods',
     labSecThemes: '12 Custom Keycap & Chassis Themes (Instant Apply)',
     labSecPlates: 'Mounting Plate Acoustics (3 Plates × 12 Switches = 36 Sounds)',
     labSecSwitches: '12 Procedural Mechanical Switches (Split Key-Down & Rebound)',
+    labSecPrestige: '5 Master Collector Finishes & Acoustic Mods (Permanent Upgrades)',
     labOwned: 'Equipped',
     labEquip: 'Equip',
     labUnlockFmt: function (c) { return 'Unlock ' + c; },
-    labLackCaps: 'Need more Caps! Clear chapters or claim Bounties.',
+    labLackCaps: 'Need more Keycaps! Clear chapters, open Supply Chests, or claim Bounties.',
     labClaimFmt: function (n) { return 'Claim +' + n; },
-    labLockedFmt: function (n) { return '+' + n + ' Caps'; },
+    labLockedFmt: function (n) { return '+' + n + ' Keycaps'; },
     labClaimed: 'Claimed',
     labChapterGoPrefix: 'Play ',
     labProgressFmt: function (st, maxSt, chDone, totalCh) { return 'Mastery: ' + st + '/' + maxSt + '★ · Chapters ' + chDone + '/' + totalCh; },
@@ -97,9 +100,9 @@
     endlessZeroBeat: 'Lost hearts on Word #1. Warm up and push your Endless streak!',
     muteOn: 'Muted',
     muteOff: 'Mute',
-    seriesLabel: 'YU MO · Custom Keycap Lab',
+    seriesLabel: 'YU MO AI LAB · Custom Keycap Lab',
     reportTitle: 'Blind Typing Lab Receipt',
-    reportSub: 'YU MO Keycap Lab · Geometric Drift Scan',
+    reportSub: 'YU MO AI LAB · Geometric Drift Scan',
     statScore: 'Score',
     statSpeed: 'Keys / Sec',
     statPerfect: 'Flawless',
@@ -108,13 +111,13 @@
     pbKeepFmt: function (pb) { return 'Personal Best: ' + pb + '%'; },
     pbEndlessNewFmt: function (n) { return 'NEW BEST! Endless Streak ' + n + ' words'; },
     pbEndlessKeepFmt: function (n) { return 'Endless Best: ' + n + ' words'; },
-    physKbdNote: 'Hardware keyboard run (Lab unlocks work; touch runs rank on board)',
+    physKbdNote: 'PC Keyboard Run (Personal Bests & Bounties tracked · touch ranks on board)',
     driftPerfect: 'Pinpoint precision! Your thumbs hit dead-center on blank PBT.',
     driftRight:   'Drift Scan: your hits lean RIGHT by ~{v} keys. Aim slightly left!',
     driftLeft:    'Drift Scan: your hits lean LEFT by ~{v} keys. Aim slightly right!',
     driftCenter:  'Drift Scan: horizontal balance is solid. Misses came from row jumps!',
     worstBlunderFmt: function (word, typed, acc) {
-      return 'Worst Blunder: "' + word + '" -> ' + typed + ' (' + acc + '%)';
+      return 'Worst Blunder: "' + word + '" → ' + typed + ' (' + acc + '%)';
     },
     worstFlawlessText: 'Flawless Run Specimen: zero typos from start to finish!',
     bossBarFmt: function (name, score, note) {
@@ -138,9 +141,9 @@
     heatmapEmpty: 'Finish any QWERTY run to light up your lifetime 26-key heatmap!',
     duelToHandoffBtn: 'Pass to P2 →',
     duelCapsEarnedFmt: function (earned, total, leftToday) {
-      if (earned > 0) return '2P Duel +' + earned + ' Caps · ' + leftToday + ' rewarded left today (Vault ' + total + ')';
-      if (leftToday <= 0) return 'Daily 2P Cap bonus reached (3/3) · Unlimited free rematches (Vault ' + total + ')';
-      return 'Either player must hit 60%+ accuracy to earn 2P Caps (Vault ' + total + ')';
+      if (earned > 0) return '2P Duel +' + earned + ' Keycaps · ' + leftToday + ' rewarded left today (Vault ' + total + ')';
+      if (leftToday <= 0) return 'Daily 2P Keycap bonus reached (3/3) · Unlimited free rematches (Vault ' + total + ')';
+      return 'Either player must hit 60%+ accuracy to earn 2P Keycaps (Vault ' + total + ')';
     },
     duelShareBtn: 'Share 2P Duel Receipt',
     tapsLabel: 'Taps',
@@ -168,7 +171,7 @@
     duelSplitTitle: 'Face-to-Face T9 Split Screen',
     duelSplitDesc: 'Flipped top/bottom 3×3 blank pads with huge touch targets!',
     duelRelay26Title: 'Pass-and-Play 26-Key QWERTY',
-    duelRelay26Desc: 'P1 types 5 words -> secret handoff -> P2 types the same 5!',
+    duelRelay26Desc: 'P1 types 5 words → secret handoff → P2 types the same 5!',
     duelRelay9Title: 'Pass-and-Play 9-Key Retro T9',
     duelRelay9Desc: 'P1 and P2 battle on the same 5 T9 prompts for the crown!',
     duelGoBtn: 'Fight →',
@@ -249,16 +252,26 @@
     onlineChip: 'Online 1v1',
     dailyGlobalChip: 'Daily Global',
     dailyGlobalTitle: 'Daily Global 5-Word Sprint (Same Seed)',
-    dailyGlobalDesc: 'Everyone races the exact same UTC+8 daily 5 words, zero code required!',
+    dailyGlobalDesc: 'Everyone races the exact same daily 5 words (UTC), zero code required!',
     onlineQuickTitle: 'Online 1v1 Live Blind Race (Quick Match)',
     onlineQuickDesc: 'Same 10-word race! Fair symmetric energy: 100% taps ⚡Blackout, 50% taps 🛡Shield/Cleanse (2.5s auto-fill)!',
     onlineRoomTitle: 'Create / Join 4-Char Friend Room',
     onlineRoomDesc: 'Get a 4-char code & instant invite link for live cross-city duels!',
     onlineMatching: 'Matching live blind typists (2.5s)...',
     onlineRematchOffer: 'Rival wants a rematch! Tap Rematch to race again!',
+    onlineRematchWaitingFmt: function (sec) { return 'Waiting for rival rematch (' + sec + 's → quick match)...'; },
+    onlineRematchFallback: 'Rival left · switching to Quick Match!',
     offlinePosterChallengeFmt: function (dateStr, wpm, stageName) {
-      return (stageName ? (stageName + ' · ') : ('Daily Global ' + dateStr + ' · ')) + wpm + ' WPM · Beat my blind run!';
+      return (stageName ? (stageName + ' · ') : ('Daily Global ' + dateStr + ' · ')) + wpm + ' WPM · Search "Blind Keycaps"';
     },
+    posterDuelBannerFmt: function (modeLbl) { return (modeLbl || '2P Blind Duel') + ' · Search "Blind Keycaps"'; },
+    posterOnlineBannerFmt: function (wpm) { return 'Online 1v1 Race · ' + wpm + ' WPM · Search "Blind Keycaps"'; },
+    posterSearchCta: 'Search "Blind Keycaps"',
+    poster9KeyTitle: '9-KEY RETRO T9 ACCURACY CARD',
+    poster2PCompareTitle: '2P HEAD-TO-HEAD ACCURACY & SPEED',
+    posterLegendDrift: '● Drift',
+    posterLegendMid: '● Mid',
+    posterLegendHigh: '● High',
     onlineRoomWaiting: 'Room live! Share this 4-char code with a friend',
     onlineRoomJoining: 'Joining friend room...',
     onlineMatched: 'Match found! Charge ⚡Blackout & 🛡Shield!',
@@ -272,24 +285,24 @@
     onlineSkillShdReady: '🛡 Shield (50%)',
     onlineSkillShdCleanse: '🛡 CLEANSE NOW!',
     onlineSkillShdActiveFmt: function (sec) { return '🛡 Shielded ' + sec + 's'; },
-    onlineSkillEnergyReadyAlert: '⚡ FULL! Tap ⚡Blackout!',
-    onlineSkillNeedAtkFmt: function (need) { return '⚡ Need ' + need + '% (finish words)'; },
-    onlineSkillNeedShdFmt: function (need) { return '🛡 Need ' + need + '% (1 word charges)'; },
-    onlineSkillAlreadyShielded: '🛡 Shield UP · blocks next zap',
-    onlineAttackSent: '⚡ Zapped rival for 2.2s!',
+    onlineSkillEnergyReadyAlert: '⚡ FULL! Tap ⚡Blackout',
+    onlineSkillNeedAtkFmt: function (need) { return '⚡ Need ' + need + '% charge'; },
+    onlineSkillNeedShdFmt: function (need) { return '🛡 Need ' + need + '% for Shield'; },
+    onlineSkillAlreadyShielded: '🛡 Shield already UP',
+    onlineAttackSent: '⚡ Zapped rival (2.2s)!',
     onlineAttackBlockedByOpp: '🛡 Rival Shield blocked it!',
-    onlineAttackRecv: '⚡ RIVAL BLACKOUT ATTACK! Hold the line (2.2s)!',
-    onlineAttackRecvCleanse: '⚡ RIVAL BLACKOUT! Tap 🛡 CLEANSE above to break it!',
+    onlineAttackRecv: '⚡ BLACKOUT! Hold the line',
+    onlineAttackRecvCleanse: '⚡ BLACKOUT! Tap 🛡 Cleanse',
     onlineShieldRaised: '🛡 8s Shield UP!',
     onlineShieldCleansed: '🛡 Cleansed! +2.5s Shield',
-    onlineShieldBlocked: '🛡 Blocked rival Blackout!',
+    onlineShieldBlocked: '🛡 Blocked Blackout!',
     onlineBadgeBlackout: '⚡ZAPPED',
     onlineBadgeShield: '🛡SHIELD',
     onlineBadgeFull: '⚡FULL',
     onlineBadgeChargeFmt: function (pct) { return '⚡' + pct + '%'; },
     onlineReceiptAtkFmt: function (n) { return '⚡' + n; },
-    onlineOppDoneFmt: function (sec) { return 'Rival crossed the finish! ' + sec + 's sprint left!'; },
-    onlineWaitOpp: 'You finished first! Waiting for rival...',
+    onlineOppDoneFmt: function (sec) { return 'Rival done! ' + sec + 's left'; },
+    onlineWaitOpp: 'Finished 1st! Waiting...',
     onlineRaceReceiptTitle: 'Online 1v1 Blind Race Receipt',
     onlineWinMe: 'YOU WON THE RACE!',
     onlineWinOpp: 'RIVAL CLUTCHED!',
@@ -297,8 +310,106 @@
     onlinePenaltyMe: 'RIVAL BUYS BOBA',
     onlinePenaltyOpp: 'YOU BUY BOBA',
     onlineBotNicks: ['ThockPro', 'BobaKing', 'LinearAce', 'TactileFox', 'BlankGod'],
-    onlineEmotes: { fire: '🔥 On Fire', boba: '🧋 Buy Boba', clap: '👏 GG Pro' },
+    onlineEmotes: { fire: '🔥 Fire', boba: '🧋 Boba', clap: '👏 GG' },
     onlineDisconnect: 'Network hiccup · switched to offline finish',
-    offsetRateLabel: 'Drift'
+    offsetRateLabel: 'Drift',
+
+    // New Supply Vault, Peek Tickets, Weak-Key Drill & Engine Externalized Strings
+    deskKeycapsLbl: 'Keycaps: ',
+    deskSwitchLbl: 'Switch: ',
+    deskPlateLbl: 'Plate: ',
+    deskOnlineQuickLabel: '⚡ Online 1v1 Live Blind Race',
+    ch11QuickLabel: 'Ch.11 · 2027 Viral Core',
+    posterPreviewTitle: 'Long-Press Image to Save',
+    savePosterError: 'Unable to save poster right now',
+    hearBtn: 'Hear',
+    lockedPreviewTag: 'Locked Preview',
+    mode9Short: 'T9',
+    mode26Short: 'QWERTY',
+    mode9Full: 'T9 9-Key',
+    mode26Full: '26-Key QWERTY',
+    wordsUnit: ' words',
+    daysUnit: ' days',
+    ptsUnit: ' pts',
+    ksUnit: ' k/s',
+    ksLongUnit: ' k/s',
+    comboPrefix: 'x',
+    muteShort: 'SFX',
+    sepColon: ': ',
+    pb26Label: '26-Key PB',
+    pb9Label: '9-Key PB',
+    endlessBestLabel: 'Endless Best',
+    dailyStreakLabel: 'Daily Streak',
+    studioArchiveHighlightFmt: function (caps, thName) { return 'Custom Lab · ' + caps + ' Keycaps · ' + thName; },
+    wordAccMetaFmt: function (hits, total, nears) { return 'Accuracy: ' + Math.round((hits / Math.max(1, total)) * 100) + '% · Exact ' + hits + '/' + total + ' · 1-Off ' + nears; },
+    onlineRaceSubFmt: function (modeLbl) { return modeLbl + ' · 10 Words Live'; },
+    rematchRequestedToast: 'Rematch requested!',
+    retryLockedToast: 'Locked during Trials, Daily & Online races. Stay sharp!',
+    onlineLeaveConfirm: 'Live Online 1v1 active! Tap again to forfeit & leave',
+    modeSwitchConfirm: 'Run in progress! Tap again to switch keyboard layout',
+    t9FtueHint: 'T9 Tip: 1 tap per letter on its number key (ABC→2, DEF→3, GHI→4)',
+    peekBtnAria: 'Peek Next Key Position',
+    peekUsedToastFmt: function (left) { return '👁 Spatial Peek active! Next key pulsed (' + left + ' left)'; },
+    peekEmptyToast: 'No Peek Tickets left! Claim free ones in Lab → Supply!',
+    peekOnlyActiveToast: 'Spatial Peek works during active 26-key typing!',
+    weakDrillBtn: '🎯 Weak-Key Drill',
+    weakDrillTitle: 'Weak-Key Drill',
+    weakDrillToastFmt: function (keysStr) { return '🎯 Weak-Key Drill live! Targeting: ' + keysStr; },
+    endlessWave4Banner: '🔥 Wave 4 · Flash Memory Engaged (2.2s fade)!',
+    endlessWave9Banner: '⚡ Wave 9 · Master Trial (No-Bksp + Blitz)!',
+    supplyChestsTitle: '3-Tier Daily Supply Chests (Keycaps + Peek Tickets)',
+    supplyCheckInTitle: '7-Day Check-In Calendar (Daily Login Rewards)',
+    supplyPeekTitle: '👁 Spatial Peek Tickets (Pulses next key ring · zero letters)',
+    supplyPeekCountFmt: function (n) { return 'Owned: ' + n + ' Tickets'; },
+    supplyPeekBuyFmt: function (cost) { return 'Buy 1 (' + cost + ')'; },
+    supplyPeekBoughtToast: 'Bought +1 Peek Ticket! Tap 👁 on bottom-left of QWERTY',
+    supplyDayFmt: function (d) { return 'Day ' + d; },
+    supplyClaimBtn: 'Claim',
+    supplyCheckedBtn: 'Done',
+    supplyChestClaimed: 'Claimed',
+    supplyChestProgressFmt: function (cur, tgt) { return 'Today: ' + cur + '/' + tgt + ' words'; },
+    supplyClaimedToastFmt: function (caps, peeks) { return 'Claimed +' + caps + ' Keycaps' + (peeks > 0 ? (' + ' + peeks + ' Peek') : ''); },
+    supplyChests: [
+      { id: 'copper', name: 'Copper Key Chest',    target: 3,  caps: 60,  peeks: 1, desc: 'Finish 3 words today to open' },
+      { id: 'silver', name: 'Silver Switch Chest', target: 10, caps: 120, peeks: 1, desc: 'Finish 10 words today to open' },
+      { id: 'gold',   name: 'Gold Keycap Vault',   target: 20, caps: 220, peeks: 2, desc: 'Finish 20 words today to open' }
+    ],
+    supplyCheckInDays: [
+      { day: 1, caps: 80,  peeks: 1 },
+      { day: 2, caps: 100, peeks: 0 },
+      { day: 3, caps: 150, peeks: 1 },
+      { day: 4, caps: 120, peeks: 0 },
+      { day: 5, caps: 180, peeks: 2 },
+      { day: 6, caps: 200, peeks: 0 },
+      { day: 7, caps: 420, peeks: 3 }
+    ],
+    onlineRoomPosterTitle: 'Online 1v1 Room Invite',
+    onlineRoomPosterSub: 'Same 10-word blank keyboard race · Enter room code',
+    onlineRoomPosterCodeFmt: function (code) { return 'ROOM CODE: ' + code; },
+    onlineRoomPosterCta: 'Open Blind Keycaps → Online 1v1 → Join with 4-char code!',
+    demoBossName: 'CrownTypist',
+    demoBossNote: 'QWERTY 96.4% · 4.8k/s',
+    demoBossNote2: 'QWERTY 91.0%',
+    demoDuelP1: [
+      { word: 'DELULU MODE', typed: '3358586633', acc: 100, hits: 10, total: 10 },
+      { word: 'ZERO LAG',    typed: '9376524',    acc: 100, hits: 7,  total: 7  },
+      { word: 'PURE MOTION', typed: '7873668466', acc: 90,  hits: 9,  total: 10 },
+      { word: 'COOKED FR',   typed: '26653337',   acc: 100, hits: 8,  total: 8  },
+      { word: 'WE SO BACK',  typed: '93762226',   acc: 88,  hits: 7,  total: 8  }
+    ],
+    demoDuelP2: [
+      { word: 'DELULU MODE', typed: '3358585533', acc: 80, hits: 8, total: 10 },
+      { word: 'ZERO LAG',    typed: '9376523',    acc: 86, hits: 6, total: 7  },
+      { word: 'PURE MOTION', typed: '7873668565', acc: 80, hits: 8, total: 10 },
+      { word: 'COOKED FR',   typed: '26553237',   acc: 63, hits: 5, total: 8  },
+      { word: 'WE SO BACK',  typed: '93752226',   acc: 75, hits: 6, total: 8  }
+    ],
+    demoReportHist: [
+      { word: 'DELULU MODE',  target: 'DELULUMODE',   typed: 'DELIKUMOSW',   acc: 60,  hits: 6,  total: 10 },
+      { word: 'COFFEE FIRST', target: 'COFFEEFIRST',  typed: 'COFFEEFIRST',  acc: 100, hits: 11, total: 11 },
+      { word: 'ZERO LAG',     target: 'ZEROLAG',      typed: 'ZEROLAG',      acc: 100, hits: 7,  total: 7  },
+      { word: 'PLOT TWIST',   target: 'PLOTTWIST',    typed: 'PLOTTWOSY',    acc: 78,  hits: 7,  total: 9  },
+      { word: 'TOUCH GRASS',  target: 'TOUCHGRASS',   typed: 'TOUCHGRASS',   acc: 100, hits: 10, total: 10 }
+    ]
   };
 })(window);

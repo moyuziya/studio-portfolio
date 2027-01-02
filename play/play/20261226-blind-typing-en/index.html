@@ -6,6 +6,17 @@
   <link rel="icon" href="./hero-kbd.webp" />
   <title>Blind Keycaps: Custom Lab · 11 Chapters, 2P Duel &amp; 36 Switch Combos</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="Every letter erased! Now with 2P Blind Typing Duel, 11 chapters (330 viral prompts, 66 Stars, Blitz &amp; No-Backspace trials), Lifetime 26-Key Heatmap, and 36 procedural switch combos!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Blind Keycaps: Custom Lab">
+  <meta property="og:description" content="Every letter erased! Now with 2P Blind Typing Duel, 11 chapters (330 viral prompts, 66 Stars, Blitz &amp; No-Backspace trials), Lifetime 26-Key Heatmap, and 36 procedural switch combos!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261226-blind-typing-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/blind-typing-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Blind Keycaps: Custom Lab">
+  <meta name="twitter:description" content="Every letter erased! Now with 2P Blind Typing Duel, 11 chapters (330 viral prompts, 66 Stars, Blitz &amp; No-Backspace trials), Lifetime 26-Key Heatmap, and 36 procedural switch combos!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/blind-typing-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261226-blind-typing-en/index.html">
 </head>
 <body class="theme-ivory lang-en">
   <div class="app-shell" id="app-shell">
@@ -13,9 +24,9 @@
     <header class="hero-stage" id="hero-stage">
       <img class="hero-stage-img" src="./hero-kbd.webp" alt="Custom Blank Mechanical Keyboard" />
       <div class="brand-titles">
-        <div class="brand-kicker" id="ui-rank-kicker">Blank Rookie · 0/66★ · Caps 60</div>
+        <div class="brand-kicker" id="ui-rank-kicker">Blank Rookie · 0/66★ · Keycaps 60</div>
         <div class="brand-name" id="ui-app-title">Blind Keycaps</div>
-        <div class="brand-sub" id="ui-app-sub">Custom Blank Keycap Atelier</div>
+        <div class="brand-sub" id="ui-app-sub">YU MO AI LAB · Custom Blank Atelier</div>
       </div>
       <div class="hero-right">
         <button class="daily-pill is-active" id="btn-daily" type="button">Daily 5</button>
@@ -26,7 +37,7 @@
       </div>
     </header>
 
-    <div class="daily-hook-strip" id="ui-daily-hook">Daily 5 Open (90+ Caps) · 0d Streak · 3d +180 / 7d +420</div>
+    <div class="daily-hook-strip" id="ui-daily-hook" role="button" tabindex="0">Daily 5 Open (85+ Keycaps) · 0d Streak · Tap for Daily &amp; Supply</div>
 
     <div class="metrics-bar">
       <div class="metric-group">
@@ -39,7 +50,7 @@
         <button class="pill-btn only-landscape" id="btn-land-duel" type="button">2P Duel</button>
         <button class="pill-btn only-landscape" id="btn-land-mute" type="button" aria-label="Toggle Mute">Mute</button>
         <button class="pill-btn is-gold" id="btn-lab" type="button">Lab<span class="tab-dot is-hidden" id="dot-lab"></span></button>
-        <button class="pill-btn" id="btn-sound" type="button">Sw 01</button>
+        <button class="pill-btn" id="btn-sound" type="button">01 Mahjong Pebble</button>
         <button class="pill-btn" id="btn-mode-top" type="button">QWERTY ⇄</button>
       </div>
     </div>
@@ -102,7 +113,8 @@
       </div>
       <div class="slots-area" id="ui-slots"></div>
       <div class="prompt-meta" id="ui-meta">QWERTY (no spaces) · 0/8</div>
-      <div class="gear-spec-pill" id="ui-gear-pill">Ivory Brass · 01 Creamy Thock · FR4 Balanced</div>
+      <div class="ftue-hint is-hidden" id="ui-ftue-hint"></div>
+      <div class="gear-spec-pill" id="ui-gear-pill">Ivory Brass · 01 Mahjong Pebble · FR4 Balanced</div>
       <div class="prompt-roast is-hidden" id="ui-roast"></div>
     </section>
 
@@ -217,7 +229,7 @@
   <!-- 2P VS Duel Receipt Modal -->
   <div class="modal-mask is-hidden" id="modal-duel-report" role="dialog" aria-modal="true">
     <div class="modal-card receipt-card duel-receipt-card">
-      <div class="rc-series" id="dr-series">YU MO · 2P Blind Duel Lab</div>
+      <div class="rc-series" id="dr-series">YU MO AI LAB · 2P Blind Duel</div>
       <div class="rc-top">
         <div>
           <div class="modal-title" id="dr-title">2P Blind Duel Receipt</div>
@@ -261,13 +273,14 @@
       <div class="modal-head">
         <div class="lab-head-info">
           <div class="modal-title" id="lab-title">Custom Keycap Lab · 11 Chapters</div>
-          <div class="modal-sub" id="lab-sub">Blank Rookie · 0/66★ · Caps 60</div>
+          <div class="modal-sub" id="lab-sub">Blank Rookie · 0/66★ · Keycaps 60</div>
         </div>
         <button class="pill-btn" id="btn-lab-close" type="button">Close</button>
       </div>
       <div class="lab-tabs">
         <button class="lab-tab is-active" id="tab-lab-chapters" type="button">11 Chapters</button>
-        <button class="lab-tab" id="tab-lab-gear" type="button">Caps &amp; Switches</button>
+        <button class="lab-tab" id="tab-lab-gear" type="button">Gear &amp; Mods</button>
+        <button class="lab-tab" id="tab-lab-supply" type="button">Supply<span class="tab-dot is-hidden" id="dot-tab-supply"></span></button>
         <button class="lab-tab" id="tab-lab-bounties" type="button">20 Bounties<span class="tab-dot is-hidden" id="dot-tab-bounties"></span></button>
       </div>
       <div class="lab-toast is-hidden" id="lab-toast"></div>
@@ -278,11 +291,11 @@
 
   <div class="modal-mask is-hidden" id="modal-report" role="dialog" aria-modal="true">
     <div class="modal-card receipt-card">
-      <div class="rc-series" id="rc-series">YU MO · Custom Keycap Lab</div>
+      <div class="rc-series" id="rc-series">YU MO AI LAB · Custom Keycap Lab</div>
       <div class="rc-top">
         <div>
           <div class="modal-title" id="rc-title">Blind Typing Lab Receipt</div>
-          <div class="modal-sub" id="rc-sub">YU MO Keycap Lab · Geometric Drift Scan</div>
+          <div class="modal-sub" id="rc-sub">YU MO AI LAB · Geometric Drift Scan</div>
         </div>
         <div class="rc-stamp" id="rc-stamp">KEYCAP GOD</div>
       </div>

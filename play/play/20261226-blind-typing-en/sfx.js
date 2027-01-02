@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  // v4.2: 12 Mechanical Switches x 3 Plate Materials (FR4 / Brass / PC) = 36 Acoustic Combos
+  // Custom Lab Acoustics: 12 Mechanical Switches x 3 Plate Materials (FR4 / Brass / PC) = 36 Acoustic Combos
   // Split Key-Down (bottom-out) & Key-Up (top-out rebound) physics, big-key stabilizer thock,
   // subtle combo harmonic lift, DynamicsCompressor limiter, MAX_VOICES cap, zero external audio.
   var SWITCH_PROFILES = [
@@ -37,6 +37,8 @@
   var currentIdx = 0;
   var currentPlate = 'fr4';
   var muteSuspendTimer = null;
+  var resumeInFlight = false;
+  var suspendedQueuedCount = 0;
 
   function safePromise(p) {
     if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -93,13 +95,32 @@
       muteSuspendTimer = null;
     }
     if (ac.state === 'suspended' || ac.state === 'interrupted') {
-      try {
-        var rp = ac.resume();
-        if (rp && typeof rp.then === 'function') {
-          rp.then(function () { primeOnce(ac); }).catch(function () {});
+      if (!resumeInFlight) {
+        resumeInFlight = true;
+        try {
+          var rp = ac.resume();
+          if (rp && typeof rp.then === 'function') {
+            rp.then(function () {
+              resumeInFlight = false;
+              suspendedQueuedCount = 0;
+              primeOnce(ac);
+            }).catch(function () {
+              resumeInFlight = false;
+            });
+          } else {
+            resumeInFlight = false;
+          }
+        } catch (e) {
+          resumeInFlight = false;
         }
-      } catch (e) {}
+      }
+      // Allow at most 1 voice to schedule during initial iOS/Safari unlock so first tap plays,
+      // while blocking burst pileup at t=0 if AudioContext stays suspended!
+      if (suspendedQueuedCount >= 1) return null;
+      suspendedQueuedCount += 1;
     } else if (ac.state === 'running') {
+      resumeInFlight = false;
+      suspendedQueuedCount = 0;
       primeOnce(ac);
     }
     if (masterGain && ac.state !== 'closed' && masterGain.gain.value < 0.05) {
@@ -407,6 +428,8 @@
       clearTimeout(muteSuspendTimer);
       muteSuspendTimer = null;
     }
+    resumeInFlight = false;
+    suspendedQueuedCount = 0;
     if (ctx && ctx.state === 'running') {
       try { safePromise(ctx.suspend()); } catch (e) {}
     }
