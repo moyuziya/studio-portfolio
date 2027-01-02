@@ -4,6 +4,8 @@
     window.location.pathname.indexOf("-en/") !== -1;
 
   var GAMES = [
+    { slug: "20270102-midnight-hotpot", cn: "抢毛肚！深夜九宫格", en: "Midnight Hotpot" },
+    { slug: "20261227-demon-fish-cleaver", cn: "这鱼成精了", en: "Demon Fish Cleaver" },
     { slug: "20261227-zero-gap-sausage", cn: "这根肠不对劲", en: "Sausage Zero Tolerance" },
     { slug: "20261226-life-simulator", cn: "逆天改命", en: "Defy Fate" },
     { slug: "20261225-l4-arcane-gomoku", cn: "技能五子棋", en: "Arcane Gomoku" },

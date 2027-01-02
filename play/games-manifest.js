@@ -1,5 +1,20 @@
 window.YUMO_GAMES = [
   {
+    "slug": "20270102-midnight-hotpot",
+    "date": "2027-01-02",
+    "slot": "20:00",
+    "title_cn": "抢毛肚！深夜九宫格",
+    "title_en": "Midnight Hotpot: Chopstick Clash",
+    "hook_cn": "深夜大雪老铜锅，七上八下 7 秒抢绝脆毛肚！中心 1.6x 猛火、边角 0.55x 藏菜防抢，拼筷 QTE 互坑 + 漏勺/冰酸梅/暴沸辣/塞烂蒜四大绝活！含 100 夜雪夜食客暖心故事与第 100 夜大团圆壁画、12 位筷圣、4 大名锅 48 道食材 20 件上桌装潢、无尽波次、每日全服同锅、同屏双人与实时在线 1v1 联机！",
+    "hook_en": "Snowy midnight Chongqing copper hotpot with 7-Second Crunch tripe timing! Master the 1.6x roaring center & 0.55x hideout corners, win chopstick clashes, and sling Ladle, Plum Ice, Chili Boil & Soggy Garlic! Features 100-Night Hearth Story & Grand Reunion Mural, 12 Rivals, 4 Broths, 48 Ingredients, 20 Live Shop Decors, Endless Boil, Daily Global Pot, 2P Split & Live Online 1v1!",
+    "tag_cn": "抢毛肚·百夜暖心·实时1v1",
+    "tag_en": "7s Crunch · 100 Nights · 1v1",
+    "cover": "./assets/midnight-hotpot-cover.webp",
+    "gradient": "linear-gradient(135deg,#8f2518,#162238)",
+    "url_cn": "./play/20270102-midnight-hotpot-cn/index.html",
+    "url_en": "./play/20270102-midnight-hotpot-en/index.html"
+  },
+  {
     "slug": "20261227-demon-fish-cleaver",
     "date": "2026-12-27",
     "slot": "20:00",
