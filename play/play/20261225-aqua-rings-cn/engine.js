@@ -204,19 +204,37 @@
   var elKeypadClearBtn = document.getElementById('keypadClearBtn');
   var elKeypadGoBtn = document.getElementById('keypadGoBtn');
 
-  // Preload all 6 Bespoke Underwater Studio Diorama WebP Textures (incl. Spring Festival Koi Pond!)
+  // Lazy-load Underwater Studio Diorama WebP Textures: active shell first, others deferred after frame 0!
   var TANK_IMGS = {};
+  var ALL_TANK_KEYS = ['koi', 'xmas', 'purple', 'deskcup', 'coral', 'abyss', 'palace'];
+  function ensureTankImg(key) {
+    if (!key) return null;
+    if (TANK_IMGS[key]) return TANK_IMGS[key];
+    var img = new Image();
+    var rec = { img: img, ready: false, failed: false };
+    img.onload = function () { rec.ready = true; };
+    img.onerror = function () { rec.failed = true; };
+    img.src = './tank-' + key + '.webp';
+    TANK_IMGS[key] = rec;
+    return rec;
+  }
+  function preloadOtherTanks() {
+    for (var i = 0; i < ALL_TANK_KEYS.length; i++) ensureTankImg(ALL_TANK_KEYS[i]);
+  }
+
+  var reducedMotion = false;
   (function () {
-    var keys = ['xmas', 'koi', 'purple', 'coral', 'abyss', 'palace'];
-    for (var i = 0; i < keys.length; i++) {
-      (function (k) {
-        var img = new Image();
-        var rec = { img: img, ready: false };
-        img.onload = function () { rec.ready = true; };
-        img.src = './tank-' + k + '.webp';
-        TANK_IMGS[k] = rec;
-      })(keys[i]);
-    }
+    try {
+      if (typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        reducedMotion = !!mq.matches;
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', function (e) { reducedMotion = !!e.matches; });
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(function (e) { reducedMotion = !!e.matches; });
+        }
+      }
+    } catch (e) {}
   })();
 
   function clearEl(el) {
@@ -278,28 +296,30 @@
     var pairs = q.split('&');
     for (var i = 0; i < pairs.length; i++) {
       var kv = pairs[i].split('=');
-      if (kv[0] === name) return decodeURIComponent(kv[1] || '');
+      if (kv[0] === name) {
+        try { return decodeURIComponent(kv[1] || ''); } catch (e) { return kv[1] || ''; }
+      }
     }
     return '';
   }
 
-  // Seasonal Calendar Auto-Rotation (Xmas 2027 -> Jan 6 Winter Evergreen -> Jan 30 Spring Festival Koi Pond!)
+  // Seasonal Calendar Auto-Rotation (Xmas retires Jan 6 -> immediate Lunar Koi Pond through Feb 28!)
   function resolveSeasonalPack() {
     var override = getQueryParam('season');
     var sch = CAMP.SEASONAL_SCHEDULE || {};
     var xmasId = sch.xmasShell || 'snowglobe';
     var everId = sch.evergreenShell || 'retro99';
     var cnyId = sch.cnyShell || 'cny_koi';
-    if (override === 'cny' || override === 'koi') return { id: '2027_lunar_new_year', shellId: cnyId, ringId: 'cny_jade_gold' };
+    if (override === 'cny' || override === 'koi') return { id: '2027_lunar_koi', shellId: cnyId, ringId: 'cny_jade_gold' };
     if (override === 'winter' || override === 'evergreen') return { id: '2027_winter_evergreen', shellId: everId, ringId: 'jelly_classic' };
     if (override === 'xmas') return { id: '2026_xmas_2027_nye', shellId: xmasId, ringId: 'jelly_classic' };
 
     var today = getTodayIso();
     var xmasRetire = sch.xmasRetire || '2027-01-06';
-    var cnyStart = sch.cnyStart || '2027-01-30';
-    var cnyRetire = sch.cnyRetire || '2027-02-22';
+    var cnyStart = sch.cnyStart || '2027-01-06';
+    var cnyRetire = sch.cnyRetire || '2027-02-28';
     if (today >= cnyStart && today < cnyRetire) {
-      return { id: '2027_lunar_new_year', shellId: cnyId, ringId: 'cny_jade_gold' };
+      return { id: '2027_lunar_koi', shellId: cnyId, ringId: 'cny_jade_gold' };
     }
     if (today >= xmasRetire) {
       return { id: '2027_winter_evergreen', shellId: everId, ringId: 'jelly_classic' };
@@ -337,9 +357,11 @@
       jetLevel: 0,
       equippedShell: activeSeason.shellId,
       equippedRings: activeSeason.ringId,
+      equippedTrail: 'classic_foam',
       lastSeasonApplied: activeSeason.id,
       unlockedShells: { snowglobe: true, cny_koi: true, retro99: true, deskcup: true },
       unlockedRings: { jelly_classic: true, cny_jade_gold: true },
+      unlockedTrails: { classic_foam: true },
       stages: {},
       claimedBounties: {},
       totalRingsHooked: 0,
@@ -360,7 +382,7 @@
 
   function loadMeta() {
     var def = defaultMeta();
-    var validShells = {}, validRings = {}, validStages = {}, validBounties = {};
+    var validShells = {}, validRings = {}, validTrails = {}, validStages = {}, validBounties = {};
     var paidShells = {}, paidRings = {};
     for (var i = 0; i < CAMP.SHELLS.length; i++) {
       validShells[CAMP.SHELLS[i].id] = true;
@@ -370,6 +392,9 @@
       validRings[CAMP.RING_SETS[j].id] = true;
       if (CAMP.RING_SETS[j].cost > 0) paidRings[CAMP.RING_SETS[j].id] = true;
     }
+    var trailList = CAMP.TRAILS || [];
+    for (var ti = 0; ti < trailList.length; ti++) validTrails[trailList[ti].id] = true;
+    validTrails.classic_foam = true;
     for (var k = 0; k < CAMP.ALL_STAGES.length; k++) validStages[CAMP.ALL_STAGES[k].id] = true;
     for (var b = 0; b < CAMP.BOUNTIES.length; b++) validBounties[CAMP.BOUNTIES[b].id] = true;
 
@@ -390,9 +415,12 @@
       def.unlockedShells.snowglobe = true; def.unlockedShells.cny_koi = true; def.unlockedShells.retro99 = true; def.unlockedShells.deskcup = true;
       def.unlockedRings = sanitizeBoolMap(p.unlockedRings, validRings);
       def.unlockedRings.jelly_classic = true; def.unlockedRings.cny_jade_gold = true;
+      def.unlockedTrails = sanitizeBoolMap(p.unlockedTrails, validTrails);
+      def.unlockedTrails.classic_foam = true;
 
       def.equippedShell = (typeof p.equippedShell === 'string' && hasOwn(validShells, p.equippedShell) && def.unlockedShells[p.equippedShell]) ? p.equippedShell : activeSeason.shellId;
       def.equippedRings = (typeof p.equippedRings === 'string' && hasOwn(validRings, p.equippedRings) && def.unlockedRings[p.equippedRings]) ? p.equippedRings : activeSeason.ringId;
+      def.equippedTrail = (typeof p.equippedTrail === 'string' && hasOwn(validTrails, p.equippedTrail) && def.unlockedTrails[p.equippedTrail]) ? p.equippedTrail : 'classic_foam';
 
       var prevSeason = (typeof p.lastSeasonApplied === 'string' && p.lastSeasonApplied) ? p.lastSeasonApplied : '2026_xmas_2027_nye';
       var hasExplicitSeason = !!getQueryParam('season');
@@ -402,9 +430,9 @@
         if (hasExplicitSeason || !hasOwn(paidShells, def.equippedShell)) {
           def.equippedShell = activeSeason.shellId;
         }
-        if (activeSeason.id === '2027_lunar_new_year') {
+        if (activeSeason.id === '2027_lunar_koi') {
           if (hasExplicitSeason || !hasOwn(paidRings, def.equippedRings)) def.equippedRings = 'cny_jade_gold';
-        } else if (prevSeason === '2027_lunar_new_year' && def.equippedRings === 'cny_jade_gold') {
+        } else if ((prevSeason === '2027_lunar_new_year' || prevSeason === '2027_lunar_koi') && def.equippedRings === 'cny_jade_gold') {
           def.equippedRings = 'jelly_classic';
         }
         def.lastSeasonApplied = activeSeason.id;
@@ -445,6 +473,11 @@
   var meta = loadMeta();
   var cloudLoaded = false;
   var cloudDirtyBeforeLoad = false;
+  var cloudLoadFailed = false;
+  var cloudLoadInFlight = false;
+  var cloudRetryCount = 0;
+  var cloudLastRetryMs = 0;
+
   function saveMeta(skipCloud) {
     try { if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(meta)); } catch (e) {}
     if (!skipCloud && typeof B.saveCloudState === 'function') {
@@ -462,9 +495,12 @@
 
   function mergeCloudMeta(p) {
     if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
-    var validShells = {}, validRings = {}, validStages = {}, validBounties = {};
+    var validShells = {}, validRings = {}, validTrails = {}, validStages = {}, validBounties = {};
     for (var i = 0; i < CAMP.SHELLS.length; i++) validShells[CAMP.SHELLS[i].id] = true;
     for (var j = 0; j < CAMP.RING_SETS.length; j++) validRings[CAMP.RING_SETS[j].id] = true;
+    var trList = CAMP.TRAILS || [];
+    for (var ti = 0; ti < trList.length; ti++) validTrails[trList[ti].id] = true;
+    validTrails.classic_foam = true;
     for (var k = 0; k < CAMP.ALL_STAGES.length; k++) validStages[CAMP.ALL_STAGES[k].id] = true;
     for (var b = 0; b < CAMP.BOUNTIES.length; b++) validBounties[CAMP.BOUNTIES[b].id] = true;
 
@@ -481,6 +517,11 @@
     var rRings = sanitizeBoolMap(p.unlockedRings, validRings);
     for (var rgK in rRings) {
       if (hasOwn(rRings, rgK) && !meta.unlockedRings[rgK]) { meta.unlockedRings[rgK] = true; changed = true; }
+    }
+    var rTrails = sanitizeBoolMap(p.unlockedTrails, validTrails);
+    if (!meta.unlockedTrails) meta.unlockedTrails = { classic_foam: true };
+    for (var trK in rTrails) {
+      if (hasOwn(rTrails, trK) && !meta.unlockedTrails[trK]) { meta.unlockedTrails[trK] = true; changed = true; }
     }
     var rBounties = sanitizeBoolMap(p.claimedBounties, validBounties);
     for (var btK in rBounties) {
@@ -559,6 +600,8 @@
     var c = meta.jetLevel;
     for (var i = 0; i < CAMP.SHELLS.length; i++) if (CAMP.SHELLS[i].cost > 0 && meta.unlockedShells[CAMP.SHELLS[i].id]) c++;
     for (var j = 0; j < CAMP.RING_SETS.length; j++) if (CAMP.RING_SETS[j].cost > 0 && meta.unlockedRings[CAMP.RING_SETS[j].id]) c++;
+    var trs = CAMP.TRAILS || [];
+    for (var t = 0; t < trs.length; t++) if (trs[t].cost > 0 && meta.unlockedTrails && meta.unlockedTrails[trs[t].id]) c++;
     return c;
   }
   function getDiverRank() {
@@ -595,9 +638,18 @@
     return c;
   }
   function hasAffordableUpgrade() {
-    if (meta.jetLevel < CAMP.JET_UPGRADES.length && meta.coins >= CAMP.JET_UPGRADES[meta.jetLevel].cost) return true;
+    var totalSt = getTotalStars();
+    if (meta.jetLevel < CAMP.JET_UPGRADES.length) {
+      var nextJ = CAMP.JET_UPGRADES[meta.jetLevel];
+      if (meta.coins >= nextJ.cost && totalSt >= (nextJ.minStars || 0)) return true;
+    }
     for (var i = 0; i < CAMP.SHELLS.length; i++) if (!meta.unlockedShells[CAMP.SHELLS[i].id] && meta.coins >= CAMP.SHELLS[i].cost) return true;
     for (var j = 0; j < CAMP.RING_SETS.length; j++) if (!meta.unlockedRings[CAMP.RING_SETS[j].id] && meta.coins >= CAMP.RING_SETS[j].cost) return true;
+    var trs = CAMP.TRAILS || [];
+    for (var t = 0; t < trs.length; t++) {
+      var tr = trs[t];
+      if (tr.cost > 0 && !(meta.unlockedTrails && meta.unlockedTrails[tr.id]) && meta.coins >= tr.cost && totalSt >= (tr.minStars || 0)) return true;
+    }
     return false;
   }
   function getShellObj(id) {
@@ -609,6 +661,12 @@
     var rid = id || meta.equippedRings;
     for (var i = 0; i < CAMP.RING_SETS.length; i++) if (CAMP.RING_SETS[i].id === rid) return CAMP.RING_SETS[i];
     return CAMP.RING_SETS[0];
+  }
+  function getTrailObj(id) {
+    var trs = CAMP.TRAILS || [];
+    var tid = id || meta.equippedTrail || 'classic_foam';
+    for (var i = 0; i < trs.length; i++) if (trs[i].id === tid) return trs[i];
+    return trs[0] || { id: 'classic_foam', cost: 0, minStars: 0, badge: '', name: '' };
   }
 
   var W = 500;
@@ -733,7 +791,24 @@
     onlineRematchPending: false,
     onlineRematchOffered: false,
     onlineWinner: 0,
-    onlineEmoteTimer: null
+    onlineEmoteTimer: null,
+    onlineMySeat: 1,
+    onlineMyElapsedMs: 0,
+    onlineOppElapsedMs: 0,
+    onlineLastRecvSabAt: -10,
+    // Phase 3: 5-World Signature Physics Mechanics & Surge Visuals
+    activeMechanic: 'classic',
+    activeMutatorBadge: '',
+    geysers: [],
+    jellies: [],
+    clamshellPegIdx: -1,
+    clamshellClosed: false,
+    clamshellTelegraph: false,
+    clamshellTimer: 0,
+    tidalDirSign: 1,
+    doubleGoldWave: false,
+    leftSurgeGlow: 0,
+    rightSurgeGlow: 0
   };
 
   function isModalOpen() {
@@ -1175,6 +1250,7 @@
     var ro = new window.ResizeObserver(function () { syncCanvasSize(); renderFrame(0); });
     ro.observe(canvasWrap);
   }
+  var hostSafeDebounceTimer = null;
   function syncHostOverlaySafeZones() {
     if (!document || !document.body || !document.documentElement) return;
     var winW = window.innerWidth || 0;
@@ -1182,6 +1258,7 @@
     if (winW <= 0 || winH <= 0) return;
     var topBarPx = 0;
     var rightFabPx = 0;
+    var leftFabPx = 0;
     var ownIds = { uiToast: 1, resultOverlay: 1, vaultModal: 1, rankModal: 1, arenaModal: 1, posterModal: 1 };
     var kids = document.body.children;
     for (var i = 0; i < kids.length; i++) {
@@ -1195,17 +1272,28 @@
         topBarPx = Math.max(topBarPx, Math.ceil(r.bottom + 4));
       } else if (r.right >= winW - 20 && r.width >= 28 && r.width <= 96 && r.top >= 40 && r.top <= 300) {
         rightFabPx = Math.max(rightFabPx, Math.ceil(winW - r.left + 8));
+      } else if (r.left < 20 && r.width >= 20 && r.width <= 60 && r.top > 120 && r.bottom < winH - 60) {
+        leftFabPx = Math.max(leftFabPx, Math.ceil(r.right + 6));
       }
     }
     var rootStyle = document.documentElement.style;
     rootStyle.setProperty('--host-top-bar', topBarPx + 'px');
     rootStyle.setProperty('--host-right-fab', rightFabPx + 'px');
+    rootStyle.setProperty('--host-left-fab', leftFabPx + 'px');
     document.body.classList.toggle('has-host-top-bar', topBarPx > 0);
     document.body.classList.toggle('has-host-right-fab', rightFabPx > 0);
+    document.body.classList.toggle('has-host-left-fab', leftFabPx > 0);
+  }
+  function scheduleHostSafeSync(delayMs) {
+    if (hostSafeDebounceTimer) clearTimeout(hostSafeDebounceTimer);
+    hostSafeDebounceTimer = setTimeout(function () {
+      hostSafeDebounceTimer = null;
+      syncHostOverlaySafeZones();
+    }, typeof delayMs === 'number' ? delayMs : 220);
   }
 
-  window.addEventListener('resize', function () { syncHostOverlaySafeZones(); syncCanvasSize(); renderFrame(0); });
-  window.addEventListener('orientationchange', function () { setTimeout(function () { syncHostOverlaySafeZones(); syncCanvasSize(); renderFrame(0); }, 120); });
+  window.addEventListener('resize', function () { scheduleHostSafeSync(120); syncCanvasSize(); renderFrame(0); });
+  window.addEventListener('orientationchange', function () { scheduleHostSafeSync(180); setTimeout(function () { syncCanvasSize(); renderFrame(0); }, 120); });
 
   function getTopY() {
     if (state.runMode === 'pvp') return 0;
@@ -1507,6 +1595,18 @@
     state.stageCurrent = cfg.current || 0;
     state.stageMoveAmp = cfg.moveAmp || 0;
     state.bumpers = (cfg.bumpers || []).slice();
+    state.activeMechanic = cfg.mechanic || 'classic';
+    state.activeMutatorBadge = cfg.mutatorBadge || '';
+    state.doubleGoldWave = !!cfg.doubleGold;
+    state.geysers = [];
+    state.jellies = [];
+    state.clamshellPegIdx = -1;
+    state.clamshellClosed = false;
+    state.clamshellTelegraph = false;
+    state.clamshellTimer = 0;
+    state.tidalDirSign = (cfg.current || 0) < 0 ? -1 : 1;
+    state.leftSurgeGlow = 0;
+    state.rightSurgeGlow = 0;
     state.goldHooked = false;
     state.lastHookAt = -10;
     state.pendingFinishTimer = 0;
@@ -1548,12 +1648,13 @@
     state.ripples = [];
     lastPumpMsByChan = {};
     rapidChargeByChan = {};
+    if (elPumpLeft) elPumpLeft.classList.remove('is-surging');
+    if (elPumpRight) elPumpRight.classList.remove('is-surging');
 
+    ensureTankImg(getShellObj().img);
     updateBodyClasses();
-    syncHostOverlaySafeZones();
-  setTimeout(syncHostOverlaySafeZones, 300);
-  setTimeout(syncHostOverlaySafeZones, 900);
-  syncCanvasSize();
+    scheduleHostSafeSync(220);
+    syncCanvasSize();
 
     if (state.runMode === 'pvp') {
       var shaftLen = Math.round(arenaH * 0.25);
@@ -1620,42 +1721,119 @@
         });
       }
     } else {
-      // Build peg-clear floor pockets so ZERO rings spawn intersecting peg shafts on frame 0!
-      var pockets = [];
-      for (var px = 52; px <= W - 52; px += 12) {
-        var okPeg = true;
-        for (var pk = 0; pk < state.pegs.length; pk++) {
-          if (Math.abs(px - state.pegs[pk].x) < 38) { okPeg = false; break; }
-        }
-        if (okPeg) pockets.push(px);
+      // Build peg-clear horizontal bays + staggered 36px rows so min center-to-center distance >= 35px even on 3-peg 12-ring stages!
+      var sortedPegX = [];
+      for (var pk0 = 0; pk0 < state.pegs.length; pk0++) sortedPegX.push(state.pegs[pk0].x);
+      sortedPegX.sort(function (a, b) { return a - b; });
+      var bayBounds = [];
+      var curMinX = 48;
+      for (var pk1 = 0; pk1 < sortedPegX.length; pk1++) {
+        var hi = sortedPegX[pk1] - 38;
+        if (hi >= curMinX) bayBounds.push([curMinX, hi]);
+        curMinX = sortedPegX[pk1] + 38;
       }
+      if (W - 48 >= curMinX) bayBounds.push([curMinX, W - 48]);
+
+      var rowSlots = [];
+      for (var bi0 = 0; bi0 < bayBounds.length; bi0++) {
+        var bLo = bayBounds[bi0][0];
+        var bHi = bayBounds[bi0][1];
+        var bSpan = bHi - bLo;
+        var countInBay = Math.max(1, Math.floor(bSpan / 38) + 1);
+        if (countInBay === 1) {
+          rowSlots.push((bLo + bHi) * 0.5);
+        } else {
+          for (var si0 = 0; si0 < countInBay; si0++) {
+            rowSlots.push(bLo + (si0 / (countInBay - 1)) * bSpan);
+          }
+        }
+      }
+      if (rowSlots.length === 0) rowSlots = [72, 250, 428];
+
+      var perRow = rowSlots.length;
       for (var i = 0; i < state.totalRings; i++) {
-        var pIdx = Math.min(pockets.length - 1, Math.floor(((i + 0.5) / state.totalRings) * pockets.length));
-        var rx = pockets.length > 0 ? pockets[pIdx] : (56 + ((i + 0.5) / state.totalRings) * (W - 112));
-        var ry = arenaH - 58 - (i % 3) * 12;
+        var rowIdx = Math.floor(i / perRow);
+        var slotIdx = i % perRow;
+        var baseX = rowSlots[slotIdx];
+        var rx = baseX + (rowIdx % 2 === 1 ? 4 : 0);
+        var ry = arenaH - 58 - rowIdx * 36;
+        // Keep away from peg shafts after subtle odd-row offset
+        for (var pChk = 0; pChk < state.pegs.length; pChk++) {
+          var dpx = rx - state.pegs[pChk].x;
+          if (Math.abs(dpx) < 38) rx = state.pegs[pChk].x + (dpx < 0 ? -38 : 38);
+        }
+        var isGoldRing = state.doubleGoldWave ? (i >= state.totalRings - 2) : (i === state.totalRings - 1);
         state.rings.push({
           id: i,
           x: Math.max(46, Math.min(W - 46, rx)),
-          y: Math.max(66, Math.min(arenaH - 56, ry)),
+          y: Math.max(130, Math.min(arenaH - 56, ry)),
           vx: 0,
           vy: 0,
           rot: (i % 2 === 0 ? -0.18 : 0.18),
           vrot: 0,
           wobble: 0,
           radius: 23,
-          color: getRingColor(rs, i, i === state.totalRings - 1),
-          isGold: i === state.totalRings - 1,
+          color: getRingColor(rs, i, isGoldRing),
+          isGold: isGoldRing,
           hookedPeg: -1,
           slotIndex: -1,
           lockTimer: 0
         });
       }
+      // Deterministic safety-net spacing pass guarantees >= 35px minimum center-to-center spacing on frame 0
+      for (var spPass = 0; spPass < 4; spPass++) {
+        for (var raI = 0; raI < state.rings.length; raI++) {
+          for (var rbI = raI + 1; rbI < state.rings.length; rbI++) {
+            var rA = state.rings[raI], rB = state.rings[rbI];
+            var sdx = rB.x - rA.x, sdy = rB.y - rA.y;
+            var sd = Math.sqrt(sdx * sdx + sdy * sdy) || 0.01;
+            if (sd < 35.5) {
+              var pushY = Math.ceil((35.5 - sd) * 0.55) + 1;
+              rB.y = Math.max(120, rB.y - pushY);
+            }
+          }
+        }
+      }
+    }
+
+    // Configure Phase 3 World Signature Mechanics (Geysers, Jellyfish Bumpers, Pearl Clamshell Peg Shield)
+    if (state.runMode !== 'pvp') {
+      if (state.activeMechanic === 'geyser') {
+        if (state.pegs.length >= 3) {
+          state.geysers = [
+            { x: 186, width: 54, phaseOffset: 0 },
+            { x: 314, width: 54, phaseOffset: 2.1 }
+          ];
+        } else {
+          state.geysers = [{ x: 250, width: 64, phaseOffset: 0.4 }];
+        }
+      } else if (state.activeMechanic === 'jellyfish') {
+        state.jellies = [
+          { baseX: 250, baseY: 186, x: 250, y: 186, ampX: 118, ampY: 16, speed: 0.92, r: 23, phase: 0.5, pulse: 0 }
+        ];
+        if (state.totalRings >= 10) {
+          state.jellies.push({ baseX: 250, baseY: 238, x: 250, y: 238, ampX: 96, ampY: 12, speed: 1.15, r: 20, phase: 3.6, pulse: 0 });
+        }
+      } else if (state.activeMechanic === 'clamshell_koi' && state.pegs.length > 0) {
+        state.clamshellPegIdx = state.pegs.length >= 3 ? 1 : (state.pegs.length - 1);
+        state.clamshellTimer = 0;
+        state.clamshellClosed = false;
+        state.clamshellTelegraph = false;
+      }
     }
 
     var hLabels = [];
-    if (Math.abs(state.stageCurrent) >= 20) hLabels.push(L.hazardCurrent);
-    if (state.stageMoveAmp > 0) hLabels.push(L.hazardMoving);
-    if (state.bumpers.length > 0) hLabels.push(L.hazardBumper);
+    if (state.activeMutatorBadge) {
+      hLabels.push(state.activeMutatorBadge);
+    } else {
+      if (state.activeMechanic === 'tidal_shift') hLabels.push(L.mechTidal || L.hazardCurrent);
+      else if (state.activeMechanic === 'geyser') hLabels.push(L.mechGeyser || L.hazardCurrent);
+      else if (state.activeMechanic === 'jellyfish') hLabels.push(L.mechJelly || L.hazardBumper);
+      else if (state.activeMechanic === 'clamshell_koi') hLabels.push(L.mechClamshell || L.hazardMoving);
+      else if (Math.abs(state.stageCurrent) >= 20) hLabels.push(L.hazardCurrent);
+      if (state.stageMoveAmp > 0) hLabels.push(L.hazardMoving);
+      if (state.bumpers.length > 0) hLabels.push(L.hazardBumper);
+    }
     if (elHazardBadge) {
       if (hLabels.length > 0 && state.runMode !== 'pvp' && state.runMode !== 'boss' && state.runMode !== 'online') {
         elHazardBadge.textContent = hLabels.join(' · ');
@@ -1722,8 +1900,31 @@
     resetFullRunMeta();
     var seed16 = hashSeedStr('yumo-aqua-daily-' + getTodayKey()) & 65535;
     state.runSeed = seed16 || 1337;
-    var spec = buildSeedBoardSpec(state.runSeed, 8, 30.0, !!deterministic);
-    buildBoardEntities(spec.cfg, spec.rng);
+    if (deterministic) {
+      var specD = buildSeedBoardSpec(state.runSeed, 8, 30.0, true);
+      buildBoardEntities(specD.cfg, specD.rng);
+      return;
+    }
+    var mods = CAMP.DAILY_MODIFIERS || [];
+    var dow = getUtc8Date().getUTCDay();
+    var mod = mods[dow] || null;
+    if (mod) {
+      var rngMod = makePrng(((state.runSeed || 1) >>> 0) + 7919);
+      buildBoardEntities({
+        rings: mod.rings || 8,
+        time: 30.0,
+        current: mod.current || 0,
+        moveAmp: mod.moveAmp || 0,
+        bumpers: mod.bumpers || [],
+        pegs: mod.pegs || [{ x: 168, y: 274 }, { x: 332, y: 312 }],
+        mechanic: mod.id || 'classic',
+        mutatorBadge: mod.badge || '',
+        jitter: false
+      }, rngMod);
+    } else {
+      var spec = buildSeedBoardSpec(state.runSeed, 8, 30.0, false);
+      buildBoardEntities(spec.cfg, spec.rng);
+    }
   }
 
   function startStageRun(stageId) {
@@ -1785,7 +1986,7 @@
   function showOppEmoteBubble(emoteId) {
     if (!elOnlineOppEmote) return;
     var map = (L.multi && L.multi.emotes) || {};
-    var txt = map[emoteId] || map.cool || '😎';
+    var txt = map[emoteId] || map.cool || 'GG!';
     elOnlineOppEmote.textContent = txt;
     elOnlineOppEmote.classList.remove('hidden');
     if (state.onlineEmoteTimer) clearTimeout(state.onlineEmoteTimer);
@@ -1853,6 +2054,10 @@
     state.onlineRematchPending = false;
     state.onlineRematchOffered = false;
     state.onlineWinner = 0;
+    state.onlineMySeat = safeInt(opts.mySeat, 1, 1, 2);
+    state.onlineMyElapsedMs = 0;
+    state.onlineOppElapsedMs = 0;
+    state.onlineLastRecvSabAt = -10;
     var seedNum = Number(opts.seed || 0) || (Math.floor(Math.random() * 60000) + 100);
     state.runSeed = seedNum & 65535;
     resetFullRunMeta();
@@ -1868,17 +2073,41 @@
   function buildEndlessWave(waveIdx) {
     var worldOrder = ['snowglobe', 'cny_koi', 'retro99', 'coral_reef', 'abyss_glow', 'golden_palace'];
     state.activeShellId = worldOrder[waveIdx % worldOrder.length];
-    var rings = Math.min(11, 7 + Math.floor(waveIdx / 2));
-    var timeLim = Math.max(18, 25 - Math.floor(waveIdx * 0.6));
-    var cur = (waveIdx >= 1) ? ((waveIdx % 2 === 0 ? 1 : -1) * Math.min(58, 18 + waveIdx * 6)) : 0;
-    var moveAmp = (waveIdx >= 2) ? Math.min(44, 16 + waveIdx * 4) : 0;
+    var waveNum = waveIdx + 1;
+    var rings = Math.min(12, 7 + Math.floor(waveIdx / 2));
+    var timeLim = Math.max(18, 25 - Math.floor(waveIdx * 0.55));
+    var cur = (waveIdx >= 1) ? ((waveIdx % 2 === 0 ? 1 : -1) * Math.min(60, 18 + waveIdx * 5)) : 0;
+    var moveAmp = (waveIdx >= 2) ? Math.min(44, 16 + waveIdx * 3.5) : 0;
     var bumpers = (waveIdx >= 3) ? [{ x: 250, y: 214, r: 22 }] : [];
     var pegs = (waveIdx % 3 === 2)
       ? [{ x: 128, y: 296 }, { x: 250, y: 264 }, { x: 372, y: 296 }]
       : [{ x: 162, y: 278 }, { x: 338, y: 292 }];
+    var em = CAMP.ENDLESS_MUTATORS || {};
+    var mech = 'classic';
+    var mutBadges = [];
+    var dblGold = false;
+    if (waveNum >= 20) {
+      mech = 'jellyfish';
+      dblGold = true;
+      if (em.wave20 && em.wave20.badge) mutBadges.push(em.wave20.badge);
+    } else if (waveNum >= 15) {
+      mech = 'tidal_shift';
+      dblGold = true;
+      if (em.wave15 && em.wave15.badge) mutBadges.push(em.wave15.badge);
+    } else if (waveNum >= 10) {
+      mech = 'tidal_shift';
+      if (em.wave10 && em.wave10.badge) mutBadges.push(em.wave10.badge);
+    } else if (waveNum >= 6 && waveNum % 2 === 0) {
+      mech = 'geyser';
+    }
     state.endlessWaveIdx = waveIdx;
     state.phase = 'ready';
-    buildBoardEntities({ rings: rings, time: timeLim, current: cur, moveAmp: moveAmp, bumpers: bumpers, pegs: pegs, jitter: true }, null);
+    buildBoardEntities({
+      rings: rings, time: timeLim, current: cur, moveAmp: moveAmp,
+      bumpers: bumpers, pegs: pegs, jitter: true,
+      mechanic: mech, doubleGold: dblGold,
+      mutatorBadge: mutBadges.join(' · ')
+    }, null);
   }
 
   function startEndlessRun() {
@@ -2142,8 +2371,20 @@
     var isPvp = (state.runMode === 'pvp');
     var pressureMul = (!hasPrev || dtTap > 0.26) ? (isPvp ? 0.92 : 0.94) : (isPvp ? (1.00 + charge * 0.18) : (1.04 + charge * 0.24));
 
+    // Surge-charge tactile glow cue when charge >= 0.72!
+    if (!isP2) {
+      if (side === 'left') {
+        state.leftSurgeGlow = charge >= 0.72 ? 1.0 : 0;
+        if (elPumpLeft) elPumpLeft.classList.toggle('is-surging', charge >= 0.72);
+      } else {
+        state.rightSurgeGlow = charge >= 0.72 ? 1.0 : 0;
+        if (elPumpRight) elPumpRight.classList.toggle('is-surging', charge >= 0.72);
+      }
+    }
+    if (justStarted) retryCloudLoadIfNeeded();
+
     var sh = getShellObj();
-    var effJetLv = (state.runMode === 'daily' || isPvp) ? 0 : meta.jetLevel;
+    var effJetLv = (state.runMode === 'daily' || isPvp || state.runMode === 'online') ? 0 : meta.jetLevel;
     SFX.playWaterJet(side, sh.pitchMul, effJetLv, false, side, pressureMul);
     B.haptic('light');
     pulsePumpVisual(side);
@@ -2171,8 +2412,13 @@
     spookKoiNear(nozX, nozY, 0.55 * pressureMul);
     pushRipple({ x: nozX, y: isP2 ? 46 : (arenaH - 46), r: 10, life: 1.0 });
 
-    var bubCount = Math.round((14 + effJetLv * 2) * (0.85 + 0.35 * pressureMul));
+    var trailId = (!isPvp && state.runMode !== 'daily' && state.runMode !== 'online') ? (meta.equippedTrail || 'classic_foam') : (meta.equippedTrail || 'classic_foam');
+    var bubCount = reducedMotion ? Math.max(4, Math.round(6 * pressureMul)) : Math.round((14 + effJetLv * 2) * (0.85 + 0.35 * pressureMul));
     for (var b = 0; b < bubCount; b++) {
+      var trailTone = '';
+      if (trailId === 'koi_gold_trail' && (b % 2 === 0)) trailTone = 'gold';
+      else if (trailId === 'aurora_vortex' && (b % 2 === 0)) trailTone = 'aurora';
+      else if (trailId === 'abyss_crown' && (b % 2 === 0)) trailTone = 'crown';
       pushBubble({
         x: nozX + (Math.random() - 0.5) * 48,
         y: nozY + dirY * (6 + Math.random() * 58),
@@ -2180,15 +2426,19 @@
         vy: dirY * (isPvp ? (175 + Math.random() * 190) : (230 + Math.random() * 250)) * pressureMul,
         r: 2.5 + Math.random() * 5.0,
         life: 0.62 + Math.random() * 0.52,
-        rainbow: sh.id === 'cny_koi' && (b % 5 === 0)
+        rainbow: (sh.id === 'cny_koi' && (b % 5 === 0)) || trailId === 'aurora_vortex',
+        trailTone: trailTone
       });
     }
 
     if (isPvp) {
+      // Trailing comeback charge boost (+22% when down by >= 2 pts!)
+      var p1Down = (state.p2Score - state.p1Score) >= 2;
+      var p2Down = (state.p1Score - state.p2Score) >= 2;
       if (!isP2) {
-        if (state.p1SabWaveTimer <= 0 && state.p1SabCooldown <= 0) state.p1SabCharge = Math.min(100, state.p1SabCharge + 4.5);
+        if (state.p1SabWaveTimer <= 0 && state.p1SabCooldown <= 0) state.p1SabCharge = Math.min(100, state.p1SabCharge + (p1Down ? 5.5 : 4.5));
       } else {
-        if (state.p2SabWaveTimer <= 0 && state.p2SabCooldown <= 0) state.p2SabCharge = Math.min(100, state.p2SabCharge + 4.5);
+        if (state.p2SabWaveTimer <= 0 && state.p2SabCooldown <= 0) state.p2SabCharge = Math.min(100, state.p2SabCharge + (p2Down ? 5.5 : 4.5));
       }
       // Lane-aligned max-surge jet knocks off ONLY the opposite-lane wobbling rival ring (with 1.4s cooldown)!
       if (charge >= 0.72) {
@@ -2296,7 +2546,8 @@
           meta.bossWins = (meta.bossWins || 0) + 1;
           earnedCoins = 120 + Math.round(timeRemain * 4);
         } else if (isEndless) {
-          earnedCoins = Math.min(340, state.endlessWaves * 46);
+          var waveMilestone = state.endlessWaves >= 20 ? 180 : (state.endlessWaves >= 15 ? 110 : (state.endlessWaves >= 10 ? 60 : 0));
+          earnedCoins = Math.min(680, state.endlessWaves * 46 + waveMilestone);
           if (state.endlessWaves > meta.bestEndless) {
             isNewEndlessPb = true;
             meta.bestEndless = state.endlessWaves;
@@ -2373,7 +2624,7 @@
             state.xhsRankAvailable = false;
             elRankOpenBtn.classList.add('hidden');
           }
-        });
+        }, function () {});
       }
     }
 
@@ -2542,13 +2793,13 @@
 
     clearEl(elResStats);
     var goldHitFlag = isEndless ? (state.runGolds > 0) : state.goldHooked;
-    var jetDisp = state.runMode === 'daily' ? L.result.dailyFairJet : ('Lv.' + meta.jetLevel + ' / 5');
+    var jetDisp = (state.runMode === 'daily' || state.runMode === 'online') ? L.result.dailyFairJet : ('Lv.' + meta.jetLevel + ' / 5');
     var goldLbl = isEndless ? L.result.statGoldEndless : L.result.statGold;
     var goldVal = goldHitFlag ? (isEndless ? L.result.goldHitEndless : L.result.goldHit) : L.result.goldMiss;
     var rows = [
       [L.result.statRings, (isEndless ? state.runRingsHooked : (rings + ' / ' + state.totalRings)), false],
       [L.result.statPumps, state.pumps + L.result.pumpsUnit, false],
-      [isBoss ? L.result.statBossTarget : L.result.statPace, isBoss ? (state.duration.toFixed(1) + 's') : jetDisp, (state.runMode !== 'daily' && meta.jetLevel > 0)],
+      [isBoss ? L.result.statBossTarget : L.result.statPace, isBoss ? (state.duration.toFixed(1) + 's') : jetDisp, (state.runMode !== 'daily' && state.runMode !== 'online' && meta.jetLevel > 0)],
       [goldLbl, goldVal, goldHitFlag]
     ];
     for (var k = 0; k < rows.length; k++) {
@@ -2597,14 +2848,22 @@
     } else if (state.runMode === 'online') {
       var myHooks = countHooked();
       var myUsed = Math.round(Math.max(1.0, state.elapsed - state.bonusSec) * 100) / 100;
+      var myMs = Math.round(Math.max(1000, (state.elapsed - state.bonusSec) * 1000));
+      state.onlineMyElapsedMs = myMs;
       var arenaFin = getOnlineArena();
       if (arenaFin && !state.onlineBotActive) {
-        arenaFin.sendAction({ kind: 'finish', hooked: myHooks, cleared: !!cleared, elapsed: myUsed });
+        arenaFin.sendAction({ kind: 'finish', hooked: myHooks, cleared: !!cleared, elapsed: myUsed, elapsedMs: myMs });
       }
       if (cleared && !state.onlineOppCleared) state.onlineWinner = 1;
       else if (!cleared && state.onlineOppCleared) state.onlineWinner = 2;
-      else if (cleared && state.onlineOppCleared) state.onlineWinner = (myUsed <= state.onlineOppTime) ? 1 : 2;
-      else state.onlineWinner = myHooks > state.onlineOppHooked ? 1 : (myHooks < state.onlineOppHooked ? 2 : 0);
+      else if (cleared && state.onlineOppCleared) {
+        var oppMs = state.onlineOppElapsedMs || Math.round((state.onlineOppTime || 99) * 1000);
+        if (myMs < oppMs) state.onlineWinner = 1;
+        else if (myMs > oppMs) state.onlineWinner = 2;
+        else state.onlineWinner = (state.onlineMySeat === 1) ? 1 : 2;
+      } else {
+        state.onlineWinner = myHooks > state.onlineOppHooked ? 1 : (myHooks < state.onlineOppHooked ? 2 : 0);
+      }
     } else if (state.runMode === 'endless' && state.endlessHearts > 0) {
       if (cleared) {
         state.endlessWaves += 1;
@@ -2743,9 +3002,17 @@
       if (state.pendingFinishTimer <= 0 && state.phase === 'playing') {
         if (state.runMode === 'pvp') {
           recomputePvpScores();
-          if (state.p1Score >= 5 || state.p2Score >= 5 || state.pvpOvertime) {
+          if (state.pvpOvertime) {
+            if (state.p1Score !== state.p2Score) {
+              finishRun(true);
+              return;
+            }
+            state.pendingFinishTimer = 0;
+          } else if (state.p1Score >= 5 || state.p2Score >= 5 || countHooked() >= state.totalRings) {
             finishRun(true);
             return;
+          } else {
+            state.pendingFinishTimer = 0;
           }
         } else {
           finishRun(true);
@@ -2757,6 +3024,10 @@
     state.ambientTime += effDt;
     state.leftJetGlow = Math.max(0, state.leftJetGlow - dt * 3.8);
     state.rightJetGlow = Math.max(0, state.rightJetGlow - dt * 3.8);
+    state.leftSurgeGlow = Math.max(0, state.leftSurgeGlow - dt * 2.8);
+    state.rightSurgeGlow = Math.max(0, state.rightSurgeGlow - dt * 2.8);
+    if (state.leftSurgeGlow <= 0.05 && elPumpLeft) elPumpLeft.classList.remove('is-surging');
+    if (state.rightSurgeGlow <= 0.05 && elPumpRight) elPumpRight.classList.remove('is-surging');
     state.p2LeftJetGlow = Math.max(0, state.p2LeftJetGlow - dt * 3.8);
     state.p2RightJetGlow = Math.max(0, state.p2RightJetGlow - dt * 3.8);
     var vDecay = Math.exp(-effDt * 2.2);
@@ -2773,6 +3044,7 @@
 
     // Living Koi Fish swimming AI with smooth wall steering (zero harsh 180-deg snaps!)
     var sh = getShellObj();
+    var hasKoiLanternWorld = (sh.id === 'cny_koi' || state.activeMechanic === 'clamshell_koi');
     if (sh.id === 'cny_koi') {
       for (var ki = 0; ki < state.koiList.length; ki++) {
         var k = state.koiList[ki];
@@ -2798,46 +3070,48 @@
         while (dAng < -Math.PI) dAng += Math.PI * 2;
         k.angle += dAng * Math.min(1, effDt * 5.2);
       }
+    }
 
-      // Floating Golden Blessing Lantern mini-event (solo modes only, capped <= 15 pearls/run!)
-      if (state.phase === 'playing' && state.runMode !== 'pvp' && state.lanternPearlsRun < 15) {
-        if (!state.blessingLantern) {
-          state.blessingCooldown -= effDt;
-          if (state.blessingCooldown <= 0) {
-            var fromLeft = Math.random() > 0.5;
-            state.blessingLantern = {
-              x: fromLeft ? -24 : (W + 24),
-              y: 120 + Math.random() * 45,
-              vx: fromLeft ? 48 : -48,
-              bobPhase: Math.random() * 6.28
-            };
-          }
+    // Floating Golden Blessing Lantern mini-event (Koi shell OR World 5 Clamshell Koi luck burst, capped <= 15 pearls/run!)
+    if (hasKoiLanternWorld && state.phase === 'playing' && state.runMode !== 'pvp' && state.lanternPearlsRun < 15) {
+      if (!state.blessingLantern) {
+        state.blessingCooldown -= effDt;
+        if (state.blessingCooldown <= 0) {
+          var fromLeft = Math.random() > 0.5;
+          state.blessingLantern = {
+            x: fromLeft ? -24 : (W + 24),
+            y: 120 + Math.random() * 45,
+            vx: fromLeft ? 48 : -48,
+            bobPhase: Math.random() * 6.28
+          };
+        }
+      } else {
+        var bl = state.blessingLantern;
+        bl.x += bl.vx * effDt;
+        bl.bobPhase += effDt * 2.6;
+        if (bl.x < -40 || bl.x > W + 40) {
+          state.blessingLantern = null;
+          state.blessingCooldown = 7.5;
         } else {
-          var bl = state.blessingLantern;
-          bl.x += bl.vx * effDt;
-          bl.bobPhase += effDt * 2.6;
-          if (bl.x < -40 || bl.x > W + 40) {
-            state.blessingLantern = null;
-            state.blessingCooldown = 8.0;
-          } else {
-            for (var bri = 0; bri < state.rings.length; bri++) {
-              var br = state.rings[bri];
-              if (br.hookedPeg >= 0) continue;
-              var bdx = br.x - bl.x;
-              var bdy = br.y - (bl.y + Math.sin(bl.bobPhase) * 8);
-              if (bdx * bdx + bdy * bdy < 36 * 36) {
-                var grant = Math.min(5, 15 - state.lanternPearlsRun);
-                if (grant > 0) {
-                  state.lanternPearlsRun += grant;
-                  meta.coins += grant;
-                  saveMeta();
-                  syncMetaHud();
-                }
-                SFX.playLanternBless();
-                B.haptic('medium');
-                pushFloatPop({ x: bl.x, y: bl.y - 10, text: L.lanternBlessPop, color: '#fde047', life: 1.25 });
-                showUiToast(L.lanternBlessToast);
-                for (var gsp = 0; gsp < 14; gsp++) {
+          for (var bri = 0; bri < state.rings.length; bri++) {
+            var br = state.rings[bri];
+            if (br.hookedPeg >= 0) continue;
+            var bdx = br.x - bl.x;
+            var bdy = br.y - (bl.y + Math.sin(bl.bobPhase) * 8);
+            if (bdx * bdx + bdy * bdy < 36 * 36) {
+              var grant = Math.min(5, 15 - state.lanternPearlsRun);
+              if (grant > 0) {
+                state.lanternPearlsRun += grant;
+                meta.coins += grant;
+                saveMeta();
+                syncMetaHud();
+              }
+              SFX.playLanternBless();
+              B.haptic('medium');
+              pushFloatPop({ x: bl.x, y: bl.y - 10, text: L.lanternBlessPop, color: '#fde047', life: 1.25 });
+              showUiToast(L.lanternBlessToast);
+              if (!reducedMotion) {
+                for (var gsp = 0; gsp < 12; gsp++) {
                   pushBubble({
                     x: bl.x + (Math.random() - 0.5) * 26,
                     y: bl.y + (Math.random() - 0.5) * 26,
@@ -2848,13 +3122,60 @@
                     rainbow: true
                   });
                 }
-                state.blessingLantern = null;
-                state.blessingCooldown = 9.0;
-                break;
               }
+              state.blessingLantern = null;
+              state.blessingCooldown = 8.5;
+              break;
             }
           }
         }
+      }
+    }
+
+    // Phase 3 World Signature Mechanics Step (Tidal Shift, Thermal Geysers, Drifting Jellyfish, Clamshell Peg Shield)
+    if (state.runMode !== 'pvp') {
+      if (state.activeMechanic === 'tidal_shift') {
+        var tidalCycle = Math.floor(state.ambientTime / 5.5) % 2;
+        state.tidalDirSign = tidalCycle === 0 ? 1 : -1;
+      } else {
+        state.tidalDirSign = 1;
+      }
+
+      if (state.activeMechanic === 'geyser' && state.geysers.length > 0) {
+        for (var gi = 0; gi < state.geysers.length; gi++) {
+          var gy = state.geysers[gi];
+          var gCycle = (state.ambientTime + gy.phaseOffset) % 4.2;
+          gy.telegraph = (gCycle >= 0.8 && gCycle < 1.8);
+          gy.active = (gCycle >= 1.8 && gCycle < 3.8);
+          if (gy.active && !reducedMotion && Math.random() < effDt * 18) {
+            pushBubble({
+              x: gy.x + (Math.random() - 0.5) * (gy.width * 0.65),
+              y: arenaH - 46,
+              vx: (Math.random() - 0.5) * 24,
+              vy: -(240 + Math.random() * 150),
+              r: 2.6 + Math.random() * 3.4,
+              life: 0.78,
+              rainbow: false,
+              trailTone: 'aurora'
+            });
+          }
+        }
+      }
+
+      if (state.activeMechanic === 'jellyfish' && state.jellies.length > 0) {
+        for (var ji = 0; ji < state.jellies.length; ji++) {
+          var jf = state.jellies[ji];
+          jf.x = Math.max(74, Math.min(W - 74, jf.baseX + Math.sin(state.ambientTime * jf.speed + jf.phase) * jf.ampX));
+          jf.y = jf.baseY + Math.cos(state.ambientTime * (jf.speed * 1.35) + jf.phase) * jf.ampY;
+          jf.pulse = Math.max(0, jf.pulse - dt * 2.6);
+        }
+      }
+
+      if (state.activeMechanic === 'clamshell_koi' && state.clamshellPegIdx >= 0) {
+        // 3.2s open -> 0.8s shimmer telegraph -> 1.7s closed pearl shield
+        var csMod = state.ambientTime % 5.7;
+        state.clamshellTelegraph = (csMod >= 3.2 && csMod < 4.0);
+        state.clamshellClosed = (csMod >= 4.0);
       }
     }
 
@@ -2962,7 +3283,8 @@
     var topY = getTopY();
     var bossSurge = (state.bossWaveActiveTimer > 0) ? (state.bossWaveDir * 95) : 0;
     var onlineSurge = (state.onlineTurbulenceTimer > 0) ? (state.onlineTurbulenceDir * 115) : 0;
-    var curDrift = state.stageCurrent * (0.72 + 0.28 * Math.sin(state.ambientTime * 1.15)) + bossSurge + onlineSurge;
+    var baseCur = (state.activeMechanic === 'tidal_shift') ? (Math.abs(state.stageCurrent || 26) * state.tidalDirSign) : state.stageCurrent;
+    var curDrift = baseCur * (0.72 + 0.28 * Math.sin(state.ambientTime * 1.15)) + bossSurge + onlineSurge;
     var isKoiMotes = (sh.id === 'cny_koi');
     for (var sf = 0; sf < state.snowflakes.length; sf++) {
       var fl = state.snowflakes[sf];
@@ -3069,6 +3391,46 @@
         applyToroidalVortex(r, state.vortexP2R, 96, 34, 1, 1, effDt);
       }
 
+      // World 3 Rising Thermal Bubble Geysers: upward buoyancy boost inside active vent column!
+      if (!isPvp && state.activeMechanic === 'geyser' && state.geysers.length > 0) {
+        for (var gyI = 0; gyI < state.geysers.length; gyI++) {
+          var gVent = state.geysers[gyI];
+          if (!gVent.active) continue;
+          var gdx = r.x - gVent.x;
+          if (Math.abs(gdx) < gVent.width * 0.68 && r.y > 90) {
+            var gStrength = 1 - Math.abs(gdx) / (gVent.width * 0.68);
+            r.vy -= 265 * (0.45 + 0.55 * gStrength) * effDt;
+            r.vx += (gdx >= 0 ? 1 : -1) * 28 * effDt;
+          }
+        }
+      }
+
+      // World 4 Drifting Jellyfish Bumpers: elastic springy bank-shot bounce off bell!
+      if (!isPvp && state.activeMechanic === 'jellyfish' && state.jellies.length > 0) {
+        for (var jfI = 0; jfI < state.jellies.length; jfI++) {
+          var jfB = state.jellies[jfI];
+          var jdx = r.x - jfB.x;
+          var jdy = r.y - jfB.y;
+          var jdist = Math.sqrt(jdx * jdx + jdy * jdy) || 0.1;
+          var jMin = jfB.r + r.radius * 0.72;
+          if (jdist < jMin) {
+            var jnx = jdx / jdist;
+            var jny = jdy / jdist;
+            r.x = jfB.x + jnx * jMin;
+            r.y = jfB.y + jny * jMin;
+            var jvn = r.vx * jnx + r.vy * jny;
+            if (jvn < 0) {
+              r.vx -= 1.82 * jvn * jnx;
+              r.vy -= 1.82 * jvn * jny;
+              r.vx += jnx * 65;
+              r.vy += jny * 65;
+              jfB.pulse = 1.0;
+              SFX.playSoapPop();
+            }
+          }
+        }
+      }
+
       r.vx *= Math.pow(0.45, effDt);
       r.vy *= Math.pow(0.32, effDt);
       var driftSeed = isPvp ? (r.id % 4) : r.id;
@@ -3082,8 +3444,8 @@
       r.rot += r.vrot * effDt;
       r.vrot *= Math.pow(0.22, effDt);
 
-      clampRingBoundsAndObstacles(r);
-
+      // BUG-04 FIX: Run peg-catch check AHEAD of clampRingBoundsAndObstacles so lateral/moving-peg catches in [topY+12, topY+36] are NEVER ejected!
+      var didHookThisStep = false;
       if (state.phase === 'playing' && (state.pendingFinishTimer <= 0 || isPvp)) {
         for (var p = 0; p < state.pegs.length; p++) {
           var pg = state.pegs[p];
@@ -3094,9 +3456,19 @@
             ? (r.vy < -8 && distX < 24 && prevY >= pg.topY - 14 && r.y <= pg.topY + 8 && r.y >= pg.topY - 36)
             : (r.vy > 8 && distX < 24 && prevY <= pg.topY + 14 && r.y >= pg.topY - 8 && r.y <= pg.topY + 36);
           if (caught) {
+            // World 5 Clamshell Peg Shield: when pearl shell is closed, bounce ring cleanly off dome!
+            if (!isPvp && state.activeMechanic === 'clamshell_koi' && p === state.clamshellPegIdx && state.clamshellClosed) {
+              r.y = pg.topY - 16;
+              r.vy = -Math.max(125, Math.abs(r.vy) * 0.65);
+              r.vx += (r.x >= pg.x ? 1 : -1) * 78;
+              SFX.playSoapPop();
+              pushRipple({ x: pg.x, y: pg.topY - 4, r: 12, life: 0.9 });
+              break;
+            }
+            didHookThisStep = true;
             r.hookedPeg = p;
             r.slotIndex = pg.hooked.length;
-            r.lockTimer = isPvp ? 0.48 : 0;
+            r.lockTimer = isPvp ? 0.95 : 0;
             pg.hooked.push(r.id);
             r.vx = 0;
             r.vy = 0;
@@ -3109,18 +3481,23 @@
             if (isCombo) state.doubleCombos += 1;
 
             if (isPvp) {
+              // Avoid snowballing: do not award extra +20% sabotage charge when already ahead by >= 2 points
               if (pg.owner === 1) {
-                if (state.p1SabWaveTimer <= 0 && state.p1SabCooldown <= 0) state.p1SabCharge = Math.min(100, state.p1SabCharge + 20);
+                if (state.p1SabWaveTimer <= 0 && state.p1SabCooldown <= 0 && (state.p1Score - state.p2Score) < 2) {
+                  state.p1SabCharge = Math.min(100, state.p1SabCharge + 18);
+                }
               } else {
-                if (state.p2SabWaveTimer <= 0 && state.p2SabCooldown <= 0) state.p2SabCharge = Math.min(100, state.p2SabCharge + 20);
+                if (state.p2SabWaveTimer <= 0 && state.p2SabCooldown <= 0 && (state.p2Score - state.p1Score) < 2) {
+                  state.p2SabCharge = Math.min(100, state.p2SabCharge + 18);
+                }
               }
               if (r.isGold) state.runGolds += 1;
               recomputePvpScores();
               pushFloatPop({ x: pg.x, y: pg.topY + (pg.inverted ? 24 : -24), text: r.isGold ? L.pvp.goldScorePop : L.pvp.scorePop, color: r.isGold ? '#fde047' : (pg.owner === 1 ? '#7dd3fc' : '#fda4af'), life: 1.05 });
               SFX.playRingHook(totalHooked, r.isGold, isCombo, rsObj.pitchMul, sh.scaleMode === 'pentatonic');
               B.haptic('medium');
-              if (state.pvpOvertime || state.p1Score >= 5 || state.p2Score >= 5 || totalHooked >= state.totalRings) {
-                state.pendingFinishTimer = 0.48;
+              if ((state.pvpOvertime && state.p1Score !== state.p2Score) || state.p1Score >= 5 || state.p2Score >= 5 || totalHooked >= state.totalRings) {
+                state.pendingFinishTimer = 0.95;
               }
               syncPvpHud();
             } else {
@@ -3154,7 +3531,7 @@
               syncHud();
             }
 
-            var burstCount = totalHooked >= state.totalRings ? 32 : (isCombo ? 18 : 11);
+            var burstCount = reducedMotion ? 4 : (totalHooked >= state.totalRings ? 32 : (isCombo ? 18 : 11));
             for (var sp = 0; sp < burstCount; sp++) {
               pushBubble({
                 x: pg.x + (Math.random() - 0.5) * 34,
@@ -3169,6 +3546,9 @@
             break;
           }
         }
+      }
+      if (!didHookThisStep) {
+        clampRingBoundsAndObstacles(r);
       }
     }
 
@@ -3361,17 +3741,19 @@
     ctx.fillStyle = getTankWaterGrad(sh, visTop);
     ctx.fillRect(visLeft, visTop, visW, visH);
 
-    // Masterpiece Underwater Studio Diorama Backdrop (exact full-bleed across portrait, 2P & landscape!)
-    var texRec = TANK_IMGS[sh.img || 'xmas'];
-    if (shellId !== 'deskcup' && texRec && texRec.ready && texRec.img.naturalWidth > 0) {
+    // Masterpiece Underwater Studio Diorama Backdrop (loads ./tank-deskcup.webp too, graceful vector fallback only if image fails!)
+    var texRec = ensureTankImg(sh.img || 'koi');
+    var hasDioramaTex = !!(texRec && texRec.ready && !texRec.failed && texRec.img.naturalWidth > 0);
+    if (hasDioramaTex) {
       var bx = visLeft, by = visTop, bw = visW, bh = visH;
       var asc = Math.max(bw / texRec.img.naturalWidth, bh / texRec.img.naturalHeight);
       var adw = texRec.img.naturalWidth * asc;
       var adh = texRec.img.naturalHeight * asc;
-      // Anchor Koi Pond above the molded bottom deck in BOTH solo and 2P so twin lanterns stay 100% unclipped!
+      var isLandscapeBox = (bw / Math.max(1, bh)) > 1.05;
+      // Anchor Koi Pond above molded bottom deck; keep landscape pine/foreground landmarks cleanly framed!
       var yAnchor = (shellId === 'cny_koi')
         ? Math.min(by, (arenaH - 36) - adh)
-        : (by + (bh - adh) * 0.58);
+        : (by + (bh - adh) * (isLandscapeBox ? 0.78 : 0.58));
       if (yAnchor > by) yAnchor = by;
       ctx.save();
       ctx.beginPath(); ctx.rect(bx, by, bw, bh); ctx.clip();
@@ -3397,15 +3779,9 @@
     }
     ctx.restore();
 
-    // Shell signature visual touches
+    // Shell signature visual touches (no colliding '2027' or 'AQUA 99' watermarks inside active water!)
     ctx.save();
     if (shellId === 'snowglobe') {
-      if (state.runMode !== 'pvp' && state.runMode !== 'boss') {
-        ctx.fillStyle = 'rgba(255, 232, 152, 0.24)';
-        ctx.font = '900 68px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('2027', W * 0.5, topY + 128);
-      }
       ctx.fillStyle = getSnowDriftGrad();
       ctx.beginPath();
       ctx.moveTo(visLeft, arenaH + 10); ctx.lineTo(visLeft, arenaH - 68);
@@ -3423,13 +3799,7 @@
         ctx.beginPath(); ctx.moveTo(visLeft, cy); ctx.lineTo(76 + cl * 12, cy); ctx.lineTo(100 + cl * 12, cy + 24); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(visLeft + visW, cy + 18); ctx.lineTo(W - 82, cy + 18); ctx.lineTo(W - 106, cy - 8); ctx.stroke();
       }
-      if (state.runMode !== 'pvp' && state.runMode !== 'boss') {
-        ctx.fillStyle = 'rgba(255, 224, 102, 0.34)';
-        ctx.font = '900 42px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText("AQUA '99", W - 32, topY + 74);
-      }
-    } else if (shellId === 'deskcup') {
+    } else if (shellId === 'deskcup' && !hasDioramaTex) {
       ctx.strokeStyle = 'rgba(255, 245, 230, 0.26)';
       ctx.lineWidth = 36;
       ctx.beginPath(); ctx.moveTo(W * 0.65, topY - 20); ctx.lineTo(W * 0.44, arenaH - 40); ctx.stroke();
@@ -3454,6 +3824,9 @@
         ctx.beginPath(); ctx.arc(-5, -5, 4, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
+    }
+    if (shellId !== 'cny_koi' && state.activeMechanic === 'clamshell_koi') {
+      drawBlessingLantern();
     }
     ctx.restore();
 
@@ -3494,17 +3867,19 @@
       }
     }
 
-    // Organic curved luminous underwater current ribbons (replaces hairline arrows!)
-    if (Math.abs(state.stageCurrent) >= 20 || state.bossWaveActiveTimer > 0 || state.onlineTurbulenceTimer > 0) {
-      var curVal = state.bossWaveActiveTimer > 0 ? (state.bossWaveDir * 80) : (state.onlineTurbulenceTimer > 0 ? (state.onlineTurbulenceDir * 92) : state.stageCurrent);
+    // Organic curved luminous underwater current ribbons + World 2 Alternating Tidal Chevrons!
+    var effCurVis = (state.activeMechanic === 'tidal_shift') ? (Math.abs(state.stageCurrent || 26) * state.tidalDirSign) : state.stageCurrent;
+    if (Math.abs(effCurVis) >= 20 || state.bossWaveActiveTimer > 0 || state.onlineTurbulenceTimer > 0) {
+      var curVal = state.bossWaveActiveTimer > 0 ? (state.bossWaveDir * 80) : (state.onlineTurbulenceTimer > 0 ? (state.onlineTurbulenceDir * 92) : effCurVis);
       var dir = curVal > 0 ? 1 : -1;
       var isBossWave = state.bossWaveActiveTimer > 0 || state.onlineTurbulenceTimer > 0;
+      var isTidal = state.activeMechanic === 'tidal_shift' && !isBossWave;
       ctx.save();
       ctx.lineCap = 'round';
       for (var st = 0; st < 4; st++) {
         var sy = 135 + st * 92;
         var sx = ((state.ambientTime * curVal * 2.2 + st * 135) % (W + 140) + (W + 140)) % (W + 140) - 70;
-        ctx.strokeStyle = isBossWave ? 'rgba(233, 213, 255, 0.44)' : 'rgba(186, 248, 255, 0.28)';
+        ctx.strokeStyle = isBossWave ? 'rgba(233, 213, 255, 0.44)' : (isTidal ? 'rgba(94, 234, 212, 0.42)' : 'rgba(186, 248, 255, 0.28)');
         ctx.lineWidth = isBossWave ? 4.2 : 3.2;
         ctx.beginPath();
         ctx.moveTo(sx - dir * 42, sy + Math.sin(state.ambientTime * 4 + st) * 5);
@@ -3514,9 +3889,90 @@
           sx + dir * 34, sy
         );
         ctx.stroke();
-        ctx.fillStyle = isBossWave ? 'rgba(254, 240, 138, 0.72)' : 'rgba(224, 252, 255, 0.56)';
-        ctx.beginPath(); ctx.arc(sx + dir * 35, sy, isBossWave ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx - dir * 18, sy - 4, 1.5, 0, Math.PI * 2); ctx.fill();
+        if (isTidal) {
+          ctx.strokeStyle = 'rgba(153, 246, 228, 0.72)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(sx + dir * 24, sy - 7);
+          ctx.lineTo(sx + dir * 35, sy);
+          ctx.lineTo(sx + dir * 24, sy + 7);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = isBossWave ? 'rgba(254, 240, 138, 0.72)' : 'rgba(224, 252, 255, 0.56)';
+          ctx.beginPath(); ctx.arc(sx + dir * 35, sy, isBossWave ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(sx - dir * 18, sy - 4, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // World 3 Rising Thermal Bubble Geysers visual vents & glowing updraft columns
+    if (state.runMode !== 'pvp' && state.activeMechanic === 'geyser' && state.geysers.length > 0) {
+      ctx.save();
+      for (var gvi = 0; gvi < state.geysers.length; gvi++) {
+        var gv = state.geysers[gvi];
+        var gx = gv.x;
+        var gw = gv.width;
+        if (gv.active) {
+          ctx.fillStyle = 'rgba(56, 232, 255, 0.16)';
+          ctx.fillRect(gx - gw * 0.5, 86, gw, arenaH - 128);
+          ctx.strokeStyle = 'rgba(125, 249, 255, 0.45)';
+          ctx.lineWidth = 2;
+          for (var chv = 0; chv < 3; chv++) {
+            var cyG = arenaH - 72 - ((state.ambientTime * 190 + chv * 115) % (arenaH - 170));
+            ctx.beginPath();
+            ctx.moveTo(gx - 12, cyG + 7); ctx.lineTo(gx, cyG - 4); ctx.lineTo(gx + 12, cyG + 7);
+            ctx.stroke();
+          }
+        } else if (gv.telegraph) {
+          var tpG = 0.25 + 0.22 * Math.sin(state.ambientTime * 16);
+          ctx.fillStyle = 'rgba(103, 232, 249, ' + tpG.toFixed(2) + ')';
+          ctx.beginPath(); ctx.ellipse(gx, arenaH - 44, gw * 0.46, 10, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Floor thermal vent nozzle cap
+        ctx.fillStyle = gv.active ? '#22d3ee' : '#155e75';
+        ctx.strokeStyle = 'rgba(207, 250, 254, 0.72)';
+        ctx.lineWidth = 1.8;
+        roundedRectPath(ctx, gx - 22, arenaH - 50, 44, 12, 6);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // World 4 Drifting Translucent Golden Jellyfish Bumpers
+    if (state.runMode !== 'pvp' && state.activeMechanic === 'jellyfish' && state.jellies.length > 0) {
+      ctx.save();
+      for (var jdi = 0; jdi < state.jellies.length; jdi++) {
+        var jfd = state.jellies[jdi];
+        var jScale = 1 + jfd.pulse * 0.16 + Math.sin(state.ambientTime * 3.8 + jfd.phase) * 0.04;
+        ctx.save();
+        ctx.translate(jfd.x, jfd.y);
+        ctx.scale(jScale, jScale);
+        // Trailing glowing tentacles
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.56)';
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        for (var tt = -2; tt <= 2; tt++) {
+          var tw = Math.sin(state.ambientTime * 5 + jfd.phase + tt) * 5;
+          ctx.beginPath();
+          ctx.moveTo(tt * 6, 4);
+          ctx.quadraticCurveTo(tt * 6 + tw, 16, tt * 5 - tw * 0.6, 28);
+          ctx.stroke();
+        }
+        // Translucent pulsing golden bell dome
+        ctx.fillStyle = jfd.pulse > 0.1 ? 'rgba(254, 240, 138, 0.78)' : 'rgba(251, 191, 36, 0.52)';
+        ctx.strokeStyle = 'rgba(254, 249, 195, 0.92)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, 2, jfd.r, Math.PI, 0, false);
+        ctx.quadraticCurveTo(jfd.r * 0.5, 10, 0, 7);
+        ctx.quadraticCurveTo(-jfd.r * 0.5, 10, -jfd.r, 2);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Specular crescent on bell
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+        ctx.beginPath(); ctx.ellipse(-jfd.r * 0.34, -jfd.r * 0.42, jfd.r * 0.28, jfd.r * 0.14, -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -3577,25 +4033,35 @@
       ctx.beginPath(); ctx.moveTo(visLeft, 42); ctx.lineTo(visLeft + visW, 42); ctx.stroke();
     }
 
-    // Glowing 5-dot crystal nozzles + luminous plumes!
+    // Glowing 5-dot crystal nozzles + surge-charge glow ring + luminous plumes!
     var nozzles = [
-      { side: 'left', x: 96, y: arenaH - 22, glow: state.leftJetGlow, rim: state.runMode === 'pvp' ? '#38bdf8' : '#ff7a90', inv: false },
-      { side: 'right', x: W - 96, y: arenaH - 22, glow: state.rightJetGlow, rim: '#66d9ff', inv: false }
+      { side: 'left', x: 96, y: arenaH - 22, glow: state.leftJetGlow, surge: state.leftSurgeGlow, rim: state.runMode === 'pvp' ? '#38bdf8' : '#ff7a90', inv: false },
+      { side: 'right', x: W - 96, y: arenaH - 22, glow: state.rightJetGlow, surge: state.rightSurgeGlow, rim: '#66d9ff', inv: false }
     ];
     if (state.runMode === 'pvp') {
-      nozzles.push({ side: 'p2', x: W - 96, y: 22, glow: state.p2LeftJetGlow, rim: '#fb7185', inv: true });
-      nozzles.push({ side: 'p2', x: 96, y: 22, glow: state.p2RightJetGlow, rim: '#fb7185', inv: true });
+      nozzles.push({ side: 'p2', x: W - 96, y: 22, glow: state.p2LeftJetGlow, surge: 0, rim: '#fb7185', inv: true });
+      nozzles.push({ side: 'p2', x: 96, y: 22, glow: state.p2RightJetGlow, surge: 0, rim: '#fb7185', inv: true });
     }
+    var activeTrailId = meta.equippedTrail || 'classic_foam';
     for (var n = 0; n < nozzles.length; n++) {
       var nz = nozzles[n];
       ctx.save();
+      if (nz.surge > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(0.95, nz.surge);
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 3.5;
+        roundedRectPath(ctx, nz.x - 40, nz.y - 15, 80, 30, 14);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.fillStyle = nz.inv ? '#2e0d1d' : '#0d1c40';
-      ctx.strokeStyle = nz.rim;
+      ctx.strokeStyle = (!nz.inv && activeTrailId === 'abyss_crown') ? '#fde047' : ((!nz.inv && activeTrailId === 'aurora_vortex') ? '#22d3ee' : nz.rim);
       ctx.lineWidth = 2.5;
       roundedRectPath(ctx, nz.x - 34, nz.y - 10, 68, 20, 10);
       ctx.fill(); ctx.stroke();
-      ctx.fillStyle = nz.rim;
-      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = nz.surge > 0.05 ? '#fef08a' : nz.rim;
+      ctx.globalAlpha = 0.88;
       for (var s = -2; s <= 2; s++) {
         ctx.beginPath(); ctx.arc(nz.x + s * 10, nz.y, 2.3, 0, Math.PI * 2); ctx.fill();
       }
@@ -3662,7 +4128,7 @@
       ctx.closePath();
       ctx.fill();
 
-      if (sh.id === 'snowglobe' && i === 0 && !pg.inverted) {
+      if (sh.id === 'snowglobe' && i === 0 && !pg.inverted && state.runMode !== 'pvp') {
         ctx.save();
         ctx.clip();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
@@ -3695,6 +4161,26 @@
         ctx.fillStyle = grads.tip;
         ctx.beginPath(); ctx.arc(0, 0, 7.2, 0, Math.PI * 2); ctx.fill();
       }
+      // World 5 Timed Clamshell Peg Shield visual collar!
+      if (state.runMode !== 'pvp' && state.activeMechanic === 'clamshell_koi' && i === state.clamshellPegIdx) {
+        if (state.clamshellClosed) {
+          ctx.fillStyle = 'rgba(254, 243, 199, 0.86)';
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 2, 22, Math.PI, 0, false);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, -6, 4.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          var csAlpha = state.clamshellTelegraph ? (0.45 + 0.45 * Math.sin(state.ambientTime * 22)) : 0.42;
+          ctx.strokeStyle = state.clamshellTelegraph ? ('rgba(253, 224, 71, ' + csAlpha.toFixed(2) + ')') : 'rgba(254, 243, 199, 0.42)';
+          ctx.lineWidth = state.clamshellTelegraph ? 2.6 : 1.8;
+          ctx.beginPath(); ctx.arc(-20, 4, 9, Math.PI * 0.65, Math.PI * 1.45); ctx.stroke();
+          ctx.beginPath(); ctx.arc(20, 4, 9, -Math.PI * 0.45, Math.PI * 0.35); ctx.stroke();
+        }
+      }
       ctx.restore();
       ctx.restore();
     }
@@ -3712,7 +4198,8 @@
 
     // 2P unlocking warning halo (signals opponent can still blast it off!)
     if (r.lockTimer > 0 && passMode === 'front') {
-      ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+      var lockPulse = 0.55 + 0.35 * Math.sin(state.ambientTime * 18);
+      ctx.strokeStyle = 'rgba(254, 240, 138, ' + lockPulse.toFixed(2) + ')';
       ctx.lineWidth = 15;
       ctx.beginPath(); ctx.ellipse(0, 0, rx + 3, ry + 3, 0, 0, Math.PI * 2); ctx.stroke();
     }
@@ -3730,13 +4217,21 @@
       ctx.beginPath(); ctx.ellipse(2, 5, rx, ry, 0, aStart, aEnd); ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(12, 18, 36, 0.42)';
-    ctx.lineWidth = 12.5;
+    var isSakuraPastel = (meta.equippedRings === 'sakura_glass');
+    ctx.strokeStyle = r.isGold ? '#92400e' : (isSakuraPastel ? 'rgba(12, 18, 36, 0.64)' : 'rgba(12, 18, 36, 0.44)');
+    ctx.lineWidth = r.isGold ? 14.5 : (isSakuraPastel ? 13.5 : 12.5);
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, aStart, aEnd); ctx.stroke();
 
+    // Colorblind-safe bold double-gold rim on Gold Ring!
+    if (r.isGold) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 11.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, aStart, aEnd); ctx.stroke();
+    }
+
     ctx.strokeStyle = r.color;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = r.isGold ? 8.2 : 10;
     ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, aStart, aEnd); ctx.stroke();
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
@@ -3753,9 +4248,24 @@
       ctx.beginPath(); ctx.ellipse(0, -1.8, rx - 1, Math.max(4, ry - 2), 0, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
     }
 
+    // Crisp 4-point star/crown glint on Gold Ring for instant colorblind recognition!
     if (r.isGold && passMode !== 'back') {
-      ctx.fillStyle = '#fffce0';
-      ctx.beginPath(); ctx.arc(rx * 0.72, ry * 0.2, 4.5, 0, Math.PI * 2); ctx.fill();
+      var sxG = rx * 0.72, syG = -ry * 0.28;
+      ctx.fillStyle = '#fffef0';
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sxG, syG - 8);
+      ctx.lineTo(sxG + 2.4, syG - 2.4);
+      ctx.lineTo(sxG + 8, syG);
+      ctx.lineTo(sxG + 2.4, syG + 2.4);
+      ctx.lineTo(sxG, syG + 8);
+      ctx.lineTo(sxG - 2.4, syG + 2.4);
+      ctx.lineTo(sxG - 8, syG);
+      ctx.lineTo(sxG - 2.4, syG - 2.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -3764,12 +4274,20 @@
     for (var i = 0; i < state.bubbles.length; i++) {
       var b = state.bubbles[i];
       ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(0.82, b.life * 0.85));
+      ctx.globalAlpha = Math.max(0, Math.min(0.84, b.life * 0.85));
       ctx.translate(b.x, b.y);
       ctx.scale(b.r, b.r);
-      ctx.fillStyle = getBubbleGrad(b.rainbow, i);
+      if (b.trailTone === 'gold') {
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.78)';
+      } else if (b.trailTone === 'aurora') {
+        ctx.fillStyle = (i % 2 === 0) ? 'rgba(34, 211, 238, 0.76)' : 'rgba(192, 132, 252, 0.76)';
+      } else if (b.trailTone === 'crown') {
+        ctx.fillStyle = (i % 2 === 0) ? 'rgba(254, 249, 195, 0.88)' : 'rgba(56, 189, 248, 0.82)';
+      } else {
+        ctx.fillStyle = getBubbleGrad(b.rainbow, i);
+      }
       ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = b.rainbow ? 'rgba(255,255,255,0.68)' : 'rgba(214, 245, 255, 0.55)';
+      ctx.strokeStyle = b.trailTone === 'crown' ? 'rgba(250, 204, 21, 0.9)' : (b.rainbow ? 'rgba(255,255,255,0.68)' : 'rgba(214, 245, 255, 0.55)');
       ctx.lineWidth = 1.1 / Math.max(1, b.r);
       ctx.stroke();
       ctx.restore();
@@ -3800,12 +4318,14 @@
   function drawFloatPops() {
     for (var i = 0; i < state.floatPops.length; i++) {
       var p = state.floatPops[i];
+      var aPop = Math.pow(Math.max(0, Math.min(1, p.life)), 1.35);
+      if (aPop < 0.04) continue;
       ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.globalAlpha = aPop;
       ctx.font = '900 22px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(10, 18, 38, 0.85)';
+      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = (p.color === '#ffe066' || p.color === '#fde047') ? 'rgba(120, 53, 15, 0.9)' : 'rgba(8, 36, 48, 0.88)';
       ctx.strokeText(p.text, p.x, p.y);
       ctx.fillStyle = p.color;
       ctx.fillText(p.text, p.x, p.y);
@@ -3814,13 +4334,10 @@
   }
 
   function renderFrame(dt) {
-    if (canvasWrap && (canvasWrap.clientWidth !== viewTransform.cssW || canvasWrap.clientHeight !== viewTransform.cssH || canvas.width < 16)) {
-      syncHostOverlaySafeZones();
-  setTimeout(syncHostOverlaySafeZones, 300);
-  setTimeout(syncHostOverlaySafeZones, 900);
-  syncCanvasSize();
+    if (canvas.width < 16 || canvas.height < 16) {
+      syncCanvasSize();
+      if (canvas.width < 16 || canvas.height < 16) return;
     }
-    if (canvas.width < 16 || canvas.height < 16) return;
     if (dt > 0) stepPhysics(dt);
 
     var sh = getShellObj();
@@ -3833,7 +4350,7 @@
     ctx.translate(viewTransform.ox, viewTransform.oy);
     ctx.scale(viewTransform.scale, viewTransform.scale);
 
-    if (state.shakeTime > 0) {
+    if (state.shakeTime > 0 && !reducedMotion) {
       ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
     }
 
@@ -3944,7 +4461,7 @@
           var rec = meta.stages[stObj.id];
           var stN = rec ? rec.stars : 0;
           var starStr = (stN >= 1 ? '★' : '☆') + (stN >= 2 ? '★' : '☆') + (stN >= 3 ? '★' : '☆');
-          var feats = [stObj.rings + L.stageRingUnit, stObj.time + 's', '3★≤' + Math.max(1, stObj.time - stObj.star3) + 's'];
+          var feats = [stObj.rings + L.stageRingUnit, stObj.time + 's', '3★≤' + Math.max(1, stObj.time + 1 - stObj.star3) + 's'];
           if (Math.abs(stObj.current) >= 20) feats.push(L.hazardCurrent);
           if (stObj.moveAmp > 0) feats.push(L.hazardMoving);
           if (stObj.bumpers.length > 0) feats.push(L.hazardBumper);
@@ -3961,10 +4478,12 @@
         })(activeW.stages[si]);
       }
     } else if (isGear) {
+      preloadOtherTanks();
       var subs = [
         ['shells', L.vaultGearShellsTab],
         ['rings', L.vaultGearRingsTab],
-        ['jets', L.vaultGearJetTab]
+        ['jets', L.vaultGearJetTab],
+        ['trails', L.vaultGearTrailsTab || 'Trails']
       ];
       for (var sb = 0; sb < subs.length; sb++) {
         (function (key, lbl) {
@@ -3988,6 +4507,15 @@
             var eq = meta.equippedShell === sh.id;
             var canBuy = !owned && meta.coins >= sh.cost;
             var row = mkEl('div', 'vl-row' + (eq ? ' is-active' : ''));
+            // Diorama thumbnail preview (falls back to shell gradient swatch if WebP missing)
+            var thumb = document.createElement('img');
+            thumb.className = 'vl-thumb';
+            thumb.alt = sh.name;
+            thumb.style.background = sh.sw;
+            thumb.src = './tank-' + (sh.img || 'koi') + '.webp';
+            thumb.onerror = function () { thumb.style.visibility = 'hidden'; };
+            row.appendChild(thumb);
+
             var inf = mkEl('div', 'vl-row-info');
             inf.appendChild(mkEl('div', 'vl-row-name', sh.name));
             inf.appendChild(mkEl('div', 'vl-row-desc', sh.desc));
@@ -3997,8 +4525,8 @@
             var aud = mkEl('button', 'vl-aud-btn', L.vaultAudition);
             aud.type = 'button';
             aud.addEventListener('click', function () {
-              if (SFX.isMuted()) { SFX.setMuted(false); syncMuteIcons(); }
-              SFX.previewTone(sh.pitchMul, sh.scaleMode === 'pentatonic');
+              // Audition sound temporarily WITHOUT clobbering global mute preference!
+              SFX.previewTone(sh.pitchMul, sh.scaleMode === 'pentatonic', true);
             });
             pair.appendChild(aud);
 
@@ -4014,10 +4542,11 @@
               }
               meta.equippedShell = sh.id;
               state.activeShellId = sh.id;
+              ensureTankImg(sh.img);
               saveMeta();
               updateBodyClasses();
               syncHud();
-              SFX.previewTone(sh.pitchMul, sh.scaleMode === 'pentatonic');
+              SFX.previewTone(sh.pitchMul, sh.scaleMode === 'pentatonic', false);
               renderVaultModal();
               renderFrame(0);
             });
@@ -4034,6 +4563,12 @@
             var eq = meta.equippedRings === rs.id;
             var canBuy = !owned && meta.coins >= rs.cost;
             var row = mkEl('div', 'vl-row' + (eq ? ' is-active' : ''));
+            var rPrev = mkEl('div', 'vl-ring-preview');
+            var rGly = mkEl('span', 'vl-ring-glyph');
+            rGly.style.borderColor = (rs.colors && rs.colors[0]) || '#fbbf24';
+            rPrev.appendChild(rGly);
+            row.appendChild(rPrev);
+
             var inf = mkEl('div', 'vl-row-info');
             inf.appendChild(mkEl('div', 'vl-row-name', rs.name));
             inf.appendChild(mkEl('div', 'vl-row-desc', rs.desc));
@@ -4043,8 +4578,8 @@
             var aud = mkEl('button', 'vl-aud-btn', L.vaultAudition);
             aud.type = 'button';
             aud.addEventListener('click', function () {
-              if (SFX.isMuted()) { SFX.setMuted(false); syncMuteIcons(); }
-              SFX.playRingHook(4, true, false, rs.pitchMul, !!rs.isFestive);
+              // Audition chime temporarily WITHOUT clobbering global mute preference!
+              SFX.playRingHook(4, true, false, rs.pitchMul, !!rs.isFestive, true);
             });
             pair.appendChild(aud);
 
@@ -4064,7 +4599,7 @@
               }
               saveMeta();
               syncLiveRingBar();
-              SFX.playRingHook(6, true, false, rs.pitchMul, !!rs.isFestive);
+              SFX.playRingHook(6, true, false, rs.pitchMul, !!rs.isFestive, false);
               renderVaultModal();
               renderFrame(0);
             });
@@ -4073,23 +4608,63 @@
             elVaultList.appendChild(row);
           })(CAMP.RING_SETS[rI]);
         }
+      } else if (state.vaultGearSub === 'trails') {
+        elVaultList.appendChild(mkEl('div', 'vl-sec-title', L.vaultSecTrails || 'Trails'));
+        var trItems = CAMP.TRAILS || [];
+        var curStarsTr = getTotalStars();
+        for (var tI = 0; tI < trItems.length; tI++) {
+          (function (tr) {
+            var owned = !!(meta.unlockedTrails && meta.unlockedTrails[tr.id]);
+            var eq = (meta.equippedTrail || 'classic_foam') === tr.id;
+            var starLocked = !owned && curStarsTr < (tr.minStars || 0);
+            var canBuy = !owned && !starLocked && meta.coins >= tr.cost;
+            var row = mkEl('div', 'vl-row' + (eq ? ' is-active' : ''));
+            var inf = mkEl('div', 'vl-row-info');
+            inf.appendChild(mkEl('div', 'vl-row-name', tr.name));
+            inf.appendChild(mkEl('div', 'vl-row-desc', tr.desc));
+            var sw = mkEl('div', 'vl-swatch'); sw.style.background = tr.sw; inf.appendChild(sw);
+            var lbl = eq ? L.vaultOwned : (owned ? L.vaultEquip : (starLocked ? L.vaultNeedStarsFmt(tr.minStars) : L.vaultUnlockFmt(tr.cost)));
+            var act = mkEl('button', 'vl-act-btn' + (eq ? ' is-done' : (owned || canBuy ? ' is-ready' : '')), lbl);
+            act.type = 'button';
+            act.disabled = eq || (!owned && !canBuy);
+            act.addEventListener('click', function () {
+              if (!meta.unlockedTrails) meta.unlockedTrails = { classic_foam: true };
+              if (!meta.unlockedTrails[tr.id]) {
+                if (getTotalStars() < (tr.minStars || 0) || meta.coins < tr.cost) return;
+                meta.coins -= tr.cost;
+                meta.unlockedTrails[tr.id] = true;
+              }
+              meta.equippedTrail = tr.id;
+              saveMeta();
+              SFX.playUpgrade();
+              renderVaultModal();
+              if (L.trailEquippedToast) showUiToast(L.trailEquippedToast(tr.name));
+            });
+            row.appendChild(inf); row.appendChild(act);
+            elVaultList.appendChild(row);
+          })(trItems[tI]);
+        }
       } else {
         elVaultList.appendChild(mkEl('div', 'vl-sec-title', L.vaultSecJet));
+        var curStarsJ = getTotalStars();
         for (var jI = 0; jI < CAMP.JET_UPGRADES.length; jI++) {
           (function (ju) {
             var isDone = meta.jetLevel >= ju.lv;
             var isNext = meta.jetLevel === ju.lv - 1;
-            var canBuy = isNext && meta.coins >= ju.cost;
+            var starLocked = !isDone && curStarsJ < (ju.minStars || 0);
+            var canBuy = isNext && !starLocked && meta.coins >= ju.cost;
             var row = mkEl('div', 'vl-row' + (isNext ? ' is-active' : ''));
             var inf = mkEl('div', 'vl-row-info');
             inf.appendChild(mkEl('div', 'vl-row-name', ju.name));
             inf.appendChild(mkEl('div', 'vl-row-desc', ju.desc));
-            var lbl = isDone ? (ju.lv === CAMP.JET_UPGRADES.length ? L.vaultMaxed : (L.vaultUpgraded || L.vaultMaxed)) : L.vaultUpgradeFmt(ju.cost);
+            var lbl = isDone
+              ? (ju.lv === CAMP.JET_UPGRADES.length ? L.vaultMaxed : (L.vaultUpgraded || L.vaultMaxed))
+              : (starLocked ? L.vaultNeedStarsFmt(ju.minStars) : L.vaultUpgradeFmt(ju.cost));
             var act = mkEl('button', 'vl-act-btn' + (isDone ? ' is-done' : (canBuy ? ' is-ready' : '')), lbl);
             act.type = 'button';
             act.disabled = !canBuy;
             act.addEventListener('click', function () {
-              if (meta.jetLevel !== ju.lv - 1 || meta.coins < ju.cost) return;
+              if (meta.jetLevel !== ju.lv - 1 || getTotalStars() < (ju.minStars || 0) || meta.coins < ju.cost) return;
               meta.coins -= ju.cost;
               meta.jetLevel = ju.lv;
               saveMeta();
@@ -4195,6 +4770,10 @@
         row.appendChild(mkEl('span', '', L.formatRankScore(it.score)));
         elRankList.appendChild(row);
       }
+    }, function () {
+      elRankMine.textContent = L.rankMyPrefix + L.rankPending;
+      clearEl(elRankList);
+      elRankList.appendChild(mkEl('div', 'rank-empty', L.rankRetry));
     });
   }
 
@@ -4215,32 +4794,53 @@
   function bindPumpButton(btn, side) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
-    var lastDownMs = -1000;
+    var pointerHandled = false;
+    var lastPointerUpMs = -10000;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         ev.preventDefault();
-        lastDownMs = performance.now();
+        pointerHandled = true;
         fireJet(side);
       });
+      var onPtrEnd = function () {
+        if (pointerHandled) {
+          lastPointerUpMs = performance.now();
+          pointerHandled = false;
+        }
+      };
+      btn.addEventListener('pointerup', onPtrEnd);
+      btn.addEventListener('pointercancel', onPtrEnd);
     } else {
-      var lastTouchMs = -1000;
+      var lastTouchMs = -10000;
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
-        lastDownMs = lastTouchMs;
+        pointerHandled = true;
         var cnt = (ev.changedTouches && ev.changedTouches.length) || 1;
         for (var i = 0; i < cnt; i++) fireJet(side);
       }, { passive: false });
+      var onTouchEnd = function () {
+        if (pointerHandled) {
+          lastPointerUpMs = performance.now();
+          pointerHandled = false;
+        }
+      };
+      btn.addEventListener('touchend', onTouchEnd);
+      btn.addEventListener('touchcancel', onTouchEnd);
       btn.addEventListener('mousedown', function (ev) {
         if ((typeof ev.button === 'number' && ev.button !== 0) || performance.now() - lastTouchMs < 500) return;
         ev.preventDefault();
-        lastDownMs = performance.now();
+        pointerHandled = true;
         fireJet(side);
       });
+      btn.addEventListener('mouseup', onTouchEnd);
     }
     btn.addEventListener('click', function () {
-      if (performance.now() - lastDownMs < 450) return;
+      if (pointerHandled || (performance.now() - lastPointerUpMs) < 400) {
+        pointerHandled = false;
+        return;
+      }
       fireJet(side);
     });
   }
@@ -4253,31 +4853,52 @@
   function bindActionButton(btn, fn) {
     if (!btn) return;
     btn.addEventListener('contextmenu', function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); });
-    var lastDownMs = -1000;
+    var pointerHandled = false;
+    var lastPointerUpMs = -10000;
     if (typeof window.PointerEvent === 'function') {
       btn.addEventListener('pointerdown', function (ev) {
         if (ev.pointerType === 'mouse' && typeof ev.button === 'number' && ev.button !== 0) return;
         ev.preventDefault();
-        lastDownMs = performance.now();
+        pointerHandled = true;
         fn();
       });
+      var onPtrEnd = function () {
+        if (pointerHandled) {
+          lastPointerUpMs = performance.now();
+          pointerHandled = false;
+        }
+      };
+      btn.addEventListener('pointerup', onPtrEnd);
+      btn.addEventListener('pointercancel', onPtrEnd);
     } else {
-      var lastTouchMs = -1000;
+      var lastTouchMs = -10000;
       btn.addEventListener('touchstart', function (ev) {
         ev.preventDefault();
         lastTouchMs = performance.now();
-        lastDownMs = lastTouchMs;
+        pointerHandled = true;
         fn();
       }, { passive: false });
+      var onTouchEnd = function () {
+        if (pointerHandled) {
+          lastPointerUpMs = performance.now();
+          pointerHandled = false;
+        }
+      };
+      btn.addEventListener('touchend', onTouchEnd);
+      btn.addEventListener('touchcancel', onTouchEnd);
       btn.addEventListener('mousedown', function (ev) {
         if ((typeof ev.button === 'number' && ev.button !== 0) || performance.now() - lastTouchMs < 500) return;
         ev.preventDefault();
-        lastDownMs = performance.now();
+        pointerHandled = true;
         fn();
       });
+      btn.addEventListener('mouseup', onTouchEnd);
     }
     btn.addEventListener('click', function () {
-      if (performance.now() - lastDownMs < 450) return;
+      if (pointerHandled || (performance.now() - lastPointerUpMs) < 400) {
+        pointerHandled = false;
+        return;
+      }
       fn();
     });
   }
@@ -4490,14 +5111,23 @@
       openVaultModal(countClaimableBounties() > 0 ? 'bounties' : 'gear', 'jets');
     });
   }
+  function closeVaultModal() {
+    if (!elVaultModal) return;
+    elVaultModal.classList.add('hidden');
+    if (state.phase === 'finished' || state.reportSettled) {
+      refreshResultCard();
+      elResult.classList.remove('hidden');
+    }
+  }
   if (elVaultCloseBtn) {
     elVaultCloseBtn.addEventListener('click', function () {
       SFX.playUiTick();
-      elVaultModal.classList.add('hidden');
-      if (state.phase === 'finished' || state.reportSettled) {
-        refreshResultCard();
-        elResult.classList.remove('hidden');
-      }
+      closeVaultModal();
+    });
+  }
+  if (elVaultModal) {
+    elVaultModal.addEventListener('click', function (ev) {
+      if (ev.target === elVaultModal) closeVaultModal();
     });
   }
   if (elTabStages) elTabStages.addEventListener('click', function () { SFX.playUiTick(); state.vaultTab = 'stages'; renderVaultModal(); });
@@ -4577,43 +5207,49 @@
     pctx.fillStyle = bgGrad;
     pctx.fillRect(0, 0, PW, PH);
 
-    var bgKey = (sh && sh.img) ? sh.img : ((sh && sh.id === 'deskcup') ? '' : 'xmas');
-    var bgRec = bgKey ? TANK_IMGS[bgKey] : null;
-    if (bgRec && bgRec.ready && bgRec.img && bgRec.img.naturalWidth > 0) {
+    var bgKey = (sh && sh.img) ? sh.img : 'koi';
+    var bgRec = ensureTankImg(bgKey);
+    if (bgRec && bgRec.ready && !bgRec.failed && bgRec.img && bgRec.img.naturalWidth > 0) {
       var iw = bgRec.img.naturalWidth;
       var ih = bgRec.img.naturalHeight;
       var sc = Math.max(PW / iw, PH / ih);
       var dw = iw * sc;
       var dh = ih * sc;
-      pctx.globalAlpha = 0.56;
+      pctx.globalAlpha = 0.78;
       pctx.drawImage(bgRec.img, (PW - dw) * 0.5, (PH - dh) * 0.5, dw, dh);
       pctx.globalAlpha = 1;
     }
 
     var scrim = pctx.createLinearGradient(0, 0, 0, PH);
-    scrim.addColorStop(0, 'rgba(6, 16, 36, 0.72)');
-    scrim.addColorStop(0.45, 'rgba(8, 20, 44, 0.34)');
-    scrim.addColorStop(1, 'rgba(6, 12, 28, 0.88)');
+    scrim.addColorStop(0, 'rgba(6, 16, 36, 0.42)');
+    scrim.addColorStop(0.42, 'rgba(8, 20, 44, 0.14)');
+    scrim.addColorStop(1, 'rgba(6, 12, 28, 0.76)');
     pctx.fillStyle = scrim;
     pctx.fillRect(0, 0, PW, PH);
 
-    // Subtle gilded inner frame + decorative water bubbles
-    pctx.strokeStyle = isPvp ? 'rgba(251, 113, 133, 0.55)' : 'rgba(250, 204, 21, 0.55)';
+    // Subtle gilded inner frame + luminous specular water bubbles
+    pctx.strokeStyle = isPvp ? 'rgba(251, 113, 133, 0.62)' : 'rgba(250, 204, 21, 0.62)';
     pctx.lineWidth = 4;
     roundedRectPath(pctx, 20, 20, PW - 40, PH - 40, 28);
     pctx.stroke();
 
-    pctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     var bubCoords = [[72, 136, 11], [682, 162, 15], [96, 868, 9], [662, 836, 13], [620, 124, 7]];
     for (var bi = 0; bi < bubCoords.length; bi++) {
-      pctx.beginPath();
-      pctx.arc(bubCoords[bi][0], bubCoords[bi][1], bubCoords[bi][2], 0, Math.PI * 2);
-      pctx.fill();
+      var bxP = bubCoords[bi][0], byP = bubCoords[bi][1], brP = bubCoords[bi][2];
+      pctx.save();
+      pctx.fillStyle = 'rgba(186, 238, 255, 0.18)';
+      pctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      pctx.lineWidth = 1.6;
+      pctx.beginPath(); pctx.arc(bxP, byP, brP, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
+      pctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      pctx.beginPath(); pctx.arc(bxP - brP * 0.34, byP - brP * 0.34, Math.max(1.8, brP * 0.25), 0, Math.PI * 2); pctx.fill();
+      pctx.restore();
     }
 
     // 2. Top Mode & Shell Pills (auto-fit, ZERO text slicing!)
     var seriesTxt = (elResSeries && elResSeries.textContent) ? elResSeries.textContent : L.title;
-    var shellTxt = sh ? sh.name : '';
+    var trailObj = getTrailObj();
+    var shellTxt = (sh ? sh.name : '') + (trailObj && trailObj.badge ? (' · ' + trailObj.badge) : '');
     pctx.textBaseline = 'middle';
 
     pctx.fillStyle = isPvp ? '#e11d48' : '#0284c7';
@@ -4695,13 +5331,15 @@
     drawPosterFit(pctx, stampTxt, 0, 2, 192, '900', 25, 15);
     pctx.restore();
 
-    // Crisp Ring Tally Bar inside scorecard
+    // Crisp Ring Tally Bar inside scorecard (renders ALL rings up to 12 cleanly!)
     var barX = cardX + 28, barY = cardY + 214, barW = cardW - 56, barH = 54;
     pctx.fillStyle = '#0f2144';
     roundedRectPath(pctx, barX, barY, barW, barH, 16);
     pctx.fill();
-    var ringCount = Math.max(1, Math.min(10, state.rings.length || 8));
-    var slotStep = Math.min(56, (barW - 36) / ringCount);
+    var ringCount = Math.max(1, Math.min(12, state.rings.length || 8));
+    var slotStep = Math.min(54, (barW - 36) / Math.max(1, ringCount));
+    var ringRx = ringCount > 10 ? 15 : 18;
+    var ringRy = ringCount > 10 ? 10 : 12;
     var startRx = barX + (barW - slotStep * (ringCount - 1)) * 0.5;
     for (var ri = 0; ri < ringCount; ri++) {
       var rg = state.rings[ri];
@@ -4710,19 +5348,19 @@
       var ry = barY + barH * 0.5;
       pctx.save();
       pctx.globalAlpha = isHooked ? 1 : 0.28;
-      pctx.lineWidth = 6;
+      pctx.lineWidth = ringCount > 10 ? 5 : 6;
       if (isPvp && isHooked && state.pegs[rg.hookedPeg]) {
         pctx.strokeStyle = state.pegs[rg.hookedPeg].owner === 1 ? '#38bdf8' : '#fb7185';
       } else {
         pctx.strokeStyle = (rg && rg.color) ? rg.color : '#38bdf8';
       }
       pctx.beginPath();
-      pctx.ellipse(rx, ry, 18, 12, 0, 0, Math.PI * 2);
+      pctx.ellipse(rx, ry, ringRx, ringRy, 0, 0, Math.PI * 2);
       pctx.stroke();
       if (rg && rg.isGold && isHooked) {
         pctx.fillStyle = '#fef08a';
         pctx.beginPath();
-        pctx.arc(rx, ry, 5, 0, Math.PI * 2);
+        pctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
         pctx.fill();
       }
       pctx.restore();
@@ -4735,16 +5373,16 @@
     pctx.fillStyle = '#1e293b';
     drawPosterWrapped(pctx, verdictTxt, PW * 0.5, cardY + 328, cardW - 60, 32, 2);
 
-    // 5. 2x2 Collector Vault Progress Grid
-    var gridY = 616;
+    // 5. 2x2 Collector Vault Progress Grid (tighter height for crisp bottom seal breathing room!)
+    var gridY = 608;
     var cellW = (PW - 84 - 16) * 0.5;
-    var cellH = 88;
+    var cellH = 82;
     var streakNow = getActiveDailyStreak();
     var detailVal = isPvp
       ? (L.result.statPvpSteals + ' ' + (state.pvpStealsP1 + state.pvpStealsP2) + ' · ' + L.result.statPvpSabs + ' ' + state.pvpSabsUsed)
       : (isBoss ? ('vs ' + state.bossProfile.name + ' · ' + state.pumps + L.result.pumpsUnit)
         : (isEndless ? (state.runRingsHooked + L.stageRingUnit + ' · Lv.' + meta.jetLevel)
-          : (state.pumps + L.result.pumpsUnit + ' · ' + (state.runMode === 'daily' ? L.result.dailyFairJet : ('Lv.' + meta.jetLevel + '/5')))));
+          : (state.pumps + L.result.pumpsUnit + ' · ' + ((state.runMode === 'daily' || state.runMode === 'online') ? L.result.dailyFairJet : ('Lv.' + meta.jetLevel + '/5')))));
 
     var cells = [
       [gL.posterStarsLbl || 'STARS', getTotalStars() + ' / ' + CAMP.MAX_STARS + '★ · ' + getDiverRank(), '#fde047'],
@@ -4756,7 +5394,7 @@
       var col = ci % 2;
       var row = Math.floor(ci / 2);
       var cx = 42 + col * (cellW + 16);
-      var cy = gridY + row * (cellH + 14);
+      var cy = gridY + row * (cellH + 12);
       pctx.fillStyle = 'rgba(12, 24, 52, 0.86)';
       pctx.strokeStyle = 'rgba(148, 197, 255, 0.34)';
       pctx.lineWidth = 2;
@@ -4765,21 +5403,21 @@
       pctx.stroke();
 
       pctx.textAlign = 'left';
-      pctx.font = '800 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      pctx.font = '800 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
       pctx.fillStyle = '#94a3b8';
-      pctx.fillText(cells[ci][0], cx + 18, cy + 28);
+      pctx.fillText(cells[ci][0], cx + 18, cy + 26);
 
       pctx.fillStyle = cells[ci][2];
-      drawPosterFit(pctx, String(cells[ci][1]), cx + 18, cy + 60, cellW - 36, '900', 22, 14);
+      drawPosterFit(pctx, String(cells[ci][1]), cx + 18, cy + 56, cellW - 36, '900', 22, 14);
     }
 
     // 6. Provocative Dare Ribbon (vertically centered!)
-    var dareY = 816;
-    var dareGrad = pctx.createLinearGradient(42, dareY, PW - 42, dareY + 84);
+    var dareY = 796;
+    var dareGrad = pctx.createLinearGradient(42, dareY, PW - 42, dareY + 80);
     dareGrad.addColorStop(0, isPvp ? '#be123c' : '#b45309');
     dareGrad.addColorStop(1, isPvp ? '#e11d48' : '#d97706');
     pctx.fillStyle = dareGrad;
-    roundedRectPath(pctx, 42, dareY, PW - 84, 84, 18);
+    roundedRectPath(pctx, 42, dareY, PW - 84, 80, 18);
     pctx.fill();
     pctx.lineWidth = 2.5;
     pctx.strokeStyle = '#fef08a';
@@ -4789,7 +5427,7 @@
     pctx.textAlign = 'center';
     pctx.font = '900 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     pctx.fillStyle = '#ffffff';
-    drawPosterWrapped(pctx, dareTxt, PW * 0.5, dareY + 42, PW - 128, 28, 2);
+    drawPosterWrapped(pctx, dareTxt, PW * 0.5, dareY + 40, PW - 128, 28, 2);
 
     // 7. Zero-Code Global Same-Seed / Stage Number Ribbon (100% OCR-safe across all platforms!)
     var stampLine = getSameSeedStamp();
@@ -4797,17 +5435,17 @@
       pctx.fillStyle = '#0f2144';
       pctx.strokeStyle = '#38bdf8';
       pctx.lineWidth = 2.5;
-      roundedRectPath(pctx, 64, 908, PW - 128, 42, 21);
+      roundedRectPath(pctx, 64, 888, PW - 128, 40, 20);
       pctx.fill();
       pctx.stroke();
       pctx.fillStyle = '#7dd3fc';
-      drawPosterFit(pctx, stampLine, PW * 0.5, 929, PW - 164, '900', 21, 14);
+      drawPosterFit(pctx, stampLine, PW * 0.5, 908, PW - 164, '900', 20, 14);
     }
 
-    // 8. Clean Studio Collector Seal (0 external links, 0 competitor names)
+    // 8. Clean Studio Collector Seal (generous 24px breathing room above bottom frame!)
     pctx.font = '800 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    pctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
-    pctx.fillText(gL.posterSeal || L.title, PW * 0.5, 969);
+    pctx.fillStyle = 'rgba(226, 232, 240, 0.84)';
+    pctx.fillText(gL.posterSeal || L.title, PW * 0.5, 954);
     pctx.restore();
 
     try {
@@ -4962,6 +5600,7 @@
         var arMeta = getOnlineArena() ? getOnlineArena().getMeta() : {};
         startOnlineMatch({
           isBot: false,
+          mySeat: (msg && msg.mySeat) || 1,
           roomCode: (msg && msg.roomCode) || arMeta.roomCode || '',
           oppName: oppN,
           seed: (msg && msg.seed) || 1337
@@ -4977,17 +5616,51 @@
             syncBossRaceHud();
           }
         } else if (p.kind === 'sabotage') {
+          // BUG-07: Strict rate-limit & validation (min 2.8s cooldown, max 4/match, require rival progress >= 3 hooks!)
           var hk2 = safeInt(p.hooked, state.onlineOppHooked, 0, state.totalRings);
           if (hk2 > state.onlineOppHooked) state.onlineOppHooked = hk2;
+          var nowSab = state.elapsed;
+          if (state.onlineOppHooked < 3 || state.onlineSabRecvCount >= 4 || (nowSab - state.onlineLastRecvSabAt) < 2.8) {
+            syncBossRaceHud();
+            return;
+          }
+          state.onlineLastRecvSabAt = nowSab;
           receiveOnlineSabotage(p.attack === 'turbulence' ? 'turbulence' : 'foam');
           syncBossRaceHud();
         } else if (p.kind === 'finish') {
+          var rawElapsed = Number(p.elapsed);
+          var rawMs = Number(p.elapsedMs);
+          var oppMs = (isFinite(rawMs) && rawMs > 0) ? Math.round(rawMs) : ((isFinite(rawElapsed) && rawElapsed > 0) ? Math.round(rawElapsed * 1000) : Math.round(state.elapsed * 1000));
+          // BUG-07: Reject impossible < 2.0s finish packets!
+          if (p.cleared && (!isFinite(oppMs) || oppMs < 2000)) return;
           state.onlineOppHooked = safeInt(p.hooked, state.onlineOppHooked, 0, state.totalRings);
           state.onlineOppCleared = !!p.cleared;
-          state.onlineOppTime = Number(p.elapsed || state.elapsed) || state.elapsed;
+          state.onlineOppTime = oppMs / 1000;
+          state.onlineOppElapsedMs = oppMs;
           syncBossRaceHud();
           if (state.onlineOppCleared && state.phase === 'playing' && state.pendingFinishTimer <= 0) {
             finishRun(false);
+          } else if (state.phase === 'finished') {
+            // BUG-08: Split-brain dual finish reconciliation using exact elapsedMs + deterministic seat tie-break!
+            var myHooksF = countHooked();
+            var myClearedF = myHooksF >= state.totalRings;
+            var myMsF = state.onlineMyElapsedMs || Math.round(Math.max(1000, (state.elapsed - state.bonusSec) * 1000));
+            var nextWin = state.onlineWinner;
+            if (myClearedF && state.onlineOppCleared) {
+              if (myMsF < oppMs) nextWin = 1;
+              else if (myMsF > oppMs) nextWin = 2;
+              else nextWin = (state.onlineMySeat === 1) ? 1 : 2;
+            } else if (!myClearedF && state.onlineOppCleared) {
+              nextWin = 2;
+            } else if (!myClearedF && !state.onlineOppCleared) {
+              nextWin = myHooksF > state.onlineOppHooked ? 1 : (myHooksF < state.onlineOppHooked ? 2 : 0);
+            }
+            if (nextWin !== state.onlineWinner) {
+              state.onlineWinner = nextWin;
+              state.clearedRun = (nextWin === 1);
+              syncHud();
+              refreshResultCard();
+            }
           }
         }
       },
@@ -5006,6 +5679,7 @@
         if (state.runMode === 'online') {
           startOnlineMatch({
             isBot: false,
+            mySeat: state.onlineMySeat,
             roomCode: state.onlineRoomCode,
             oppName: state.onlineOppName,
             seed: (msg && msg.seed) || (Math.floor(Math.random() * 60000) + 100)
@@ -5013,10 +5687,21 @@
         }
       },
       onPlayerLeft: function () {
+        // BUG-09: Handle opponent exit cleanly across active match, waiting lobby AND post-match rematch states!
         if (state.runMode === 'online' && state.phase === 'playing') {
           state.onlineBotActive = true;
           state.onlineBotNextHook = 2.8;
           showUiToast(mL.oppLeftToast || 'AI took over!');
+        } else if (state.runMode === 'online' && state.phase === 'finished') {
+          state.onlineRematchPending = false;
+          state.onlineRematchOffered = false;
+          state.onlineBotActive = true;
+          if (elReplayBtn) elReplayBtn.textContent = L.result.replayBtn;
+          showUiToast(mL.onlineRematchLeftToast || mL.oppLeftToast || 'Rival left the room');
+        } else if (elArenaRoomWait && !elArenaRoomWait.classList.contains('hidden')) {
+          elArenaRoomWait.classList.add('hidden');
+          if (elArenaInviteBox) elArenaInviteBox.classList.add('hidden');
+          showUiToast(mL.onlineWaitLeftToast || 'Wait cancelled');
         }
       },
       onError: function (err) {
@@ -5029,18 +5714,37 @@
           state.onlineBotActive = true;
           state.onlineBotNextHook = 3.0;
           showUiToast((info && info.message) || (mL.oppLeftToast || 'Switched to AI'));
+        } else if (state.runMode === 'online' && state.phase === 'finished') {
+          state.onlineRematchPending = false;
+          state.onlineRematchOffered = false;
+          state.onlineBotActive = true;
+          if (elReplayBtn) elReplayBtn.textContent = L.result.replayBtn;
+          showUiToast((info && info.message) || mL.onlineRematchLeftToast || 'Disconnected');
+        } else if (elArenaRoomWait && !elArenaRoomWait.classList.contains('hidden')) {
+          elArenaRoomWait.classList.add('hidden');
+          if (elArenaInviteBox) elArenaInviteBox.classList.add('hidden');
+          showUiToast((info && info.message) || mL.onlineWaitLeftToast || 'Disconnected');
         }
       }
     };
   }
 
+  function closeArenaModal() {
+    if (!elArenaModal) return;
+    var ar = getOnlineArena();
+    if (ar && state.runMode !== 'online') ar.leave();
+    elArenaModal.classList.add('hidden');
+    if (state.phase === 'finished') elResult.classList.remove('hidden');
+  }
   if (elArenaCloseBtn) {
     elArenaCloseBtn.addEventListener('click', function () {
       SFX.playUiTick();
-      var ar = getOnlineArena();
-      if (ar && state.runMode !== 'online') ar.leave();
-      elArenaModal.classList.add('hidden');
-      if (state.phase === 'finished') elResult.classList.remove('hidden');
+      closeArenaModal();
+    });
+  }
+  if (elArenaModal) {
+    elArenaModal.addEventListener('click', function (ev) {
+      if (ev.target === elArenaModal) closeArenaModal();
     });
   }
   if (elArenaQuickBtn) {
@@ -5175,7 +5879,7 @@
           var ar = getOnlineArena();
           if (ar && !state.onlineBotActive) ar.sendEmote(eid);
           var map = (L.multi && L.multi.emotes) || {};
-          pushFloatPop({ x: W * 0.5, y: 128, text: map[eid] || '😎', color: '#fef08a', life: 1.05 });
+          pushFloatPop({ x: W * 0.5, y: 128, text: map[eid] || 'GG!', color: '#fef08a', life: 1.05 });
         });
       })(emoteBtns[ei]);
     }
@@ -5223,7 +5927,12 @@
             revealShareTextFallback(gL.commentSavedFallback || L.copiedBtn);
             openPosterPreview(poster, gL.commentSavedFallback || L.copiedBtn);
           }
+        }, function () {
+          revealShareTextFallback(gL.commentSavedFallback || L.copiedBtn);
+          openPosterPreview(poster, gL.commentSavedFallback || L.copiedBtn);
         });
+      }, function () {
+        openPosterPreview(poster, gL.commentSavedFallback || L.copiedBtn);
       });
     });
   }
@@ -5247,7 +5956,12 @@
             revealShareTextFallback(gL.noteSavedFallback || L.copiedBtn);
             openPosterPreview(poster, gL.noteSavedFallback || L.copiedBtn);
           }
+        }, function () {
+          revealShareTextFallback(gL.noteSavedFallback || L.copiedBtn);
+          openPosterPreview(poster, gL.noteSavedFallback || L.copiedBtn);
         });
+      }, function () {
+        openPosterPreview(poster, gL.noteSavedFallback || L.copiedBtn);
       });
     });
   }
@@ -5263,6 +5977,8 @@
         } else if (!openPosterPreview(poster, gL.saveFail || L.copiedBtn)) {
           revealShareTextFallback(gL.saveFail || L.copiedBtn);
         }
+      }, function () {
+        openPosterPreview(poster, gL.saveFail || L.copiedBtn);
       });
     });
   }
@@ -5278,23 +5994,32 @@
             showUiToast(gL.shareOk || L.copiedBtn);
             return;
           }
-          revealShareTextFallback(L.copiedBtn);
+          openPosterPreview(poster, L.copiedBtn);
+        }, function () {
           openPosterPreview(poster, L.copiedBtn);
         });
         return;
       }
       B.savePosterToAlbum(poster, buildPosterFilename()).then(function (sv) {
-        revealShareTextFallback(sv && sv.ok ? (gL.saveOk || L.copiedBtn) : L.copiedBtn);
-        if (!sv || !sv.ok) openPosterPreview(poster, gL.saveFail || L.copiedBtn);
+        if (sv && sv.ok) {
+          revealShareTextFallback(gL.saveOk || L.copiedBtn);
+        } else {
+          openPosterPreview(poster, gL.saveFail || L.copiedBtn);
+        }
+      }, function () {
+        openPosterPreview(poster, gL.saveFail || L.copiedBtn);
       });
     });
   }
   if (elRankOpenBtn) elRankOpenBtn.addEventListener('click', openRankModal);
-  if (elRankCloseBtn && elRankModal) elRankCloseBtn.addEventListener('click', function () { SFX.playUiTick(); elRankModal.classList.add('hidden'); });
+  if (elRankCloseBtn && elRankModal) {
+    elRankCloseBtn.addEventListener('click', function () { SFX.playUiTick(); elRankModal.classList.add('hidden'); });
+    elRankModal.addEventListener('click', function (ev) { if (ev.target === elRankModal) elRankModal.classList.add('hidden'); });
+  }
   if (elRewardBtn) {
     elRewardBtn.addEventListener('click', function () {
       SFX.playUiTick();
-      B.triggerReward().then(function (res) { if (res && res.ok) elRewardBtn.textContent = L.rewardDone; });
+      B.triggerReward().then(function (res) { if (res && res.ok) elRewardBtn.textContent = L.rewardDone; }, function () {});
     });
   }
 
@@ -5305,6 +6030,13 @@
   });
 
   window.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' || ev.code === 'Escape') {
+      if (elPosterModal && !elPosterModal.classList.contains('hidden')) { elPosterModal.classList.add('hidden'); return; }
+      if (elRankModal && !elRankModal.classList.contains('hidden')) { elRankModal.classList.add('hidden'); return; }
+      if (elArenaModal && !elArenaModal.classList.contains('hidden')) { closeArenaModal(); return; }
+      if (elVaultModal && !elVaultModal.classList.contains('hidden')) { closeVaultModal(); return; }
+      return;
+    }
     if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey || isModalOpen() || state.phase === 'finished') return;
     var rawCode = ev.code || '';
     var normKey = '';
@@ -5334,6 +6066,10 @@
   if (typeof B.setSharePosterProvider === 'function') {
     B.setSharePosterProvider(renderAquaScorePoster);
   }
+  // ST-11: Unconditionally enable host close-retention guard at boot!
+  if (typeof B.enableCloseRetention === 'function') {
+    try { B.enableCloseRetention(); } catch (e) {}
+  }
   // Host-specific growth row visibility: show XHS comment/note & top-right ··· follow tip ONLY inside XHS container!
   var showXhsGrowth = !!(state.isXhsEnv && !state.isFeedEnv);
   if (elResultGrowthRow) elResultGrowthRow.classList.toggle('hidden', !showXhsGrowth);
@@ -5343,8 +6079,8 @@
   if (elSavePosterBtn && L.growth && L.growth.saveBtn) elSavePosterBtn.textContent = L.growth.saveBtn;
   if (elResFollowTip && L.growth && L.growth.followTip) elResFollowTip.textContent = L.growth.followTip;
 
-  B.isLeaderboardReady().then(function (ok) { state.xhsRankAvailable = !!ok; if (ok && elRankOpenBtn) elRankOpenBtn.classList.remove('hidden'); });
-  B.isRewardReady().then(function (ok) { state.xhsRewardAvailable = !!ok; if (ok && elRewardBtn) elRewardBtn.classList.remove('hidden'); if (ok) B.enableCloseRetention(); });
+  B.isLeaderboardReady().then(function (ok) { state.xhsRankAvailable = !!ok; if (ok && elRankOpenBtn) elRankOpenBtn.classList.remove('hidden'); }, function () {});
+  B.isRewardReady().then(function (ok) { state.xhsRewardAvailable = !!ok; if (ok && elRewardBtn) elRewardBtn.classList.remove('hidden'); }, function () {});
   B.isNativeShareReady().then(function (ok) {
     state.xhsShareAvailable = !!ok;
     if (ok && elCopyResultBtn) {
@@ -5352,34 +6088,77 @@
       elCopyResultBtn.textContent = useHostShare3 ? (L.hostShareBtn || L.shareCardBtn) : (L.shareCardBtn || L.copyBtn);
       elCopyResultBtn.classList.toggle('is-primary-share', useHostShare3);
     }
-  });
+  }, function () {});
   B.checkAuthorFollow().then(function (st) {
     if (st && st.ok && st.hasBonus) state.bossFollowBonus = true;
   }, function () {});
-  if (typeof B.loadCloudState === 'function') {
+
+  // BUG-03 Cloud Save Overwrite Guard: ONLY set cloudLoaded = true when res && res.ok === true!
+  function attemptCloudLoad() {
+    if (cloudLoaded || cloudLoadInFlight || typeof B.loadCloudState !== 'function') return;
+    cloudLoadInFlight = true;
+    cloudLastRetryMs = Date.now();
     B.loadCloudState('aqua_rings', 'v4').then(function (res) {
-      cloudLoaded = true;
-      var merged = !!(res && res.ok && res.data && mergeCloudMeta(res.data));
-      if (merged) {
-        syncMetaHud();
-        syncHud();
-        if (state.phase === 'finished') refreshResultCard();
-      }
-      if (cloudDirtyBeforeLoad) {
-        cloudDirtyBeforeLoad = false;
-        saveMeta();
+      cloudLoadInFlight = false;
+      if (res && res.ok === true) {
+        cloudLoaded = true;
+        cloudLoadFailed = false;
+        var merged = !!(res.data && mergeCloudMeta(res.data));
+        if (merged) {
+          syncMetaHud();
+          syncHud();
+          if (state.phase === 'finished') refreshResultCard();
+        }
+        if (cloudDirtyBeforeLoad) {
+          cloudDirtyBeforeLoad = false;
+          saveMeta();
+        }
+      } else {
+        // NEVER set cloudLoaded = true on res.ok === false! Prevents overwriting remote progress.
+        cloudLoadFailed = !(res && res.unsupported);
       }
     }, function () {
-      cloudLoaded = true;
-      if (cloudDirtyBeforeLoad) {
-        cloudDirtyBeforeLoad = false;
-        saveMeta();
+      cloudLoadInFlight = false;
+      cloudLoadFailed = true;
+    });
+  }
+  function retryCloudLoadIfNeeded() {
+    if (cloudLoaded || !cloudLoadFailed || cloudLoadInFlight || cloudRetryCount >= 3) return;
+    if (Date.now() - cloudLastRetryMs < 15000) return;
+    cloudRetryCount += 1;
+    attemptCloudLoad();
+  }
+  attemptCloudLoad();
+  refreshChampionProfile();
+
+  // ST-13: Explicitly register Online Lobby adapter at boot (eliminates fragile DOM-click coupling!)
+  var bootArena = getOnlineArena();
+  if (bootArena && typeof bootArena.registerLobbyAdapter === 'function') {
+    bootArena.registerLobbyAdapter({
+      gameId: 'aqua-rings',
+      gameTitle: L.title,
+      gameTitleEn: 'Aqua Rings',
+      onQuickMatch: function () {
+        openArenaModal(false);
+        bootArena.quickMatch('aqua-rings', buildArenaHandlers());
+      },
+      onCreateRoom: function () {
+        openArenaModal(false);
+        var code = bootArena.createRoom('aqua-rings', buildArenaHandlers());
+        if (elArenaRoomWait) elArenaRoomWait.classList.remove('hidden');
+        if (elArenaRoomCodeVal) elArenaRoomCodeVal.textContent = code || '----';
+        if (elArenaWaitStatus) elArenaWaitStatus.textContent = (L.multi && L.multi.roomWaitStatus) || 'Waiting...';
+      },
+      onJoinRoom: function (code) {
+        openArenaModal(false);
+        if (!code || code.length < 4) { openKeypadView(); return; }
+        if (elArenaRoomWait) elArenaRoomWait.classList.remove('hidden');
+        if (elArenaRoomCodeVal) elArenaRoomCodeVal.textContent = code;
+        if (elArenaWaitStatus) elArenaWaitStatus.textContent = (L.multi && L.multi.joiningStatus) || 'Joining...';
+        bootArena.joinRoom('aqua-rings', code, buildArenaHandlers());
       }
     });
-  } else {
-    cloudLoaded = true;
   }
-  refreshChampionProfile();
 
   // Deterministic QA API for E2E, 2P Sabotage, Koi Pond & Physics Verification
   window.__AQUA_QA = {
@@ -5504,9 +6283,10 @@
   elTitle.textContent = L.title;
   elPumpLeftLbl.textContent = L.pumpLeft;
   elPumpRightLbl.textContent = L.pumpRight;
+  syncMuteIcons();
+  ensureTankImg(getShellObj(meta.equippedShell).img);
   syncHostOverlaySafeZones();
-  setTimeout(syncHostOverlaySafeZones, 300);
-  setTimeout(syncHostOverlaySafeZones, 900);
+  scheduleHostSafeSync(350);
   syncCanvasSize();
   initAmbientSnow();
   initKoiList();
@@ -5533,6 +6313,8 @@
       urlArena.joinRoom('aqua-rings', urlRoom, buildArenaHandlers());
     }
   }
+  // Lazy-load non-active tank dioramas after first frame paint!
+  setTimeout(preloadOtherTanks, 450);
 
   var rafId = null;
   var lastTs = performance.now();
@@ -5558,8 +6340,9 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { clearAllPressedVisuals(); stopLoop(); }
-    else { syncCanvasSize(); startLoop(); }
+    else { retryCloudLoadIfNeeded(); syncCanvasSize(); startLoop(); }
   });
+  window.addEventListener('focus', retryCloudLoadIfNeeded);
   window.addEventListener('pagehide', function () { clearAllPressedVisuals(); stopLoop(); });
   window.addEventListener('pageshow', function () { syncCanvasSize(); startLoop(); });
 

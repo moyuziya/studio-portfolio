@@ -37,6 +37,20 @@
   if (B.isFeedRail && B.isFeedRail()) {
     document.body.className = (document.body.className ? document.body.className + ' ' : '') + 'feed-rail-safe';
   }
+  function syncHostEnvClasses() {
+    if (!document || !document.body || !document.body.classList) return;
+    var hasHub = !!(document.querySelector && document.querySelector('.yumo-hub-bar'));
+    if (hasHub) {
+      document.body.classList.add('has-hub-bar');
+      document.body.classList.remove('yumo-xhs-env');
+    } else {
+      document.body.classList.remove('has-hub-bar');
+      var inXhs = !!(global.xhs && global.xhs.miniTool) || !!(B.getSafeInsets && B.getSafeInsets().isXhs);
+      if (inXhs) document.body.classList.add('yumo-xhs-env');
+      else document.body.classList.remove('yumo-xhs-env');
+    }
+  }
+  syncHostEnvClasses();
 
   var N = 13; // 13x13 crisp mobile-friendly tournament grid (cell ~28px on 390px phone!)
   var EMPTY = 0;
@@ -67,6 +81,32 @@
   var rivalCtx = rivalCanvas ? rivalCanvas.getContext('2d') : null;
   var elRivalName = document.getElementById('rival-name');
   var elRivalTag = document.getElementById('rival-tag');
+  var pillDaily = document.getElementById('pill-daily');
+  var dotDaily = document.getElementById('dot-daily');
+  var pillDeck = document.getElementById('pill-deck');
+  var pzInlineBar = document.getElementById('pz-inline-bar');
+  var btnPziPrev = document.getElementById('btn-pzi-prev');
+  var btnPziList = document.getElementById('btn-pzi-list');
+  var btnPziHint = document.getElementById('btn-pzi-hint');
+  var btnPziReset = document.getElementById('btn-pzi-reset');
+  var btnPziNext = document.getElementById('btn-pzi-next');
+  var elConfirmChip = document.getElementById('confirm-chip');
+  var btnCcOk = document.getElementById('btn-cc-ok');
+  var btnCcCancel = document.getElementById('btn-cc-cancel');
+  var btnGauntletGo = document.getElementById('btn-gauntlet-go');
+  var btnDuelGauntlet = document.getElementById('btn-duel-gauntlet');
+  var btnDuelConfirm = document.getElementById('btn-duel-confirm');
+  var elHallStickyFoot = document.getElementById('hall-sticky-foot');
+  var elChopSkinGrid = document.getElementById('chop-skin-grid');
+  var elResRivalBox = document.getElementById('res-rival-box');
+  var elResRivalImg = document.getElementById('res-rival-img');
+  var elResRivalName = document.getElementById('res-rival-name');
+  var elResRivalQuote = document.getElementById('res-rival-quote');
+  var elResSupportBox = document.getElementById('res-support-box');
+  var elResSupportTxt = document.getElementById('res-support-txt');
+  var btnResSupport = document.getElementById('btn-res-support');
+  var rtabB1 = document.getElementById('rtab-b1');
+  var rtabB2 = document.getElementById('rtab-b2');
   var elChampTitle = document.getElementById('hall-champ-title');
   var elFollowTag = document.getElementById('hall-follow-tag');
   var btnChampGo = document.getElementById('btn-champ-go');
@@ -289,16 +329,20 @@
 
   function defaultCareer() {
     return {
-      elo: 1000, seals: 80, streak: 0, bestStreak: 0, wins: 0, totalSkills: 0,
+      elo: 1000, onlineElo: 1000, onlineEloDayNum: 0, onlineEloToday: 0,
+      seals: 80, sealsEarned: 80, sealsSpent: 0,
+      streak: 0, bestStreak: 0, wins: 0, losses: 0, matchesPlayed: 0, totalSkills: 0,
       academyStars: { ac_scholar: 0, ac_blaze: 0, ac_frost: 0, ac_god: 0 },
       skillSeals: { blow: 1, seal: 1, flip: 1, double: 1, shift: 1, ward: 1, swap: 1, rewind: 1, eye: 1 },
       equippedDeck: CLASSIC_DECK.slice(),
-      tabletopFlip: false,
-      deckEdits: 0, wardCounters: 0, newSkills: 0, pvpMatches: 0,
+      tabletopFlip: false, confirmTap: false,
+      deckEdits: 0, wardCounters: 0, newSkills: 0, pvpMatches: 0, bestGauntletWave: 0,
       ownedBoards: { hinoki: true },
       ownedStones: { classic: true },
+      ownedChops: { vermilion_classic: true },
       boardSkin: 'hinoki',
       stoneSkin: 'classic',
+      chopSkin: 'vermilion_classic',
       solvedPuzzles: {},
       claimedBounties: {},
       dailyWins: 0, dailyStreak: 0, lastDailyDayNum: 0, lastBossDayNum: 0
@@ -315,9 +359,11 @@
           var o = JSON.parse(oldRaw);
           if (o && typeof o === 'object' && !Array.isArray(o)) {
             def.elo = safeInt(o.elo, 1000, 800, 3000);
+            def.onlineElo = def.elo;
             def.streak = safeInt(o.streak, 0, 0, 999);
             def.bestStreak = def.streak;
             def.wins = safeInt(o.wins, 0, 0, 99999);
+            def.matchesPlayed = def.wins;
             def.solvedPuzzles = sanitizeBoolMap(o.solvedPuzzles);
           }
         }
@@ -327,11 +373,20 @@
         var p = JSON.parse(raw);
         if (p && typeof p === 'object' && !Array.isArray(p)) {
           def.elo = safeInt(p.elo, 1000, 800, 3000);
+          def.onlineElo = safeInt(p.onlineElo, def.elo, 800, 3000);
+          def.onlineEloDayNum = safeInt(p.onlineEloDayNum, 0, 0, 999999);
+          def.onlineEloToday = safeInt(p.onlineEloToday, 0, 0, 9999);
           def.seals = safeInt(p.seals, 80, 0, 9999999);
+          def.sealsSpent = safeInt(p.sealsSpent, 0, 0, 9999999);
+          def.sealsEarned = safeInt(p.sealsEarned, def.seals + def.sealsSpent, 0, 9999999);
+          def.seals = Math.max(0, def.sealsEarned - def.sealsSpent);
           def.streak = safeInt(p.streak, 0, 0, 999);
           def.bestStreak = safeInt(p.bestStreak, def.streak, 0, 999);
           def.wins = safeInt(p.wins, 0, 0, 99999);
+          def.losses = safeInt(p.losses, 0, 0, 99999);
+          def.matchesPlayed = safeInt(p.matchesPlayed, def.wins + def.losses, 0, 999999);
           def.totalSkills = safeInt(p.totalSkills, 0, 0, 999999);
+          def.bestGauntletWave = safeInt(p.bestGauntletWave, 0, 0, 999);
           def.dailyWins = safeInt(p.dailyWins, 0, 0, 99999);
           def.dailyStreak = safeInt(p.dailyStreak, 0, 0, 9999);
           def.lastDailyDayNum = safeInt(p.lastDailyDayNum, 0, 0, 999999);
@@ -352,12 +407,15 @@
           }
           def.ownedBoards = sanitizeBoolMap(p.ownedBoards); def.ownedBoards.hinoki = true;
           def.ownedStones = sanitizeBoolMap(p.ownedStones); def.ownedStones.classic = true;
+          def.ownedChops = sanitizeBoolMap(p.ownedChops); def.ownedChops.vermilion_classic = true;
           def.boardSkin = (typeof p.boardSkin === 'string' && def.ownedBoards[p.boardSkin]) ? p.boardSkin : 'hinoki';
           def.stoneSkin = (typeof p.stoneSkin === 'string' && def.ownedStones[p.stoneSkin]) ? p.stoneSkin : 'classic';
+          def.chopSkin = (typeof p.chopSkin === 'string' && def.ownedChops[p.chopSkin]) ? p.chopSkin : 'vermilion_classic';
           def.solvedPuzzles = sanitizeBoolMap(p.solvedPuzzles);
           def.claimedBounties = sanitizeBoolMap(p.claimedBounties);
           def.equippedDeck = sanitizeDeck(p.equippedDeck);
           def.tabletopFlip = !!p.tabletopFlip;
+          def.confirmTap = !!p.confirmTap;
           def.deckEdits = safeInt(p.deckEdits, 0, 0, 9999);
           def.wardCounters = safeInt(p.wardCounters, 0, 0, 9999);
           def.newSkills = safeInt(p.newSkills, 0, 0, 99999);
@@ -370,15 +428,53 @@
 
   var cloudSaveTimer = null;
 
+  function addSeals(amount) {
+    var add = safeInt(amount, 0, 0, 999999);
+    if (add <= 0) return;
+    career.sealsEarned = (career.sealsEarned || (career.seals + (career.sealsSpent || 0))) + add;
+    career.seals = Math.max(0, career.sealsEarned - (career.sealsSpent || 0));
+  }
+
+  function spendSeals(amount) {
+    var cost = safeInt(amount, 0, 0, 999999);
+    if (cost <= 0) return true;
+    if ((career.seals || 0) < cost) return false;
+    career.sealsEarned = career.sealsEarned || (career.seals + (career.sealsSpent || 0));
+    career.sealsSpent = (career.sealsSpent || 0) + cost;
+    career.seals = Math.max(0, career.sealsEarned - career.sealsSpent);
+    return true;
+  }
+
   function mergeCareerData(localC, remoteC) {
     if (!remoteC || typeof remoteC !== 'object' || Array.isArray(remoteC)) return false;
     var changed = false;
     var prevDeckEdits = localC.deckEdits || 0;
-    var numMaxKeys = ['elo', 'seals', 'bestStreak', 'wins', 'totalSkills', 'dailyWins', 'dailyStreak', 'lastDailyDayNum', 'lastBossDayNum', 'deckEdits', 'wardCounters', 'newSkills', 'pvpMatches'];
+    var numMaxKeys = ['elo', 'onlineElo', 'bestStreak', 'wins', 'losses', 'matchesPlayed', 'totalSkills', 'bestGauntletWave', 'dailyWins', 'dailyStreak', 'lastDailyDayNum', 'lastBossDayNum', 'deckEdits', 'wardCounters', 'newSkills', 'pvpMatches'];
     for (var i = 0; i < numMaxKeys.length; i++) {
       var k = numMaxKeys[i];
       var rv = safeInt(remoteC[k], 0, 0, 9999999);
       if (rv > (localC[k] || 0)) { localC[k] = rv; changed = true; }
+    }
+    // Spend-safe monotonic Seals merge (seals = max(0, max(sealsEarned) - max(sealsSpent)))!
+    var hasRemoteLedger = (typeof remoteC.sealsEarned === 'number' || typeof remoteC.sealsSpent === 'number');
+    var locEarned = safeInt(localC.sealsEarned, localC.seals + (localC.sealsSpent || 0), 0, 9999999);
+    var locSpent = safeInt(localC.sealsSpent, 0, 0, 9999999);
+    if (hasRemoteLedger) {
+      var remEarned = safeInt(remoteC.sealsEarned, 0, 0, 9999999);
+      var remSpent = safeInt(remoteC.sealsSpent, 0, 0, 9999999);
+      if (remEarned > locEarned) { locEarned = remEarned; changed = true; }
+      if (remSpent > locSpent) { locSpent = remSpent; changed = true; }
+      localC.sealsEarned = locEarned;
+      localC.sealsSpent = locSpent;
+      var nextSeals = Math.max(0, locEarned - locSpent);
+      if (nextSeals !== localC.seals) { localC.seals = nextSeals; changed = true; }
+    } else if (locSpent === 0) {
+      var legacySeals = safeInt(remoteC.seals, 0, 0, 9999999);
+      if (legacySeals > localC.seals) {
+        localC.sealsEarned = legacySeals;
+        localC.seals = legacySeals;
+        changed = true;
+      }
     }
     if (remoteC.academyStars && typeof remoteC.academyStars === 'object') {
       for (var ak in localC.academyStars) {
@@ -396,9 +492,10 @@
         }
       }
     }
-    var mapKeys = ['solvedPuzzles', 'ownedBoards', 'ownedStones', 'claimedBounties'];
+    var mapKeys = ['solvedPuzzles', 'ownedBoards', 'ownedStones', 'ownedChops', 'claimedBounties'];
     for (var mi = 0; mi < mapKeys.length; mi++) {
       var mk = mapKeys[mi];
+      if (!localC[mk]) localC[mk] = {};
       var rmap = sanitizeBoolMap(remoteC[mk]);
       for (var rk in rmap) {
         if (Object.prototype.hasOwnProperty.call(rmap, rk) && !localC[mk][rk]) {
@@ -412,6 +509,16 @@
       changed = true;
     }
     return changed;
+  }
+
+  function flushCloudNow() {
+    if (cloudSaveTimer) { clearTimeout(cloudSaveTimer); cloudSaveTimer = null; }
+    try {
+      if (global.localStorage) global.localStorage.setItem('yumo_arcane_gomoku_v3', JSON.stringify(career));
+    } catch (e) {}
+    if (B.saveCloudState) {
+      try { B.saveCloudState('arcane_gomoku', 'career_v4', career); } catch (e) {}
+    }
   }
 
   function saveCareer(c, skipCloud) {
@@ -481,8 +588,37 @@
     return D.STONE_SKINS[0];
   }
 
+  var DEFAULT_PRESTIGE_CHOPS = [
+    { id: 'vermilion_classic', cost: 0, glyph_cn: '破局', glyph_en: 'SEAL', bg: '#b91c1c', border: '#e0b865', ink: '#fffbeb',
+      name_cn: '朱砂初印', name_en: 'Vermilion Chop', desc_cn: '墨羽入门朱砂印，铭刻首战荣耀', desc_en: 'Classic crimson wax seal.' },
+    { id: 'imperial_dragon', cost: 1500, glyph_cn: '龙渊', glyph_en: 'WYRM', bg: '#7f1d1d', border: '#fde047', ink: '#fef08a',
+      name_cn: '鎏金龙渊玺', name_en: 'Gilded Dragon Chop', desc_cn: '御赐暗金龙纹重印，战书与棋盘角标皆显尊荣', desc_en: 'Gold-rimmed sovereign chop for board & posters.' },
+    { id: 'celestial_jade', cost: 2600, glyph_cn: '天元', glyph_en: 'APEX', bg: '#134e4a', border: '#e0b865', ink: '#fffbeb',
+      name_cn: '天元寒玉玺', name_en: 'Celestial Jade Chop', desc_cn: '昆仑古玉精雕方印，唯九段国手可佩', desc_en: 'Carved jade chop marking Grandmaster mastery.' },
+    { id: 'obsidian_crown', cost: 4000, glyph_cn: '无双', glyph_en: 'GOD', bg: '#111827', border: '#e0b865', ink: '#e0b865',
+      name_cn: '玄曜无双印', name_en: 'Obsidian Sovereign', desc_cn: '黑曜金缮镇殿宝玺，棋圣至高收藏', desc_en: 'Peak volcanic gold-inlaid prestige seal.' }
+  ];
+
+  function getPrestigeChopsList() {
+    if (D && Array.isArray(D.PRESTIGE_CHOPS) && D.PRESTIGE_CHOPS.length) return D.PRESTIGE_CHOPS;
+    return DEFAULT_PRESTIGE_CHOPS;
+  }
+
+  function getPrestigeChopObj() {
+    var list = getPrestigeChopsList();
+    if (!career.chopSkin || career.chopSkin === 'vermilion_classic') {
+      return { id: 'vermilion_classic', cost: 0, glyph_cn: '破局', glyph_en: 'SEAL', bg: '#b91c1c', border: '#e0b865', ink: '#fffbeb', color: '#b91c1c', glyph: '印' };
+    }
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === career.chopSkin && (list[i].cost === 0 || (career.ownedChops && career.ownedChops[list[i].id]))) {
+        return list[i];
+      }
+    }
+    return { id: 'vermilion_classic', cost: 0, glyph_cn: '破局', glyph_en: 'SEAL', bg: '#b91c1c', border: '#e0b865', ink: '#fffbeb', color: '#b91c1c', glyph: '印' };
+  }
+
   function getMaxQiCap() {
-    if (state && (state.mode === 'skill' || state.mode === 'boss_rank1') && (career.skillSeals.seal || 1) >= 5) return 6;
+    if (state && (state.mode === 'skill' || state.mode === 'boss_rank1' || state.mode === 'gauntlet') && (career.skillSeals.seal || 1) >= 5) return 6;
     return 5;
   }
 
@@ -499,11 +635,11 @@
   }
 
   function isAiSkillMode() {
-    return state.mode === 'skill' || state.mode === 'boss_rank1';
+    return state.mode === 'skill' || state.mode === 'boss_rank1' || state.mode === 'gauntlet';
   }
 
   function isTabletopFlipped() {
-    return isAnyPvp() && !!state.tabletopFlip && state.turn === WHITE && !state.ended;
+    return isAnyPvp() && !!state.tabletopFlip && state.turn === WHITE && !state.ended && !!state.visualFlipped;
   }
 
   function activeHumanColor() {
@@ -512,7 +648,11 @@
   }
 
   function getActiveDeck() {
-    if (state.mode === 'puzzle') return CLASSIC_DECK;
+    if (state.mode === 'puzzle') {
+      var pz = PUZZLES[state.puzzleIdx];
+      if (pz && Array.isArray(pz.puzzleDeck) && pz.puzzleDeck.length >= 1) return sanitizeDeck(pz.puzzleDeck);
+      return CLASSIC_DECK;
+    }
     return sanitizeDeck(career.equippedDeck);
   }
 
@@ -602,6 +742,20 @@
 
   function getOwnedSkinsCount() {
     return Object.keys(career.ownedBoards || {}).length + Object.keys(career.ownedStones || {}).length;
+  }
+
+  function hasAffordableSkin() {
+    for (var i = 0; i < D.BOARD_SKINS.length; i++) {
+      if (!career.ownedBoards[D.BOARD_SKINS[i].id] && career.seals >= D.BOARD_SKINS[i].cost) return true;
+    }
+    for (var j = 0; j < D.STONE_SKINS.length; j++) {
+      if (!career.ownedStones[D.STONE_SKINS[j].id] && career.seals >= D.STONE_SKINS[j].cost) return true;
+    }
+    var chops = getPrestigeChopsList();
+    for (var c = 0; c < chops.length; c++) {
+      if ((!career.ownedChops || !career.ownedChops[chops[c].id]) && career.seals >= chops[c].cost) return true;
+    }
+    return false;
   }
 
   function getBountyProgress(b) {
@@ -704,15 +858,27 @@
     rewindStack: [], // turn-start snapshots for Time Rewind (3Q)
     rewindUsed: { 1: 0, 2: 0 },
     tabletopFlip: !!career.tabletopFlip,
+    visualFlipped: false,
+    flipLockUntil: 0,
+    flipTimer: null,
     onlineTransport: null,
     online: null,
     emoteTimer: null,
     doubleMoveLeft: 0,
     hintCell: null,
     aiDelay: -1,
+    aiPendingStone: false,
+    hitstop: 0,
     bannerTimer: null,
-    aimCell: null, // touch-hold preview reticle!
+    aimCell: null,
     aimPointerId: null,
+    aimPointerType: 'mouse',
+    hoverCell: null,
+    pendingConfirmCell: null,
+    gauntletWave: 1,
+    rankBoardId: 1,
+    userMovesThisMatch: 0,
+    milestoneSupportReason: '',
     particles: [],
     flyingStones: [], // animated stone blown off board!
     rings: [],
@@ -809,26 +975,38 @@
     g.fillRect(0, 0, sz, sz);
 
     if (hinokiImgReady && hinokiImg.naturalWidth > 0) {
-      g.drawImage(hinokiImg, 0, 0, sz, sz);
-      if (bSkin.blendOverlay) {
-        g.fillStyle = bSkin.blendOverlay;
+      if (bSkin.id === 'obsidian') {
+        // Obsidian lacquer board: deep slate veil kills muddy brown wood bleed!
+        g.globalAlpha = 0.22;
+        g.drawImage(hinokiImg, 0, 0, sz, sz);
+        g.globalAlpha = 1;
+        g.fillStyle = 'rgba(11, 14, 22, 0.88)';
         g.fillRect(0, 0, sz, sz);
+      } else {
+        g.drawImage(hinokiImg, 0, 0, sz, sz);
+        if (bSkin.blendOverlay) {
+          g.fillStyle = bSkin.blendOverlay;
+          g.fillRect(0, 0, sz, sz);
+        }
       }
       var lv = g.createRadialGradient(sz * 0.5, sz * 0.42, sz * 0.12, sz * 0.5, sz * 0.5, sz * 0.68);
       lv.addColorStop(0, bSkin.tintA || 'rgba(255, 244, 212, 0.12)');
       lv.addColorStop(1, bSkin.tintB || 'rgba(58, 28, 6, 0.22)');
       g.fillStyle = lv;
       g.fillRect(0, 0, sz, sz);
+    } else if (bSkin.id === 'obsidian') {
+      g.fillStyle = 'rgba(11, 14, 22, 0.94)';
+      g.fillRect(0, 0, sz, sz);
     }
 
     // Carved lacquer outer bevel & ornate corner clasps!
-    g.strokeStyle = bSkin.borderCol || '#5c3412';
-    g.lineWidth = 4;
+    g.strokeStyle = bSkin.id === 'obsidian' ? '#2b2114' : (bSkin.borderCol || '#5c3412');
+    g.lineWidth = 4.5;
     g.strokeRect(2, 2, sz - 4, sz - 4);
-    g.strokeStyle = 'rgba(255, 240, 196, 0.35)';
+    g.strokeStyle = bSkin.id === 'obsidian' ? 'rgba(232, 197, 114, 0.35)' : 'rgba(255, 240, 196, 0.35)';
     g.lineWidth = 1.2;
     g.strokeRect(6, 6, sz - 12, sz - 12);
-    g.strokeStyle = bSkin.claspCol || '#fde047';
+    g.strokeStyle = bSkin.id === 'obsidian' ? '#e8c572' : (bSkin.claspCol || '#e0b865');
     g.lineWidth = 2.2;
     var cl = 14;
     g.beginPath();
@@ -839,7 +1017,7 @@
     g.stroke();
 
     // 13x13 Tournament Grid Lines
-    g.strokeStyle = bSkin.lineCol || 'rgba(48, 28, 12, 0.78)';
+    g.strokeStyle = bSkin.id === 'obsidian' ? 'rgba(232, 197, 114, 0.68)' : (bSkin.lineCol || 'rgba(48, 28, 12, 0.78)');
     for (var i = 0; i < N; i++) {
       var pos = pad + i * cell;
       g.lineWidth = (i === 0 || i === N - 1) ? 1.8 : 1.0;
@@ -849,17 +1027,37 @@
 
     // 5 Traditional Star Points (天元 & 四星)
     var stars = [[3, 3], [3, 9], [6, 6], [9, 3], [9, 9]];
-    g.fillStyle = bSkin.starCol || '#3b210d';
+    g.fillStyle = bSkin.id === 'obsidian' ? '#e8c572' : (bSkin.starCol || '#3b210d');
     for (var s = 0; s < stars.length; s++) {
       g.beginPath();
       g.arc(pad + stars[s][1] * cell, pad + stars[s][0] * cell, Math.max(2.6, cell * 0.12), 0, Math.PI * 2);
       g.fill();
     }
+
+    // Subtle equipped Prestige Chop mark in bottom-right lacquer corner
+    var chop = getPrestigeChopObj();
+    if (chop && chop.id !== 'vermilion_classic') {
+      var cmSz = Math.max(12, Math.round(pad * 0.54));
+      var chopTxt = String((isCN() ? (chop.glyph_cn || chop.glyph) : (chop.glyph_en || chop.glyph)) || '印').slice(0, 2);
+      g.save();
+      g.globalAlpha = 0.88;
+      g.fillStyle = chop.bg || chop.color || '#7f1d1d';
+      g.fillRect(sz - cmSz - 8, sz - cmSz - 6, cmSz, cmSz);
+      g.strokeStyle = chop.border || '#e0b865';
+      g.lineWidth = 1.1;
+      g.strokeRect(sz - cmSz - 8, sz - cmSz - 6, cmSz, cmSz);
+      g.fillStyle = chop.ink || '#fef08a';
+      g.font = '900 ' + Math.max(8, Math.floor(cmSz * 0.5)) + 'px "Songti SC", "STSong", serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(chopTxt, sz - cmSz * 0.5 - 8, sz - cmSz * 0.5 - 6);
+      g.restore();
+    }
     state.boardBgCanvas = bc;
 
-    // 2. Pre-baked 3D Specular Stones (4 Collectible Material Sets) & Jade Seal Sprite
+    // 2. Pre-baked 3D Specular Stones (Dark-Board >=3.5:1 Contrast Rim!) & Cinnabar Wax Seal Stamp
     var stR = Math.max(8, Math.floor(cell * 0.44));
     var stSz = Math.ceil((stR + 4) * 2);
+    var isDarkBoard = (bSkin.id === 'obsidian' || bSkin.id === 'jade' || bSkin.id === 'rosewood');
 
     function bakeStone(kind) {
       var sc = document.createElement('canvas');
@@ -870,8 +1068,8 @@
       var cx = stSz * 0.5;
       var cy = stSz * 0.5;
 
-      sg.fillStyle = 'rgba(24, 12, 4, 0.42)';
-      sg.beginPath(); sg.arc(cx + 1.8, cy + 2.4, stR, 0, Math.PI * 2); sg.fill();
+      sg.fillStyle = isDarkBoard ? 'rgba(0, 0, 0, 0.52)' : 'rgba(24, 12, 4, 0.42)';
+      sg.beginPath(); sg.arc(cx + 1.6, cy + 2.2, stR, 0, Math.PI * 2); sg.fill();
 
       if (kind === BLACK) {
         var bg = sg.createRadialGradient(cx - stR * 0.34, cy - stR * 0.34, stR * 0.1, cx, cy, stR);
@@ -880,10 +1078,15 @@
         bg.addColorStop(1, sSkin.b2 || '#020617');
         sg.fillStyle = bg;
         sg.beginPath(); sg.arc(cx, cy, stR, 0, Math.PI * 2); sg.fill();
-        sg.fillStyle = 'rgba(255,255,255,0.28)';
-        sg.beginPath(); sg.ellipse(cx - stR * 0.32, cy - stR * 0.34, stR * 0.22, stR * 0.12, -0.6, 0, Math.PI * 2); sg.fill();
-        if (sSkin.id === 'cosmos_gold') {
-          sg.strokeStyle = 'rgba(253, 224, 71, 0.72)'; sg.lineWidth = 1.1;
+        sg.fillStyle = isDarkBoard ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.28)';
+        sg.beginPath(); sg.ellipse(cx - stR * 0.32, cy - stR * 0.34, stR * 0.24, stR * 0.13, -0.6, 0, Math.PI * 2); sg.fill();
+        // Luminance-adaptive 1.5px crisp rim so black/dark stones ALWAYS hit >=3.5:1 contrast on dark boards!
+        if (isDarkBoard) {
+          sg.strokeStyle = bSkin.id === 'jade' ? 'rgba(214, 226, 245, 0.78)' : '#e8c572';
+          sg.lineWidth = 1.5;
+          sg.beginPath(); sg.arc(cx, cy, stR - 0.75, 0, Math.PI * 2); sg.stroke();
+        } else if (sSkin.id === 'cosmos_gold') {
+          sg.strokeStyle = 'rgba(224, 184, 101, 0.78)'; sg.lineWidth = 1.2;
           sg.beginPath(); sg.arc(cx, cy, stR - 0.6, 0, Math.PI * 2); sg.stroke();
         }
       } else if (kind === WHITE) {
@@ -893,21 +1096,38 @@
         wg2.addColorStop(1, sSkin.w2 || '#bfb29c');
         sg.fillStyle = wg2;
         sg.beginPath(); sg.arc(cx, cy, stR, 0, Math.PI * 2); sg.fill();
-        sg.strokeStyle = sSkin.wRing || 'rgba(120, 96, 70, 0.35)';
-        sg.lineWidth = 1.0;
+        sg.strokeStyle = isDarkBoard ? 'rgba(15, 23, 42, 0.62)' : (sSkin.wRing || 'rgba(92, 68, 46, 0.42)');
+        sg.lineWidth = isDarkBoard ? 1.3 : 1.0;
         sg.stroke();
       } else {
-        var sR = stR * 0.92;
-        sg.fillStyle = '#7f1d1d';
-        sg.strokeStyle = '#fde047';
-        sg.lineWidth = 1.6;
-        sg.fillRect(cx - sR, cy - sR, sR * 2, sR * 2);
-        sg.strokeRect(cx - sR, cy - sR, sR * 2, sR * 2);
-        sg.fillStyle = '#fef08a';
-        sg.font = '900 ' + Math.round(stR * 1.08) + 'px -apple-system, sans-serif';
+        // Authentic Cinnabar Wax Seal Stamp (`封` inside textured crimson seal ring!)
+        var waxR = stR * 0.96;
+        var waxG = sg.createRadialGradient(cx - waxR * 0.25, cy - waxR * 0.28, waxR * 0.1, cx, cy, waxR);
+        waxG.addColorStop(0, '#e04f46');
+        waxG.addColorStop(0.58, '#b82822');
+        waxG.addColorStop(1, '#6f1411');
+        sg.fillStyle = waxG;
+        sg.beginPath();
+        for (var wp = 0; wp < 16; wp++) {
+          var wa = (wp / 16) * Math.PI * 2;
+          var wr = waxR * (wp % 2 === 0 ? 1.0 : 0.91);
+          var wx = cx + Math.cos(wa) * wr;
+          var wy = cy + Math.sin(wa) * wr;
+          if (wp === 0) sg.moveTo(wx, wy); else sg.lineTo(wx, wy);
+        }
+        sg.closePath();
+        sg.fill();
+        sg.strokeStyle = '#e0b865';
+        sg.lineWidth = 1.4;
+        sg.beginPath(); sg.arc(cx, cy, waxR * 0.78, 0, Math.PI * 2); sg.stroke();
+        sg.strokeStyle = 'rgba(255, 235, 190, 0.35)';
+        sg.lineWidth = 0.8;
+        sg.beginPath(); sg.arc(cx, cy, waxR * 0.66, 0, Math.PI * 2); sg.stroke();
+        sg.fillStyle = '#fef0c7';
+        sg.font = '900 ' + Math.round(stR * 0.98) + 'px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
         sg.textAlign = 'center';
         sg.textBaseline = 'middle';
-        sg.fillText(isCN() ? '封' : 'X', cx, cy + 0.5);
+        sg.fillText('封', cx, cy + 0.6);
       }
       return { canvas: sc, half: stSz * 0.5, r: stR };
     }
@@ -930,8 +1150,32 @@
   }
 
   function resize() {
+    syncHostEnvClasses();
     var rect = boardWrap.getBoundingClientRect();
-    var avail = Math.min(rect.width || 350, rect.height || 350);
+    var appEl = document.querySelector('.app-shell');
+    var padV = 16;
+    if (appEl && global.getComputedStyle) {
+      var cs = global.getComputedStyle(appEl);
+      padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    }
+    var usedH = 0;
+    var topIds = ['.top-bar', '.mode-strip', '.rival-stage'];
+    for (var ti = 0; ti < topIds.length; ti++) {
+      var el = document.querySelector(topIds[ti]);
+      if (el && el.offsetHeight) usedH += el.offsetHeight + 5;
+    }
+    var dockIds = ['skill-dock', 'puzzle-dock', 'classic-dock', 'review-dock'];
+    for (var di = 0; di < dockIds.length; di++) {
+      var dEl = document.getElementById(dockIds[di]);
+      if (dEl && !dEl.classList.contains('is-hidden') && dEl.offsetHeight) usedH += dEl.offsetHeight + 6;
+    }
+    var hubOffset = (document.body.classList.contains('has-hub-bar') ? 46 : 0);
+    var vpH = (global.innerHeight || 640) - hubOffset;
+    var strictAvailH = vpH - padV - usedH - 8;
+    var wrapW = rect.width || 350;
+    var wrapH = rect.height || 350;
+    var maxDesk = (global.innerWidth || 390) >= 900 ? 540 : 460;
+    var avail = Math.min(wrapW, wrapH, strictAvailH > 160 ? strictAvailH : wrapH, maxDesk);
     var size = Math.max(180, Math.floor(avail - 4));
     var dpr = Math.min(2, global.devicePixelRatio || 1);
     state.size = size;
@@ -1198,6 +1442,18 @@
         title: (isCN() ? '榜一擂主 · ' : '#1 Boss · ') + ch.score,
         pref: 'flip',
         greet: L.calloutBossRank1Fmt ? L.calloutBossRank1Fmt(ch.nickname, ch.score) : L.calloutSkill
+      };
+    }
+    if (state && state.mode === 'gauntlet') {
+      var gWave = state.gauntletWave || 1;
+      var gRival = list[(gWave - 1) % list.length];
+      return {
+        id: gRival.id,
+        minElo: 0,
+        name: gRival.name,
+        title: (isCN() ? ('无尽第' + gWave + '波') : ('Wave ' + gWave)),
+        pref: gRival.pref,
+        greet: isCN() ? ('无尽宗师连战第 ' + gWave + ' 波！敢接我这一局吗？') : ('Endless Gauntlet Wave ' + gWave + '! Ready to clash?')
       };
     }
     if (state && state.mode === 'skill' && D.ACADEMIES.length) {
@@ -1565,6 +1821,13 @@
     btnRestart.textContent = L.restartBtn;
     btnRevReport.textContent = L.revReportBtn;
     btnRevAgain.textContent = L.againBtn;
+    if (btnPziPrev) btnPziPrev.textContent = isCN() ? '上关' : 'Prev';
+    if (btnPziList) btnPziList.textContent = isCN() ? '选关' : 'List';
+    if (btnPziHint) btnPziHint.textContent = isCN() ? '天眼' : 'Hint';
+    if (btnPziReset) btnPziReset.textContent = isCN() ? '重摆' : 'Reset';
+    if (btnPziNext) btnPziNext.textContent = isCN() ? '下关' : 'Next';
+    if (btnCcOk) btnCcOk.textContent = isCN() ? '确认落子' : 'Confirm';
+    if (btnCcCancel) btnCcCancel.textContent = isCN() ? '取消' : 'Cancel';
     if (btnHallClose) btnHallClose.textContent = L.closeBtn;
     if (btnTowerClose) btnTowerClose.textContent = L.closeBtn;
   }
@@ -1580,10 +1843,15 @@
   }
 
   function pushRewindSnap() {
-    if (state.mode === 'puzzle') return;
-    if (state.rewindStack.length >= 12) state.rewindStack.shift();
+    if (state.mode === 'puzzle') {
+      var pzNow = PUZZLES[state.puzzleIdx];
+      if (!pzNow || !pzNow.rewindPrev) return;
+    }
+    if (state.rewindStack.length >= 14) state.rewindStack.shift();
     state.rewindStack.push({
       board: cloneBoard(state.board),
+      p1Qi: state.p1Qi,
+      p2Qi: state.p2Qi,
       p1Moves: state.p1Moves,
       p2Moves: state.p2Moves,
       moveCount: state.moveCount,
@@ -1622,15 +1890,43 @@
     if (skId === 'ward') return canCastSkill(2, false) && countColorStones(state.board, actCol) > 0;
     if (skId === 'swap') return canCastSkill(3, true) && countColorStones(state.board, actCol) > 0 && countColorStones(state.board, foeCol) > 0;
     if (skId === 'rewind') {
-      if (state.mode === 'puzzle') return false;
+      if (state.mode === 'puzzle') {
+        var pzRw = PUZZLES[state.puzzleIdx];
+        if (!pzRw || !pzRw.rewindPrev) return false;
+      }
       var used = state.rewindUsed[actCol] || 0;
       return canCastSkill(3, false) && state.rewindStack.length >= 3 && used < getMaxRewinds(actCol);
     }
     if (skId === 'eye') {
+      if (state.moveCount === 0) return false;
       var eyeCost = (isAiSkillMode() && state.freeEyeLeft > 0) ? 0 : 1;
       return canCastSkill(eyeCost, false);
     }
     return false;
+  }
+
+  function isValidCoord(v) {
+    return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 0 && v < N;
+  }
+
+  function getSkillQiCost(skId) {
+    if (skId === 'flip' || skId === 'swap' || skId === 'rewind') return 3;
+    if (skId === 'double') return getSurgeCost();
+    return 2;
+  }
+
+  function shortDisplayName(fullName, isSelf) {
+    var narrow = (global.innerWidth || 390) <= 430;
+    if (!isCN() && narrow) {
+      if (isSelf) return 'You';
+      if (/Ink Scholar|Scholar/i.test(fullName)) return 'Scholar';
+      if (/Blaze/i.test(fullName)) return 'Blaze';
+      if (/Frost/i.test(fullName)) return 'Frost';
+      if (/Celestial|Sovereign/i.test(fullName)) return 'Sovereign';
+      if (/Champion|Boss/i.test(fullName)) return '#1 Boss';
+      return String(fullName || '').slice(0, 9);
+    }
+    return fullName;
   }
 
   function checkAndTriggerWard(targetR, targetC, attackerCol, costPaid) {
@@ -1653,12 +1949,13 @@
     }
     var pos = cellXY(targetR, targetC);
     state.shake = 0.26;
+    state.hitstop = 0.05;
     spawnFx({ kind: 'wardReflect', x: pos.x, y: pos.y, life: 0.6, maxLife: 0.6 });
-    spawnRing(pos.x, pos.y, '#fde047', 48);
+    spawnRing(pos.x, pos.y, '#e0b865', 48);
     spawnParticles(pos.x, pos.y, '#fef08a', 24);
     SFX.playSkill('wardReflect');
     B.haptic('heavy');
-    if (defIsHumanAiMode) setRivalState('shock', pickQuip('playerSkillWardReflect'));
+    if (defIsHumanAiMode || state.mode === 'puzzle') setRivalState('shock', pickQuip('playerSkillWardReflect'));
     else if (isAiSkillMode() && attackerCol === BLACK) setRivalState('smug', pickQuip('aiSkillCast'));
     showSkillBanner(L.bannerWardReflectFmt ? L.bannerWardReflectFmt(stealQi) : ('COUNTER WARD +' + stealQi + 'Q!'), 1350);
     return true;
@@ -1669,31 +1966,37 @@
     if (skId === 'seal') return L.skSeal;
     if (skId === 'flip') return L.skFlip;
     if (skId === 'double') return L.skDouble;
-    if (skId === 'shift') return L.skShift || '移形换影';
-    if (skId === 'ward') return L.skWard || '斗转星移';
-    if (skId === 'swap') return L.skSwap || '阴阳乾坤';
-    if (skId === 'rewind') return L.skRewind || '时光倒流';
+    if (skId === 'shift') return (L && L.skShift) || '移形换影';
+    if (skId === 'ward') return (L && L.skWard) || '斗转星移';
+    if (skId === 'swap') return (L && L.skSwap) || '阴阳乾坤';
+    if (skId === 'rewind') return (L && L.skRewind) || '时光倒流';
     return L.skEye;
+  }
+
+  function getSkillGlyph(skId) {
+    var map = { blow: '风', seal: '封', flip: '转', double: '连', shift: '移', ward: '盾', swap: '换', rewind: '回', eye: '眼' };
+    return map[skId] || '印';
   }
 
   function getSkillLabelSub(skId) {
     var actCol = activeHumanColor();
-    if (skId === 'blow') return L.skBlowSub;
-    if (skId === 'seal') return L.skSealSub;
-    if (skId === 'flip') return L.skFlipSub;
-    if (skId === 'double') return L.skDoubleSubFmt(getSurgeCost());
-    if (skId === 'shift') return L.skShiftSub || '2气·移己子';
-    if (skId === 'ward') return L.skWardSub || '2气·反制盾';
-    if (skId === 'swap') return L.skSwapSub || '3气·换敌子';
+    if (skId === 'blow') return isCN() ? '2气 吹子' : '2Q Blow';
+    if (skId === 'seal') return isCN() ? '2气 封格' : '2Q Lock';
+    if (skId === 'flip') return isCN() ? '3气 反子' : '3Q Flip';
+    if (skId === 'double') return isCN() ? (getSurgeCost() + '气 连二') : (getSurgeCost() + 'Q x2');
+    if (skId === 'shift') return isCN() ? '2气 移子' : '2Q Step';
+    if (skId === 'ward') return isCN() ? '2气 护盾' : '2Q Ward';
+    if (skId === 'swap') return isCN() ? '3气 换子' : '3Q Swap';
     if (skId === 'rewind') {
       var left = Math.max(0, getMaxRewinds(actCol) - (state.rewindUsed[actCol] || 0));
-      return L.skRewindSubFmt ? L.skRewindSubFmt(left) : ('3气·剩' + left + '次');
+      return left > 0 ? (isCN() ? ('3气 剩' + left) : ('3Q x' + left)) : (isCN() ? '已用尽' : 'Used');
     }
-    return L.skEyeSubFmt(isAiSkillMode() ? state.freeEyeLeft : 0);
+    var freeN = isAiSkillMode() ? state.freeEyeLeft : 0;
+    return freeN > 0 ? (isCN() ? ('免×' + freeN) : ('Free×' + freeN)) : (isCN() ? '1气 杀招' : '1Q Best');
   }
 
   function penalizeAbandonIfRanked() {
-    if (state.ended || state.moveCount < 6) return;
+    if (state.ended || (state.userMovesThisMatch || 0) < 4) return;
     var isRanked = isAiSkillMode() || (state.mode === 'classic' && state.diff === 2 && !state.usedUndo);
     if (!isRanked) return;
     career.streak = 0;
@@ -1714,12 +2017,33 @@
     tabPuzzle.classList[isPuzzle ? 'add' : 'remove']('is-active');
     tabClassic.classList[(state.mode === 'classic' || isPvp || isOnline) ? 'add' : 'remove']('is-active');
     if (dotHall) {
-      var anyAction = countClaimableBounties() > 0 || hasAffordableSeal() || hasAffordableSkin();
+      var playedOnce = (career.matchesPlayed || 0) > 0 || (career.wins || 0) > 0 || (career.losses || 0) > 0 || Object.keys(career.solvedPuzzles || {}).length > 0;
+      var anyAction = playedOnce && (countClaimableBounties() > 0 || hasAffordableSeal() || hasAffordableSkin());
       dotHall.classList[anyAction ? 'remove' : 'add']('is-hidden');
+    }
+    if (pillDaily) {
+      pillDaily.textContent = (L && L.hudDailyPill) || (isCN() ? '今日天局' : 'Daily');
+      if (dotDaily) {
+        var dDoneNow = getDailyEndgameInfo().doneToday;
+        dotDaily.classList[dDoneNow ? 'add' : 'remove']('is-hidden');
+        pillDaily.appendChild(dotDaily);
+      }
+    }
+    if (pillDeck) {
+      pillDeck.textContent = (L && L.hudDeckPill) || (isCN() ? '8选4换招' : 'Deck 4/8');
+    }
+    if (iconSndOn && iconSndOff) {
+      var isM = SFX.isMuted();
+      iconSndOn.classList[isM ? 'add' : 'remove']('is-hidden');
+      iconSndOff.classList[isM ? 'remove' : 'add']('is-hidden');
     }
 
     if (elTabletopStage) {
       elTabletopStage.classList[isTabletopFlipped() ? 'add' : 'remove']('is-flipped');
+    }
+    var modalList = [modalHall, modalTower, modalResult, modalRank, modalDuel, modalEmote];
+    for (var mli = 0; mli < modalList.length; mli++) {
+      if (modalList[mli]) modalList[mli].classList[isTabletopFlipped() ? 'add' : 'remove']('is-flipped-modal');
     }
     if (btnTabletop) {
       btnTabletop.classList[isPvp ? 'remove' : 'add']('is-hidden');
@@ -1731,12 +2055,22 @@
 
     var showReviewDock = state.ended;
     var showSkillInPuzzle = isPuzzleSkillMode();
+    var compactSkillPz = showSkillInPuzzle && !showReviewDock && ((global.innerWidth || 390) <= 420 || (global.innerHeight || 844) <= 700);
+    if (document && document.body && document.body.classList) {
+      document.body.classList[compactSkillPz ? 'add' : 'remove']('is-skill-puzzle-compact');
+    }
+    if (pzInlineBar) pzInlineBar.classList[compactSkillPz ? 'remove' : 'add']('is-hidden');
     skillDock.classList[((isSkill || isPvpSkill || isOnline || showSkillInPuzzle) && !showReviewDock) ? 'remove' : 'add']('is-hidden');
-    puzzleDock.classList[(isPuzzle && !showReviewDock) ? 'remove' : 'add']('is-hidden');
+    puzzleDock.classList[(isPuzzle && !showReviewDock && !compactSkillPz) ? 'remove' : 'add']('is-hidden');
     classicDock.classList[((state.mode === 'classic' || isPvpPure) && !showReviewDock) ? 'remove' : 'add']('is-hidden');
     reviewDock.classList[showReviewDock ? 'remove' : 'add']('is-hidden');
     if (showReviewDock) {
-      btnRevAgain.textContent = (isPuzzle && state.winner === BLACK && !state.dailyMode) ? L.nextPuzzleBtn : (state.nextTrialAcIdx !== null ? L.nextTrialBtn : L.againBtn);
+      btnRevAgain.textContent = (state.mode === 'gauntlet' && state.winner === BLACK)
+        ? (isCN() ? ('下一波 · 第' + ((state.gauntletWave || 1) + 1) + '波 →') : ('Next Wave ' + ((state.gauntletWave || 1) + 1) + ' →'))
+        : ((isPuzzle && state.winner === BLACK && !state.dailyMode) ? L.nextPuzzleBtn : (state.nextTrialAcIdx !== null ? L.nextTrialBtn : L.againBtn));
+    }
+    if (elConfirmChip) {
+      elConfirmChip.classList[(state.pendingConfirmCell && !state.ended) ? 'remove' : 'add']('is-hidden');
     }
 
     if (btnPvpToggle) btnPvpToggle.textContent = isPvpPure ? (L.modeTogglePvpSkill || L.modeToggleClassic) : L.modeTogglePvp;
@@ -1749,11 +2083,11 @@
     var qiCap = getMaxQiCap();
     if (isOnline && state.online) {
       var myIsBlack = state.online.myColor === BLACK;
-      elP1Name.textContent = myIsBlack ? (L.p1You) : (state.online.opponentName || L.p1Black);
-      elP2Name.textContent = !myIsBlack ? (L.p1You.replace('黑棋', '白棋').replace('Black', 'White')) : (state.online.opponentName || L.p2White);
+      elP1Name.textContent = myIsBlack ? shortDisplayName(L.p1You, true) : shortDisplayName(state.online.opponentName || L.p1Black, false);
+      elP2Name.textContent = !myIsBlack ? shortDisplayName(L.p1You.replace('黑棋', '白棋').replace('Black', 'White'), true) : shortDisplayName(state.online.opponentName || L.p2White, false);
     } else {
-      elP1Name.textContent = isPvpSkill ? (L.p1PvpSkill || L.p1Black) : (isPvpPure ? L.p1Black : L.p1You);
-      elP2Name.textContent = isPvpSkill ? (L.p2PvpSkill || L.p2White) : (isPvpPure ? L.p2White : (isBoss ? (L.p2BossShort || '#1 Boss') : (isSkill ? curRival.name : L.p2AI)));
+      elP1Name.textContent = isPvpSkill ? (isCN() ? '黑方P1' : 'P1') : (isPvpPure ? (isCN() ? '黑棋方' : 'Black') : shortDisplayName(L.p1You, true));
+      elP2Name.textContent = isPvpSkill ? (isCN() ? '白方P2' : 'P2') : (isPvpPure ? (isCN() ? '白棋方' : 'White') : (isBoss ? (L.p2BossShort || '#1 Boss') : (isSkill ? shortDisplayName(curRival.name, false) : (isCN() ? '棋圣 AI' : 'Master'))));
     }
     var showQi = isSkill || isPvpSkill || isOnline || showSkillInPuzzle;
     elP1Qi.textContent = showQi ? L.qiFmt(state.p1Qi, (isPvpSkill || isOnline) ? 5 : qiCap) : (isCN() ? '先手黑' : 'First');
@@ -1833,23 +2167,44 @@
     }
 
     // Dynamic 8-Choose-4 Deck Skill Dock (slots 0..3) + Fixed Slot 5 Oracle!
+    // Replace silent disabled buttons with clickable .is-charging state + live Qi progress bar + seal glyph!
+    var actColBar = activeHumanColor();
+    var actQiNow = getPlayerQi(actColBar);
     var deck = getActiveDeck();
     for (var dsi = 0; dsi < 4; dsi++) {
       var skId = deck[dsi];
       var sBtn = slotBtns[dsi];
       if (!sBtn) continue;
       sBtn.setAttribute('data-skill', skId);
+      sBtn.disabled = false;
+      var glyphEl = sBtn.querySelector('.sk-seal-glyph');
+      if (glyphEl) glyphEl.textContent = getSkillGlyph(skId);
       if (slotNameEls[dsi]) slotNameEls[dsi].textContent = getSkillLabelName(skId);
       if (slotCostEls[dsi]) slotCostEls[dsi].textContent = getSkillLabelSub(skId);
-      sBtn.disabled = !canCastSpecificSkill(skId);
+      var readyNow = canCastSpecificSkill(skId);
+      sBtn.classList[readyNow ? 'add' : 'remove']('is-ready');
+      sBtn.classList[!readyNow ? 'add' : 'remove']('is-charging');
       sBtn.classList[state.armedSkill === skId ? 'add' : 'remove']('is-armed');
+      var fillEl = sBtn.querySelector('.sk-qi-fill');
+      if (fillEl) {
+        var reqQ = getSkillQiCost(skId);
+        fillEl.style.width = Math.min(100, Math.round((actQiNow / reqQ) * 100)) + '%';
+      }
     }
 
     var elEyeCost = document.getElementById('sk-eye-cost');
     if (elEyeCost) elEyeCost.textContent = getSkillLabelSub('eye');
     if (skEye) {
       skEye.classList[isPuzzle ? 'add' : 'remove']('is-hidden');
-      skEye.disabled = isPuzzle || !canCastSpecificSkill('eye');
+      skEye.disabled = false;
+      var eyeReady = !isPuzzle && canCastSpecificSkill('eye');
+      skEye.classList[eyeReady ? 'add' : 'remove']('is-ready');
+      skEye.classList[!eyeReady ? 'add' : 'remove']('is-charging');
+      var eFill = skEye.querySelector('.sk-qi-fill');
+      if (eFill) {
+        var eReq = (isAiSkillMode() && state.freeEyeLeft > 0) ? 0 : 1;
+        eFill.style.width = (state.moveCount === 0 ? 0 : (eReq === 0 ? 100 : Math.min(100, actQiNow * 100))) + '%';
+      }
     }
     if (elMomTrack) elMomTrack.classList[isPuzzle ? 'add' : 'remove']('is-hidden');
 
@@ -1915,6 +2270,14 @@
     state.nextTrialAcIdx = null;
     state.nextTrialTierIdx = null;
     state.followBonusApplied = false;
+    if (state.flipTimer) { clearTimeout(state.flipTimer); state.flipTimer = null; }
+    state.visualFlipped = false;
+    state.flipLockUntil = 0;
+    state.aiPendingStone = false;
+    state.hitstop = 0;
+    state.pendingConfirmCell = null;
+    state.userMovesThisMatch = 0;
+    state.milestoneSupportReason = '';
     if (state.bannerTimer) { clearTimeout(state.bannerTimer); state.bannerTimer = null; }
     state.board = emptyBoard();
     state.turn = BLACK;
@@ -1941,6 +2304,9 @@
     } else if (state.mode === 'boss_rank1') {
       state.p1Qi = sealLv >= 2 ? 2 : 1;
       state.p2Qi = 3;
+    } else if (state.mode === 'gauntlet') {
+      state.p1Qi = 2;
+      state.p2Qi = Math.min(5, 2 + Math.floor((state.gauntletWave || 1) / 2));
     } else {
       state.p1Qi = (state.mode === 'skill' && sealLv >= 2) ? 2 : 1;
       state.p2Qi = (state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.aiStartQi : 2;
@@ -1967,6 +2333,7 @@
     state.aiDelay = -1;
     state.aimCell = null;
     state.aimPointerId = null;
+    state.hoverCell = null;
     state.flyingStones = [];
     state.rings = [];
     state.dropAnims = [];
@@ -1974,7 +2341,7 @@
     state.threatCell = null;
     state.rivalMood = 'calm';
     state.rivalQuip = state.mode === 'online_skill'
-      ? (isCN() ? '好友实时联机已连通！20秒快棋，每两手聚 1 气，点右上图标可发江湖传音！' : 'Live 1v1 connected! 20s clock, +1 Qi every 2 moves — tap the chat icon to taunt!')
+      ? (isCN() ? '好友实时联机已连通！20秒快棋，每两手聚 1 气，点右上图标可发江湖传音！' : 'Live 1v1 connected! 20s clock, +1 Qi every 2 moves. Tap the chat icon to taunt!')
       : (getCurrentRival().greet || '');
     state.lastRivalKey = '';
     modalResult.classList.add('is-hidden');
@@ -1988,15 +2355,29 @@
     if (state.mode !== 'online_skill') state.online = null;
 
     if (state.mode === 'boss_rank1') {
-      // #1 Champion Arena features 2 symmetric Throne Seal pillars for real grandmaster depth
       state.board[3][3] = SEALED;
       state.board[9][9] = SEALED;
       refreshChampionInfo();
+    } else if (state.mode === 'gauntlet') {
+      var gw = state.gauntletWave || 1;
+      if (gw >= 2) { state.board[4][4] = SEALED; state.board[8][8] = SEALED; }
+      if (gw >= 4) { state.board[4][8] = SEALED; state.board[8][4] = SEALED; }
     } else if (state.mode === 'skill' && trialSpec.ac && trialSpec.ac.presetStones && trialSpec.ac.presetStones.length) {
       for (var psi = 0; psi < trialSpec.ac.presetStones.length; psi++) {
         var ps = trialSpec.ac.presetStones[psi];
         state.board[ps[0]][ps[1]] = ps[2];
       }
+    } else if (state.mode === 'skill' && state.academyIdx === 0 && state.trialTierIdx === 0) {
+      // 0-15s FTUE: lively 4-stone opening skirmish + p1Qi=2 so Gust & Seal glow playable at t=0s!
+      state.board[6][6] = BLACK;
+      state.board[6][5] = WHITE;
+      state.board[5][6] = BLACK;
+      state.board[5][5] = WHITE;
+      state.p1Qi = Math.max(state.p1Qi, 2);
+      state.p1Moves = 2;
+      state.p2Moves = 2;
+      state.moveCount = 4;
+      state.lastMove = [5, 5];
     } else if (state.mode === 'puzzle') {
       if (state.dailyMode) {
         var dInf = getDailyEndgameInfo();
@@ -2008,13 +2389,34 @@
         var st = pz.stones[i];
         state.board[st[0]][st[1]] = st[2];
       }
+      if (pz.rewindPrev && Array.isArray(pz.rewindPrev)) {
+        // Seed 3 snapshots for Time Rewind puzzles (pops 2 to land on rewindPrev!)
+        var prevB = emptyBoard();
+        for (var rpi = 0; rpi < pz.rewindPrev.length; rpi++) {
+          var rp = pz.rewindPrev[rpi];
+          if (rp && isValidCoord(rp[0]) && isValidCoord(rp[1])) prevB[rp[0]][rp[1]] = rp[2];
+        }
+        var snapPrev = {
+          board: prevB, p1Qi: Math.min(5, (pz.startQi || 3)), p2Qi: 2,
+          p1Moves: 0, p2Moves: 0, moveCount: 0, lastMove: null, craterCell: null,
+          wardedCells: { 1: null, 2: null }
+        };
+        var snapCur = {
+          board: cloneBoard(state.board), p1Qi: state.p1Qi, p2Qi: 2,
+          p1Moves: 0, p2Moves: 0, moveCount: 2, lastMove: null, craterCell: null,
+          wardedCells: { 1: null, 2: null }
+        };
+        state.rewindStack = [snapPrev, snapCur, snapCur];
+      }
     }
 
     if (state.followBonusApplied && L.followBonusToast) {
       state.rivalQuip = L.followBonusToast;
     }
 
-    pushRewindSnap();
+    if (!(state.mode === 'puzzle' && state.rewindStack.length >= 3)) {
+      pushRewindSnap();
+    }
     updateBoardMomentumAndThreats();
     syncUI();
     resize();
@@ -2043,20 +2445,23 @@
     var isPvp = isAnyPvp();
     var isOnline = isOnlineMode();
     var isBoss = state.mode === 'boss_rank1';
+    var isGauntlet = state.mode === 'gauntlet';
     var isPuzzle = state.mode === 'puzzle';
     var playerWon = isOnline && state.online ? (winnerColor === state.online.myColor) : (winnerColor === BLACK);
+    state.hitstop = 0.06;
     SFX.playVictory(isPvp ? true : playerWon);
     SFX.setBgmMode('zen');
     B.haptic(playerWon ? 'heavy' : 'medium');
+    career.matchesPlayed = (career.matchesPlayed || 0) + 1;
+    if (!playerWon && !isPvp && winnerColor === WHITE) career.losses = (career.losses || 0) + 1;
     if (!isPvp && !isOnline) {
       setRivalState(playerWon ? 'shock' : (winnerColor === WHITE ? 'smug' : 'calm'), pickQuip(playerWon ? 'playerWin' : 'aiWin'));
     }
     if (isPvp || isOnline) {
       career.pvpMatches = (career.pvpMatches || 0) + 1;
-      saveCareer(career);
     }
 
-    // Update ELO, Chess Seals, Academy Stars & Daily Streak (strictly isolated!)
+    // Update ELO, Online ELO (anti-farm capped), Chess Seals, Academy Stars, Gauntlet & Daily Streak
     var rankedMatch = isAiSkillMode() || (state.mode === 'classic' && state.diff === 2 && !state.usedUndo);
     var trialSpec = getActiveTrialSpec();
     var sealHarvestMult = 1 + ((career.skillSeals.flip || 1) - 1) * 0.14;
@@ -2064,12 +2469,51 @@
     var unlockMsg = '';
     var repeatClear = false;
     var eloCapHit = 0;
+    var onlineEloDelta = 0;
+    var milestoneReason = '';
     state.nextTrialAcIdx = null;
     state.nextTrialTierIdx = null;
 
     if (isOnline) {
-      sealsEarned = playerWon ? 45 : (winnerColor === 0 ? 25 : 15);
-      career.seals += sealsEarned;
+      var oDay = getLocalDayNum();
+      if (career.onlineEloDayNum !== oDay) {
+        career.onlineEloDayNum = oDay;
+        career.onlineEloToday = 0;
+      }
+      var curOElo = career.onlineElo || 1000;
+      if (playerWon) {
+        var availCap = Math.max(0, 88 - (career.onlineEloToday || 0));
+        onlineEloDelta = Math.min(22, availCap);
+        career.onlineElo = Math.min(3000, curOElo + onlineEloDelta);
+        career.onlineEloToday = (career.onlineEloToday || 0) + onlineEloDelta;
+        sealsEarned = 45;
+      } else if (winnerColor === 0) {
+        sealsEarned = 25;
+      } else {
+        onlineEloDelta = -Math.min(10, Math.max(0, curOElo - 800));
+        career.onlineElo = Math.max(800, curOElo + onlineEloDelta);
+        sealsEarned = 15;
+      }
+      addSeals(sealsEarned);
+      saveCareer(career);
+      if (state.xhsRankAvailable && playerWon && B.submitScore) {
+        var oNote = getRankTitle(career.onlineElo) + ' · ' + state.moveCount + (isCN() ? '手' : 'm');
+        B.submitScore(2, Math.min(999999, career.onlineElo), oNote);
+      }
+    } else if (isGauntlet) {
+      var gWave = state.gauntletWave || 1;
+      if (playerWon) {
+        career.wins += 1;
+        career.streak += 1;
+        if (career.streak > career.bestStreak) career.bestStreak = career.streak;
+        if (gWave > (career.bestGauntletWave || 0)) career.bestGauntletWave = gWave;
+        sealsEarned = Math.round((40 + gWave * 30) * sealHarvestMult);
+        unlockMsg = isCN() ? ('连战告捷！已破第 ' + gWave + ' 波宗师，下波赏金 +' + (40 + (gWave + 1) * 30) + ' 印！') : ('Wave ' + gWave + ' cleared! Next wave bounty increased!');
+      } else {
+        career.streak = 0;
+        sealsEarned = Math.max(15, gWave * 10);
+      }
+      addSeals(sealsEarned);
       saveCareer(career);
     } else if (rankedMatch) {
       if (playerWon) {
@@ -2091,11 +2535,13 @@
         if (bossFirstToday) career.lastBossDayNum = bossDayNow;
         var baseSeals = isBoss ? (bossFirstToday ? 120 : 48) : ((state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.seals : 40);
         sealsEarned = Math.round(baseSeals * sealHarvestMult);
+        if (isBoss) milestoneReason = 'boss_dethrone';
 
         if (state.mode === 'skill' && trialSpec.ac && trialSpec.tier) {
           var prevSt = career.academyStars[trialSpec.ac.id] || 0;
           if (trialSpec.tier.tier > prevSt) {
             career.academyStars[trialSpec.ac.id] = trialSpec.tier.tier;
+            if (prevSt < 3 && trialSpec.tier.tier === 3 && !milestoneReason) milestoneReason = 'first_3star';
             if (prevSt === 0 && trialSpec.ac.idx < D.ACADEMIES.length - 1) {
               var nextAc = D.ACADEMIES[trialSpec.ac.idx + 1];
               unlockMsg = L.unlockHallFmt(tName(nextAc));
@@ -2120,7 +2566,7 @@
       } else {
         sealsEarned = 22;
       }
-      career.seals += sealsEarned;
+      addSeals(sealsEarned);
       saveCareer(career);
     } else if (isPuzzle && playerWon) {
       var pz = PUZZLES[state.puzzleIdx];
@@ -2131,6 +2577,7 @@
           career.dailyStreak = nextSt;
           career.lastDailyDayNum = dayNum;
           career.dailyWins += 1;
+          if (nextSt === 3 || (nextSt > 0 && nextSt % 7 === 0)) milestoneReason = 'daily_streak';
           var streakChest = nextSt * 30 + (nextSt % 7 === 0 ? 350 : (nextSt % 3 === 0 ? 150 : 0));
           sealsEarned = Math.round((110 + streakChest) * sealHarvestMult);
           career.elo = Math.min(3000, career.elo + 22);
@@ -2139,7 +2586,7 @@
           sealsEarned = 0;
           repeatClear = true;
         }
-        career.seals += sealsEarned;
+        addSeals(sealsEarned);
         saveCareer(career);
       } else if (pz) {
         if (!career.solvedPuzzles[pz.id]) {
@@ -2151,20 +2598,30 @@
           sealsEarned = 0;
           repeatClear = true;
         }
-        career.seals += sealsEarned;
+        addSeals(sealsEarned);
         saveCareer(career);
       }
       showSkillBanner(L.pzWin, 1600);
     } else if (isPuzzle && !playerWon) {
       showSkillBanner(L.pzFail, 1800);
+    } else {
+      saveCareer(career);
     }
 
+    state.milestoneSupportReason = milestoneReason;
     syncUI();
     resize();
 
-    var rankName = getRankTitle(career.elo);
+    var rankName = getRankTitle(isOnline ? (career.onlineElo || career.elo) : career.elo);
+    var displayElo = isOnline ? (career.onlineElo || career.elo) : career.elo;
     var solvedCnt = Object.keys(career.solvedPuzzles || {}).length;
-    var beatPct = Math.max(18, Math.min(99, Math.round(40 + (career.elo - 950) * 0.08)));
+    var beatPct = Math.max(18, Math.min(99, Math.round(40 + (displayElo - 950) * 0.08)));
+    var curRivalEnd = getCurrentRival();
+    var rivalShortEnd = (trialSpec && trialSpec.ac && state.mode === 'skill') ? (isCN() ? trialSpec.ac.master_cn.split(' · ')[0] : shortDisplayName(curRivalEnd.name, false)) : curRivalEnd.name;
+    var heroTag = (L && L.heroTagFmt)
+      ? L.heroTagFmt(state.moveCount, state.skillsUsedTotal, playerWon ? rivalShortEnd : '')
+      : (isCN() ? ('首战破阵 · ' + state.moveCount + '手' + state.skillsUsedTotal + '神技绝杀') : ('Clutch KO · ' + state.moveCount + 'm · ' + state.skillsUsedTotal + ' Skills'));
+    var showBeatLine = beatPct >= 65;
 
     elResBadge.textContent = L.badge;
     if (isPvp) {
@@ -2173,6 +2630,9 @@
     } else if (isBoss && playerWon) {
       elResTitle.textContent = L.bossWinTitle || L.winTitle;
       elResStamp.textContent = L.bossWinStamp || rankName;
+    } else if (isGauntlet && playerWon) {
+      elResTitle.textContent = isCN() ? ('无尽第 ' + (state.gauntletWave || 1) + ' 波 · 大获全胜！') : ('Gauntlet Wave ' + (state.gauntletWave || 1) + ' Cleared!');
+      elResStamp.textContent = isCN() ? ('连破' + (state.gauntletWave || 1) + '波') : ('W' + (state.gauntletWave || 1));
     } else if (winnerColor === 0) {
       elResTitle.textContent = L.drawTitle;
       elResStamp.textContent = L.drawStamp;
@@ -2182,20 +2642,53 @@
     }
 
     if (elResUnlock) {
-      var bannerMsg = unlockMsg || (eloCapHit ? L.eloCapNoteFmt(eloCapHit) : (repeatClear ? L.pzRepeatNote : ''));
+      var onlineEloNote = (isOnline && onlineEloDelta !== 0)
+        ? (onlineEloDelta > 0 && L && L.onlineEloGainFmt ? L.onlineEloGainFmt(onlineEloDelta, displayElo) : (isCN() ? ('联机段位 ' + (onlineEloDelta > 0 ? '+' : '') + onlineEloDelta + '（当前 ' + displayElo + '）') : ('Online Elo ' + (onlineEloDelta > 0 ? '+' : '') + onlineEloDelta + ' (' + displayElo + ')')))
+        : '';
+      var bannerMsg = unlockMsg || onlineEloNote || (eloCapHit ? L.eloCapNoteFmt(eloCapHit) : (repeatClear ? L.pzRepeatNote : ''));
       if (bannerMsg) { elResUnlock.textContent = bannerMsg; elResUnlock.classList.remove('is-hidden'); }
       else elResUnlock.classList.add('is-hidden');
     }
 
-    elResScoreK.textContent = L.scoreLabel;
-    elResScoreV.textContent = String(career.elo);
-    elResBeat.textContent = L.beatFmt(beatPct);
+    elResScoreK.textContent = isOnline ? (isCN() ? '联机段位积分' : 'Online 1v1 Elo') : L.scoreLabel;
+    elResScoreV.textContent = String(displayElo);
+    elResBeat.textContent = showBeatLine ? L.beatFmt(beatPct) : heroTag;
+
+    // Defeated Grandmaster portrait & "破防" meltdown quote!
+    var meltdownQuote = '';
+    if (!isPvp && !isOnline && playerWon) {
+      var acObj = (trialSpec && trialSpec.ac) || D.ACADEMIES[0];
+      if (state.mode === 'skill' && acObj) meltdownQuote = isCN() ? (acObj.meltdown_cn || '') : (acObj.meltdown_en || '');
+      if (!meltdownQuote) meltdownQuote = pickQuip('playerWin');
+      if (elResRivalBox && elResRivalImg && elResRivalName && elResRivalQuote) {
+        elResRivalImg.src = MASTER_ART_FILES[curRivalEnd.id] || './master-scholar.webp';
+        elResRivalName.textContent = curRivalEnd.name + (isCN() ? ' · 破防' : ' · Cracked');
+        elResRivalQuote.textContent = meltdownQuote;
+        elResRivalBox.classList.remove('is-hidden');
+      }
+    } else if (elResRivalBox) {
+      elResRivalBox.classList.add('is-hidden');
+    }
+
+    // Milestone emotional-peak creator support card - 100% voluntary, zero reward gating!
+    if (elResSupportBox) {
+      if (playerWon && milestoneReason && state.xhsRewardAvailable) {
+        if (elResSupportTxt) {
+          elResSupportTxt.textContent = (L && L.milestoneTipPrompt) || (isCN() ? '青衫书生抱拳：阁下棋艺通神，可愿请墨羽喝盏热茶？' : 'The Scholar bows: Your mastery shines! Care to buy Inkfeather a tea?');
+        }
+        elResSupportBox.classList.remove('is-hidden');
+      } else {
+        elResSupportBox.classList.add('is-hidden');
+      }
+    }
 
     var hallLabel = isOnline && state.online
       ? ((isCN() ? '实时联机 · ' : 'Live 1v1 · ') + (state.online.opponentName || 'Friend'))
-      : (isBoss
-        ? ((isCN() ? '榜一攻擂 · ' : '#1 Boss · ') + state.bossChamp.nickname)
-        : ((state.mode === 'skill' && trialSpec.ac) ? (tShort(trialSpec.ac) + ' · ' + tName(trialSpec.tier)) : (state.dailyMode ? L.hallDailyTag : (isPuzzle ? L.modePuzzle : (state.mode === 'pvp_skill' ? (isCN() ? '双人技能乱斗' : '2P Arcane Brawl') : (isPvp ? (isCN() ? '双人同屏' : '2P Match') : L.modeClassic))))));
+      : (isGauntlet
+        ? (isCN() ? ('无尽第' + (state.gauntletWave || 1) + '波') : ('Gauntlet W' + (state.gauntletWave || 1)))
+        : (isBoss
+          ? ((isCN() ? '榜一攻擂 · ' : '#1 Boss · ') + state.bossChamp.nickname)
+          : ((state.mode === 'skill' && trialSpec.ac) ? (tShort(trialSpec.ac) + ' · ' + tName(trialSpec.tier)) : (state.dailyMode ? L.hallDailyTag : (isPuzzle ? L.modePuzzle : (state.mode === 'pvp_skill' ? (isCN() ? '双人技能乱斗' : '2P Arcane Brawl') : (isPvp ? (isCN() ? '双人同屏' : '2P Match') : L.modeClassic)))))));
     elResStats.innerHTML = '';
     var rows = [
       [L.statMatch, hallLabel],
@@ -2258,9 +2751,14 @@
       headline: elResTitle.textContent,
       stamp: elResStamp.textContent,
       hallLabel: hallLabel,
-      elo: career.elo,
+      elo: displayElo,
       rankName: rankName,
       beatPct: beatPct,
+      showBeatPct: showBeatLine,
+      heroTag: heroTag,
+      rivalId: (!isPvp && !isOnline) ? curRivalEnd.id : '',
+      rivalName: (!isPvp && !isOnline) ? rivalShortEnd : '',
+      meltdownQuote: meltdownQuote,
       moves: state.moveCount,
       skills: state.skillsUsedTotal,
       decisiveSkill: winSkillKey ? getSkillLabelName(winSkillKey) : '',
@@ -2296,7 +2794,9 @@
     btnResAgain.disabled = false;
     btnResAgain.textContent = (isOnline && state.online && (state.online.oppLeft || !state.online.connected))
       ? (L.onlineBackLobbyBtn || L.againBtn)
-      : ((isPuzzle && playerWon && !state.dailyMode) ? L.nextPuzzleBtn : (state.nextTrialAcIdx !== null ? L.nextTrialBtn : L.againBtn));
+      : ((isGauntlet && playerWon)
+        ? (isCN() ? ('下一波 · 第' + ((state.gauntletWave || 1) + 1) + '波 →') : ('Next Wave ' + ((state.gauntletWave || 1) + 1) + ' →'))
+        : ((isPuzzle && playerWon && !state.dailyMode) ? L.nextPuzzleBtn : (state.nextTrialAcIdx !== null ? L.nextTrialBtn : L.againBtn)));
     btnRevAgain.textContent = btnResAgain.textContent;
     btnResClose.textContent = L.reviewBtn;
 
@@ -2320,6 +2820,7 @@
   }
 
   function placeStone(r, c, color, fromRemote) {
+    if (!isValidCoord(r) || !isValidCoord(c)) return false;
     if (state.ended || state.board[r][c] !== EMPTY) return false;
     if (fromRemote && color !== state.turn) return false;
     if (isCrater(r, c)) {
@@ -2340,7 +2841,9 @@
     state.board[r][c] = color;
     state.lastMove = [r, c];
     state.moveCount += 1;
+    if (!fromRemote && color === activeHumanColor()) state.userMovesThisMatch = (state.userMovesThisMatch || 0) + 1;
     state.hintCell = null;
+    state.pendingConfirmCell = null;
 
     var pos = cellXY(r, c);
     SFX.playStonePlace(color === BLACK);
@@ -2401,11 +2904,25 @@
     state.turn = color === BLACK ? WHITE : BLACK;
     state.wardedCells[state.turn] = null; // Owner's ward expires cleanly when their turn returns!
     if (state.turn === BLACK || state.mode === 'pvp_skill' || isOnlineMode()) state.p1SkillUsedTurn = false;
-    if (isOnlineMode() && state.online) state.online.turnLeftSec = 20;
+    if (isOnlineMode() && state.online) {
+      state.online.turnLeftSec = 20;
+      state.online.turnDeadlineMs = Date.now() + 20000;
+    }
+    if (isAnyPvp() && state.tabletopFlip && !state.ended) {
+      state.flipLockUntil = Date.now() + 560;
+      if (state.flipTimer) clearTimeout(state.flipTimer);
+      var targetFlip = (state.turn === WHITE);
+      state.flipTimer = setTimeout(function () {
+        state.flipTimer = null;
+        state.visualFlipped = targetFlip;
+        syncUI();
+      }, 220);
+    }
     pushRewindSnap();
 
     if (state.turn === WHITE && !isAnyPvp() && (!isOnlineMode() || isGhostOnline())) {
-      state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.36;
+      state.aiPendingStone = false;
+      state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.42;
     }
     syncUI();
     return true;
@@ -2413,6 +2930,16 @@
 
   function applySkillAction(actCol, sk, params, fromRemote) {
     if (state.ended) return false;
+    if (actCol !== BLACK && actCol !== WHITE) return false;
+    if (!params || typeof params !== 'object') params = {};
+    if (fromRemote) {
+      if (isOnlineMode() && (!state.online || actCol !== enemyOf(state.online.myColor))) return false;
+      if (actCol !== state.turn || state.p1SkillUsedTurn || state.doubleMoveLeft > 0) return false;
+      var remCost = getSkillQiCost(sk);
+      if (ACTIVE_SKILL_IDS.indexOf(sk) === -1) return false;
+      if (getPlayerQi(actCol) < remCost) return false;
+      if (sk === 'rewind' && (state.rewindStack.length < 3 || (state.rewindUsed[actCol] || 0) >= getMaxRewinds(actCol))) return false;
+    }
     var foeCol = enemyOf(actCol);
     var castPrefix = (state.mode === 'pvp_skill' || isOnlineMode()) ? (actCol === BLACK ? (L.p1CastPrefix || '') : (L.p2CastPrefix || '')) : '';
     var isNewSk = (sk === 'shift' || sk === 'ward' || sk === 'swap' || sk === 'rewind');
@@ -2427,7 +2954,8 @@
         saveCareer(career);
       } else if (state.mode === 'puzzle') {
         state.puzzleSkillsRun += 1;
-      } else if (isNewSk && (!isOnlineMode() || !fromRemote)) {
+      } else if (isOnlineMode() && isNewSk && !fromRemote) {
+        // Never increment newSkills bounty inside local 2P pvp_skill!
         career.newSkills = (career.newSkills || 0) + 1;
         saveCareer(career);
       }
@@ -2440,6 +2968,7 @@
 
     if (sk === 'blow') {
       var br = params.r, bc = params.c;
+      if (!isValidCoord(br) || !isValidCoord(bc)) return false;
       if (!fromRemote && !canCastSkill(2, true)) return false;
       if (state.board[br][bc] !== foeCol) return false;
       emitOnline();
@@ -2461,9 +2990,10 @@
         showSkillBanner(castPrefix + L.bannerBlow, 1000);
       }
       state.shake = 0.22;
+      state.hitstop = 0.05;
       state.flyingStones.push({ x: bPos.x, y: bPos.y, vx: 260, vy: -320, color: foeCol, life: 0.45 });
       spawnFx({ kind: 'gust', life: 0.45, maxLife: 0.45 });
-      spawnParticles(bPos.x, bPos.y, '#fde047', 18);
+      spawnParticles(bPos.x, bPos.y, '#e0b865', 18);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('rage', pickQuip('playerSkillBlow'));
       SFX.playSkill('blow'); B.haptic('heavy');
       updateBoardMomentumAndThreats(); syncUI(); return true;
@@ -2471,6 +3001,7 @@
 
     if (sk === 'seal') {
       var sr = params.r, sc = params.c;
+      if (!isValidCoord(sr) || !isValidCoord(sc)) return false;
       if (!fromRemote && !canCastSkill(2, false)) return false;
       if (state.board[sr][sc] !== EMPTY || isCrater(sr, sc)) return false;
       emitOnline();
@@ -2490,8 +3021,8 @@
       state.armedSkill = null; state.skillOriginCell = null; state.hintCell = null;
       state.shake = 0.22;
       spawnFx({ kind: 'sealSlam', x: sPos.x, y: sPos.y, life: 0.42, maxLife: 0.42 });
-      spawnRing(sPos.x, sPos.y, '#ef4444', 38);
-      spawnParticles(sPos.x, sPos.y, '#fb7185', 16);
+      spawnRing(sPos.x, sPos.y, '#c83e37', 38);
+      spawnParticles(sPos.x, sPos.y, '#e0b865', 16);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('alert', pickQuip('playerSkillSeal'));
       SFX.playSkill('seal'); B.haptic('medium');
       if (isBoardFull(state.board)) { finishMatch(0); return true; }
@@ -2500,6 +3031,7 @@
 
     if (sk === 'flip') {
       var fr = params.r, fc = params.c;
+      if (!isValidCoord(fr) || !isValidCoord(fc)) return false;
       if (!fromRemote && !canCastSkill(3, true)) return false;
       if (state.board[fr][fc] !== foeCol) return false;
       emitOnline();
@@ -2523,10 +3055,11 @@
       }
       state.craterCell = null;
       state.shake = 0.24;
+      state.hitstop = 0.05;
       state.dropAnims.push({ r: fr, c: fc, t: 0, dur: 0.22 });
       spawnFx({ kind: 'yinYang', x: fPos.x, y: fPos.y, life: 0.55, maxLife: 0.55 });
       spawnRing(fPos.x, fPos.y, '#c084fc', 44);
-      spawnParticles(fPos.x, fPos.y, '#fde047', 20);
+      spawnParticles(fPos.x, fPos.y, '#e0b865', 20);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('rage', pickQuip('playerSkillFlip'));
       SFX.playSkill('flip'); B.haptic('heavy');
       showSkillBanner(castPrefix + L.bannerFlip, 1100);
@@ -2541,9 +3074,15 @@
       state.turn = foeCol;
       state.wardedCells[state.turn] = null;
       if (state.mode === 'pvp_skill' || isOnlineMode()) state.p1SkillUsedTurn = false;
-      if (isOnlineMode() && state.online) state.online.turnLeftSec = 20;
+      if (isOnlineMode() && state.online) {
+        state.online.turnLeftSec = 20;
+        state.online.turnDeadlineMs = Date.now() + 20000;
+      }
       pushRewindSnap();
-      if (!isAnyPvp() && (!isOnlineMode() || isGhostOnline())) state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.48;
+      if (!isAnyPvp() && (!isOnlineMode() || isGhostOnline())) {
+        state.aiPendingStone = false;
+        state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.48;
+      }
       syncUI(); return true;
     }
 
@@ -2570,6 +3109,7 @@
 
     if (sk === 'shift') {
       var r0 = params.r0, c0 = params.c0, r1 = params.r1, c1 = params.c1;
+      if (!isValidCoord(r0) || !isValidCoord(c0) || !isValidCoord(r1) || !isValidCoord(c1)) return false;
       if (!fromRemote && !canCastSkill(2, false)) return false;
       if (state.board[r0][c0] !== actCol || !isAdjacentEmpty(state.board, r0, c0, r1, c1)) return false;
       emitOnline();
@@ -2593,8 +3133,8 @@
       var pFrom = cellXY(r0, c0), pTo = cellXY(r1, c1);
       state.dropAnims.push({ r: r1, c: c1, t: 0, dur: 0.2 });
       spawnFx({ kind: 'shiftTrail', x0: pFrom.x, y0: pFrom.y, x1: pTo.x, y1: pTo.y, life: 0.45, maxLife: 0.45 });
-      spawnRing(pTo.x, pTo.y, '#38bdf8', 36);
-      spawnParticles(pTo.x, pTo.y, '#7dd3fc', 16);
+      spawnRing(pTo.x, pTo.y, '#e0b865', 36);
+      spawnParticles(pTo.x, pTo.y, '#fef08a', 16);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('alert', pickQuip('playerSkillShift'));
       SFX.playSkill('shift'); B.haptic('medium');
       var wlSh = checkWinFrom(state.board, r1, c1, actCol);
@@ -2604,6 +3144,7 @@
 
     if (sk === 'ward') {
       var wr = params.r, wc = params.c;
+      if (!isValidCoord(wr) || !isValidCoord(wc)) return false;
       if (!fromRemote && !canCastSkill(2, false)) return false;
       if (state.board[wr][wc] !== actCol) return false;
       emitOnline();
@@ -2614,7 +3155,7 @@
       state.armedSkill = null; state.skillOriginCell = null; state.hintCell = null;
       var wPos = cellXY(wr, wc);
       spawnFx({ kind: 'wardCast', x: wPos.x, y: wPos.y, life: 0.5, maxLife: 0.5 });
-      spawnRing(wPos.x, wPos.y, '#fde047', 40);
+      spawnRing(wPos.x, wPos.y, '#e0b865', 40);
       spawnParticles(wPos.x, wPos.y, '#fef08a', 14);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('alert', pickQuip('playerSkillWard'));
       SFX.playSkill('ward'); B.haptic('medium');
@@ -2624,6 +3165,7 @@
 
     if (sk === 'swap') {
       var swR0 = params.r0, swC0 = params.c0, swR1 = params.r1, swC1 = params.c1;
+      if (!isValidCoord(swR0) || !isValidCoord(swC0) || !isValidCoord(swR1) || !isValidCoord(swC1)) return false;
       if (!fromRemote && !canCastSkill(3, true)) return false;
       if (state.board[swR0][swC0] !== actCol || state.board[swR1][swC1] !== foeCol) return false;
       emitOnline();
@@ -2635,6 +3177,10 @@
       }
       state.board[swR0][swC0] = foeCol;
       state.board[swR1][swC1] = actCol;
+      // BLD-05 fix: move own ward cleanly with caster's swapped stone (never leave it on enemy stone!)
+      if (state.wardedCells[actCol] && state.wardedCells[actCol][0] === swR0 && state.wardedCells[actCol][1] === swC0) {
+        state.wardedCells[actCol] = [swR1, swC1];
+      }
       state.lastMove = [swR1, swC1];
       setPlayerQi(actCol, Math.max(0, getPlayerQi(actCol) - 3));
       var swapRef = ((career.skillSeals.swap || 1) - 1) * 0.12;
@@ -2651,14 +3197,15 @@
       }
       state.craterCell = null;
       state.shake = 0.25;
+      state.hitstop = 0.05;
       var sp0 = cellXY(swR0, swC0), sp1 = cellXY(swR1, swC1);
       state.dropAnims.push({ r: swR0, c: swC0, t: 0, dur: 0.22 });
       state.dropAnims.push({ r: swR1, c: swC1, t: 0, dur: 0.22 });
       spawnFx({ kind: 'yinYang', x: sp1.x, y: sp1.y, life: 0.55, maxLife: 0.55 });
       spawnFx({ kind: 'shiftTrail', x0: sp0.x, y0: sp0.y, x1: sp1.x, y1: sp1.y, life: 0.5, maxLife: 0.5 });
       spawnRing(sp0.x, sp0.y, '#c084fc', 38);
-      spawnRing(sp1.x, sp1.y, '#fde047', 42);
-      spawnParticles(sp1.x, sp1.y, '#fde047', 18);
+      spawnRing(sp1.x, sp1.y, '#e0b865', 42);
+      spawnParticles(sp1.x, sp1.y, '#fef08a', 18);
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('rage', pickQuip('playerSkillSwap'));
       SFX.playSkill('swap'); B.haptic('heavy');
       showSkillBanner(castPrefix + (L.bannerSwap || 'YIN-YANG SWAP!'), 1150);
@@ -2671,9 +3218,15 @@
       state.turn = foeCol;
       state.wardedCells[state.turn] = null;
       if (state.mode === 'pvp_skill' || isOnlineMode()) state.p1SkillUsedTurn = false;
-      if (isOnlineMode() && state.online) state.online.turnLeftSec = 20;
+      if (isOnlineMode() && state.online) {
+        state.online.turnLeftSec = 20;
+        state.online.turnDeadlineMs = Date.now() + 20000;
+      }
       pushRewindSnap();
-      if (!isAnyPvp() && (!isOnlineMode() || isGhostOnline())) state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.48;
+      if (!isAnyPvp() && (!isOnlineMode() || isGhostOnline())) {
+        state.aiPendingStone = false;
+        state.aiDelay = isGhostOnline() ? (0.68 + Math.random() * 0.65) : 0.48;
+      }
       syncUI(); return true;
     }
 
@@ -2681,13 +3234,14 @@
       if (!fromRemote && !canCastSpecificSkill('rewind')) return false;
       if (state.rewindStack.length < 3) return false;
       emitOnline();
-      // rewindStack = [..., S_{n-2} (before caster's last turn), S_{n-1} (after caster's last move), S_n (current turn start)]
-      // Pop S_n and S_{n-1}, then restore S_{n-2} so BOTH opponent's last move AND caster's previous move are undone!
       state.rewindStack.pop();
       state.rewindStack.pop();
       var snap = state.rewindStack[state.rewindStack.length - 1];
       if (!snap) return false;
       state.board = cloneBoard(snap.board);
+      // Restore BOTH players' Qi from rewind snapshot (deduct caster's 3Q cost cleanly)!
+      if (typeof snap.p1Qi === 'number') state.p1Qi = Math.min(getQiCapFor(BLACK), Math.max(0, snap.p1Qi));
+      if (typeof snap.p2Qi === 'number') state.p2Qi = Math.min(getQiCapFor(WHITE), Math.max(0, snap.p2Qi));
       state.p1Moves = snap.p1Moves;
       state.p2Moves = snap.p2Moves;
       state.moveCount = snap.moveCount;
@@ -2706,6 +3260,7 @@
       recordCareerSkill();
       state.armedSkill = null; state.skillOriginCell = null; state.hintCell = null;
       state.shake = 0.24;
+      state.hitstop = 0.05;
       spawnFx({ kind: 'timeRewind', life: 0.65, maxLife: 0.65 });
       if (!isAnyPvp() && !isOnlineMode()) setRivalState('rage', pickQuip('playerSkillRewind'));
       SFX.playSkill('rewind'); B.haptic('heavy');
@@ -2814,21 +3369,45 @@
     var isGhost = isGhostOnline();
     var trialSpec = getActiveTrialSpec();
     var isBossOrSkill = isAiSkillMode() || isGhost;
-    var diffLvl = state.mode === 'classic' ? state.diff : (isGhost ? 2 : ((state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.diff : 2));
-    var aggro = isGhost ? 0.82 : (state.mode === 'boss_rank1' ? 0.90 : ((state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.skillAggro : 0.70));
+    var diffLvl = state.mode === 'classic' ? state.diff : (isGhost ? 2 : (state.mode === 'gauntlet' ? 2 : ((state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.diff : 2)));
+    var aggro = isGhost ? 0.82 : (state.mode === 'boss_rank1' ? 0.90 : (state.mode === 'gauntlet' ? Math.min(1, 0.72 + (state.gauntletWave || 1) * 0.08) : ((state.mode === 'skill' && trialSpec.tier) ? trialSpec.tier.skillAggro : 0.70)));
 
-    // 1. Tier-3 Grandmasters, #1 Champion Boss & Quickmatch Ghosts execute Double Surge (4Q) when a 2-move forced checkmate exists!
-    if (isBossOrSkill && state.p2Qi >= 4 && state.moveCount >= 6 && (isGhost || state.mode === 'boss_rank1' || (trialSpec.tier && trialSpec.tier.tier >= 3))) {
+    // Beat 2 of 2-beat cadence: drop the follow-up stone cleanly 550ms after AI skill cast!
+    if (state.aiPendingStone) {
+      state.aiPendingStone = false;
+      var mvBeat2 = findBestMove(state.board, WHITE, diffLvl);
+      if (mvBeat2) placeStone(mvBeat2.r, mvBeat2.c, WHITE, isGhost);
+      else finishMatch(0);
+      return;
+    }
+
+    // #21 Contract: Ward puzzle aiSkillBait triggers reflection VFX & steals +2 Qi before White's move!
+    if (state.mode === 'puzzle') {
+      var pzBait = PUZZLES[state.puzzleIdx];
+      if (pzBait && pzBait.aiSkillBait && state.wardedCells[BLACK]) {
+        var bInfo = pzBait.aiSkillBait;
+        if (isValidCoord(bInfo.r) && isValidCoord(bInfo.c) && checkAndTriggerWard(bInfo.r, bInfo.c, WHITE, bInfo.skill === 'flip' ? 3 : 2)) {
+          updateBoardMomentumAndThreats();
+          syncUI();
+          state.aiPendingStone = true;
+          state.aiDelay = 0.55;
+          return;
+        }
+      }
+    }
+
+    // 1. Tier-3 Grandmasters, Gauntlet, #1 Champion Boss & Quickmatch Ghosts execute Double Surge (4Q) when forced mate exists!
+    if (isBossOrSkill && state.p2Qi >= 4 && state.moveCount >= 6 && (isGhost || state.mode === 'boss_rank1' || state.mode === 'gauntlet' || (trialSpec.tier && trialSpec.tier.tier >= 3))) {
       var aiWinNow = findBestMove(state.board, WHITE, 2);
       if (!aiWinNow || aiWinNow.atk < 150000) {
         var pair = findAISurgePair(state.board);
         if (pair) {
           state.p2Qi -= 4;
+          state.hitstop = 0.05;
           spawnFx({ kind: 'surgeAura', life: 0.65, maxLife: 0.65 });
           if (!isGhost) setRivalState('smug', pickQuip('aiSkillCast'));
           SFX.playSkill('double');
           showSkillBanner(L.bannerAIDouble, 1100);
-          // Place first stone without handing turn over, then finish with second stone!
           var pA = pair[0], pB = pair[1];
           state.board[pA.r][pA.c] = WHITE;
           state.moveCount += 1; state.p2Moves += 1;
@@ -2841,7 +3420,7 @@
       }
     }
 
-    // 2. In Skill Duel / #1 Boss Arena, Master AI tactically casts skills matching Rival personality!
+    // 2. 2-Beat AI Combat Cadence: Beat 1 casts skill with burst VFX + 50ms hitstop -> Beat 2 (550ms later) drops stone!
     if (isBossOrSkill && state.p2Qi >= 2 && state.moveCount >= 4 && Math.random() < aggro) {
       var playerBest = findBestMove(state.board, BLACK, 2);
       var aiBest = findBestMove(state.board, WHITE, 2);
@@ -2855,9 +3434,8 @@
           var keyFlip = findStrongestEnemyStone(state.board, BLACK);
           if (keyFlip) {
             if (checkAndTriggerWard(keyFlip.r, keyFlip.c, WHITE, 3)) {
-              triedFlip = true;
+              state.aiPendingStone = true; state.aiDelay = 0.55; syncUI(); return;
             } else {
-              // Safety-check Convert: never self-blunder by leaving Black with an instant 5-in-a-row!
               state.board[keyFlip.r][keyFlip.c] = WHITE;
               var flipWins = checkWinFrom(state.board, keyFlip.r, keyFlip.c, WHITE);
               var blackStillMates = !flipWins && hasImmediateWinFor(state.board, BLACK);
@@ -2873,6 +3451,7 @@
                 spawnRing(fp.x, fp.y, '#c084fc', 42);
                 spawnParticles(fp.x, fp.y, '#e2e8f0', 18);
                 state.shake = 0.22;
+                state.hitstop = 0.05;
                 setRivalState('smug', pickQuip('aiSkillCast'));
                 SFX.playSkill('flip');
                 showSkillBanner(L.bannerAIFlip, 1000);
@@ -2881,13 +3460,16 @@
                 state.turn = BLACK;
                 state.wardedCells[BLACK] = null;
                 state.p1SkillUsedTurn = false;
-                if (isGhost && state.online) state.online.turnLeftSec = 20;
+                if (isGhost && state.online) {
+                  state.online.turnLeftSec = 20;
+                  state.online.turnDeadlineMs = Date.now() + 20000;
+                }
                 pushRewindSnap();
                 updateBoardMomentumAndThreats();
                 syncUI();
                 return;
               } else {
-                state.board[keyFlip.r][keyFlip.c] = BLACK; // Revert unsafe flip and fall through!
+                state.board[keyFlip.r][keyFlip.c] = BLACK;
               }
             }
           }
@@ -2902,12 +3484,16 @@
               var kp = cellXY(keyBlack.r, keyBlack.c);
               state.flyingStones.push({ x: kp.x, y: kp.y, vx: -250, vy: -300, color: BLACK, life: 0.45 });
               spawnFx({ kind: 'gust', life: 0.45, maxLife: 0.45 });
-              spawnParticles(kp.x, kp.y, '#fb7185', 16);
+              spawnRing(kp.x, kp.y, '#e0b865', 42);
+              spawnParticles(kp.x, kp.y, '#c83e37', 16);
               state.shake = 0.20;
+              state.hitstop = 0.05;
               setRivalState('smug', pickQuip('aiSkillCast'));
               SFX.playSkill('blow');
               showSkillBanner(L.bannerAIBlow, 1000);
             }
+            updateBoardMomentumAndThreats();
+            state.aiPendingStone = true; state.aiDelay = 0.55; syncUI(); return;
           }
         } else if (!triedFlip && (rivalPref === 'seal' || rivalPref === 'flip') && !state.wardedCells[WHITE] && Math.random() < 0.28) {
           var keyWhite = findStrongestEnemyStone(state.board, WHITE);
@@ -2916,28 +3502,33 @@
             state.p2Qi -= 2;
             var wp2 = cellXY(keyWhite.r, keyWhite.c);
             spawnFx({ kind: 'wardCast', x: wp2.x, y: wp2.y, life: 0.5, maxLife: 0.5 });
-            spawnRing(wp2.x, wp2.y, '#fde047', 38);
+            spawnRing(wp2.x, wp2.y, '#e0b865', 38);
+            state.hitstop = 0.05;
             setRivalState('smug', pickQuip('aiSkillCast'));
             SFX.playSkill('ward');
             showSkillBanner(L.bannerAIWard || 'MASTER SET: COUNTER WARD!', 1000);
+            state.aiPendingStone = true; state.aiDelay = 0.55; syncUI(); return;
           }
         } else if (!triedFlip && state.board[playerBest.r][playerBest.c] === EMPTY && !isCrater(playerBest.r, playerBest.c)) {
           state.board[playerBest.r][playerBest.c] = SEALED;
           state.p2Qi -= 2;
           var sp = cellXY(playerBest.r, playerBest.c);
           spawnFx({ kind: 'sealSlam', x: sp.x, y: sp.y, life: 0.42, maxLife: 0.42 });
-          spawnRing(sp.x, sp.y, '#ef4444', 38);
+          spawnRing(sp.x, sp.y, '#c83e37', 38);
+          state.hitstop = 0.05;
           setRivalState('smug', pickQuip('aiSkillCast'));
           SFX.playSkill('seal');
           showSkillBanner(L.bannerAISeal, 1000);
           if (isBoardFull(state.board)) { finishMatch(0); return; }
+          updateBoardMomentumAndThreats();
+          state.aiPendingStone = true; state.aiDelay = 0.55; syncUI(); return;
         }
       }
     }
 
     if (isGhost && state.moveCount >= 4 && Math.random() < 0.16 && L.emotes && L.emotes.length) {
       var gEm = L.emotes[Math.floor(Math.random() * L.emotes.length)];
-      showEmoteBubble((state.online.opponentName || 'VS') + '：' + gEm);
+      showEmoteBubble((state.online.opponentName || 'VS') + (isCN() ? '：' : ': ') + gEm);
     }
 
     var mv = findBestMove(state.board, WHITE, diffLvl);
@@ -2947,6 +3538,10 @@
 
   function update(dt) {
     state.elapsed += dt;
+    if (state.hitstop > 0) {
+      state.hitstop = Math.max(0, state.hitstop - dt);
+      return;
+    }
     state.shake = Math.max(0, state.shake - dt);
 
     if (state.aiDelay >= 0) {
@@ -2958,16 +3553,18 @@
     }
 
     if (isOnlineMode() && !state.ended && state.online && state.online.connected) {
-      var curSecNow = typeof state.online.turnLeftSec === 'number' ? state.online.turnLeftSec : 20;
-      var prevSec = Math.ceil(curSecNow);
-      state.online.turnLeftSec = Math.max(0, curSecNow - dt);
-      var nextSec = Math.ceil(state.online.turnLeftSec);
+      if (!state.online.turnDeadlineMs) state.online.turnDeadlineMs = Date.now() + (state.online.turnLeftSec || 20) * 1000;
+      var prevSec = Math.ceil(typeof state.online.turnLeftSec === 'number' ? state.online.turnLeftSec : 20);
+      var realLeft = Math.max(0, (state.online.turnDeadlineMs - Date.now()) / 1000);
+      state.online.turnLeftSec = realLeft;
+      var nextSec = Math.ceil(realLeft);
       if (nextSec !== prevSec) {
         if (elRivalTag && !(state.online.reconnectSec > 0)) elRivalTag.textContent = L.onlineTimerFmt(nextSec);
         if (elTurn) elTurn.textContent = (state.turn === state.online.myColor ? L.onlineYourTurn : L.onlineOppTurn) + ' (' + nextSec + 's)';
       }
       if (state.online.turnLeftSec <= 0 && state.turn === state.online.myColor) {
         state.online.turnLeftSec = 20;
+        state.online.turnDeadlineMs = Date.now() + 20000;
         var autoMv = findBestMove(state.board, state.online.myColor, 1);
         if (autoMv) placeStone(autoMv.r, autoMv.c, state.online.myColor, false);
       }
@@ -3076,6 +3673,28 @@
             }
           }
         }
+      } else if (state.armedSkill === 'seal') {
+        // Highlight valid empty target cells near stones (or all open cells if sparse) for Seal!
+        ctx.fillStyle = 'rgba(200, 62, 55, ' + (0.28 + pulse * 0.34).toFixed(2) + ')';
+        ctx.strokeStyle = 'rgba(224, 184, 101, ' + pulse.toFixed(2) + ')';
+        ctx.lineWidth = 1.4;
+        for (var slr = 0; slr < N; slr++) {
+          for (var slc = 0; slc < N; slc++) {
+            if (state.board[slr][slc] !== EMPTY || isCrater(slr, slc)) continue;
+            var nearSt = state.moveCount === 0;
+            if (!nearSt) {
+              for (var sdr2 = -2; sdr2 <= 2 && !nearSt; sdr2++) {
+                for (var sdc2 = -2; sdc2 <= 2; sdc2++) {
+                  var nr2 = slr + sdr2, nc2 = slc + sdc2;
+                  if (nr2 >= 0 && nr2 < N && nc2 >= 0 && nc2 < N && (state.board[nr2][nc2] === BLACK || state.board[nr2][nc2] === WHITE)) { nearSt = true; break; }
+                }
+              }
+            }
+            if (!nearSt) continue;
+            var slP = cellXY(slr, slc);
+            ctx.beginPath(); ctx.arc(slP.x, slP.y, state.cell * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
       } else if (state.armedSkill === 'swap') {
         if (!state.skillOriginCell) {
           ctx.strokeStyle = 'rgba(253,224,71,' + pulse.toFixed(2) + ')';
@@ -3151,22 +3770,45 @@
       ctx.restore();
     }
 
-    // 3.5. Pulsing 4-in-a-Row Checkmate Danger Ring (suppressed in puzzle mode when golden Hint crosshair is active!)
+    // 3.5. Shape-Coded Colorblind-Safe Threat Rings (Enemy = Crimson Diamond '!' / Player = Golden Double Ring!)
     if (state.threatCell && !state.ended && !(state.mode === 'puzzle' && state.hintCell)) {
       var tp = cellXY(state.threatCell.r, state.threatCell.c);
-      var tPulse = 0.45 + Math.sin(state.elapsed * 10) * 0.35;
-      ctx.strokeStyle = state.threatCell.color === WHITE ? ('rgba(239, 68, 68, ' + tPulse.toFixed(2) + ')') : ('rgba(52, 211, 153, ' + tPulse.toFixed(2) + ')');
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(tp.x, tp.y, state.cell * 0.48, 0, Math.PI * 2); ctx.stroke();
+      var tPulse = 0.55 + Math.sin(state.elapsed * 10) * 0.35;
+      var tr = state.cell * 0.48;
+      var isEnemyThreat = state.threatCell.color !== activeHumanColor();
+      ctx.save();
+      if (isEnemyThreat) {
+        ctx.strokeStyle = 'rgba(220, 38, 38, ' + tPulse.toFixed(2) + ')';
+        ctx.fillStyle = 'rgba(200, 62, 55, 0.24)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(tp.x, tp.y - tr); ctx.lineTo(tp.x + tr, tp.y);
+        ctx.lineTo(tp.x, tp.y + tr); ctx.lineTo(tp.x - tr, tp.y);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 ' + Math.max(10, Math.round(state.cell * 0.46)) + 'px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('!', tp.x, tp.y + 0.5);
+      } else {
+        ctx.strokeStyle = 'rgba(224, 184, 101, ' + tPulse.toFixed(2) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, tr, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(tp.x, tp.y, tr * 0.66, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
     }
 
-    // 4. Last-Move Crimson/Jade Crisp Indicator Dot
+    // 4. Last-Move Indicator Dot (with dark outer ring so it pops even on cosmos_gold!)
     if (state.lastMove) {
       var lp = cellXY(state.lastMove[0], state.lastMove[1]);
       var lc = state.board[state.lastMove[0]][state.lastMove[1]];
       if (lc === BLACK || lc === WHITE) {
-        ctx.fillStyle = lc === BLACK ? '#fde047' : '#dc2626';
-        ctx.beginPath(); ctx.arc(lp.x, lp.y, Math.max(3, state.cell * 0.14), 0, Math.PI * 2); ctx.fill();
+        var ldR = Math.max(3, state.cell * 0.14);
+        ctx.fillStyle = lc === BLACK ? '#fde047' : '#c83e37';
+        ctx.strokeStyle = lc === BLACK ? '#090705' : '#fffbeb';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(lp.x, lp.y, ldR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
     }
 
@@ -3199,11 +3841,38 @@
       ctx.stroke();
     }
 
-    // 6. Touch-Hold Precision Aiming Reticle + Extended Cross-Axis Guides (clearly visible around thumb!)
+    // 6. Desktop Hover Ghost Stone + Pending 2-Tap Confirm Ring + Touch-Hold Aiming Reticle & Precision Loupe!
+    if (state.hoverCell && !state.aimCell && !state.armedSkill && !state.ended && canHumanInteract()) {
+      var hv = state.hoverCell;
+      if (state.board[hv[0]][hv[1]] === EMPTY && !isCrater(hv[0], hv[1])) {
+        var hPt = cellXY(hv[0], hv[1]);
+        ctx.save();
+        ctx.globalAlpha = 0.46;
+        ctx.fillStyle = state.turn === BLACK ? '#1e293b' : '#f5efe2';
+        ctx.strokeStyle = '#e0b865';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(hPt.x, hPt.y, state.cell * 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    if (state.pendingConfirmCell && !state.ended) {
+      var pcPt = cellXY(state.pendingConfirmCell[0], state.pendingConfirmCell[1]);
+      ctx.save();
+      ctx.strokeStyle = '#e0b865';
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.arc(pcPt.x, pcPt.y, state.cell * 0.52, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = state.turn === BLACK ? 'rgba(15, 23, 42, 0.52)' : 'rgba(255, 255, 255, 0.62)';
+      ctx.beginPath(); ctx.arc(pcPt.x, pcPt.y, state.cell * 0.38, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     if (state.aimCell && !state.ended) {
       var ap = cellXY(state.aimCell[0], state.aimCell[1]);
-      var aimCol = state.armedSkill ? '#ef4444' : '#34d399';
-      ctx.strokeStyle = state.armedSkill ? 'rgba(239,68,68,0.34)' : 'rgba(52,211,153,0.34)';
+      var aimCol = state.armedSkill ? '#c83e37' : '#e0b865';
+      ctx.strokeStyle = state.armedSkill ? 'rgba(200,62,55,0.42)' : 'rgba(224,184,101,0.42)';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(state.pad, ap.y); ctx.lineTo(state.pad + (N - 1) * state.cell, ap.y);
@@ -3212,9 +3881,63 @@
       ctx.strokeStyle = aimCol;
       ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(ap.x, ap.y, state.cell * 0.52, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = state.turn === BLACK ? 'rgba(15, 23, 42, 0.35)' : 'rgba(255, 255, 255, 0.45)';
+      ctx.fillStyle = state.turn === BLACK ? 'rgba(15, 23, 42, 0.38)' : 'rgba(255, 255, 255, 0.48)';
       if (!state.armedSkill && state.board[state.aimCell[0]][state.aimCell[1]] === EMPTY && !isCrater(state.aimCell[0], state.aimCell[1])) {
         ctx.beginPath(); ctx.arc(ap.x, ap.y, state.cell * 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Mobile Touch Precision Loupe (~44px above finger so thumb NEVER hides target intersection!)
+      if (state.aimPointerType === 'touch') {
+        var loupeR = 38;
+        var lx = Math.max(loupeR + 6, Math.min(sz - loupeR - 6, ap.x));
+        var ly = ap.y - 44 - loupeR * 0.55;
+        if (ly < loupeR + 6) ly = Math.min(sz - loupeR - 6, ap.y + 44 + loupeR * 0.55);
+        var zoom = 1.9;
+        var bSk = getBoardSkinObj();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(lx, ly, loupeR, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = bSk.baseA || '#d4a662';
+        ctx.fillRect(lx - loupeR, ly - loupeR, loupeR * 2, loupeR * 2);
+        if (state.boardBgCanvas) {
+          ctx.translate(lx, ly);
+          ctx.scale(zoom, zoom);
+          ctx.drawImage(state.boardBgCanvas, -ap.x, -ap.y, sz, sz);
+          for (var lr = Math.max(0, state.aimCell[0] - 2); lr <= Math.min(N - 1, state.aimCell[0] + 2); lr++) {
+            for (var lc2 = Math.max(0, state.aimCell[1] - 2); lc2 <= Math.min(N - 1, state.aimCell[1] + 2); lc2++) {
+              var lv = state.board[lr][lc2];
+              if (lv === EMPTY) continue;
+              var lsp = state.stoneSprites[lv];
+              var lpt = cellXY(lr, lc2);
+              ctx.drawImage(lsp.canvas, lpt.x - lsp.half - ap.x, lpt.y - lsp.half - ap.y, lsp.half * 2, lsp.half * 2);
+            }
+          }
+        }
+        ctx.restore();
+        ctx.save();
+        ctx.strokeStyle = aimCol;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(lx - 14, ly); ctx.lineTo(lx + 14, ly);
+        ctx.moveTo(lx, ly - 14); ctx.lineTo(lx, ly + 14);
+        ctx.stroke();
+        if (!state.armedSkill && state.board[state.aimCell[0]][state.aimCell[1]] === EMPTY) {
+          ctx.fillStyle = state.turn === BLACK ? 'rgba(15,23,42,0.72)' : 'rgba(255,250,240,0.82)';
+          ctx.strokeStyle = '#e0b865';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.strokeStyle = '#e0b865';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(lx, ly, loupeR, 0, Math.PI * 2); ctx.stroke();
+        var colLetter = 'ABCDEFGHIJKLM'.charAt(state.aimCell[1]);
+        var coordTxt = colLetter + (N - state.aimCell[0]);
+        ctx.fillStyle = 'rgba(20, 14, 10, 0.9)';
+        ctx.fillRect(lx - 20, ly + loupeR - 14, 40, 14);
+        ctx.fillStyle = '#f4d58a';
+        ctx.font = '900 10px sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(coordTxt, lx, ly + loupeR - 7);
+        ctx.restore();
       }
     }
 
@@ -3398,18 +4121,20 @@
 
   function canHumanInteract() {
     if (state.ended || state.aiDelay >= 0 || isAnyModalOpen()) return false;
+    if (state.flipLockUntil && Date.now() < state.flipLockUntil) return false;
     if (isOnlineMode()) return !!(state.online && state.online.connected && state.turn === state.online.myColor);
     if (!isAnyPvp() && state.turn !== BLACK) return false;
     return true;
   }
 
-  function onBoardDown(id, cx, cy) {
+  function onBoardDown(id, cx, cy, pType) {
     if (!canHumanInteract() || state.aimPointerId !== null) return;
     SFX.unlock();
     refreshCanvasRect();
     var cell = clientToCell(cx, cy);
     if (!cell) return;
     state.aimPointerId = id;
+    state.aimPointerType = pType || 'mouse';
     state.aimCell = cell;
   }
 
@@ -3421,14 +4146,29 @@
   function onBoardUp(id) {
     if (state.aimPointerId !== id) return;
     var target = state.aimCell;
+    var wasTouch = state.aimPointerType === 'touch';
     state.aimPointerId = null;
     state.aimCell = null;
     if (!target || !canHumanInteract()) return;
     if (state.armedSkill) {
-      executePlayerSkillOnCell(target[0], target[1]);
-    } else {
-      placeStone(target[0], target[1], state.turn);
+      var okSkill = executePlayerSkillOnCell(target[0], target[1]);
+      if (!okSkill) {
+        showSkillBanner(isCN() ? '未选中有效目标 · 再点技能键取消' : 'Invalid target · tap skill to cancel', 1100);
+      }
+      return;
     }
+    if (career.confirmTap && wasTouch && state.board[target[0]][target[1]] === EMPTY && !isCrater(target[0], target[1])) {
+      if (state.pendingConfirmCell && state.pendingConfirmCell[0] === target[0] && state.pendingConfirmCell[1] === target[1]) {
+        state.pendingConfirmCell = null;
+        placeStone(target[0], target[1], state.turn);
+      } else {
+        state.pendingConfirmCell = [target[0], target[1]];
+        syncUI();
+      }
+      return;
+    }
+    state.pendingConfirmCell = null;
+    placeStone(target[0], target[1], state.turn);
   }
 
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -3440,11 +4180,24 @@
       e.preventDefault();
       var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
       try { canvas.setPointerCapture(pid); } catch (er) {}
-      onBoardDown('p_' + pid, e.clientX, e.clientY);
+      onBoardDown('p_' + pid, e.clientX, e.clientY, e.pointerType || 'mouse');
+    });
+    canvas.addEventListener('pointerleave', function () {
+      state.hoverCell = null;
     });
     global.addEventListener('pointermove', function (e) {
       var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
-      onBoardMove('p_' + pid, e.clientX, e.clientY);
+      if (state.aimPointerId !== null) {
+        onBoardMove('p_' + pid, e.clientX, e.clientY);
+      } else if (e.pointerType === 'mouse' && !isAnyModalOpen()) {
+        refreshCanvasRect();
+        var r = state.canvasRect;
+        if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          state.hoverCell = clientToCell(e.clientX, e.clientY);
+        } else {
+          state.hoverCell = null;
+        }
+      }
     });
     global.addEventListener('pointerup', function (e) {
       var pid = (typeof e.pointerId === 'number') ? e.pointerId : 0;
@@ -3465,7 +4218,7 @@
       state.lastTouchMs = Date.now();
       e.preventDefault();
       for (var i = 0; i < e.changedTouches.length; i++) {
-        onBoardDown('t_' + e.changedTouches[i].identifier, e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+        onBoardDown('t_' + e.changedTouches[i].identifier, e.changedTouches[i].clientX, e.changedTouches[i].clientY, 'touch');
       }
     }, false);
     canvas.addEventListener('touchmove', function (e) {
@@ -3482,7 +4235,7 @@
     canvas.addEventListener('touchcancel', function () { state.aimPointerId = null; state.aimCell = null; }, false);
     canvas.addEventListener('mousedown', function (e) {
       if (Date.now() - state.lastTouchMs < 500 || e.button !== 0) return;
-      onBoardDown('m_0', e.clientX, e.clientY);
+      onBoardDown('m_0', e.clientX, e.clientY, 'mouse');
     });
     global.addEventListener('mousemove', function (e) { onBoardMove('m_0', e.clientX, e.clientY); });
     global.addEventListener('mouseup', function () { onBoardUp('m_0'); });
@@ -3594,6 +4347,15 @@
     if (elAcName) elAcName.textContent = tName(curAc) + ' · ' + (isCN() ? curAc.master_cn : curAc.master_en);
     if (elAcLore) elAcLore.textContent = (isCN() ? curAc.lore_cn : curAc.lore_en) + ' · ' + arenaRuleTxt;
     if (elAcHint) elAcHint.textContent = progHintTxt;
+    if (btnGauntletGo) {
+      var bestW = career.bestGauntletWave || 0;
+      btnGauntletGo.textContent = isCN()
+        ? ('无尽宗师连战（最高 ' + bestW + ' 连胜）')
+        : ('Endless Gauntlet (Best ' + bestW + ' Streak)');
+    }
+    if (elHallStickyFoot) {
+      elHallStickyFoot.classList[state.hallTab === 'campaign' ? 'remove' : 'add']('is-hidden');
+    }
     if (btnHallFight) btnHallFight.textContent = L.hallFightBtn + ' · ' + tShort(curAc) + (isCN() ? ('（' + tName(curAc.tiers[state.hallTierIdx]) + '）') : (' (' + tName(curAc.tiers[state.hallTierIdx]) + ')'));
 
     // TAB B: 8-Choose-4 Secret Manual Deck Builder + 9 Refineable Skill Seals
@@ -3676,11 +4438,10 @@
           btn.disabled = isMax || !canAff;
           btn.textContent = isMax ? L.hallSealMax : L.hallSealUpgradeFmt(cost);
           btn.addEventListener('click', function () {
-            if (isMax || career.seals < cost) { showHallToast(L.hallLackSeals); return; }
+            if (isMax || !spendSeals(cost)) { showHallToast(L.hallLackSeals); return; }
             SFX.unlock(); SFX.playRewardChime();
-            career.seals -= cost;
             career.skillSeals[spec.id] = lv + 1;
-            saveCareer(career); syncUI(); renderHallModal();
+            flushCloudNow(); syncUI(); renderHallModal();
           });
           row.appendChild(inf); row.appendChild(btn); elSealList.appendChild(row);
         })(D.SKILL_SEALS[si]);
@@ -3708,10 +4469,10 @@
             SFX.unlock();
             if (eq) return;
             if (!owned) {
-              if (career.seals < sk.cost) { showHallToast(L.hallLackSeals); return; }
-              career.seals -= sk.cost; career.ownedBoards[sk.id] = true; SFX.playRewardChime();
+              if (!spendSeals(sk.cost)) { showHallToast(L.hallLackSeals); return; }
+              career.ownedBoards[sk.id] = true; SFX.playRewardChime();
             }
-            career.boardSkin = sk.id; saveCareer(career);
+            career.boardSkin = sk.id; flushCloudNow();
             bakeBoardAndStones(); syncUI(); renderHallModal(); draw();
           });
           card.appendChild(sw); card.appendChild(nm); card.appendChild(ds); card.appendChild(btn);
@@ -3737,15 +4498,55 @@
             SFX.unlock();
             if (eq) return;
             if (!owned) {
-              if (career.seals < sk.cost) { showHallToast(L.hallLackSeals); return; }
-              career.seals -= sk.cost; career.ownedStones[sk.id] = true; SFX.playRewardChime();
+              if (!spendSeals(sk.cost)) { showHallToast(L.hallLackSeals); return; }
+              career.ownedStones[sk.id] = true; SFX.playRewardChime();
             }
-            career.stoneSkin = sk.id; saveCareer(career);
+            career.stoneSkin = sk.id; flushCloudNow();
             bakeBoardAndStones(); syncUI(); renderHallModal(); draw();
           });
           card.appendChild(sw); card.appendChild(nm); card.appendChild(ds); card.appendChild(btn);
           elStoneSkinGrid.appendChild(card);
         })(D.STONE_SKINS[sti]);
+      }
+    }
+    var scHead = document.getElementById('skin-chop-head');
+    if (scHead) scHead.textContent = (L && L.hallChopHead) || (isCN() ? '传世御玺 · 破局私印' : 'Prestige Imperial Chops');
+    if (elChopSkinGrid) {
+      elChopSkinGrid.innerHTML = '';
+      var chopsList = getPrestigeChopsList();
+      if (!career.ownedChops) career.ownedChops = { vermilion_classic: true };
+      for (var chi = 0; chi < chopsList.length; chi++) {
+        (function (ch) {
+          var ownedC = !!career.ownedChops[ch.id] || ch.cost === 0;
+          var eqC = career.chopSkin === ch.id;
+          var card = document.createElement('div'); card.className = 'skin-card' + (eqC ? ' is-equipped' : '');
+          var sw = document.createElement('div'); sw.className = 'skin-swatch';
+          sw.style.background = ch.bg || ch.color || '#b91c1c';
+          sw.style.borderColor = ch.border || '#e0b865';
+          sw.style.color = ch.ink || '#fef08a';
+          sw.style.display = 'flex'; sw.style.alignItems = 'center'; sw.style.justifyContent = 'center';
+          sw.style.fontSize = '11px'; sw.style.fontWeight = '900';
+          sw.textContent = isCN() ? (ch.glyph_cn || ch.glyph || '印') : (ch.glyph_en || ch.glyph || 'SEAL');
+          var nm = document.createElement('div'); nm.className = 'skin-name'; nm.textContent = tName(ch);
+          var ds = document.createElement('div'); ds.className = 'skin-desc'; ds.textContent = tDesc(ch);
+          var btn = document.createElement('button'); btn.type = 'button';
+          btn.className = 'skin-btn' + (eqC ? ' is-eq' : (!ownedC && career.seals >= ch.cost ? ' is-buy' : ''));
+          btn.textContent = eqC
+            ? ((L && L.hallChopEquipped) || L.hallSkinEquipped)
+            : (ownedC ? ((L && L.hallChopEquip) || L.hallSkinEquip) : ((L && L.hallChopBuyFmt) ? L.hallChopBuyFmt(ch.cost) : L.hallSkinBuyFmt(ch.cost)));
+          btn.addEventListener('click', function () {
+            SFX.unlock();
+            if (eqC) return;
+            if (!ownedC) {
+              if (!spendSeals(ch.cost)) { showHallToast(L.hallLackSeals); return; }
+              career.ownedChops[ch.id] = true; SFX.playRewardChime();
+            }
+            career.chopSkin = ch.id; flushCloudNow();
+            bakeBoardAndStones(); syncUI(); renderHallModal(); draw();
+          });
+          card.appendChild(sw); card.appendChild(nm); card.appendChild(ds); card.appendChild(btn);
+          elChopSkinGrid.appendChild(card);
+        })(chopsList[chi]);
       }
     }
 
@@ -3772,8 +4573,8 @@
             btn.addEventListener('click', function () {
               SFX.unlock(); SFX.playRewardChime();
               career.claimedBounties[b.id] = true;
-              career.seals += b.seals;
-              saveCareer(career); syncUI(); renderHallModal();
+              addSeals(b.seals);
+              flushCloudNow(); syncUI(); renderHallModal();
             });
           }
           row.appendChild(inf); row.appendChild(btn); elBountyList.appendChild(row);
@@ -3876,17 +4677,69 @@
     startMatch('skill', false);
   });
   if (btnDailyGo) btnDailyGo.addEventListener('click', function () { SFX.unlock(); penalizeAbandonIfRanked(); startMatch('puzzle', true); });
+  if (pillDaily) pillDaily.addEventListener('click', function () { SFX.unlock(); penalizeAbandonIfRanked(); startMatch('puzzle', true); });
+  if (pillDeck) pillDeck.addEventListener('click', function () { SFX.unlock(); openHallModal('seals'); });
+  if (btnGauntletGo) btnGauntletGo.addEventListener('click', function () {
+    SFX.unlock(); penalizeAbandonIfRanked(); state.gauntletWave = 1; startMatch('gauntlet', false);
+  });
+  if (btnDuelGauntlet) btnDuelGauntlet.addEventListener('click', function () {
+    SFX.unlock(); penalizeAbandonIfRanked(); state.gauntletWave = 1; startMatch('gauntlet', false);
+  });
+  if (btnDuelConfirm) btnDuelConfirm.addEventListener('click', function () {
+    SFX.unlock();
+    career.confirmTap = !career.confirmTap;
+    state.pendingConfirmCell = null;
+    saveCareer(career);
+    renderDuelModal();
+    syncUI();
+  });
+  if (btnCcOk) btnCcOk.addEventListener('click', function () {
+    if (!state.pendingConfirmCell || state.ended) return;
+    var pc = state.pendingConfirmCell;
+    state.pendingConfirmCell = null;
+    placeStone(pc[0], pc[1], state.turn);
+  });
+  if (btnCcCancel) btnCcCancel.addEventListener('click', function () {
+    state.pendingConfirmCell = null;
+    syncUI();
+  });
+  if (btnResSupport) btnResSupport.addEventListener('click', function () {
+    if (B.triggerReward) B.triggerReward().then(function (r) { if (r && r.ok) btnResSupport.textContent = L.rewardDone || 'Thank you!'; });
+  });
   var hallTabBtns = document.querySelectorAll('.hall-tab');
   for (var hbi = 0; hbi < hallTabBtns.length; hbi++) {
     (function (el) { el.addEventListener('click', function () { SFX.unlock(); switchHallTab(el.getAttribute('data-htab')); }); })(hallTabBtns[hbi]);
   }
 
+  function pulseChargingBtn(btnEl, msg) {
+    if (btnEl) {
+      btnEl.classList.remove('is-pulse');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('is-pulse');
+    }
+    showSkillBanner(msg, 1150);
+    B.haptic('light');
+  }
+
   function onSkillSlotClick(slotIdx) {
     var deck = getActiveDeck();
     var sk = deck[slotIdx];
-    if (!sk || !canCastSpecificSkill(sk)) return;
+    var btnEl = slotBtns[slotIdx];
+    if (!sk) return;
     SFX.unlock();
     clearAim();
+    if (!canCastSpecificSkill(sk)) {
+      var actQi = getPlayerQi(activeHumanColor());
+      var reqQ = getSkillQiCost(sk);
+      var diffQ = Math.max(0, reqQ - actQi);
+      var msg = diffQ > 0
+        ? ((L && L.chargingSkillFmt) ? L.chargingSkillFmt(getSkillLabelName(sk), diffQ) : (isCN() ? ('还需再聚 ' + diffQ + ' 气（每2手+1气）') : ('Need ' + diffQ + ' more Qi (+1Q / 2 moves)')))
+        : (state.p1SkillUsedTurn
+          ? (isCN() ? '本回合已施展过神技，下回合再用！' : '1 skill per turn · ready next turn!')
+          : (isCN() ? '当前棋面尚无合法目标' : 'No valid target on board yet'));
+      pulseChargingBtn(btnEl, msg);
+      return;
+    }
     if (sk === 'double' || sk === 'rewind') {
       applySkillAction(activeHumanColor(), sk, {}, false);
       return;
@@ -3908,11 +4761,22 @@
 
   skEye.addEventListener('click', function () {
     if (!isAiSkillMode() && state.mode !== 'pvp_skill' && !isOnlineMode()) return;
-    if (!canCastSpecificSkill('eye')) return;
-    var actCol = activeHumanColor();
-    var eCost = (isAiSkillMode() && state.freeEyeLeft > 0) ? 0 : 1;
     SFX.unlock();
     clearAim();
+    if (state.moveCount === 0) {
+      pulseChargingBtn(skEye, isCN() ? '先落一子再开天眼！' : 'Place a stone first for Oracle!');
+      return;
+    }
+    if (!canCastSpecificSkill('eye')) {
+      var actQiE = getPlayerQi(activeHumanColor());
+      var msgE = actQiE < 1
+        ? ((L && L.chargingSkillFmt) ? L.chargingSkillFmt(getSkillLabelName('eye'), 1) : (isCN() ? '还需再聚 1 气' : 'Need 1 more Qi'))
+        : (isCN() ? '本回合已施展过神技' : '1 skill per turn');
+      pulseChargingBtn(skEye, msgE);
+      return;
+    }
+    var actCol = activeHumanColor();
+    var eCost = (isAiSkillMode() && state.freeEyeLeft > 0) ? 0 : 1;
     if (eCost === 0) state.freeEyeLeft -= 1;
     else setPlayerQi(actCol, Math.max(0, getPlayerQi(actCol) - 1));
     if (!isAiSkillMode() || (career.skillSeals.eye || 1) < 3) state.p1SkillUsedTurn = true;
@@ -3923,7 +4787,7 @@
     var best = findBestMove(state.board, actCol, 2);
     if (best) {
       state.hintCell = [best.r, best.c];
-      SFX.playSkill('flip');
+      SFX.playSkill('oracle');
       B.haptic('light');
     }
     syncUI();
@@ -4031,6 +4895,17 @@
     if (btnDuelTabletop) {
       btnDuelTabletop.textContent = state.tabletopFlip ? (L.tabletopOn || 'Flip ON') : (L.tabletopOff || 'Flip OFF');
       btnDuelTabletop.classList[state.tabletopFlip ? 'add' : 'remove']('is-on');
+    }
+    if (btnDuelConfirm) {
+      btnDuelConfirm.textContent = career.confirmTap
+        ? ((L && L.confirmTapOn) || (isCN() ? '防误触落子确认：已开启' : '2-Tap Confirm: ON'))
+        : ((L && L.confirmTapOff) || (isCN() ? '防误触落子确认：关闭（点击开启）' : '2-Tap Confirm: OFF'));
+      btnDuelConfirm.classList[career.confirmTap ? 'add' : 'remove']('is-on');
+    }
+    if (btnDuelGauntlet) {
+      btnDuelGauntlet.textContent = isCN()
+        ? ('无尽宗师连战（最高 ' + (career.bestGauntletWave || 0) + ' 连胜）')
+        : ('Endless Gauntlet (Best ' + (career.bestGauntletWave || 0) + ')');
     }
     if (btnGoPvpSkill && L.btnGoPvpSkill) btnGoPvpSkill.textContent = L.btnGoPvpSkill;
     if (btnGoPvpPure && L.btnGoPvpPure) btnGoPvpPure.textContent = L.btnGoPvpPure;
@@ -4200,7 +5075,7 @@
               setTimeout(function () {
                 if (isGhostOnline() && !state.ended && L.emotes && L.emotes.length) {
                   var rep = L.emotes[(idx + 1) % L.emotes.length];
-                  showEmoteBubble((state.online.opponentName || 'VS') + '：' + rep);
+                  showEmoteBubble((state.online.opponentName || 'VS') + (isCN() ? '：' : ': ') + rep);
                 }
               }, 850);
             } else {
@@ -4237,6 +5112,12 @@
     startMatch('puzzle', false);
   });
   btnPzReset.addEventListener('click', function () { SFX.unlock(); startMatch('puzzle', state.dailyMode); });
+  if (btnPziPrev) btnPziPrev.addEventListener('click', function () { btnPzPrev.click(); });
+  if (btnPziList) btnPziList.addEventListener('click', function () { if (btnPzList) btnPzList.click(); });
+  if (btnPziHint) btnPziHint.addEventListener('click', function () { btnPzHint.click(); });
+  if (btnPziReset) btnPziReset.addEventListener('click', function () { btnPzReset.click(); });
+  if (btnPziNext) btnPziNext.addEventListener('click', function () { btnPzNext.click(); });
+
   btnPzHint.addEventListener('click', function () {
     if (state.ended || state.aiDelay >= 0) return;
     SFX.unlock();
@@ -4252,7 +5133,7 @@
     }
     if (best) {
       state.hintCell = [best.r, best.c];
-      SFX.playSkill('flip');
+      SFX.playSkill('oracle');
       B.haptic('light');
     }
   });
@@ -4316,7 +5197,10 @@
       }
       return;
     }
-    if (state.mode === 'puzzle' && state.winner === BLACK && !state.dailyMode) {
+    if (state.mode === 'gauntlet' && state.winner === BLACK) {
+      state.gauntletWave = (state.gauntletWave || 1) + 1;
+      startMatch('gauntlet', false);
+    } else if (state.mode === 'puzzle' && state.winner === BLACK && !state.dailyMode) {
       state.puzzleIdx = (state.puzzleIdx + 1) % PUZZLES.length;
       startMatch('puzzle', false);
     } else if (state.mode === 'skill' && state.nextTrialAcIdx !== null) {
@@ -4420,49 +5304,69 @@
         g.drawImage(canvas, bx, by, bs, bs);
       }
 
-      // Tilted Vermilion Chop Seal on lower-right of board (fits full CN/EN rank cleanly!)
+      // Tilted Vermilion/Prestige Chop Seal on lower-right of board
+      var chopP = getPrestigeChopObj();
       g.save();
       g.translate(bx + bs - 68, by + bs - 56);
       g.rotate(-0.14);
-      g.fillStyle = sum.playerWon ? '#b91c1c' : '#475569';
+      g.fillStyle = sum.playerWon ? (chopP.bg || chopP.color || '#b91c1c') : '#475569';
       g.fillRect(-62, -32, 124, 64);
-      g.strokeStyle = '#fef08a';
+      g.strokeStyle = chopP.border || '#e0b865';
       g.lineWidth = 3;
       g.strokeRect(-62, -32, 124, 64);
       g.strokeStyle = 'rgba(254, 240, 138, 0.45)';
       g.lineWidth = 1.5;
       g.strokeRect(-55, -25, 110, 50);
-      g.fillStyle = '#fef9c3';
-      g.font = '900 ' + (isCN() ? 21 : 17) + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      g.fillStyle = chopP.ink || '#fef9c3';
+      g.font = '900 ' + (isCN() ? 21 : 17) + 'px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
       g.fillText(String(sum.stamp || (isCN() ? '棋圣胜' : 'Victory')), 0, 1, 102);
       g.restore();
 
-      // Score & Progress Band
+      // Score & Progress Band (Hide <65% percentile -> show heroic tag + defeated Grandmaster meltdown quote!)
       g.fillStyle = 'rgba(255, 245, 224, 0.08)';
-      g.fillRect(48, 756, W - 96, 92);
-      g.strokeStyle = 'rgba(244, 201, 106, 0.42)';
+      g.fillRect(48, 750, W - 96, 108);
+      g.strokeStyle = 'rgba(224, 184, 101, 0.5)';
       g.lineWidth = 1.5;
-      g.strokeRect(48, 756, W - 96, 92);
+      g.strokeRect(48, 750, W - 96, 108);
 
-      g.fillStyle = '#fde68a';
-      g.font = '900 ' + (isCN() ? 25 : 22) + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-      var line1 = sum.rankName + ' · ' + sum.elo + (isCN() ? '分（超越 ' + sum.beatPct + '% 棋手）' : (' Elo (Top ' + Math.max(1, 100 - sum.beatPct) + '%)'));
-      g.fillText(line1, W / 2, 786, W - 120);
+      g.fillStyle = '#f4d58a';
+      g.font = '900 ' + (isCN() ? 24 : 20) + 'px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
+      var showPct = (typeof sum.showBeatPct === 'boolean') ? sum.showBeatPct : (sum.beatPct >= 65);
+      var line1 = showPct
+        ? (sum.rankName + ' · ' + sum.elo + (isCN() ? '分（超越 ' + sum.beatPct + '% 棋手）' : (' Elo (Top ' + Math.max(1, 100 - sum.beatPct) + '%)')))
+        : (sum.heroTag || (sum.rankName + ' · ' + sum.elo + (isCN() ? '分' : ' Elo')));
+      g.fillText(line1, W / 2, 778, W - 120);
 
       g.fillStyle = '#e5cfb0';
-      g.font = '700 ' + (isCN() ? 18 : 16) + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      g.font = '700 ' + (isCN() ? 17 : 15) + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
       var line2 = isCN()
         ? (sum.hallLabel + ' · ' + sum.moves + '手/' + sum.skills + '神技 · 宗师' + sum.stars + '/12★ · 残局' + sum.solved + '/' + sum.totalPuzzles)
         : (sum.hallLabel + ' · ' + sum.moves + 'm/' + sum.skills + ' skills · ' + sum.stars + '/12★ · ' + sum.solved + '/' + sum.totalPuzzles);
-      g.fillText(line2, W / 2, 824, W - 120);
+      g.fillText(line2, W / 2, 810, W - 120);
 
-      // Bottom Provocative Challenge Footer (online-safe!)
-      g.fillStyle = '#fbbf24';
-      g.font = '900 ' + (isCN() ? 22 : 19) + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      if (sum.meltdownQuote && sum.playerWon && !sum.isPvp && !sum.isOnline) {
+        var rImg = sum.rivalId ? masterImgs[sum.rivalId] : null;
+        if (rImg && rImg.complete && rImg.naturalWidth > 0) {
+          g.save();
+          g.beginPath(); g.arc(82, 836, 16, 0, Math.PI * 2); g.clip();
+          g.drawImage(rImg, 66, 820, 32, 32);
+          g.restore();
+          g.strokeStyle = '#e0b865'; g.lineWidth = 1.4;
+          g.beginPath(); g.arc(82, 836, 16, 0, Math.PI * 2); g.stroke();
+        }
+        g.fillStyle = '#fde6d8';
+        g.font = '800 ' + (isCN() ? 16 : 14) + 'px "Songti SC", "STSong", serif';
+        var qDisp = (sum.rivalName ? (sum.rivalName + (isCN() ? '破防：「' : ': "')) : '"') + sum.meltdownQuote + (isCN() ? '」' : '"');
+        g.fillText(qDisp, W / 2 + 12, 838, W - 170);
+      }
+
+      // Bottom Provocative Challenge Footer
+      g.fillStyle = '#e0b865';
+      g.font = '900 ' + (isCN() ? 22 : 19) + 'px "Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
       var footerDare = sum.playerWon
         ? (L.posterDareWin || '')
         : ((sum.isOnline || sum.isPvp) ? (L.posterDareLoseOnline || L.posterDareLose || '') : (L.posterDareLose || ''));
-      g.fillText(footerDare, W / 2, 892, W - 88);
+      g.fillText(footerDare, W / 2, 898, W - 88);
 
       return pc.toDataURL('image/jpeg', 0.86);
     } catch (e) {
@@ -4507,7 +5411,7 @@
           elPosterPreview.src = imgUrl;
           elPosterPreview.classList.remove('is-hidden');
         }
-        btnSavePoster.textContent = isCN() ? '长按下方海报保存' : 'Long-press Poster';
+        btnSavePoster.textContent = isCN() ? '长按上方海报保存' : 'Long-press Poster';
       }
     };
     if (B.bindSavePosterClick) {
@@ -4569,16 +5473,26 @@
     });
   }
 
-  function openRankModal() {
+  function openRankModal(boardId) {
     clearAim();
-    elRankTitle.textContent = L.rankTitle;
+    if (boardId === 1 || boardId === 2) state.rankBoardId = boardId;
+    var activeBoard = state.rankBoardId || 1;
+    if (rtabB1) {
+      rtabB1.textContent = isCN() ? '天梯总榜' : 'Overall Ladder';
+      rtabB1.classList[activeBoard === 1 ? 'add' : 'remove']('is-active');
+    }
+    if (rtabB2) {
+      rtabB2.textContent = isCN() ? '联机段位榜' : 'Online 1v1 Elo';
+      rtabB2.classList[activeBoard === 2 ? 'add' : 'remove']('is-active');
+    }
+    elRankTitle.textContent = activeBoard === 2 ? (isCN() ? '技能五子棋 · 联机段位榜' : 'Arcane Gomoku · Online Elo') : L.rankTitle;
     elRankMine.textContent = L.rankMyPrefix + L.rankLoading;
     elRankList.innerHTML = '';
     var ld = document.createElement('div'); ld.className = 'rank-empty'; ld.textContent = L.rankLoading;
     elRankList.appendChild(ld);
     modalRank.classList.remove('is-hidden');
 
-    B.loadLeaderboard(1, 'week').then(function (res) {
+    B.loadLeaderboard(activeBoard, 'week').then(function (res) {
       if (!res || !res.ok) {
         if (res && res.hidden) { state.xhsRankAvailable = false; btnRank.classList.add('is-hidden'); modalRank.classList.add('is-hidden'); return; }
         elRankMine.textContent = L.rankMyPrefix + L.rankPending;
@@ -4600,22 +5514,102 @@
         elRankList.appendChild(emp);
         return;
       }
-      for (var i = 0; i < Math.min(20, res.list.length); i++) {
-        var it = res.list[i] || {};
-        var row = document.createElement('div'); row.className = 'rank-row';
-        var s1 = document.createElement('span'); s1.textContent = '#' + (it.rank || (i + 1)) + ' ' + (it.nickname || L.rankAnon);
-        var s2 = document.createElement('span'); s2.textContent = String(it.score || 0);
-        row.appendChild(s1); row.appendChild(s2);
-        elRankList.appendChild(row);
+      for (var i = 0; i < Math.min(100, res.list.length); i++) {
+        (function (it, idx) {
+          var row = document.createElement('div'); row.className = 'rank-row';
+          var left = document.createElement('div'); left.className = 'rank-left';
+          if (it.avatar && typeof it.avatar === 'string' && it.avatar.length > 8 && it.avatar.indexOf('javascript:') !== 0) {
+            var av = document.createElement('img'); av.className = 'rank-avatar'; av.src = it.avatar; av.alt = '';
+            left.appendChild(av);
+          }
+          var nm = document.createElement('span'); nm.className = 'rank-name';
+          nm.textContent = '#' + (it.rank || (idx + 1)) + ' ' + (it.nickname || L.rankAnon);
+          left.appendChild(nm);
+
+          var right = document.createElement('div'); right.className = 'rank-right';
+          var sc = document.createElement('span'); sc.className = 'rank-score'; sc.textContent = String(it.score || 0);
+          right.appendChild(sc);
+
+          var chal = document.createElement('button'); chal.type = 'button'; chal.className = 'rank-chal-btn';
+          chal.textContent = isCN() ? '攻擂' : 'Duel';
+          chal.addEventListener('click', function () {
+            SFX.unlock();
+            state.bossChamp = {
+              nickname: String(it.nickname || L.rankAnon).slice(0, 14),
+              score: Number(it.score || 1500),
+              scoreNote: it.scoreNote || ''
+            };
+            modalRank.classList.add('is-hidden');
+            startMatch('boss_rank1', false);
+          });
+          right.appendChild(chal);
+
+          row.appendChild(left); row.appendChild(right);
+          elRankList.appendChild(row);
+        })(res.list[i] || {}, i);
       }
     });
   }
 
-  btnRank.addEventListener('click', openRankModal);
+  if (rtabB1) rtabB1.addEventListener('click', function () { openRankModal(1); });
+  if (rtabB2) rtabB2.addEventListener('click', function () { openRankModal(2); });
+
+  btnRank.addEventListener('click', function () { openRankModal(1); });
   btnRankClose.addEventListener('click', function () { modalRank.classList.add('is-hidden'); });
   btnReward.addEventListener('click', function () {
     B.triggerReward().then(function (res) { if (res && res.ok) btnReward.textContent = L.rewardDone; });
   });
+
+  // Backdrop click dismiss for all 6 modals + global Escape keydown handler (INPUT-TOUCH-DEADLOCK-GUARD-01 safe!)
+  function closeTopmostModal() {
+    var order = [modalEmote, modalRank, modalTower, modalDuel, modalHall, modalResult];
+    for (var mi = 0; mi < order.length; mi++) {
+      var m = order[mi];
+      if (m && !m.classList.contains('is-hidden')) {
+        if (m === modalHall && career.equippedDeck.length < 4) {
+          career.equippedDeck = sanitizeDeck(career.equippedDeck);
+          saveCareer(career);
+          syncUI();
+        }
+        m.classList.add('is-hidden');
+        return true;
+      }
+    }
+    return false;
+  }
+  var allModalMasks = [modalHall, modalTower, modalResult, modalRank, modalDuel, modalEmote];
+  for (var bdi = 0; bdi < allModalMasks.length; bdi++) {
+    (function (maskEl) {
+      if (!maskEl) return;
+      maskEl.addEventListener('click', function (ev) {
+        if (ev.target === maskEl) {
+          if (maskEl === modalHall && career.equippedDeck.length < 4) {
+            career.equippedDeck = sanitizeDeck(career.equippedDeck);
+            saveCareer(career);
+            syncUI();
+          }
+          maskEl.classList.add('is-hidden');
+        }
+      });
+    })(allModalMasks[bdi]);
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('keydown', function (e) {
+      if (e && (e.code === 'Escape' || e.key === 'Escape')) {
+        if (closeTopmostModal()) {
+          e.preventDefault();
+          return;
+        }
+        if (state.armedSkill || state.pendingConfirmCell) {
+          state.armedSkill = null;
+          state.skillOriginCell = null;
+          state.pendingConfirmCell = null;
+          syncUI();
+          e.preventDefault();
+        }
+      }
+    });
+  }
 
   if (B.enableCloseRetention) B.enableCloseRetention();
   B.isLeaderboardReady().then(function (ok) { state.xhsRankAvailable = !!ok; if (ok) btnRank.classList.remove('is-hidden'); });
@@ -4629,6 +5623,9 @@
   }
   function onBgShow() {
     if (typeof document !== 'undefined' && document.hidden) return;
+    if (isOnlineMode() && state.online && state.online.turnDeadlineMs) {
+      state.online.turnLeftSec = Math.max(0, (state.online.turnDeadlineMs - Date.now()) / 1000);
+    }
     refreshCanvasRect();
     startLoop();
   }
@@ -4640,9 +5637,10 @@
   }
   global.addEventListener('pagehide', onBgHide);
   global.addEventListener('pageshow', onBgShow);
-  global.addEventListener('blur', function () { state.aimPointerId = null; state.aimCell = null; });
+  global.addEventListener('blur', function () { state.aimPointerId = null; state.aimCell = null; state.hoverCell = null; });
   global.addEventListener('resize', resize);
   global.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+  global.addEventListener('load', function () { syncHostEnvClasses(); resize(); });
 
   // Pure-Offline Engine Bridge for Optional Host Online Transport (zero network APIs in offline builds!)
   global.__ARCANE_GOMOKU_ENGINE = {
@@ -4709,11 +5707,13 @@
     },
     startOnlineMatch: function (opts) {
       if (!opts) return;
+      var tSecInit = Number(opts.turnSeconds || 20);
       state.online = {
         roomCode: String(opts.roomCode || '0000'),
         myColor: opts.myColor === WHITE ? WHITE : BLACK,
         opponentName: String(opts.opponentName || (isCN() ? '江湖好友' : 'Friend')).slice(0, 18),
-        turnLeftSec: Number(opts.turnSeconds || 20),
+        turnLeftSec: tSecInit,
+        turnDeadlineMs: Date.now() + tSecInit * 1000,
         connected: true,
         oppLeft: false,
         reconnectSec: 0,
@@ -4736,6 +5736,7 @@
         opponentName: String(opts.opponentName || (isCN() ? '寒江孤弈 (1200)' : 'Jade Master (1200)')).slice(0, 18),
         oppElo: Number(opts.oppElo || 1150) || 1150,
         turnLeftSec: 20,
+        turnDeadlineMs: Date.now() + 20000,
         connected: true,
         oppLeft: false,
         reconnectSec: 0,
@@ -4756,7 +5757,7 @@
       } else if (action.type === 'emote') {
         var emList = L.emotes || [];
         var emTxt = (typeof action.idx === 'number' && emList[action.idx]) ? emList[action.idx] : String(action.text || '');
-        if (emTxt) showEmoteBubble((state.online.opponentName || 'VS') + '：' + emTxt);
+        if (emTxt) showEmoteBubble((state.online.opponentName || 'VS') + (isCN() ? '：' : ': ') + emTxt);
       } else if (action.type === 'rematch_offer') {
         if (elResUnlock) {
           elResUnlock.textContent = L.onlineRematchGot || 'Opponent wants rematch!';
@@ -4769,6 +5770,7 @@
       } else if (action.type === 'rematch_start') {
         state.online.myColor = action.myColor === WHITE ? WHITE : BLACK;
         state.online.turnLeftSec = 20;
+        state.online.turnDeadlineMs = Date.now() + 20000;
         state.online.connected = true;
         state.online.oppLeft = false;
         btnResAgain.disabled = false;
@@ -4824,6 +5826,7 @@
       openDuelModal();
       syncUI(); draw();
     },
+    openDuelModal: openDuelModal,
     setDeck: function (skills) {
       career.equippedDeck = sanitizeDeck(skills);
       saveCareer(career);

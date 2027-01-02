@@ -13,7 +13,7 @@
       story: {
         name: '百夜深夜档',
         badge: '100夜故事',
-        desc: '迎战12位抢锅劲敌，结识百夜暖心食客，解锁隐藏留筷暖心线与第100夜全家福壁画。'
+        desc: '迎战12位劲敌，解锁百夜留筷暖心线与团圆壁画！'
       },
       brawl: {
         name: '抢毛肚擂台',
@@ -28,7 +28,8 @@
       pvp: {
         name: '1v1 实时抢锅',
         badge: '双人互坑',
-        desc: '实时联网或同屏面对面同抢一口紫铜九宫格，抢脆截胡、塞烂蒜、拼手速定胜负。'
+        desc: '实时联网或同屏面对面同抢一口紫铜九宫格，抢脆截胡、塞烂蒜、拼手速定胜负。',
+        offlineDesc: '同屏面对面红蓝双筷抢锅！手机平放桌上，谁先抢满脆毛肚谁赢。'
       },
       sandbox: {
         name: '自由老灶台',
@@ -188,7 +189,25 @@
       tieTitle: '平锅收官 · 势均力敌',
       endlessSub: '无尽暴沸 · 第{wave}波',
       savedTip: '3:4 深夜食单已备好，快去亮出你的蘸料派系！',
+      savedAlbumOk: '已保存到系统相册！',
+      savedLongPressTip: '请长按上方 3:4 食单图片保存至相册',
+      shareFallbackTip: '当前环境暂不支持直发，请长按保存食单图片后分享',
+      commentFailTip: '带图评论未发出，可长按保存食单图片后前往评论区晒图',
+      noteFailTip: '笔记发布未完成，请稍后重试或长按保存食单图片',
+      rewardThanks: '谢谢你请的一碗热汤！祝你今晚抢到最脆毛肚',
       footerCallout: '你吃火锅站油碟、麻酱、沙茶还是干碟？'
+    },
+    leaderboard: {
+      retrying: '榜单热气腾腾加载中，请稍候…',
+      noScore: '本期无成绩',
+      overLimit: '500+',
+      notParticipating: '未参与',
+      boards: ['总馋值', '今日锅', '百夜录', '擂台阶', '暖心印'],
+      periods: {
+        day: '日榜',
+        week: '周榜',
+        all: '总榜'
+      }
     },
     result: {
       p1WinTitle: '我方P1险胜！',
@@ -1225,7 +1244,7 @@
     meta: {
       title: '抢毛肚！深夜九宫格',
       subtitle: 'Midnight Hotpot: Chopstick Clash',
-      version: '2.1.0',
+      version: '2.2.0',
       slug: '20270102-midnight-hotpot'
     },
     ui: UI,

@@ -91,10 +91,10 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
 
 @media (max-height: 700px) and (max-width: 520px) {
   .safe-stage { padding: 6px 10px 8px 10px; }
-  body.feed-rail-safe .safe-stage { padding: 40px 76px 46px 6px; }
+  body.feed-rail-safe .safe-stage { padding: 46px 76px 42px 6px; }
   body.feed-rail-safe .atelier-modal,
   body.feed-rail-safe .receipt-overlay,
-  body.feed-rail-safe .rank-modal { padding: 36px 76px 42px 6px; }
+  body.feed-rail-safe .rank-modal { padding: 46px 76px 42px 6px; }
 }
 
 @media (min-width: 521px) {
@@ -103,7 +103,7 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   body.feed-rail-safe .safe-stage {
     width: 452px;
     max-width: 452px;
-    height: 100vh;
+    height: 100%;
     max-height: 828px;
     margin: 0 auto;
     padding: 12px 14px;
@@ -286,6 +286,15 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   border-color: rgba(56, 189, 248, 0.85);
   color: #bae6fd;
 }
+.drag-practice-pill {
+  position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(68, 36, 8, 0.92);
+  border: 1.5px solid rgba(251, 191, 36, 0.85);
+  color: #fde68a; font-size: 10.5px; font-weight: 900;
+  pointer-events: none; white-space: nowrap; z-index: 16;
+  max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis;
+}
 
 .whiff-toast {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -413,11 +422,12 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
 
 .atelier-tabs { display: flex; align-items: center; flex-shrink: 0; }
 .atelier-tab {
-  position: relative; flex: 1 1 0; min-height: 44px; margin-right: 5px;
+  position: relative; flex: 1 1 0; min-height: 44px; margin-right: 4px; padding: 0 4px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
-  color: #e2d9cd; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  color: #e2d9cd; font-size: 10.5px; font-weight: 800; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .atelier-tab:last-child { margin-right: 0; }
 .atelier-tab.is-active {
@@ -487,7 +497,71 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   font-size: 10.5px; font-weight: 900; cursor: pointer; flex-shrink: 0; white-space: nowrap;
 }
 .at-act-btn.is-ready { background: linear-gradient(135deg, #f6d58b 0%, #d49836 100%); color: #181004; border-color: transparent; }
+.at-act-btn.is-forge { background: linear-gradient(135deg, #f59e0b 0%, #c2410c 100%); color: #fff8eb; border-color: rgba(253, 224, 71, 0.65); }
 .at-act-btn:disabled, .at-act-btn.is-done { opacity: 0.48; cursor: default; }
+.at-thumb-dish {
+  width: 52px; height: 52px; border-radius: 9px;
+  background: #20140e; border: 1px solid rgba(246, 213, 139, 0.28);
+  flex-shrink: 0; margin-right: 8px;
+}
+.at-thumb-blade {
+  width: 84px; height: 28px; border-radius: 7px;
+  background: rgba(16, 12, 10, 0.72); border: 1px solid rgba(246, 213, 139, 0.24);
+  margin-top: 4px; display: block;
+}
+.at-lv-badge {
+  display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(245, 158, 11, 0.24); border: 1px solid rgba(251, 191, 36, 0.62);
+  color: #fde68a; font-size: 9.5px; font-weight: 900; vertical-align: middle;
+}
+.at-crown-tag {
+  display: inline-block; margin-left: 4px; color: #facc15; font-size: 11px;
+}
+.at-blade-actions {
+  display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0;
+}
+.at-blade-actions > * + * { margin-top: 4px; }
+.museum-season-card {
+  padding: 9px; margin-bottom: 8px; border-radius: 12px;
+  border: 1px solid rgba(246, 213, 139, 0.28);
+  background: rgba(255, 255, 255, 0.04); flex-shrink: 0;
+}
+.museum-season-card.is-current {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(246, 213, 139, 0.09);
+}
+.museum-season-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+}
+.museum-season-title { font-size: 12px; font-weight: 900; color: #fff6e5; }
+.museum-season-badge {
+  padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+  background: rgba(255, 255, 255, 0.12); color: #fde6ad; white-space: nowrap;
+}
+.museum-season-badge.is-live {
+  background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(74, 222, 128, 0.55); color: #86efac;
+}
+.museum-season-meta { font-size: 10px; font-weight: 700; color: #c7bba9; margin-bottom: 6px; }
+.museum-grid {
+  display: flex; flex-wrap: wrap; margin: -3px;
+}
+.museum-cell {
+  width: calc(25% - 6px); margin: 3px; padding: 4px 2px; border-radius: 8px;
+  background: rgba(16, 12, 10, 0.56); border: 1px solid rgba(255, 255, 255, 0.10);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.museum-cell.is-earned { border-color: rgba(246, 213, 139, 0.48); }
+.museum-cell canvas { width: 42px; height: 42px; border-radius: 6px; margin-bottom: 2px; }
+.museum-cell-name {
+  font-size: 9px; font-weight: 800; color: #e8e1d6; width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.museum-cell-star { font-size: 9px; font-weight: 800; color: #fde68a; }
+.at-fair-note {
+  padding: 5px 8px; margin-bottom: 6px; border-radius: 8px;
+  background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(125, 211, 252, 0.34);
+  color: #bae6fd; font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
 
 /* Thermal Receipt Modal */
 .receipt-overlay {
@@ -542,6 +616,11 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   font-size: 10.5px; font-weight: 900; color: #14532d; text-align: center;
   background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45);
   border-radius: 8px; padding: 4px 7px;
+}
+.rc-coins-banner.is-warn {
+  color: #92400e;
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(217, 119, 6, 0.56);
 }
 .receipt-mid { display: flex; align-items: center; background: #f1e9d9; border-radius: 8px; padding: 6px; }
 #miniProofCanvas {
@@ -721,7 +800,19 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   background: #1d1612; border: 1.5px solid rgba(255, 208, 114, 0.45);
   border-radius: 16px; padding: 14px; display: flex; flex-direction: column; color: #fff6e8;
 }
-.rank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rank-tabs { display: flex; align-items: center; margin-bottom: 8px; flex-shrink: 0; }
+.rank-tab {
+  flex: 1 1 0; min-height: 44px; margin-right: 6px; border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2d9cd; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.rank-tab:last-child { margin-right: 0; }
+.rank-tab.is-active {
+  background: linear-gradient(135deg, #f6d58b 0%, #d49836 100%);
+  color: #181004; border-color: transparent;
+}
 .rank-title { font-size: 15px; font-weight: 900; color: #ffe094; }
 .rank-close {
   width: 44px; height: 44px; border-radius: 10px;
@@ -750,9 +841,9 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   text-align: center; margin-top: 8px; line-height: 1.35;
 }
 
-/* Global Top-Level Toast (z-index 98: visible even above #receiptOverlay & modals!) */
+/* Global Top-Level Toast (positioned at top inside #boardShell below #blindBanner, z-index 98 above modals) */
 .ui-toast {
-  position: fixed; bottom: calc(18px + var(--notch-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(8px);
+  position: fixed; top: calc(156px + var(--notch-top, 0px)); left: 50%; transform: translateX(-50%) translateY(-6px);
   padding: 6px 15px; border-radius: 999px;
   background: rgba(16, 12, 9, 0.96);
   border: 1.5px solid rgba(246, 213, 139, 0.85);
@@ -763,7 +854,7 @@ body.feed-rail-safe .receipt-wrap { max-height: 100%; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 }
 .ui-toast.is-show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-body:not(.receipt-open) .ui-toast { bottom: calc(108px + var(--notch-bottom, 0px)); }
+body.receipt-open .ui-toast { top: calc(18px + var(--notch-top, 0px)); }
 
 /* Compact XHS safe-top receipt spacing so full thermal receipt + growth actions stay cleanly visible */
 body.xhs-safe-top .receipt-paper { padding: 7px 10px; }
@@ -924,7 +1015,7 @@ body.feed-rail-safe .duel-modal {
   padding: 102px 78px 136px 8px;
 }
 @media (max-height: 700px) and (max-width: 520px) {
-  body.feed-rail-safe .duel-modal { padding: 36px 76px 42px 6px; }
+  body.feed-rail-safe .duel-modal { padding: 46px 76px 42px 6px; }
 }
 .duel-card {
   width: 100%; max-width: 396px; max-height: 100%; overflow-y: auto;
@@ -1003,7 +1094,7 @@ body:not(.feed-rail-safe) .rank-modal {
 }
 @media (max-height: 700px) and (max-width: 520px) {
   body:not(.feed-rail-safe) .safe-stage {
-    padding-top: calc(6px + var(--notch-top, 0px));
+    padding-top: calc(6px + var(--notch-top, 40px));
     padding-bottom: calc(8px + var(--notch-bottom, 0px));
   }
 }
@@ -1011,12 +1102,122 @@ body:not(.feed-rail-safe) .rank-modal {
   body:not(.feed-rail-safe) .safe-stage {
     width: 100%;
     max-width: 100%;
+    height: 100%;
     max-height: 100%;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
     padding-top: calc(6px + var(--notch-top, 0px));
     padding-right: calc(12px + var(--notch-right, 54px));
     padding-bottom: calc(8px + var(--notch-bottom, 0px));
     padding-left: calc(12px + var(--notch-left, 54px));
   }
+  /* True 2-column Mobile Landscape Solo / Online: Left Square Board >= 280x280, Right HUD + Meter + Dock */
+  body:not(.feed-rail-safe):not(.duel-face-active) .safe-stage {
+    position: relative;
+    padding-left: calc(338px + var(--notch-left, 54px));
+    justify-content: center;
+  }
+  body:not(.feed-rail-safe):not(.duel-face-active) .board-shell {
+    position: absolute;
+    top: calc(6px + var(--notch-top, 0px));
+    bottom: calc(8px + var(--notch-bottom, 0px));
+    left: calc(12px + var(--notch-left, 54px));
+    width: 316px;
+    margin-top: 0;
+  }
+  body:not(.feed-rail-safe):not(.duel-face-active) .safe-stage > * + * {
+    margin-top: 5px;
+  }
+  body:not(.feed-rail-safe):not(.duel-face-active) .meter-card {
+    padding: 6px 9px;
+  }
+  body:not(.feed-rail-safe):not(.duel-face-active) .round-roast {
+    font-size: 11px;
+  }
+  /* True 3-column Mobile Landscape 2P Face-Off: Left P2, Center Square Board >= 240x240, Right P1 */
+  body.duel-face-active:not(.feed-rail-safe) .safe-stage {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .safe-stage > * + * {
+    margin-top: 0;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .duel-bar-top {
+    width: 176px;
+    flex-shrink: 0;
+    transform: none;
+    justify-content: space-between;
+    margin-right: 8px;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .board-shell {
+    flex: 1 1 auto;
+    min-width: 240px;
+    max-width: 360px;
+    height: 100%;
+    margin: 0 auto;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .duel-bar-bottom {
+    width: 176px;
+    flex-shrink: 0;
+    justify-content: space-between;
+    margin-left: 8px;
+    flex-direction: column-reverse;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .duel-bar-head {
+    flex-wrap: wrap;
+  }
+  body.duel-face-active:not(.feed-rail-safe) .duel-slice-btn {
+    flex: 1 1 auto;
+    min-height: 76px;
+  }
+  /* Compact 2-Column Landscape Thermal Receipt so all CTAs fit inside 390px height */
+  body:not(.feed-rail-safe) .receipt-overlay {
+    padding-top: calc(6px + var(--notch-top, 0px));
+    padding-right: calc(12px + var(--notch-right, 54px));
+    padding-bottom: calc(6px + var(--notch-bottom, 0px));
+    padding-left: calc(12px + var(--notch-left, 54px));
+  }
+  body:not(.feed-rail-safe) .receipt-wrap {
+    max-width: 680px;
+    max-height: 100%;
+  }
+  body:not(.feed-rail-safe) .receipt-paper {
+    padding: 6px 12px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  body:not(.feed-rail-safe) .receipt-paper > * + * {
+    margin-top: 3px;
+  }
+  body:not(.feed-rail-safe) .receipt-head { width: 100%; padding-bottom: 2px; }
+  body:not(.feed-rail-safe) .receipt-brand { font-size: 13px; }
+  body:not(.feed-rail-safe) .receipt-sub { font-size: 9.5px; }
+  body:not(.feed-rail-safe) .receipt-score-row { width: 47%; }
+  body:not(.feed-rail-safe) .score-v { font-size: 20px; }
+  body:not(.feed-rail-safe) .receipt-mid { width: 51%; padding: 4px; }
+  body:not(.feed-rail-safe) #miniProofCanvas { width: 52px; height: 52px; }
+  body:not(.feed-rail-safe) .receipt-item-row { font-size: 10px; line-height: 1.24; }
+  body:not(.feed-rail-safe) .rc-pb-badge,
+  body:not(.feed-rail-safe) .rc-champ-banner,
+  body:not(.feed-rail-safe) .rc-coins-banner { width: 47%; font-size: 9.5px; padding: 2px 6px; }
+  body:not(.feed-rail-safe) .receipt-verdict,
+  body:not(.feed-rail-safe) .receipt-dare,
+  body:not(.feed-rail-safe) .receipt-code-pill { width: 100%; font-size: 10px; padding: 3px 6px; }
+  body:not(.feed-rail-safe) .receipt-barcode { display: none; }
+  body:not(.feed-rail-safe) .receipt-growth-row,
+  body:not(.feed-rail-safe) .receipt-primary-row,
+  body:not(.feed-rail-safe) .receipt-util-row { width: 100%; }
+  body:not(.feed-rail-safe) .receipt-primary-row button,
+  body:not(.feed-rail-safe) .receipt-util-row button { height: 44px; font-size: 10.5px; }
+  body:not(.feed-rail-safe) .xhs-follow-hint { width: 100%; font-size: 9.5px; }
+  body:not(.feed-rail-safe) .atelier-card { max-width: 680px; height: 94%; }
 }
 /* === NOTCH-CAPSULE-ZERO-HUD-01 v4.0 END === */
 
@@ -1149,6 +1350,13 @@ body:not(.feed-rail-safe) .rank-modal {
   }
   body:not(.duel-face-active) .dock-row {
     margin-top: 8px;
+  }
+  body:not(.duel-face-active) .rank-kicker {
+    font-size: 9px;
+  }
+  body:not(.duel-face-active) .top-actions .pill-btn {
+    padding: 0 7px;
+    font-size: 11px;
   }
 }
 
@@ -1548,8 +1756,8 @@ body:not(.feed-rail-safe) .rank-modal {
 }
 .daily-sync-go:active { transform: scale(0.96); }
 body.feed-rail-safe .daily-sync-row { padding: 4px 6px; }
-body.feed-rail-safe .daily-sync-go { min-height: 40px; padding: 0 8px; font-size: 11px; }
-body.feed-rail-safe .kp-key { width: calc(16.666% - 4px); min-height: 40px; font-size: 11.5px; }
+body.feed-rail-safe .daily-sync-go { min-height: 44px; padding: 0 8px; font-size: 11px; }
+body.feed-rail-safe .kp-key { width: calc(16.666% - 4px); min-height: 44px; font-size: 11.5px; }
 body.feed-rail-safe .receipt-code-pill { font-size: 10px; padding: 3px 6px; }
 body.online-1v1-active .daily-hook-strip,
 body.online-1v1-active .meta-chips,
@@ -1557,6 +1765,8 @@ body.online-1v1-active .dock-row,
 body.online-1v1-active #atelierBtn,
 body.online-1v1-active #bladeBtn { display: none !important; }
 body.online-1v1-active #yumo-bili-growth-fab { top: calc(174px + var(--notch-top, 0px)) !important; }
+.yumo-lobby-fab { top: calc(134px + var(--notch-top, 0px)) !important; }
+body.online-1v1-active .yumo-lobby-fab { display: none !important; }
 @media (min-width: 521px) {
   .receipt-wrap { max-width: 424px; }
   .score-v.is-duel { font-size: 21px; }

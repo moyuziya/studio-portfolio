@@ -1,4 +1,4 @@
-/* 50/50 Cut: Grand Chef v4.5 | 3 Chapters (30 Dishes / 90 Stars) + 8 Blades + 7 Boards + 20 Bounties + Supporter Cosmetic Easter Egg
+/* 50/50 Cut: Grand Chef v5.0 | 3 Chapters (30 Dishes / 90 Stars) + 8 Blades (Lv.1-5 Forge) + 7 Boards + 24 Bounties + Supporter Cosmetic Easter Egg
  * Pure ES5, zero em-dashes, zero Han characters, 100% mapped to all 30 illustrated dishes
  */
 (function (global) {
@@ -210,7 +210,11 @@
     { id: 'bt_daily1',  coins: 100, target: 1,  stat: 'dailyWins',       name: 'Daily Shift',     desc: 'Complete any Daily 5-Cut Sprint (>=70%)' },
     { id: 'bt_daily3',  coins: 240, target: 3,  stat: 'dailyStreak',     name: '3-Day Streak',    desc: 'Hit a 3-day Daily 5 consecutive streak' },
     { id: 'bt_gear2',   coins: 160, target: 2,  stat: 'unlockedGear',    name: 'Blade Collector', desc: 'Unlock any 2 premium Blades or Boards' },
-    { id: 'bt_gear8',   coins: 520, target: 8,  stat: 'unlockedGear',    name: 'Atelier Legend',  desc: 'Unlock 8 premium Blades or Boards' }
+    { id: 'bt_gear8',     coins: 520, target: 8,  stat: 'unlockedGear',    name: 'Atelier Legend',  desc: 'Unlock 8 premium Blades or Boards' },
+    { id: 'bt_crown_10',  coins: 420, target: 10, stat: 'dishCrowns',      name: 'Crown Collector', desc: 'Earn a Platinum Crown (±0.30%) on 10 distinct dishes' },
+    { id: 'bt_crown_30',  coins: 980, target: 30, stat: 'dishCrowns',      name: '30-Crown God',    desc: 'Earn a Platinum Crown (±0.30%) on all 30 menu dishes' },
+    { id: 'bt_forge_lv3', coins: 360, target: 3,  stat: 'maxForgeLv',      name: 'Master Forged',   desc: 'Forge any owned blade up to Lv.3' },
+    { id: 'bt_forge_max', coins: 880, target: 5,  stat: 'maxForgeLv',      name: 'Grand Relic',     desc: 'Forge any owned blade to max Lv.5' }
   ];
 
   var RANKS = [
@@ -230,6 +234,8 @@
     BOARDS: BOARDS,
     BOUNTIES: BOUNTIES,
     RANKS: RANKS,
-    MAX_STARS: ALL_DISHES.length * 3
+    MAX_STARS: ALL_DISHES.length * 3,
+    BLADE_FORGE_MAX: 5,
+    BLADE_FORGE_COSTS: [0, 320, 680, 1280, 2200]
   };
 })(window);

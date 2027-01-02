@@ -8,6 +8,17 @@
   <link rel="icon" type="image/png" href="./assets/sprites/tripe_crispy.png">
   <title>Midnight Hotpot: Chopstick Clash</title>
   <link rel="stylesheet" href="./styles.css">
+  <meta name="description" content="A roaring copper 9-grid hotpot game beneath snowy midnight lanterns! Master 7-Second Crunch in the 1.6x center boil, stash slow-simmer lotus in 0.55x corners, and unleash 4 hilarious table pranks: Brass Ladle Scoop, Iced Plum Splash, Dry Chili Eruption, and Soggy Garlic Sabotage! Includes 4 Sauce Factions, 12 rivals, 48 ingredients, 100 cozy cooking nights with hidden Mercy Choices, Daily Global Pot, and Live 1v1 Chopstick Clash!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Midnight Hotpot: Chopstick Clash">
+  <meta property="og:description" content="A roaring copper 9-grid hotpot game beneath snowy midnight lanterns! Master 7-Second Crunch in the 1.6x center boil, stash slow-simmer lotus in 0.55x corners, and unleash 4 hilarious table pranks: Brass Ladle Scoop, Iced Plum Splash, Dry Chili Eruption, and Soggy Garlic Sabotage! Includes 4 Sauce Factions, 12 rivals, 48 ingredients, 100 cozy cooking nights with hidden Mercy Choices, Daily Global Pot, and Live 1v1 Chopstick Clash!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20270102-midnight-hotpot-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/midnight-hotpot-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Midnight Hotpot: Chopstick Clash">
+  <meta name="twitter:description" content="A roaring copper 9-grid hotpot game beneath snowy midnight lanterns! Master 7-Second Crunch in the 1.6x center boil, stash slow-simmer lotus in 0.55x corners, and unleash 4 hilarious table pranks: Brass Ladle Scoop, Iced Plum Splash, Dry Chili Eruption, and Soggy Garlic Sabotage! Includes 4 Sauce Factions, 12 rivals, 48 ingredients, 100 cozy cooking nights with hidden Mercy Choices, Daily Global Pot, and Live 1v1 Chopstick Clash!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/midnight-hotpot-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20270102-midnight-hotpot-en/index.html">
 </head>
 <body class="mh-body" data-phase="title" data-mode="story">
   <div id="app" class="app">
@@ -21,7 +32,7 @@
           <span id="titleStudioPill" class="meta-pill studio-pill"></span>
           <span id="titleDailyBadge" class="meta-pill daily-pill hidden"></span>
           <button id="titleStreakPill" class="meta-pill streak-pill hidden" type="button" aria-label="Daily check-in streak"></button>
-          <button id="btnTitleVersion" class="meta-pill version-pill" type="button" aria-label="Version and credits">v2.1.0</button>
+          <button id="btnTitleVersion" class="meta-pill version-pill" type="button" aria-label="Version and credits">v2.2.0</button>
         </div>
         <h1 id="titleMain" class="title-main"></h1>
         <p id="titleSub" class="title-sub"></p>
@@ -222,21 +233,23 @@
           <div class="poster-frame">
             <img id="posterPreviewImg" class="poster-img" alt="3:4 Foodie Poster">
           </div>
-          <div id="resultQuote" class="result-quote hidden"></div>
-          <div id="resultSummary" class="result-summary"></div>
-          <div id="resultAchList" class="result-ach-list hidden"></div>
-          <div id="resultGrowthBar" class="result-growth-bar">
-            <button id="btnPosterComment" class="btn-jade small-btn hidden" type="button"></button>
-            <button id="btnPosterNote" class="btn-brass small-btn hidden" type="button"></button>
-            <button id="btnPosterSave" class="btn-brass small-btn" type="button"></button>
-            <button id="btnPosterShare" class="btn-jade small-btn" type="button"></button>
-            <button id="btnResultReward" class="btn-ghost small-btn hidden" type="button"></button>
-          </div>
-          <div id="resultNavBar" class="result-nav-bar">
-            <button id="btnResultNext" class="btn-primary flex-btn" type="button"></button>
-            <button id="btnResultMural" class="btn-jade flex-btn hidden" type="button"></button>
-            <button id="btnResultRetry" class="btn-brass flex-btn" type="button"></button>
-            <button id="btnResultHome" class="btn-ghost flex-btn" type="button"></button>
+          <div class="result-details-col">
+            <div id="resultQuote" class="result-quote hidden"></div>
+            <div id="resultSummary" class="result-summary"></div>
+            <div id="resultAchList" class="result-ach-list hidden"></div>
+            <div id="resultGrowthBar" class="result-growth-bar">
+              <button id="btnPosterComment" class="btn-jade small-btn hidden" type="button"></button>
+              <button id="btnPosterNote" class="btn-brass small-btn hidden" type="button"></button>
+              <button id="btnPosterSave" class="btn-brass small-btn" type="button"></button>
+              <button id="btnPosterShare" class="btn-jade small-btn" type="button"></button>
+              <button id="btnResultReward" class="btn-ghost small-btn hidden" type="button"></button>
+            </div>
+            <div id="resultNavBar" class="result-nav-bar">
+              <button id="btnResultNext" class="btn-primary flex-btn" type="button"></button>
+              <button id="btnResultMural" class="btn-jade flex-btn hidden" type="button"></button>
+              <button id="btnResultRetry" class="btn-brass flex-btn" type="button"></button>
+              <button id="btnResultHome" class="btn-ghost flex-btn" type="button"></button>
+            </div>
           </div>
         </div>
       </div>
@@ -254,6 +267,6 @@
   <script src="./poster.js"></script>
   <script src="./game.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

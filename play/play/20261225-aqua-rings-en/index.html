@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <link rel="icon" href="./tank-xmas.webp" />
-  <title>Aqua Rings: Collector · 30 Stages, 2P Brawl &amp; Lunar Koi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Aqua Rings Collector Edition: 30 underwater stages across 5 worlds with unique physics, Lunar Koi Pond, fair Online 1v1 &amp; face-to-face 2P Water-Jet Brawl." />
+  <link rel="icon" href="./tank-koi.webp" />
+  <link rel="preload" as="image" href="./tank-koi.webp" />
+  <title>Aqua Rings: Collector · 30 Stages, Online 1v1, 2P Brawl &amp; Lunar Koi</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aqua Rings: Collector · Online 1v1 &amp; 2P Brawl">
+  <meta property="og:description" content="30 stages across 5 physics worlds (Tidal Shifts, Thermal Geysers, Jellyfish Bumpers &amp; Pearl Shields), Lunar Koi Pond with pentatonic chimes, fair Online 1v1 &amp; 2P Brawl!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-aqua-rings-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/aqua-rings-cover-en.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aqua Rings: Collector · Online 1v1 &amp; 2P Brawl">
+  <meta name="twitter:description" content="30 stages across 5 physics worlds (Tidal Shifts, Thermal Geysers, Jellyfish Bumpers &amp; Pearl Shields), Lunar Koi Pond with pentatonic chimes, fair Online 1v1 &amp; 2P Brawl!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/aqua-rings-cover-en.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-aqua-rings-en/index.html">
 </head>
-<body class="theme-snowglobe lang-en">
+<body class="theme-cny_koi lang-en">
   <div id="app" class="app">
     <header class="hud-top solo-only">
       <div class="brand-group">
@@ -19,7 +31,7 @@
         </div>
       </div>
       <div class="top-right">
-        <button type="button" class="pill-btn gold-pill" id="vaultBtn">Vault<span id="dotVault" class="tab-dot hidden"></span></button>
+        <button type="button" class="pill-btn gold-pill" id="vaultBtn">30 Stages<span id="dotVault" class="tab-dot hidden"></span></button>
         <button type="button" class="pill-btn" id="jetBtn">Jets</button>
         <button type="button" class="icon-btn" id="muteBtn" aria-label="Toggle Sound">
           <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
@@ -28,7 +40,7 @@
       </div>
     </header>
 
-    <div id="dailyHookStrip" class="daily-hook-strip solo-only">Daily 30s (+90 Pearls) · 0d Streak · 3d +180 / 7d +420</div>
+    <div id="dailyHookStrip" class="daily-hook-strip solo-only">Daily 30s (+90) · 0d Streak · 3d+180 / 7d+420</div>
 
     <!-- 2P Face-to-Face P2 Deck FIRST (outermost below notch, zero accidental exit overlap!) -->
     <section id="pvpP2Deck" class="pump-deck pvp-p2-deck hidden">
@@ -54,7 +66,7 @@
 
     <main class="tank-shell" id="tankShell">
       <div class="tank-header solo-only">
-        <span class="shell-name" id="shellName">Daily · Snow</span>
+        <span class="shell-name" id="shellName">Daily · Koi</span>
         <div class="tank-chips">
           <span class="timer-badge" id="timerBadge">30.00s</span>
           <button type="button" class="meta-btn daily-on" id="modeDailyBtn">Daily</button>
@@ -71,10 +83,10 @@
           </div>
           <div class="boss-race-track"><div id="bossRaceFill" class="boss-race-fill"></div></div>
           <div id="onlineEmoteBar" class="online-emote-bar hidden">
-            <button type="button" class="emote-chip" data-emote="cool">😎Easy</button>
-            <button type="button" class="emote-chip" data-emote="foam">🫧Foam</button>
-            <button type="button" class="emote-chip" data-emote="panic">😱Help</button>
-            <button type="button" class="emote-chip" data-emote="fire">🔥Again</button>
+            <button type="button" class="emote-chip" data-emote="cool"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M5.5 8.5h3.5v2H5.5zM11 8.5h3.5v2H11zM9 9.2h2"/><path d="M7.2 13.4c.8.9 1.8 1.3 2.8 1.3s2-.4 2.8-1.3"/></svg><span>Easy</span></button>
+            <button type="button" class="emote-chip" data-emote="foam"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="11.5" r="4.5"/><circle cx="13.5" cy="7" r="3"/><circle cx="13.8" cy="13.8" r="2"/></svg><span>Foam</span></button>
+            <button type="button" class="emote-chip" data-emote="panic"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 5.8v5"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Help</span></button>
+            <button type="button" class="emote-chip" data-emote="fire"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5c1.8 2.4 4.5 4.6 4.5 8.2a5 5 0 0 1-10 0c0-2 1-3.8 2.4-5 .1 1.3.8 2.1 1.7 2.4-.5-2 0-4.1 1.4-5.6z"/></svg><span>Again</span></button>
             <span id="onlineOppEmote" class="opp-emote-pop hidden"></span>
           </div>
         </div>
@@ -99,9 +111,9 @@
     </section>
 
     <footer class="control-dock solo-only">
-      <button type="button" class="dock-btn" id="shellCycleBtn">Shell: Snow</button>
+      <button type="button" class="dock-btn" id="shellCycleBtn">Shell: Koi</button>
       <div class="live-ring-bar" id="liveRingBar" aria-label="Live Ring Progress"></div>
-      <button type="button" class="dock-btn pvp-dock-btn" id="modePvpBtn">Online/2P</button>
+      <button type="button" class="dock-btn pvp-dock-btn" id="modePvpBtn">1v1/2P</button>
       <button type="button" class="cashout-dock-btn hidden" id="cashOutBtn">Cash Out</button>
       <button type="button" class="dock-btn icon-only" id="quickResetBtn" aria-label="Restart Run">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
@@ -125,6 +137,7 @@
       </div>
       <div id="vaultSubRow" class="vault-sub-row hidden"></div>
       <div id="vaultList" class="vault-list"></div>
+      <div class="vault-compliance-foot">Ages 8+ · Local &amp; Platform Save Only · AI-Assisted Art</div>
     </div>
   </div>
 
@@ -132,7 +145,7 @@
     <div class="result-card">
       <div class="result-blister-top">
         <span class="series-pill" id="resSeries">Aqua Collector · Daily 30s</span>
-        <span class="shell-pill" id="resShellPill">Holiday Snowglobe</span>
+        <span class="shell-pill" id="resShellPill">Lunar Koi Pond</span>
       </div>
       <div class="result-head">
         <span class="result-brand" id="resBrand">AQUA SPEEDRUN CARD</span>
@@ -156,7 +169,7 @@
       <div id="shareTextBox" class="share-text-box hidden"></div>
       <div id="resCodeStrip" class="res-code-strip hidden">
         <span id="resCodeLabel" class="res-code-label">SHARED BOARD</span>
-        <strong id="resCodeVal" class="res-code-val">Daily Seed</strong>
+        <strong id="resCodeVal" class="res-code-val">Daily Board</strong>
         <button type="button" class="res-code-btn" id="resEnterCodeBtn">Modes</button>
       </div>
       <div class="result-growth-row hidden" id="resultGrowthRow">
@@ -166,8 +179,8 @@
       <div class="result-extra-row">
         <button type="button" class="share-copy-btn" id="copyResultBtn">Share 3:4 Poster</button>
         <button type="button" class="save-poster-btn" id="savePosterBtn">Save</button>
-        <button type="button" class="xhs-action-btn rank-btn hidden" id="rankOpenBtn">Rank</button>
-        <button type="button" class="xhs-action-btn hidden" id="rewardBtn">Tip</button>
+        <button type="button" class="host-action-btn rank-btn hidden" id="rankOpenBtn">Rank</button>
+        <button type="button" class="host-action-btn hidden" id="rewardBtn">Tip</button>
       </div>
       <div class="result-actions">
         <button type="button" class="ghost-btn" id="switchShellBtn">Shell</button>
@@ -203,13 +216,13 @@
   <div id="arenaModal" class="arena-modal hidden" role="dialog" aria-modal="true">
     <div class="arena-card">
       <div class="arena-head">
-        <span id="arenaTitle" class="arena-title">Online Arena · Global Seed</span>
+        <span id="arenaTitle" class="arena-title">Online Arena · Global Board</span>
         <button id="arenaCloseBtn" class="rank-close" type="button" aria-label="Close">×</button>
       </div>
       <div id="arenaHubView" class="arena-hub-view">
         <div id="arenaOnlineBox" class="arena-sec hidden">
           <div class="arena-sec-title" id="arenaOnlineTitle">Live Online 1v1 Water-Jet Brawl</div>
-          <div class="arena-sec-sub" id="arenaOnlineSub">Same physics seed! Every 3 rings hooked blasts rival tank with Foam or Current (2.5s auto-fill if quiet)</div>
+          <div class="arena-sec-sub" id="arenaOnlineSub">Mirror-tank 1v1 with fair stock jets! Every 3 rings hooked blasts your rival with Foam or Riptides!</div>
           <div class="arena-btn-row">
             <button type="button" class="arena-btn is-gold" id="arenaQuickBtn">Quick Match</button>
             <button type="button" class="arena-btn is-blue" id="arenaCreateBtn">Create Room</button>
@@ -226,11 +239,11 @@
           </div>
         </div>
         <div class="arena-sec">
-          <div class="arena-sec-title" id="arenaCodeTitle">Global Same-Pressure Challenge (Zero-Code)</div>
-          <div class="arena-sec-sub" id="arenaCodeSub">Everyone gets the exact same daily water pressure &amp; peg layout (UTC+8) or pick any of the 30 numbered stages to race friends!</div>
+          <div class="arena-sec-title" id="arenaCodeTitle">Global Same-Pressure Challenge</div>
+          <div class="arena-sec-sub" id="arenaCodeSub">Everyone gets the same daily water pressure &amp; weekday modifier, or race friends on any of the 30 stages!</div>
           <div class="arena-mycode-row">
             <span id="arenaMyCodeLbl">Active Board</span>
-            <strong id="arenaMyCodeVal" class="arena-mycode-val">Daily Same-Seed</strong>
+            <strong id="arenaMyCodeVal" class="arena-mycode-val">Daily Board</strong>
           </div>
           <div class="arena-btn-row">
             <button type="button" class="arena-btn is-gold" id="arenaEnterCodeBtn">Daily Board</button>
@@ -268,6 +281,6 @@
   <script src="./sfx.js"></script>
   <script src="./engine.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* 50/50 Cut: Grand Chef v4.3 | Modular Seasonal Pack Engine (Holiday NYE -> Jan 6 Winter Bakery -> Jan 30 Lunar New Year)
+/* 50/50 Cut: Grand Chef v5.0 | Modular Seasonal Pack Engine (UTC+8 auto-switch: Holiday NYE -> Jan 6 Winter Bakery -> Jan 30 Lunar NY)
  * Pure Chrome 61+ ES5, zero external URLs, zero em-dashes, zero Han characters, volumetric illustrated culinary art.
  */
 (function (global) {
@@ -18,10 +18,10 @@
   }
 
   function getLocalDateParts() {
-    var d = new Date();
-    var m = d.getMonth() + 1;
-    var day = d.getDate();
-    return { y: d.getFullYear(), md: (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day };
+    var d = new Date(Date.now() + 8 * 3600000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    return { y: d.getUTCFullYear(), m: m, day: day, md: (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day };
   }
 
   function resolveSeasonId() {
@@ -180,7 +180,7 @@
         fortune_cat_cake: 'Fortune Cat Pastry',
         spring_roll_tower: 'Golden Spring Rolls',
         lava_heart_choco: 'Sweetheart Lava Tart',
-        blind_red_packet: 'Blind Red Envelope',
+        blind_red_packet: 'Blind Lucky Pouch',
         blind_fu_cookie: 'Blind Lucky Diamond',
         blind_firecracker: 'Blind Firecracker Roll'
       },
@@ -196,7 +196,7 @@
         fortune_cat_cake: 'Fortune Cat',
         spring_roll_tower: 'Spring Rolls',
         lava_heart_choco: 'Lava Heart',
-        blind_red_packet: 'Red Envelope',
+        blind_red_packet: 'Lucky Pouch',
         blind_fu_cookie: 'Lucky Cookie',
         blind_firecracker: 'Firecracker'
       },
@@ -210,7 +210,7 @@
       stampOverrides: {
         god: 'FEAST MASTER',
         thief: 'FEAST BANDIT',
-        boss: 'HONGBAO BOSS'
+        boss: 'DISH DUTY BOSS'
       }
     }
   };
@@ -810,18 +810,31 @@
       return true;
     }
     if (itemId === 'blind_red_packet') {
+      // Embossed festive crimson pouch pastry with golden border, braided knot & diamond star seal (zero currency symbols, zero Han)
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 5;
       ctx.strokeRect(cx - 102, cy - 142, 204, 282);
-      ctx.beginPath(); ctx.moveTo(cx - 118, cy - 82); ctx.quadraticCurveTo(cx, cy - 12, cx + 118, cy - 82); ctx.stroke();
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath(); ctx.arc(cx, cy - 24, 38, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff5cc';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.strokeStyle = '#b01420';
+      ctx.beginPath(); ctx.moveTo(cx - 118, cy - 82); ctx.quadraticCurveTo(cx, cy - 14, cx + 118, cy - 82); ctx.stroke();
+      ctx.strokeStyle = '#ffe082';
       ctx.lineWidth = 4;
-      ctx.strokeRect(cx - 11, cy - 35, 22, 22);
+      ctx.beginPath(); ctx.arc(cx - 18, cy - 48, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 18, cy - 48, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 64); ctx.lineTo(cx, cy - 28); ctx.stroke();
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(cx - 8, cy + 52); ctx.lineTo(cx - 16, cy + 98); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 8, cy + 52); ctx.lineTo(cx + 16, cy + 98); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 54); ctx.lineTo(cx, cy + 108); ctx.stroke();
+      ctx.save();
+      ctx.translate(cx, cy + 6);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(-34, -34, 68, 68);
+      ctx.strokeStyle = '#fff5cc';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(-28, -28, 56, 56);
+      ctx.restore();
+      drawSparkleStar(cx, cy + 6, 20, '#a81420');
       return true;
     }
     if (itemId === 'blind_fu_cookie') {
@@ -867,6 +880,11 @@
     ACTIVE_ID: activeSeason.id,
     ACTIVE: activeSeason,
     SEASONS: SEASONS,
+    ALL_SEASONS: [
+      SEASONS['2026_xmas_2027_nye'],
+      SEASONS['2027_winter_evergreen'],
+      SEASONS['2027_lunar_new_year']
+    ],
     EXTRA_SHAPES: EXTRA_SHAPES,
     EXTRA_PALETTES: EXTRA_PALETTES,
     ALL_KNOWN_DISH_IDS: ALL_KNOWN_DISH_IDS,

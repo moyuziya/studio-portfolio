@@ -1,13 +1,13 @@
-/* YU MO Online Arena — Universal Shared Client Transport & First-Screen Live Lobby Adapter v1.3.0 (Dual-Region)
+/* YU MO Online Arena: Universal Shared Client Transport & First-Screen Live Lobby Adapter v1.3.1 (Dual-Region)
  *
  * STRICT BUILD ISOLATION:
  *   Injected ONLY into Web Hub (moyuziya.github.io/play) and Bilibili Toy (bilibili_dir/)!
- *   NEVER bundled into Xiaohongshu offline ZIPs (xhs_*.zip) or Douyin Xiaozhan packages!
+ *   NEVER bundled into offline single-player container packages!
  *
  * DUAL-REGION AUTO-ROUTING (v1.3):
  *   - Mainland China builds (Bilibili Toy & CN Web Hub, !isEnglish()):
  *       wss://takeout.nextrat.cn/arena   (Domestic Aliyun Shanghai ICP-filed HTTPS, ~50ms, ZERO VPN!)
- *   - Overseas English builds (EN Web Hub for TikTok/YouTube/Global, isEnglish()):
+ *   - Overseas English builds (EN Web Hub Global, isEnglish()):
  *       wss://yumo-online-arena.yumo-site-telemetry.workers.dev  (Cloudflare Global Edge, free tier)
  *   - Override via window.YUMO_ARENA_ENDPOINT if needed.
  *   - Enforces a hard 2500ms connect timeout so restricted/offline networks NEVER hang;
@@ -29,7 +29,8 @@
   var CN_ENDPOINT = 'wss://takeout.nextrat.cn/arena';
   var GLOBAL_ENDPOINT = 'wss://yumo-online-arena.yumo-site-telemetry.workers.dev';
   var ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  var CONNECT_TIMEOUT_MS = 2500;
+  var CN_CONNECT_TIMEOUT_MS = 2500;
+  var GLOBAL_CONNECT_TIMEOUT_MS = 4000;
 
   var roomWs = null;
   var lobbyWs = null;
@@ -39,6 +40,7 @@
   var activeHandlers = {};
   var activeMeta = { gameId: '', roomCode: '', seat: 0, isHost: false, maxPlayers: 2 };
   var manualClose = false;
+  var connectEpoch = 0;
   var nextCreatePublicOverride = null; // null | boolean (expires after 6s)
   var nextCreatePublicOverrideTs = 0;
 
@@ -59,6 +61,10 @@
   var ENDPOINT = resolveEndpoint();
   var HTTP_ENDPOINT = ENDPOINT.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
 
+  function getDefaultConnectTimeoutMs() {
+    return (isEnglish() || ENDPOINT.indexOf('workers.dev') !== -1) ? GLOBAL_CONNECT_TIMEOUT_MS : CN_CONNECT_TIMEOUT_MS;
+  }
+
   function genCode(len) {
     var n = len || 4;
     var out = '';
@@ -74,7 +80,7 @@
 
   function isAvailable() {
     if (typeof global.WebSocket !== 'function') return false;
-    // Defensive guard: never open external sockets inside XHS offline sandbox
+    // Defensive guard: never open external sockets inside offline container sandbox
     if (typeof global.xhs !== 'undefined' && global.xhs && global.xhs.miniTool) return false;
     return true;
   }
@@ -111,11 +117,33 @@
     var base = String(fallbackNick || (isEnglish() ? 'Player' : '江湖玩家')).trim().slice(0, 14);
     var toy = (typeof global.toy !== 'undefined' && global.toy) ? global.toy : null;
     if (toy && typeof toy.getIdentityToken === 'function') {
-      return Promise.resolve(toy.getIdentityToken()).then(function (res) {
-        if (res && (res.nickname || res.uname)) return String(res.nickname || res.uname).slice(0, 14);
-        return base;
-      }, function () {
-        return base;
+      return new Promise(function (resolve) {
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          resolve(base);
+        }, 700);
+        try {
+          Promise.resolve(toy.getIdentityToken()).then(function (res) {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            if (res && (res.nickname || res.uname)) resolve(String(res.nickname || res.uname).slice(0, 14));
+            else resolve(base);
+          }, function () {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            resolve(base);
+          });
+        } catch (e) {
+          if (!done) {
+            done = true;
+            clearTimeout(timer);
+            resolve(base);
+          }
+        }
       });
     }
     return Promise.resolve(base);
@@ -161,6 +189,7 @@
       return;
     }
 
+    var myEpoch = ++connectEpoch;
     manualClose = true;
     cleanupLobby();
     cleanupRoom();
@@ -176,6 +205,7 @@
     activeMeta = { gameId: gameId, roomCode: clean, seat: 0, isHost: !!isCreate, maxPlayers: maxP, isPublic: isPublic };
 
     resolveNick(opts.nickname).then(function (nick) {
+      if (myEpoch !== connectEpoch) return;
       var elo = Number(opts.elo || 1000) || 1000;
       var wsUrl = ENDPOINT + '/ws/room/' + encodeURIComponent(gameId) + '/' + encodeURIComponent(clean) +
         '?create=' + (isCreate ? '1' : '0') +
@@ -188,26 +218,39 @@
       try {
         roomWs = new global.WebSocket(wsUrl);
       } catch (err) {
+        var hasFbInit = typeof opts.onFallback === 'function';
         emit('onFallback', { code: 'CONNECT_FAIL', message: isEnglish() ? 'Live room unavailable; switched to Daily Seed / Ghost Rival.' : '实时联机暂不可达，已自动切换每日全服同题 / 榜一擂台' });
-        emit('onError', { code: 'CONNECT_FAIL', message: isEnglish() ? 'Could not open room' : '联机连接失败，已自动切每日同题/榜一擂台' });
+        if (!hasFbInit) {
+          emit('onError', { code: 'CONNECT_FAIL', message: isEnglish() ? 'Could not open room' : '联机连接失败，已自动切每日同题/榜一擂台' });
+        }
         return;
       }
 
       var opened = false;
+      var timeoutMs = Number(opts.connectTimeoutMs || getDefaultConnectTimeoutMs()) || getDefaultConnectTimeoutMs();
       connectTimer = setTimeout(function () {
+        if (myEpoch !== connectEpoch) return;
         if (!opened && roomWs && roomWs.readyState !== 1) {
           manualClose = true;
           cleanupRoom();
           manualClose = false;
-          emit('onFallback', { code: 'TIMEOUT', message: isEnglish() ? 'Live room timed out (2.5s); switched to Daily Seed / Ghost Rival.' : '实时联机线路超时，已秒切每日全服同题 / 榜一擂台' });
-          emit('onError', { code: 'TIMEOUT', message: isEnglish() ? 'Room connect timeout' : '联机线路暂不可达，已秒切每日同题/榜一擂台' });
+          var hasFbTimeout = typeof opts.onFallback === 'function';
+          emit('onFallback', { code: 'TIMEOUT', message: isEnglish() ? ('Live room timed out (' + (timeoutMs / 1000).toFixed(1) + 's); switched to Daily Seed / Ghost Rival.') : '实时联机线路超时，已秒切每日全服同题 / 榜一擂台' });
+          if (!hasFbTimeout) {
+            emit('onError', { code: 'TIMEOUT', message: isEnglish() ? 'Room connect timeout' : '联机线路暂不可达，已秒切每日同题/榜一擂台' });
+          }
         }
-      }, Number(opts.connectTimeoutMs || CONNECT_TIMEOUT_MS) || CONNECT_TIMEOUT_MS);
+      }, timeoutMs);
 
       roomWs.onopen = function () {
+        if (myEpoch !== connectEpoch) return;
         opened = true;
         if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
         pingTimer = setInterval(function () {
+          if (myEpoch !== connectEpoch) {
+            if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+            return;
+          }
           if (roomWs && roomWs.readyState === 1) {
             try { roomWs.send('ping'); } catch (e) {}
           }
@@ -215,23 +258,30 @@
       };
 
       roomWs.onmessage = function (ev) {
+        if (myEpoch !== connectEpoch) return;
         if (ev.data === 'pong') return;
         var msg = null;
         try { msg = JSON.parse(ev.data); } catch (e) { return; }
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'waiting') {
+          var waitCode = cleanCode(msg.roomCode || clean) || clean;
+          msg.roomCode = waitCode;
+          activeMeta.roomCode = waitCode;
           activeMeta.seat = msg.seat || 1;
           activeMeta.isHost = true;
-          msg.inviteUrl = buildInviteUrl(msg.roomCode || clean);
-          msg.inviteText = buildInviteText(opts.gameTitle, msg.roomCode || clean);
+          msg.inviteUrl = buildInviteUrl(waitCode);
+          msg.inviteText = buildInviteText(opts.gameTitle, waitCode);
           closeLobby();
-          updateLauncherState(msg.roomCode || clean, 'waiting');
+          updateLauncherState(waitCode, 'waiting');
           emit('onWaiting', msg);
         } else if (msg.type === 'room_joined') {
+          var joinCode = cleanCode(msg.roomCode || clean) || clean;
+          msg.roomCode = joinCode;
+          activeMeta.roomCode = joinCode;
           activeMeta.seat = msg.seat || 2;
           activeMeta.isHost = false;
           closeLobby();
-          updateLauncherState(msg.roomCode || clean, 'joined');
+          updateLauncherState(joinCode, 'joined');
           emit('onRoomJoined', msg);
         } else if (msg.type === 'player_joined') {
           emit('onPlayerJoined', msg);
@@ -239,7 +289,7 @@
           activeMeta.seat = msg.mySeat || activeMeta.seat;
           activeMeta.isHost = (msg.hostSeat === activeMeta.seat);
           closeLobby();
-          updateLauncherState(activeMeta.roomCode, 'live');
+          updateLauncherState(cleanCode(activeMeta.roomCode), 'live');
           emit('onMatchStart', msg);
         } else if (msg.type === 'action') {
           emit('onAction', msg);
@@ -260,6 +310,7 @@
       };
 
       roomWs.onerror = function () {
+        if (myEpoch !== connectEpoch) return;
         if (!manualClose) {
           updateLauncherState('', 'idle');
           emit('onDisconnect', { reason: 'error', message: isEnglish() ? 'Network interrupted' : '网络波动，可重新进房' });
@@ -267,6 +318,7 @@
       };
 
       roomWs.onclose = function () {
+        if (myEpoch !== connectEpoch) return;
         if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
         updateLauncherState('', 'idle');
         if (!manualClose && activeMeta.roomCode) {
@@ -294,6 +346,7 @@
       return;
     }
 
+    var myEpoch = ++connectEpoch;
     manualClose = true;
     cleanupLobby();
     cleanupRoom();
@@ -303,26 +356,38 @@
     var fallbackMs = Math.min(2500, Number(opts.fallbackMs || 2500) || 2500);
 
     resolveNick(opts.nickname).then(function (nick) {
+      if (myEpoch !== connectEpoch) return;
       var elo = Number(opts.elo || 1000) || 1000;
       var wsUrl = ENDPOINT + '/ws/quickmatch/' + encodeURIComponent(gameId) +
         '?max=' + encodeURIComponent(String(maxP)) +
         '&nick=' + encodeURIComponent(nick) +
         '&elo=' + encodeURIComponent(String(elo));
 
+      var settled = false;
+      function settleQuiet(reason, extra) {
+        if (settled || myEpoch !== connectEpoch) return;
+        settled = true;
+        cleanupLobby();
+        var payload = { reason: reason };
+        if (extra && typeof extra.waitedMs === 'number') payload.waitedMs = extra.waitedMs;
+        emit('onQuietQueue', payload);
+      }
+
       try {
         lobbyWs = new global.WebSocket(wsUrl);
       } catch (e) {
-        emit('onQuietQueue', { reason: 'connect_fail' });
+        settleQuiet('connect_fail');
         return;
       }
 
       fallbackTimer = setTimeout(function () {
-        if (lobbyWs && lobbyWs.readyState <= 1) {
-          emit('onQuietQueue', { reason: 'timeout', waitedMs: fallbackMs });
+        if (!settled && myEpoch === connectEpoch) {
+          settleQuiet('timeout', { waitedMs: fallbackMs });
         }
       }, fallbackMs);
 
       lobbyWs.onmessage = function (ev) {
+        if (settled || myEpoch !== connectEpoch) return;
         if (ev.data === 'pong') return;
         var msg = null;
         try { msg = JSON.parse(ev.data); } catch (e) { return; }
@@ -330,18 +395,25 @@
         if (msg.type === 'queued') {
           emit('onQueued', msg);
         } else if (msg.type === 'matched' && msg.roomCode) {
+          var matchedCode = cleanCode(msg.roomCode);
+          if (!matchedCode) return;
+          settled = true;
           cleanupLobby();
           emit('onMatched', msg);
           var delay = msg.create ? 0 : 120;
           setTimeout(function () {
-            connectRoomInternal(gameId, msg.roomCode, !!msg.create, opts);
+            if (myEpoch !== connectEpoch) return;
+            connectRoomInternal(gameId, matchedCode, !!msg.create, opts);
           }, delay);
         }
       };
 
       lobbyWs.onerror = function () {
-        cleanupLobby();
-        emit('onQuietQueue', { reason: 'error' });
+        settleQuiet('error');
+      };
+
+      lobbyWs.onclose = function () {
+        settleQuiet('closed');
       };
     });
   }
@@ -376,6 +448,7 @@
   }
 
   function leave() {
+    connectEpoch++;
     manualClose = true;
     activeMeta.roomCode = '';
     cleanupLobby();
@@ -418,7 +491,7 @@
   }
 
   /* =========================================================================
-   * FIRST-SCREEN LIVE MULTIPLAYER LOBBY UI (v1.3.0 — ONLINE-LOBBY-FIRST-SCREEN-01)
+   * FIRST-SCREEN LIVE MULTIPLAYER LOBBY UI (v1.3.0 / ONLINE-LOBBY-FIRST-SCREEN-01)
    * Pure button keypad only (no text fields). Notch-safe on Bilibili Toy; zero occlusion on Web Hub.
    * ========================================================================= */
 
@@ -430,7 +503,8 @@
     'blind-typing': { slug: '20261226-blind-typing', cn: '无字母盲打', en: 'Blind Keycaps', maxPlayers: 2 },
     'split-5050': { slug: '20261225-split-5050', cn: '一刀分一半', en: '50/50 Cut', maxPlayers: 2 },
     'aqua-rings': { slug: '20261225-aqua-rings', cn: '童年水机套圈', en: 'Aqua Rings', maxPlayers: 2 },
-    '20261227-zero-gap-sausage': { slug: '20261227-zero-gap-sausage', cn: '这根肠不对劲', en: 'Sausage Zero Tolerance', maxPlayers: 2 }
+    '20261227-zero-gap-sausage': { slug: '20261227-zero-gap-sausage', cn: '这根肠不对劲', en: 'Sausage Zero Tolerance', maxPlayers: 2 },
+    '20270102-midnight-hotpot': { slug: '20270102-midnight-hotpot', cn: '抢毛肚！深夜九宫格', en: 'Midnight Hotpot', maxPlayers: 2 }
   };
 
   function tapEl(sel) {
@@ -777,10 +851,32 @@
     }
   }
 
+  function dispatchOverlayEvent(isOpen) {
+    try {
+      if (typeof global === 'undefined' || !global.dispatchEvent) return;
+      var detail = { source: 'arena', open: !!isOpen };
+      var ev = null;
+      if (typeof global.CustomEvent === 'function') {
+        ev = new global.CustomEvent('yumo:overlay', { detail: detail });
+      } else if (document && document.createEvent) {
+        ev = document.createEvent('CustomEvent');
+        ev.initCustomEvent('yumo:overlay', false, false, detail);
+      }
+      if (ev) global.dispatchEvent(ev);
+    } catch (e) {}
+  }
+
   function updateLauncherState(code, mode) {
-    activeRoomBadgeCode = code || '';
+    activeRoomBadgeCode = cleanCode(code);
     activeRoomBadgeMode = mode || 'idle';
     renderLauncherLabel();
+  }
+
+  function makeSpan(cls, text) {
+    var s = document.createElement('span');
+    if (cls) s.className = cls;
+    if (typeof text === 'string') s.textContent = text;
+    return s;
   }
 
   function renderLauncherLabel() {
@@ -789,35 +885,45 @@
     var isBar = launcherBtn.classList.contains('yumo-lobby-bar-btn');
     var rooms = (lastLobbyData && lastLobbyData.waitingRooms) ? lastLobbyData.waitingRooms.length : 0;
     var totalOnline = (lastLobbyData && typeof lastLobbyData.totalSiteOnline === 'number') ? lastLobbyData.totalSiteOnline : 0;
+    var safeCode = cleanCode(activeRoomBadgeCode);
 
-    if (activeRoomBadgeMode === 'waiting' && activeRoomBadgeCode) {
+    while (launcherBtn.firstChild) launcherBtn.removeChild(launcherBtn.firstChild);
+
+    if (activeRoomBadgeMode === 'waiting' && safeCode) {
       if (isBar) {
-        launcherBtn.innerHTML = '<span class="yumo-lb-dot is-pulse"></span><span>' + (en ? ('Room ' + activeRoomBadgeCode) : ('等待中 · ' + activeRoomBadgeCode)) + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-dot is-pulse'));
+        launcherBtn.appendChild(makeSpan('', en ? ('Room ' + safeCode) : ('等待中 · ' + safeCode)));
       } else {
-        launcherBtn.innerHTML = '<span class="yumo-lb-ico">🏠</span><span class="yumo-lb-txt">' + activeRoomBadgeCode + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🏠'));
+        launcherBtn.appendChild(makeSpan('yumo-lb-txt', safeCode));
       }
       return;
     }
     if (activeRoomBadgeMode === 'live') {
       if (isBar) {
-        launcherBtn.innerHTML = '<span class="yumo-lb-dot is-live"></span><span>' + (en ? 'Live Match' : '实时对战中') + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-dot is-live'));
+        launcherBtn.appendChild(makeSpan('', en ? 'Live Match' : '实时对战中'));
       } else {
-        launcherBtn.innerHTML = '<span class="yumo-lb-ico">⚔️</span><span class="yumo-lb-txt">' + (en ? 'LIVE' : '对战中') + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-ico', '⚔️'));
+        launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'LIVE' : '对战中'));
       }
       return;
     }
 
     if (isBar) {
-      var badge = '';
+      launcherBtn.appendChild(makeSpan('yumo-lb-dot'));
+      launcherBtn.appendChild(makeSpan('', en ? 'Online Lobby' : '联机大厅'));
       if (rooms > 0) {
-        badge = '<span class="yumo-lb-cnt">' + (en ? (rooms + ' open') : (rooms + '房等战')) + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', en ? (rooms + ' open') : (rooms + '房等战')));
       } else if (totalOnline > 0) {
-        badge = '<span class="yumo-lb-cnt">' + totalOnline + (en ? ' on' : '在线') + '</span>';
+        launcherBtn.appendChild(makeSpan('yumo-lb-cnt', totalOnline + (en ? ' on' : '在线')));
       }
-      launcherBtn.innerHTML = '<span class="yumo-lb-dot"></span><span>' + (en ? 'Online Lobby' : '联机大厅') + '</span>' + badge;
     } else {
-      var pillBadge = rooms > 0 ? ('<span class="yumo-lb-fab-badge">' + rooms + '</span>') : '';
-      launcherBtn.innerHTML = pillBadge + '<span class="yumo-lb-ico">🌐</span><span class="yumo-lb-txt">' + (en ? 'Lobby' : '联机') + '</span>';
+      if (rooms > 0) {
+        launcherBtn.appendChild(makeSpan('yumo-lb-fab-badge', String(rooms)));
+      }
+      launcherBtn.appendChild(makeSpan('yumo-lb-ico', '🌐'));
+      launcherBtn.appendChild(makeSpan('yumo-lb-txt', en ? 'Lobby' : '联机'));
     }
   }
 
@@ -864,8 +970,8 @@
       var empty = document.createElement('div');
       empty.className = 'yumo-ld-empty';
       empty.textContent = en
-        ? 'No public rooms waiting right now — tap "Create Public Room" above to host in 1s, or tap "Quick Match"!'
-        : '当前暂无等待中的公开房 — 点上方「🏠 建公开房」1 秒挂到大厅等人来战，或点「⚡ 随机秒匹」马上开打！';
+        ? 'No public rooms waiting right now. Tap "Create Public Room" above to host in 1s, or tap "Quick Match"!'
+        : '当前暂无等待中的公开房。点上方「🏠 建公开房」1 秒挂到大厅等人来战，或点「⚡ 随机秒匹」马上开打！';
       listEl.appendChild(empty);
     } else {
       for (var i = 0; i < waiting.length; i++) {
@@ -957,10 +1063,13 @@
   function openLobby() {
     if (!lobbyMounted) mountLobbyUI();
     if (!drawerMask) return;
+    var wasOpen = lobbyOpen;
     lobbyOpen = true;
     drawerMask.classList.add('is-open');
     drawerMask.setAttribute('aria-hidden', 'false');
+    if (!wasOpen) dispatchOverlayEvent(true);
     renderLobbyDrawer();
+    // Non-blocking pre-warm fetch to /api/lobbies/:gameId (warms TLS + Worker isolate before WS connect)
     refreshLobbyData();
     if (lobbyPollTimer) clearInterval(lobbyPollTimer);
     lobbyPollTimer = setInterval(function () {
@@ -969,11 +1078,22 @@
   }
 
   function closeLobby() {
+    var wasOpen = lobbyOpen;
     lobbyOpen = false;
     if (lobbyPollTimer) { clearInterval(lobbyPollTimer); lobbyPollTimer = null; }
     if (drawerMask) {
       drawerMask.classList.remove('is-open');
       drawerMask.setAttribute('aria-hidden', 'true');
+    }
+    if (wasOpen) dispatchOverlayEvent(false);
+  }
+
+  function onLobbyKeydown(ev) {
+    if (!lobbyOpen) return;
+    var isEsc = (ev && (ev.code === 'Escape' || ev.key === 'Escape' || ev.key === 'Esc' || ev.keyCode === 27));
+    if (isEsc) {
+      if (typeof ev.preventDefault === 'function') ev.preventDefault();
+      closeLobby();
     }
   }
 
@@ -982,65 +1102,74 @@
     var style = document.createElement('style');
     style.id = 'yumo-online-lobby-style';
     style.textContent =
-      /* Responsive compaction for Web Hub .yumo-hub-bar so Left + Center Lobby + Right fit 390px cleanly */
-      '.yumo-hub-bar{gap:6px!important;padding:0 8px!important;}' +
-      '.yumo-hub-bar .yumo-hub-link{height:34px!important;padding:0 9px!important;font-size:11px!important;max-width:34%;overflow:hidden;text-overflow:ellipsis;}' +
-      '.yumo-lobby-bar-btn{height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(74,222,128,0.55);background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(230,193,120,0.22));color:#f4fff8;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 0 14px rgba(16,185,129,0.24);transition:transform .14s ease,border-color .14s ease;}' +
+      /* Responsive compaction & safe-area padding for Web Hub .yumo-hub-bar (Chrome 61+ / iOS 12+ safe, no flex gap) */
+      '.yumo-hub-bar{height:auto!important;min-height:44px!important;padding:0 8px!important;padding-top:var(--sat, env(safe-area-inset-top, 0px))!important;padding-top:max(0px, env(safe-area-inset-top, 0px), var(--sat, 0px))!important;padding-right:calc(8px + var(--sar, env(safe-area-inset-right, 0px)))!important;padding-left:calc(8px + var(--sal, env(safe-area-inset-left, 0px)))!important;padding-bottom:0!important;box-sizing:border-box!important;}' +
+      '.yumo-hub-bar > * + *{margin-left:6px!important;}' +
+      '.yumo-hub-bar .yumo-hub-link{height:44px!important;min-height:44px!important;margin:0!important;padding:0 10px!important;font-size:11.5px!important;max-width:36%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box!important;}' +
+      '.yumo-lobby-bar-btn{height:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid rgba(74,222,128,0.55);background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(230,193,120,0.22));color:#f4fff8;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;flex-shrink:0;box-sizing:border-box;box-shadow:0 0 14px rgba(16,185,129,0.24);transition:transform .14s ease,border-color .14s ease;}' +
+      '.yumo-lobby-bar-btn > * + *{margin-left:5px;}' +
       '.yumo-lobby-bar-btn:active{transform:scale(0.96);}' +
       '.yumo-lb-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;flex-shrink:0;}' +
       '.yumo-lb-dot.is-pulse{background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation:yumoLbPulse 1.2s infinite;}' +
       '.yumo-lb-dot.is-live{background:#f87171;box-shadow:0 0 8px #f87171;}' +
       '.yumo-lb-cnt{padding:1px 6px;border-radius:999px;background:rgba(255,255,255,0.16);color:#fde68a;font-size:10px;font-weight:800;}' +
       /* Bilibili Toy notch-safe left-edge pull-tab (below 96px capsule & HUD cards, z-index:42 under modals) */
-      '.yumo-lobby-fab{position:fixed;left:var(--notch-left, 0px);top:31.5%;z-index:42;width:40px;height:44px;border-radius:0 13px 13px 0;border:1px solid rgba(74,222,128,0.62);border-left:none;background:linear-gradient(155deg,rgba(13,28,24,0.92),rgba(24,20,14,0.92));color:#ecfdf5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;box-shadow:4px 6px 16px rgba(0,0,0,0.42),0 0 10px rgba(74,222,128,0.2);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:0 2px 0 0;}' +
+      '.yumo-lobby-fab{position:fixed;left:var(--notch-left, 0px);top:31.5%;z-index:42;min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box;border-radius:0 13px 13px 0;border:1px solid rgba(74,222,128,0.62);border-left:none;background:#101b17;background:linear-gradient(155deg,rgba(13,28,24,0.94),rgba(24,20,14,0.94));color:#ecfdf5;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:4px 6px 16px rgba(0,0,0,0.42),0 0 10px rgba(74,222,128,0.2);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:0 2px 0 0;}' +
+      '.yumo-lobby-fab .yumo-lb-txt{margin-top:1px;}' +
       '.yumo-lobby-fab:active{transform:scale(0.95);}' +
       '.yumo-lb-ico{font-size:16px;line-height:1;}' +
       '.yumo-lb-txt{font-size:10px;font-weight:900;color:#fde68a;line-height:1.1;}' +
       '.yumo-lb-fab-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #0b0d12;}' +
-      /* Dark-Gold Glassmorphic Live Lobby Drawer */
-      '.yumo-ld-mask{position:fixed;inset:0;z-index:96;display:none;align-items:flex-end;justify-content:center;background:rgba(5,7,12,0.72);backdrop-filter:blur(8px);padding:12px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;}' +
+      'body.in-online-race #yumo-online-lobby-launcher{opacity:0 !important;pointer-events:none !important;}' +
+      /* Dark-Gold Glassmorphic Live Lobby Drawer (Chrome 61+ / iOS 12+: no inset, no flex gap, solid backdrop fallback, safe-area padding) */
+      '.yumo-ld-mask{position:fixed;top:0;right:0;bottom:0;left:0;z-index:96;display:none;align-items:flex-end;justify-content:center;background:#05070c;background:rgba(5,7,12,0.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:12px 8px;padding-top:calc(12px + var(--notch-top, env(safe-area-inset-top, 0px)));padding-right:calc(8px + var(--notch-right, env(safe-area-inset-right, 0px)));padding-bottom:calc(12px + var(--notch-bottom, env(safe-area-inset-bottom, 0px)));padding-left:calc(8px + var(--notch-left, env(safe-area-inset-left, 0px)));box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC",sans-serif;}' +
+      '@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){.yumo-ld-mask{background:rgba(5,7,12,0.72);}}' +
       '.yumo-ld-mask.is-open{display:flex;}' +
       '@media(min-width:600px){.yumo-ld-mask{align-items:center;}}' +
-      '.yumo-ld-sheet{width:100%;max-width:440px;max-height:86vh;overflow-y:auto;border-radius:22px;background:linear-gradient(160deg,#191612 0%,#0f121a 100%);border:1px solid rgba(230,193,120,0.45);box-shadow:0 24px 64px rgba(0,0,0,0.75);color:#f7f3eb;padding:16px;box-sizing:border-box;}' +
-      '.yumo-ld-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;}' +
+      '.yumo-ld-sheet{width:100%;max-width:440px;max-height:86vh;max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:22px;background:#141316;background:linear-gradient(160deg,#191612 0%,#0f121a 100%);border:1px solid rgba(230,193,120,0.45);box-shadow:0 24px 64px rgba(0,0,0,0.75);color:#f7f3eb;padding:0;box-sizing:border-box;}' +
+      '.yumo-ld-head{flex-shrink:0;display:flex;align-items:flex-start;justify-content:space-between;padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,0.08);box-sizing:border-box;}' +
+      '.yumo-ld-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px 12px 16px;box-sizing:border-box;}' +
       '.yumo-ld-kicker{font-size:11px;font-weight:800;letter-spacing:.7px;color:#e6c178;}' +
       '.yumo-ld-title{font-size:18px;font-weight:900;margin-top:2px;color:#fff;}' +
       '.yumo-ld-region{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,0.08);color:#d6d3d1;}' +
       '.yumo-ld-region.is-ok{background:rgba(74,222,128,0.14);color:#86efac;border:1px solid rgba(74,222,128,0.34);}' +
-      '.yumo-ld-close{width:34px;height:34px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;}' +
-      '.yumo-ld-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}' +
-      '.yumo-ld-stat{padding:9px 8px;border-radius:12px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);text-align:center;}' +
+      '.yumo-ld-close{min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box;margin-left:10px;border-radius:999px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;}' +
+      '.yumo-ld-stats{display:flex;margin:0 -4px 12px;}' +
+      '.yumo-ld-stat{flex:1 1 0;min-width:0;margin:0 4px;padding:9px 8px;border-radius:12px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);text-align:center;}' +
       '.yumo-ld-stat b{display:block;font-size:18px;font-weight:900;color:#fde68a;line-height:1.1;}' +
       '.yumo-ld-stat span{display:block;font-size:10.5px;color:#b4b0a8;margin-top:3px;}' +
-      '.yumo-ld-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}' +
-      '.yumo-ld-btn{height:44px;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;}' +
+      '.yumo-ld-actions{display:flex;margin:0 -4px 8px;}' +
+      '.yumo-ld-btn{flex:1 1 0;min-width:0;margin:0 4px;min-height:44px;height:44px;box-sizing:border-box;border-radius:12px;font-size:13.5px;font-weight:900;cursor:pointer;border:none;display:inline-flex;align-items:center;justify-content:center;}' +
       '.yumo-ld-btn.is-primary{background:linear-gradient(135deg,#ff9442,#e6c178);color:#16110b;box-shadow:0 6px 18px rgba(255,148,66,0.26);}' +
       '.yumo-ld-btn.is-emerald{background:linear-gradient(135deg,#10b981,#34d399);color:#062319;box-shadow:0 6px 18px rgba(16,185,129,0.24);}' +
-      '.yumo-ld-vis-btn{width:100%;padding:7px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#d6d3d1;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
+      '.yumo-ld-vis-btn{width:100%;min-height:44px;padding:6px 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.04);color:#d6d3d1;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:12px;text-align:center;}' +
       '.yumo-ld-vis-btn.is-public{border-color:rgba(74,222,128,0.4);color:#bbf7d0;background:rgba(74,222,128,0.08);}' +
       '.yumo-ld-sec-head{display:flex;align-items:center;justify-content:space-between;margin:8px 0 7px;}' +
       '.yumo-ld-sec-title{font-size:12px;font-weight:800;color:#e6c178;letter-spacing:.4px;}' +
-      '.yumo-ld-refresh{border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e5e5e5;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;}' +
-      '.yumo-ld-rooms{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}' +
+      '.yumo-ld-refresh{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.06);color:#e5e5e5;font-size:11px;font-weight:700;padding:0 12px;border-radius:999px;cursor:pointer;margin-left:8px;flex-shrink:0;}' +
+      '.yumo-ld-rooms{display:flex;flex-direction:column;margin-bottom:10px;}' +
+      '.yumo-ld-rooms > * + *{margin-top:8px;}' +
       '.yumo-ld-empty{padding:14px 12px;border-radius:12px;background:rgba(255,255,255,0.035);border:1px dashed rgba(230,193,120,0.28);color:#c7c3ba;font-size:12px;line-height:1.5;text-align:center;}' +
-      '.yumo-ld-room-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(230,193,120,0.09);border:1px solid rgba(230,193,120,0.36);}' +
-      '.yumo-ld-room-top{display:flex;align-items:center;gap:7px;}' +
+      '.yumo-ld-room-card{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:rgba(230,193,120,0.09);border:1px solid rgba(230,193,120,0.36);}' +
+      '.yumo-ld-room-top{display:flex;align-items:center;}' +
       '.yumo-ld-code-chip{padding:2px 7px;border-radius:6px;background:rgba(0,0,0,0.45);border:1px solid rgba(230,193,120,0.5);color:#fde68a;font-size:12px;font-weight:900;letter-spacing:1px;}' +
-      '.yumo-ld-host{font-size:13px;font-weight:800;color:#fff;}' +
+      '.yumo-ld-host{font-size:13px;font-weight:800;color:#fff;margin-left:7px;}' +
       '.yumo-ld-room-meta{font-size:11px;color:#b4b0a8;margin-top:3px;}' +
-      '.yumo-ld-join-btn{padding:8px 13px;border-radius:10px;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0;}' +
+      '.yumo-ld-join-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;margin-left:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;flex-shrink:0;}' +
       '.yumo-ld-other-wrap{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);}' +
-      '.yumo-ld-other-list{display:flex;flex-direction:column;gap:6px;margin-top:6px;}' +
-      '.yumo-ld-other-card{display:block;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fde68a;font-size:12px;font-weight:700;text-decoration:none;}' +
-      '.yumo-ld-kp-toggle{width:100%;padding:9px 12px;border-radius:12px;border:1px solid rgba(230,193,120,0.34);background:rgba(230,193,120,0.08);color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;margin-top:4px;}' +
-      '.yumo-ld-kp-box{margin-top:10px;padding:12px;border-radius:14px;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.1);}' +
+      '.yumo-ld-other-list{display:flex;flex-direction:column;margin-top:6px;}' +
+      '.yumo-ld-other-list > * + *{margin-top:6px;}' +
+      '.yumo-ld-other-card{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 11px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:#fde68a;font-size:12px;font-weight:700;text-decoration:none;}' +
+      '.yumo-ld-kp-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:6px 12px;border-radius:12px;border:1px solid rgba(230,193,120,0.34);background:rgba(230,193,120,0.08);color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;margin-top:4px;}' +
+      '.yumo-ld-kp-box{margin-top:10px;padding:10px 8px;border-radius:14px;background:rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.1);}' +
       '.yumo-ld-kp-disp{text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;color:#fde68a;padding:6px 0 10px;}' +
-      '.yumo-ld-kp-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;}' +
-      '.yumo-ld-kp-key{height:34px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:0;}' +
+      '.yumo-ld-kp-grid{display:flex;flex-wrap:wrap;margin:-2px;}' +
+      '.yumo-ld-kp-key{width:calc(16.6667% - 4px);min-width:44px;min-height:44px;margin:2px;height:44px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:13px;font-weight:800;cursor:pointer;padding:0;box-sizing:border-box;}' +
+      '@media(max-width:360px){.yumo-ld-kp-key{width:calc(20% - 4px);}}' +
       '.yumo-ld-kp-key:active{background:#e6c178;color:#14110c;}' +
-      '.yumo-ld-kp-foot{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;margin-top:8px;}' +
-      '.yumo-ld-kp-act{height:36px;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f5f5f4;font-size:12px;font-weight:800;cursor:pointer;}' +
-      '.yumo-ld-kp-act.is-go{border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;}' +
+      '.yumo-ld-kp-foot{display:flex;margin:8px -3px 0;}' +
+      '.yumo-ld-kp-act{flex:1 1 0;min-width:0;margin:0 3px;min-height:44px;height:44px;box-sizing:border-box;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f5f5f4;font-size:12px;font-weight:800;cursor:pointer;}' +
+      '.yumo-ld-kp-act.is-go{flex:2 1 0;border:none;background:linear-gradient(135deg,#e6c178,#ff9442);color:#16110b;}' +
       '.yumo-ld-kp-act:disabled{opacity:0.42;cursor:not-allowed;}' +
       '@keyframes yumoLbPulse{0%,100%{opacity:1;}50%{opacity:0.35;}}';
     document.head.appendChild(style);
@@ -1061,7 +1190,7 @@
     var sheet = document.createElement('div');
     sheet.className = 'yumo-ld-sheet';
 
-    // Header
+    // Pinned Header (non-scrolling so close button is always reachable)
     var head = document.createElement('div');
     head.className = 'yumo-ld-head';
     var hLeft = document.createElement('div');
@@ -1086,6 +1215,10 @@
     head.appendChild(closeBtn);
     sheet.appendChild(head);
 
+    // Scrollable Body
+    var body = document.createElement('div');
+    body.className = 'yumo-ld-body';
+
     // 3 Stats
     var stats = document.createElement('div');
     stats.className = 'yumo-ld-stats';
@@ -1104,7 +1237,7 @@
     var statGame = makeStat(en ? 'In This Game' : '本游戏在线');
     var statRooms = makeStat(en ? 'Open Rooms' : '等待公开房');
     var statSite = makeStat(en ? 'Arcade Online' : '全站在线');
-    sheet.appendChild(stats);
+    body.appendChild(stats);
 
     // Primary Actions
     var actRow = document.createElement('div');
@@ -1124,7 +1257,7 @@
     createBtn.addEventListener('click', function () { dispatchLobbyAction('create'); });
     actRow.appendChild(quickBtn);
     actRow.appendChild(createBtn);
-    sheet.appendChild(actRow);
+    body.appendChild(actRow);
 
     // Public vs Private Toggle
     var visToggle = document.createElement('button');
@@ -1137,7 +1270,7 @@
         : (en ? '🔒 Create Private Room' : '🔒 创建私密房');
       renderLobbyDrawer();
     });
-    sheet.appendChild(visToggle);
+    body.appendChild(visToggle);
 
     // Public Rooms Header
     var secHead = document.createElement('div');
@@ -1152,12 +1285,12 @@
     refBtn.addEventListener('click', function () { refreshLobbyData(); });
     secHead.appendChild(secTitle);
     secHead.appendChild(refBtn);
-    sheet.appendChild(secHead);
+    body.appendChild(secHead);
 
     var roomsList = document.createElement('div');
     roomsList.className = 'yumo-ld-rooms';
     roomsList.id = 'yumo-ld-rooms-list';
-    sheet.appendChild(roomsList);
+    body.appendChild(roomsList);
 
     // Manual 4-Char Code Keypad Toggle (pure buttons, no text fields)
     var kpToggle = document.createElement('button');
@@ -1169,7 +1302,7 @@
       lobbyKeypadVisible = !lobbyKeypadVisible;
       renderLobbyDrawer();
     });
-    sheet.appendChild(kpToggle);
+    body.appendChild(kpToggle);
 
     var kpBox = document.createElement('div');
     kpBox.className = 'yumo-ld-kp-box';
@@ -1227,7 +1360,7 @@
     kpFoot.appendChild(bkBtn);
     kpFoot.appendChild(goBtn);
     kpBox.appendChild(kpFoot);
-    sheet.appendChild(kpBox);
+    body.appendChild(kpBox);
 
     // Cross-game live rooms section (Web Hub only)
     var otherWrap = document.createElement('div');
@@ -1240,10 +1373,12 @@
     otherList.className = 'yumo-ld-other-list';
     otherWrap.appendChild(otherTitle);
     otherWrap.appendChild(otherList);
-    sheet.appendChild(otherWrap);
+    body.appendChild(otherWrap);
 
+    sheet.appendChild(body);
     drawerMask.appendChild(sheet);
     document.body.appendChild(drawerMask);
+    document.addEventListener('keydown', onLobbyKeydown);
 
     drawerRefs = {
       root: drawerMask,
@@ -1312,10 +1447,22 @@
       }
     }
     // Gentle background refresh every 25s while page is visible
-    if (!bgPollTimer) {
-      bgPollTimer = setInterval(function () {
-        if (!document.hidden && !lobbyOpen) refreshLobbyData();
-      }, 25000);
+    function startBgPoll() {
+      if (!bgPollTimer) {
+        bgPollTimer = setInterval(function () {
+          if (!document.hidden && !lobbyOpen) refreshLobbyData();
+        }, 25000);
+      }
+    }
+    startBgPoll();
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('pagehide', function () {
+        if (bgPollTimer) { clearInterval(bgPollTimer); bgPollTimer = null; }
+        if (lobbyPollTimer) { clearInterval(lobbyPollTimer); lobbyPollTimer = null; }
+      });
+      global.addEventListener('pageshow', function (ev) {
+        if (ev && ev.persisted && lobbyMounted) startBgPoll();
+      });
     }
   }
 
@@ -1328,7 +1475,7 @@
   }
 
   global.YumoOnlineArena = {
-    version: '1.3.0',
+    version: '1.3.1',
     region: isEnglish() ? 'global-cf' : 'cn-aliyun',
     endpoint: ENDPOINT,
     httpEndpoint: HTTP_ENDPOINT,

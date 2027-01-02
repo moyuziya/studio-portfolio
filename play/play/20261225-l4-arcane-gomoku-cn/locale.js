@@ -122,8 +122,8 @@
     btnGoPvpPure: '同屏纯棋',
     btnGoClassicAI: '3档纯棋AI',
     onlineHead: '全服随机秒匹 & 好友实时 1v1 联机房',
-    onlineQuickBtn: '一键全服秒匹（3.5秒开战 · 绝不空等）',
-    onlineSearchingFmt: function (msg) { return msg || '正在全服匹配棋圣，3.5秒内必开战...'; },
+    onlineQuickBtn: '一键全服秒匹（瞬时开战 · 绝不空等）',
+    onlineSearchingFmt: function (msg) { return msg || '正在全服匹配棋圣，瞬时开战...'; },
     onlineGhostReadyFmt: function (opp) { return '全服秒匹 · ' + opp; },
     onlineCreateBtn: '创建房间',
     onlineJoinBtn: '加入房间',
@@ -174,11 +174,11 @@
     restartBtn: '重开',
     ranks: [
       { min: 0,    name: '入门棋童' },
-      { min: 1060, name: '初段棋士' },
-      { min: 1200, name: '三段好手' },
-      { min: 1380, name: '六段大国手' },
-      { min: 1580, name: '九段宗师' },
-      { min: 1850, name: '天元棋圣' }
+      { min: 1100, name: '初段棋士' },
+      { min: 1300, name: '三段好手' },
+      { min: 1550, name: '六段大国手' },
+      { min: 1850, name: '九段宗师' },
+      { min: 2200, name: '天元棋圣' }
     ],
     // Hall Hub Modal
     hallTitle: '宗门棋阁 · 十二重擂台与工坊',
@@ -264,7 +264,7 @@
     posterSkillFmt: function (name) { return '决胜神技 · ' + name; },
     posterArcaneSkill: '神技破局 · 步步杀机',
     posterPureSkill: '纯棋绝杀 · 步步杀机',
-    posterDareWin: '敢接本座这盘神技绝杀局吗？评论区亮战书！',
+    posterDareWin: '敢接本座这盘神技绝杀局吗？晒给好友，看谁先破局！',
     posterDareLose: '这宗师居然反手放大招！谁来替我掀翻棋盘？',
     posterDareLoseOnline: '棋逢对手鏖战惜败！不服再来一盘！',
     onlineNicks: ['青衫剑客', '墨羽棋圣', '赤壁火尊', '孤雪仙客', '天元圣手', '苍穹弈神', '无双浪客', '沧溟剑主'],
@@ -295,6 +295,26 @@
     againBtn: '再来一局',
     nextTrialBtn: '直闯下一擂台 →',
     nextPuzzleBtn: '挑战下一残局 →',
+    // v5.0 New Feature Keys
+    hudDailyPill: '今日天局',
+    hudDeckPill: '8选4换招',
+    hudGauntletPill: '无尽连战',
+    confirmTapOn: '防误触确认：开',
+    confirmTapOff: '防误触确认：关',
+    chargingSkillFmt: function (name, need) { return '「' + name + '」需再聚 ' + need + ' 气'; },
+    ghostBadge: '拟真棋圣对手',
+    onlineEloGainFmt: function (delta, elo) { return '联机段位 +' + delta + '（当前 ' + elo + '）'; },
+    milestoneTipPrompt: '阁下棋艺通神！若喜欢《技能五子棋》，可愿请墨羽喝盏热茶？',
+    bgmOn: '禅乐：开',
+    bgmOff: '禅乐：关',
+    heroTagFmt: function (moves, skillsUsed, masterName) {
+      var who = masterName ? ('斩落' + masterName) : '破阵绝杀';
+      return moves + '手' + skillsUsed + '神技 · ' + who;
+    },
+    hallChopHead: '宗师御印（终局尊享收藏 · 落印战报海报）',
+    hallChopEquip: '佩印',
+    hallChopEquipped: '已佩',
+    hallChopBuyFmt: function (cost) { return cost + '棋印篆刻'; },
     revReportBtn: '查看战报',
     reviewBtn: '复盘棋面',
     closeBtn: '关闭'

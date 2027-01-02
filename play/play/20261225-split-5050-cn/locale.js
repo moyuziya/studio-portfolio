@@ -25,6 +25,7 @@ window.SPLIT_LOCALE = {
   deckDailyLabel: "今日5刀",
   deckEndlessLabel: "无尽",
   deckDuelLabel: "双人PK",
+  deckOnlineDuelLabel: "联机/双人",
   duel: {
     modalTitle: "双人抢切 PK · 谁输谁请客",
     modalSub: "3局2胜零延迟对决 · 切完出热敏欠条",
@@ -71,7 +72,7 @@ window.SPLIT_LOCALE = {
       return win + " " + winAvg.toFixed(2) + "% 击败" + lose + " " + loseAvg.toFixed(2) + "% · 立据：" + lose + wager + "！";
     },
     iouTieVerdictFmt: function (avg) { return "双方均切出 " + avg.toFixed(2) + "% 势均力敌，今天 AA 干杯！"; },
-    iouDareFmt: function (lose, wager) { return "立字为据：" + lose + "愿赌服输" + wager + "，晒图给好友全员见证！"; },
+    iouDareFmt: function (lose, wager) { return "立字为据：" + lose + "说话算数" + wager + "，晒图给好友全员见证！"; },
     iouShareFmt: function (win, lose, scoreStr, wager) {
       return "【一刀分一半·双人欠条】" + scoreStr + "！" + win + "一刀封神，特批" + lose + wager + "，不服再来三局！";
     },
@@ -134,7 +135,7 @@ window.SPLIT_LOCALE = {
     },
     iouDareFmt: function (lose, wager, isSim) {
       if (isSim) return "秒匹封神：" + lose + "甘拜下风！晒今日同题小票邀好友来战！";
-      return "跨城立据：" + lose + "愿赌服输" + wager + "，晒图发给对方兑现！";
+      return "跨城立据：" + lose + "爽快认账" + wager + "，晒图发给对方兑现！";
     },
     iouCopyBtn: "晒跨城欠条",
     coinsTipFmt: function (earned, total) { return "在线1v1完赛 +" + earned + "币 · 现有 " + total + "币"; },
@@ -149,7 +150,7 @@ window.SPLIT_LOCALE = {
     playDishBtn: "单刀比拼",
     playAllBtn: "开切今日全服同题 5 刀 →",
     receiptDailyTagFmt: function (dayStr, cutIdx, dishShort) {
-      return "今日全服同题 " + dayStr + " · 今日第 " + cutIdx + " 刀「" + dishShort + "」";
+      return "全服同题 " + dayStr + " · 第" + cutIdx + "刀「" + dishShort + "」";
     },
     posterDailyTagFmt: function (dayStr, cutIdx, dishShort) {
       return "每日全服同题 " + dayStr + " · 今日第 " + cutIdx + " 刀「" + dishShort + "」· 晒图直比";
@@ -206,6 +207,10 @@ window.SPLIT_LOCALE = {
     posterLiveLabel: "当前主菜",
     posterGearPrefix: "装备：",
     posterFooter: "墨羽主厨工坊 · 一刀分一半",
+    posterCta: "搜索「一刀分一半」立刻开切",
+    posterFiveCutTagFmt: function (dayStr, worstCutNo, dishShort) {
+      return "每日全服同题 " + dayStr + " · 5刀总评（最偏第" + worstCutNo + "刀 " + dishShort + "）";
+    },
     posterSweepRowLeft: "R3 提前零封收官",
     posterSweepRowRight: "2:0 横扫定局",
     posterIouSignLine: "败方画押：____________  兑现期限：3日内",
@@ -262,7 +267,29 @@ window.SPLIT_LOCALE = {
     return "获得 +" + earned + "币" + (extra.length ? ("（" + extra.join(" · ") + "）") : "") + " · 现有 " + total + "币";
   },
   atelierTitle: "星级主厨工坊 · 30道菜",
-  atelierTabs: { menu: "30道菜谱", gear: "名刀与砧板", bounties: "20项悬赏" },
+  atelierTabs: { menu: "30道菜谱", gear: "名刀与砧板", bounties: "24项悬赏", museum: "荣誉馆" },
+  forge: {
+    lvFmt: function (lv) { return "锻造 Lv." + lv; },
+    btnFmt: function (nextLv, cost) { return "锻造Lv." + nextLv + " · " + cost + "币"; },
+    maxTag: "满锻臻品",
+    toastFmt: function (name, lv) { return name + " 锻造至 Lv." + lv + "！刀气流光升级"; },
+    rankedFairNote: "排位与在线1v1自动锁齐基础刀速，拼纯手感"
+  },
+  dragPractice: {
+    modeShort: "练习画刀",
+    badge: "练习模式 · 单菜封顶1★ · 不计榜",
+    receiptNote: "本局使用自由画刀（练习模式）：不计排行榜/皇冠/无尽纪录，切回「快刀落点」冲榜！",
+    toast: "已切「练习画刀」：无压力练手感（封顶1★/不计榜）"
+  },
+  museum: {
+    title: "历代节庆荣誉博物馆",
+    subFmt: function (honorStars, crowns) { return "历代节庆荣誉 +" + honorStars + "★ · 皇冠大师 " + crowns + "/30👑"; },
+    activeTag: "当季热映",
+    archiveTag: "历代典藏",
+    earnedFmt: function (st) { return "历史已获 " + st + "★"; },
+    emptyHint: "换季后旧季菜品星级自动永久封存于此，不丢一星！"
+  },
+  rankTabs: { accuracy: "本周端水榜", endless: "无尽刀神榜" },
   atelierGearBladesTab: "8把传奇名刀",
   atelierGearBoardsTab: "7块大师砧板",
   atelierSecBlades: "8 把传奇名刀（含稳手/刀币特性 · 试听不扣币）",
@@ -293,6 +320,7 @@ window.SPLIT_LOCALE = {
   dishToastFmt: function (name) { return "主厨上菜：" + name; },
   copyBtn: "晒翻车小票去挑战",
   copyHighBtn: "晒神刀战绩去挑战",
+  copyShortBtn: "晒小票战绩",
   copiedBtn: "长按上方战报复制，或直接截图！",
   shareCardBtn: "转发给好友比一比",
   rankBtn: "全站榜",
@@ -397,13 +425,13 @@ window.SPLIT_LOCALE = {
       var g = maxGreedy.toFixed(2) + "%";
       var greedyPart = maxGreedy <= 51.0 ? " 满血端水" : ("（最贪 " + g + "）");
       var isCny = window.SPLIT_SEASONS && window.SPLIT_SEASONS.ACTIVE_ID === "2027_lunar_new_year";
-      if (targetId === "hongbao") return "压岁钱端水 " + a + greedyPart + "！甩给表弟PK，输了请吃糖葫芦";
-      if (targetId === "bestie") return "我切出 " + a + greedyPart + "！甩给闺蜜PK，输了请奶茶";
+      if (targetId === "hongbao") return "年味端水 " + a + greedyPart + "！晒给表弟PK，输的请糖葫芦";
+      if (targetId === "bestie") return "我切 " + a + greedyPart + "！闺蜜PK，输的请奶茶";
       if (targetId === "bonus") {
-        if (isCny) return "年夜饭端水 " + a + greedyPart + "！甩亲戚群PK，谁最会抢大肉";
-        return "端水 " + a + greedyPart + "！甩同事群PK，谁最会画大饼";
+        if (isCny) return "年夜饭 " + a + greedyPart + "！亲戚PK，输的洗碗";
+        return "端水 " + a + greedyPart + "！同事PK，谁爱画大饼";
       }
-      return "我切出 " + a + greedyPart + "！甩给对象PK，输了请奶茶";
+      return "我切 " + a + greedyPart + "！对象PK，输的请奶茶";
     },
     makeShareText: function (avgAcc, stamp, maxGreedy, worstName, modeTag) {
       return "【一刀分一半】" + modeTag + " 综合端水 " + avgAcc.toFixed(2) + "%（" + stamp + "）！最偏一刀切「" + worstName + "」拿走 " + maxGreedy.toFixed(2) + "%，敢来比比吗，输的请喝奶茶！";
@@ -420,7 +448,7 @@ window.SPLIT_LOCALE = {
       return { cls: "close", surgical: false, crown: false, badge: "让了 " + diff.toFixed(2) + "%", text: "多让了一小口，今天你是大善人" };
     }
     if (youPct > 50) {
-      if (targetId === "hongbao") return { cls: "greedy", surgical: false, crown: false, badge: "太黑 +" + diff.toFixed(2) + "%", text: "压岁钱这么分，表弟当场把红包告给二姨！" };
+      if (targetId === "hongbao") return { cls: "greedy", surgical: false, crown: false, badge: "太黑 +" + diff.toFixed(2) + "%", text: "年味大肉全夹自己碗里，表弟当场把勺递给你去洗碗！" };
       if (targetId === "bonus") {
         if (isCny) return { cls: "greedy", surgical: false, crown: false, badge: "太黑 +" + diff.toFixed(2) + "%", text: "年夜饭大肉全夹自己碗里，亲戚群都看呆了！" };
         return { cls: "greedy", surgical: false, crown: false, badge: "太黑 +" + diff.toFixed(2) + "%", text: "年终奖这么分，打工搭子连夜跑路！" };
@@ -435,9 +463,9 @@ window.SPLIT_LOCALE = {
     var isCny = S && S.id === "2027_lunar_new_year";
     if (avgAcc >= 97.5) return { stamp: (ov && ov.god) || "端水战神", gold: true, text: (S && S.verdictHint) || "平均误差不到 2.5%，跨年分蛋糕非你莫属！" };
     if (maxGreedy >= 60.0 || avgYou >= 54.5) {
-      if (targetId === "hongbao") return { stamp: (ov && ov.boss) || "红包私吞王", gold: false, text: "最黑一刀顺走 " + maxGreedy.toFixed(2) + "%，表弟的压岁钱都被你算明白了！" };
+      if (targetId === "hongbao") return { stamp: (ov && ov.boss) || "年味独享王", gold: false, text: "最偏一刀独占 " + maxGreedy.toFixed(2) + "%，年夜饭这波洗碗归你了！" };
       if (targetId === "bonus") {
-        if (isCny) return { stamp: (ov && ov.boss) || "黑心分红掌柜", gold: false, text: "年夜饭顺走 " + maxGreedy.toFixed(2) + "%，亲戚一桌全盯着你碗！" };
+        if (isCny) return { stamp: (ov && ov.boss) || "年夜饭洗碗掌柜", gold: false, text: "年夜饭偏了 " + maxGreedy.toFixed(2) + "%，亲戚一桌全盯着你碗！" };
         return { stamp: (ov && ov.boss) || "天选画饼王", gold: false, text: "最黑一刀顺走 " + maxGreedy.toFixed(2) + "%，这算盘全屋都听见了！" };
       }
       return { stamp: (ov && ov.thief) || "偷吃惯犯", gold: false, text: "嘴上说着一人一半，一刀偷偷顺走 " + maxGreedy.toFixed(2) + "%！" };

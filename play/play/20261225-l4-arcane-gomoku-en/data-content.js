@@ -1,7 +1,7 @@
-/* Modular Data Registry for Arcane Gomoku: Grandmaster Trial (L4 v3.1 — 10h+ Depth, Zero Dead Levels & Arena Identity)
- * 4 Martial Arts Academies x 3 Tiers = 12 Grandmaster Trials (12 Stars) + 50 Verified Endgame Puzzles (20 Classic + 30 Arcane Skills)
- * 5 Refineable Skill Seals (Lv.1-5, every level active) + 4 Luxury Board Skins + 4 Collectible Stone Sets + 18 Claimable Bounties
- * Pure ES5 — Chrome 61+ / iOS 12+ safe.
+/* Modular Data Registry for Arcane Gomoku: Grandmaster Trial (v5.0 · 10-100h Depth & Endgame Prestige)
+ * 4 Martial Arts Academies x 3 Tiers = 12 Grandmaster Trials (12 Stars) + 50 Unique Endgame Puzzles (20 Classic + 30 Arcane Skills)
+ * 9 Skill Seals (Lv.1-5) + 4 Luxury Board Skins + 4 Collectible Stone Sets + 4 Prestige Chops (>11k Seals Sink) + 22 Claimable Bounties
+ * Pure ES5 · Chrome 61+ / iOS 12+ safe.
  */
 (function (global) {
   'use strict';
@@ -18,7 +18,9 @@
       arenaRule_cn: '标准开阔棋盘 · 纯正神仙手谈',
       arenaRule_en: 'Classic open 13×13 board · Pure arcane duel',
       lore_cn: '轻摇竹扇落子如风，却最忌被人掀翻棋局',
-      lore_en: 'Waves a bamboo fan with polite venom until his lines shatter.',
+      lore_en: 'Waves a bamboo fan with polite venom until his lines shatter',
+      meltdown_cn: '扇骨都要摇断了…你管这叫五子棋？！',
+      meltdown_en: 'My bamboo fan just snapped! You call THAT Gomoku?!',
       tiers: [
         { tier: 1, name_cn: '初试', name_en: 'Tier I',   diff: 1, aiStartQi: 1, skillAggro: 0.45, seals: 45,  eloGain: 24, eloCap: 1120 },
         { tier: 2, name_cn: '论道', name_en: 'Tier II',  diff: 2, aiStartQi: 2, skillAggro: 0.65, seals: 75,  eloGain: 32, eloCap: 1240 },
@@ -37,7 +39,9 @@
       arenaRule_cn: '赤壁焦石阵 · 对角双封格迫使短兵相接',
       arenaRule_en: 'Scorched Diagonal Seals · Tight mid-board brawls',
       lore_cn: '性如烈火不守陈规，专以飞沙走石掀翻对手活四',
-      lore_en: 'Fierce as wildfire. Lives to blow your winning four off the board.',
+      lore_en: 'Fierce as wildfire, living to blow your winning four off the board',
+      meltdown_cn: '胡说！老夫的活四怎么被你掀翻了？！不服再战！',
+      meltdown_en: 'Impossible! My winning four vanished! Rematch right now!',
       tiers: [
         { tier: 1, name_cn: '烈风', name_en: 'Tier I',   diff: 2, aiStartQi: 2, skillAggro: 0.65, seals: 65,  eloGain: 30, eloCap: 1320 },
         { tier: 2, name_cn: '焚盘', name_en: 'Tier II',  diff: 2, aiStartQi: 3, skillAggro: 0.82, seals: 105, eloGain: 40, eloCap: 1460 },
@@ -56,7 +60,9 @@
       arenaRule_cn: '玄冰十字封阵 · 四方冰锁重塑棋路格局',
       arenaRule_en: 'Glacial Cross Seals · 4 frost locks reshape corridors',
       lore_cn: '步步封天锁地断你棋脉，叫你满手杀招无处落子',
-      lore_en: 'Locks intersections in frost until your attack suffocates.',
+      lore_en: 'Locks intersections in frost until your attack suffocates',
+      meltdown_cn: '玄冰碎了一地…这等奇门走法本座闻所未闻！',
+      meltdown_en: 'My glacial locks shattered! What forbidden line is this?!',
       tiers: [
         { tier: 1, name_cn: '霜锁', name_en: 'Tier I',   diff: 2, aiStartQi: 2, skillAggro: 0.72, seals: 85,  eloGain: 36, eloCap: 1540 },
         { tier: 2, name_cn: '冰封', name_en: 'Tier II',  diff: 2, aiStartQi: 3, skillAggro: 0.88, seals: 135, eloGain: 48, eloCap: 1700 },
@@ -75,7 +81,9 @@
       arenaRule_cn: '天元四象封阵 · 九段棋圣精通偷梁与双连绝杀',
       arenaRule_en: 'Tian-Yuan Crucible · Master wields Convert & Double Surge',
       lore_cn: '两步先机尽在掌中，偷梁换柱令九段国手亦当场失色',
-      lore_en: 'Sees two plies ahead and flips your crown stone into his own victory.',
+      lore_en: 'Sees two plies ahead and flips your crown stone into his victory',
+      meltdown_cn: '吐血破防！今日天元棋圣之位，甘拜阁下！',
+      meltdown_en: 'Checkmate! The Celestial Crown yields to your mastery!',
       tiers: [
         { tier: 1, name_cn: '问道', name_en: 'Tier I',   diff: 2, aiStartQi: 3, skillAggro: 0.82, seals: 115, eloGain: 45, eloCap: 1800 },
         { tier: 2, name_cn: '破劫', name_en: 'Tier II',  diff: 2, aiStartQi: 4, skillAggro: 0.94, seals: 185, eloGain: 58, eloCap: 2200 },
@@ -192,24 +200,24 @@
       name_cn: '紫檀朱漆盘', name_en: 'Crimson Rosewood',
       desc_cn: '御制深红紫檀大漆，鎏金盘线雍容贵气', desc_en: 'Royal vermilion-mahogany lacquer with gilded lines.',
       tintA: 'rgba(255,190,140,0.10)', tintB: 'rgba(38,6,12,0.44)',
-      lineCol: 'rgba(253,224,140,0.68)', starCol: '#fde047', borderCol: '#450a0a', claspCol: '#fbbf24',
-      baseA: '#6b1d22', baseB: '#3b0e14', blendOverlay: 'rgba(92, 16, 22, 0.56)'
+      lineCol: 'rgba(253,224,140,0.72)', starCol: '#fde047', borderCol: '#3f0808', claspCol: '#fbbf24',
+      baseA: '#64181e', baseB: '#330a10', blendOverlay: 'rgba(72, 12, 18, 0.68)'
     },
     {
       id: 'jade', cost: 520,
       name_cn: '昆仑寒玉盘', name_en: 'Kunlun Celestial Jade',
       desc_cn: '雪阁玄冰碧玉精琢，银线映霜清冽绝尘', desc_en: 'Carved glacial jade surface with frost-silver grid.',
-      tintA: 'rgba(186,230,253,0.18)', tintB: 'rgba(6,38,44,0.46)',
-      lineCol: 'rgba(224,242,254,0.65)', starCol: '#bae6fd', borderCol: '#134e4a', claspCol: '#7dd3fc',
-      baseA: '#1d5b5a', baseB: '#0f2f38', blendOverlay: 'rgba(14, 68, 72, 0.62)'
+      tintA: 'rgba(186,230,253,0.16)', tintB: 'rgba(4,28,34,0.52)',
+      lineCol: 'rgba(224,242,254,0.74)', starCol: '#bae6fd', borderCol: '#0f3d3e', claspCol: '#7dd3fc',
+      baseA: '#174e4e', baseB: '#0a262c', blendOverlay: 'rgba(10, 56, 60, 0.72)'
     },
     {
       id: 'obsidian', cost: 980,
       name_cn: '天元玄曜盘', name_en: 'Heaven’s Obsidian Gold',
       desc_cn: '圣殿玄黑曜石金缮，星辰金线镇压苍穹', desc_en: 'Volcanic obsidian inlaid with Kintsugi gold veins.',
-      tintA: 'rgba(253,224,71,0.12)', tintB: 'rgba(2,6,23,0.58)',
-      lineCol: 'rgba(251,191,36,0.62)', starCol: '#fde047', borderCol: '#1e1b4b', claspCol: '#fde047',
-      baseA: '#1e2433', baseB: '#0b0e17', blendOverlay: 'rgba(12, 16, 28, 0.78)'
+      tintA: 'rgba(253,224,71,0.10)', tintB: 'rgba(4,5,10,0.68)',
+      lineCol: 'rgba(232,197,114,0.68)', starCol: '#fde047', borderCol: '#2b2114', claspCol: '#e8c572',
+      baseA: '#191d28', baseB: '#080a0f', blendOverlay: 'rgba(10, 12, 18, 0.88)'
     }
   ];
 
@@ -269,12 +277,45 @@
     { id: 'b_pvp3',    seals: 150, target: 3,    stat: 'pvpMatches',   name_cn: '双人乱斗王', name_en: 'Tabletop Rival',     desc_cn: '完成 3 局双人乱斗或战局挑战对决',      desc_en: 'Finish 3 2P Arcane Brawl or Challenge duels' }
   ];
 
+  // Endgame Prestige Sinks (13,500 Seals total, paired with 11,000 core sinks = 24,500 Seals progression!)
+  var PRESTIGE_CHOPS = [
+    {
+      id: 'chop_vermilion', cost: 1500,
+      name_cn: '朱雀御印', name_en: 'Vermilion Crest',
+      desc_cn: '赤金朱雀印章，落印战报海报与棋盘角纹',
+      desc_en: 'Imperial crimson seal stamped on battle posters & board corners.',
+      color: '#c83e37', glyph: '雀'
+    },
+    {
+      id: 'chop_celadon', cost: 2500,
+      name_cn: '苍龙玉玺', name_en: 'Azure Dragon Seal',
+      desc_cn: '寒玉雕龙玺印，显赫高阶国手身份',
+      desc_en: 'Glacial jade dragon chop reserved for veteran masters.',
+      color: '#0f766e', glyph: '龙'
+    },
+    {
+      id: 'chop_obsidian', cost: 4000,
+      name_cn: '天元镇印', name_en: 'Tian-Yuan Stamp',
+      desc_cn: '玄曜鎏金镇盘重印，镇压十二重擂台',
+      desc_en: 'Obsidian-gold monolith stamp forged for 12-Trial conquerors.',
+      color: '#3730a3', glyph: '元'
+    },
+    {
+      id: 'chop_imperial', cost: 5500,
+      name_cn: '万古棋圣玺', name_en: 'Supreme Sovereign Seal',
+      desc_cn: '纯金帝印至臻绝藏，登顶天下第一棋圣荣光',
+      desc_en: 'Ultimate gold sovereign chop marking eternal Grandmaster status.',
+      color: '#d97706', glyph: '圣'
+    }
+  ];
+
   global.GOMOKU_DATA = {
     ACADEMIES: ACADEMIES,
     SKILL_SEALS: SKILL_SEALS,
     DECK_PRESETS: DECK_PRESETS,
     BOARD_SKINS: BOARD_SKINS,
     STONE_SKINS: STONE_SKINS,
+    PRESTIGE_CHOPS: PRESTIGE_CHOPS,
     BOUNTIES: BOUNTIES
   };
 })(window);

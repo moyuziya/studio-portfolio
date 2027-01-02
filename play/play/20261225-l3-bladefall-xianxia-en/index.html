@@ -6,6 +6,17 @@
   <link rel="icon" href="./sprite-sword.webp" />
   <title>BLADEFALL: 5 REALMS · Ink-Wash Sword Survivor</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="One casket holds 10,000 blades! Join Global World Boss Raids against the Demon Sovereign &amp; Live Online 1v1 Ascension Races (drop Elite Thunder Fiends on rivals), Dash-Parry Boss Poise, forge Immortal Red Gear, and conquer 25 Ascensions + 100F Abyss!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bladefall: 5 Realms">
+  <meta property="og:description" content="One casket holds 10,000 blades! Join Global World Boss Raids against the Demon Sovereign &amp; Live Online 1v1 Ascension Races (drop Elite Thunder Fiends on rivals), Dash-Parry Boss Poise, forge Immortal Red Gear, and conquer 25 Ascensions + 100F Abyss!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-l3-bladefall-xianxia-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/l3-bladefall-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bladefall: 5 Realms">
+  <meta name="twitter:description" content="One casket holds 10,000 blades! Join Global World Boss Raids against the Demon Sovereign &amp; Live Online 1v1 Ascension Races (drop Elite Thunder Fiends on rivals), Dash-Parry Boss Poise, forge Immortal Red Gear, and conquer 25 Ascensions + 100F Abyss!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/l3-bladefall-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-l3-bladefall-xianxia-en/index.html">
 </head>
 <body>
   <div class="app-shell">
@@ -36,6 +47,7 @@
       <div class="hud-right">
         <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause">
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+          <span class="key-badge key-badge-top">Esc</span>
         </button>
         <button class="icon-btn" id="btn-mute" type="button" aria-label="Mute">
           <svg id="icon-snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -65,14 +77,16 @@
 
     <!-- Dedicated Myriad Blades Ultimate Trigger (decoupled from Dash-Parry!) -->
     <button class="fever-btn is-hidden" id="btn-fever" type="button" aria-label="Unleash Myriad Blades">
-      <span class="fever-btn-label" id="fever-btn-label">UNLEASH</span>
+      <span class="fever-btn-label" id="fever-btn-label">FURY</span>
       <span class="fever-btn-sub" id="fever-btn-sub">BLADES</span>
+      <span class="key-badge">E</span>
     </button>
 
     <!-- Dash-Parry Thumb Trigger -->
     <button class="dash-btn" id="btn-dash" type="button" aria-label="Dash Parry">
       <span class="dash-label" id="dash-label">DASH</span>
       <span class="dash-cd" id="dash-cd">READY</span>
+      <span class="key-badge">Space</span>
     </button>
 
     <!-- Compact 1v1 Seeded Race & World Raid Combat Strip -->
@@ -98,12 +112,18 @@
 
     <!-- Start / 25-Stage Realm Hub -->
     <div class="modal-mask" id="modal-start">
-      <div class="scroll-card start-card">
+      <div class="scroll-card modal-card start-card">
         <div class="hub-top-bar">
           <div class="card-badge" id="ui-series">YU MO · BLADEFALL</div>
-          <div class="currency-group">
-            <span class="stone-pill" id="ui-stones">Jade 60</span>
-            <span class="ore-pill" id="ui-ore">Ore 50</span>
+          <div class="hub-top-right">
+            <div class="currency-group">
+              <span class="stone-pill" id="ui-stones">Stones 60</span>
+              <span class="ore-pill" id="ui-ore">Ore 50</span>
+            </div>
+            <button class="icon-btn hub-mute-btn" id="btn-hub-mute" type="button" aria-label="Mute">
+              <svg class="hub-snd-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <svg class="hub-snd-off is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
           </div>
         </div>
 
@@ -114,6 +134,14 @@
           </div>
           <div class="cult-rank-pill" id="ui-cult-rank">Rank: Qi Disciple · 0/25★</div>
         </div>
+
+        <!-- Cold-Start FTUE Clean Blurb (only visible when #modal-start.ftue-lite) -->
+        <div class="ftue-hero-blurb" id="ftue-hero-blurb">
+          <p class="ftue-lead" id="ftue-lead">Command orbiting blades, Dash-Parry crimson rings, and unleash Myriad Blades!</p>
+        </div>
+
+        <!-- Desktop Keyboard Hint Strip (only visible under body.is-desktop) -->
+        <div class="desktop-key-hint" id="desktop-key-hint">PC Controls: WASD Move · Space Dash · E/Q Fury · Esc Pause</div>
 
         <div class="hub-tabs" id="hub-tabs">
           <button class="hub-tab is-active" id="tab-realm" data-tab="realm" type="button">5 Realms</button>
@@ -138,7 +166,7 @@
             <div class="daily-card-top">
               <span class="daily-tag" id="daily-tag">Daily Trial</span>
               <span class="daily-streak" id="daily-streak">0d Streak</span>
-              <span class="daily-reward" id="daily-reward">+180 Jade +120 Ore</span>
+              <span class="daily-reward" id="daily-reward">+180 Stones +120 Ore</span>
             </div>
             <div class="daily-mod" id="daily-mod">Chorus of Blades</div>
           </div>
@@ -147,7 +175,7 @@
           <div class="arena-hub-card" id="arena-hub-card">
             <div class="arena-hub-head">
               <span class="arena-hub-badge" id="arena-hub-badge">World Raid · Demon Sovereign</span>
-              <span class="arena-hub-hero" id="arena-hub-hero">Top Hero: Syncing...</span>
+              <span class="arena-hub-hero" id="arena-hub-hero">Top: Syncing...</span>
             </div>
             <div class="arena-raid-track is-hidden" id="arena-raid-track">
               <div class="arena-raid-fill" id="arena-raid-fill"></div>
@@ -161,19 +189,19 @@
           </div>
 
           <div class="champ-strip is-hidden" id="champ-strip">
-            <span class="champ-badge" id="champ-badge">#1 LORD</span>
+            <span class="champ-badge" id="champ-badge">WEEKLY #1</span>
             <span class="champ-text" id="champ-text"></span>
           </div>
           <div class="supporter-pill is-hidden" id="supporter-pill">YU MO Supporter Spirit Blade Active</div>
 
-          <div class="sect-strip-head" id="sect-strip-head">Cultivation Sects (3/5 unlocked, swipe)</div>
+          <div class="sect-strip-head" id="sect-strip-head">Cultivation Sects (3/5 unlocked)</div>
           <div class="sect-row" id="sect-row"></div>
         </div>
 
         <div class="hub-pane is-hidden" id="pane-gear">
           <div class="forge-bar">
-            <button class="btn-forge" id="btn-forge-1" type="button">Forge Gear (50 Ore)</button>
-            <button class="btn-forge-multi" id="btn-forge-5" type="button">5x Forge (220 Ore)</button>
+            <button class="btn-forge" id="btn-forge-1" type="button">Forge x1 (50 Ore)</button>
+            <button class="btn-forge-multi" id="btn-forge-5" type="button">Forge x5 (220 Ore)</button>
           </div>
           <div class="forge-toast is-hidden" id="forge-toast"></div>
           <div class="gear-grid" id="gear-grid"></div>
@@ -182,7 +210,7 @@
         <div class="hub-pane is-hidden" id="pane-meta">
           <div class="meta-box">
             <div class="meta-head">
-              <span id="ui-meta-title">Permanent Meridian Tree</span>
+              <span id="ui-meta-title">Permanent Meridian Tree (Eternal Power Across Every Run)</span>
             </div>
             <div class="meta-btns" id="meta-btns"></div>
           </div>
@@ -190,11 +218,11 @@
 
         <div class="hub-pane is-hidden" id="pane-codex">
           <div class="codex-subtabs">
-            <button class="codex-subtab is-active" id="subtab-goal" data-sub="goal" type="button">18 Bounties</button>
-            <button class="codex-subtab" id="subtab-evo" data-sub="evo" type="button">5 APEX Arts</button>
+            <button class="codex-subtab sub-tab is-active" id="subtab-goal" data-sub="goal" type="button">18 Bounties</button>
+            <button class="codex-subtab sub-tab" id="subtab-evo" data-sub="evo" type="button">5 APEX Arts</button>
           </div>
           <div class="codex-box" id="codex-pane-goal">
-            <div class="codex-sec-title" id="codex-goal-head">Immortal Bounties (18 Feats · Tap for Jade + Ore)</div>
+            <div class="codex-sec-title" id="codex-goal-head">Immortal Bounties (18 Feats · Tap for Stones + Ore)</div>
             <div class="codex-goal-list" id="codex-goal-list"></div>
           </div>
           <div class="codex-box is-hidden" id="codex-pane-evo">
@@ -203,19 +231,53 @@
           </div>
         </div>
 
+        <div class="start-scroll-cue" id="start-scroll-cue" aria-hidden="true">Scroll down for World Raid &amp; 5 Sects</div>
+
         <div class="start-actions">
-          <button class="btn-jade" id="btn-start-realm" type="button">Enter · Jade Altar (Asc I)</button>
-          <button class="btn-outline" id="btn-start-daily" type="button">Daily Trial</button>
+          <button class="btn btn-jade" id="btn-start-realm" type="button">Play · Jade Altar I</button>
+          <button class="btn btn-outline" id="btn-start-daily" type="button">Daily Trial</button>
+        </div>
+
+        <button class="btn-ftue-full-hub" id="btn-ftue-full-hub" type="button">Open Full Sanctum</button>
+
+        <div class="start-compliance-foot" id="start-compliance-foot">Rated 12+ · Select artwork AI-assisted</div>
+      </div>
+    </div>
+
+    <!-- Pause Modal (shared contract with engine.js) -->
+    <div class="modal-mask is-hidden" id="modal-pause">
+      <div class="scroll-card modal-card pause-card">
+        <div class="res-top">
+          <div>
+            <div class="card-badge gold" id="pause-badge">BLADE AT REST · PAUSED</div>
+            <div class="res-title" id="pause-title">TRIBULATION PAUSED</div>
+          </div>
+          <button class="btn-mini pause-mute-btn" id="btn-pause-mute" type="button">Audio: ON</button>
+        </div>
+        <div class="pause-controls-bar" id="pause-controls-bar">
+          <span class="ctrl-mobile-only">Drag to move · Tap DASH on golden ring to Parry · Tap FURY at 100%</span>
+          <span class="ctrl-desktop-only">WASD / Arrows Move · Space Dash-Parry · E/Q Myriad Blades · Esc Pause</span>
+        </div>
+        <div class="pause-build-section">
+          <div class="pause-build-head" id="pause-build-head">ACTIVE RELICS &amp; ARTS</div>
+          <div class="pause-build-list" id="pause-build-list"></div>
+        </div>
+        <div class="pause-actions">
+          <button class="btn btn-jade pause-act-primary" id="btn-pause-resume" type="button">Resume Run</button>
+          <div class="pause-act-row">
+            <button class="btn btn-outline" id="btn-pause-restart" type="button">Restart Run</button>
+            <button class="btn btn-outline" id="btn-pause-hub" type="button">Return to Sanctum</button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 3-Choice Relic Upgrade Modal -->
     <div class="modal-mask is-hidden" id="modal-levelup">
-      <div class="scroll-card levelup-card">
-        <div class="card-badge gold" id="lu-badge">REALM BREAKTHROUGH · PICK 1 OF 3</div>
-        <div class="lu-sub" id="lu-sub">Pair Lv.2 relics to awaken one of 5 APEX Evolutions!</div>
-        <div class="lu-list" id="lu-list"></div>
+      <div class="scroll-card modal-card levelup-card">
+        <div class="card-badge gold" id="lu-badge">BREAKTHROUGH · CHOOSE 1 OF 3</div>
+        <div class="lu-sub" id="lu-sub">Raise paired relics to Lv.2 to awaken one of 5 APEX Arts!</div>
+        <div class="lu-list lu-cards" id="lu-list"></div>
         <div class="lu-footer">
           <button class="btn-reroll" id="btn-reroll" type="button">Reroll Fate (2 left)</button>
         </div>
@@ -224,21 +286,21 @@
 
     <!-- Golden Sword Casket Triple Blessing Modal -->
     <div class="modal-mask is-hidden" id="modal-chest">
-      <div class="scroll-card chest-card">
+      <div class="scroll-card modal-card chest-card">
         <div class="card-badge gold" id="chest-badge">CELESTIAL CASKET · TRIPLE BLESSING</div>
         <div class="lu-sub" id="chest-sub">The guardian falls. All three ancient blessings bow to your command!</div>
         <div class="chest-list" id="chest-list"></div>
-        <button class="btn-jade chest-claim" id="btn-chest-claim" type="button">Claim All Into Casket</button>
+        <button class="btn btn-jade chest-claim" id="btn-chest-claim" type="button">Claim All Into Casket</button>
       </div>
     </div>
 
     <!-- Settlement Dossier Modal -->
     <div class="modal-mask is-hidden" id="modal-result">
-      <div class="scroll-card result-card">
+      <div class="scroll-card modal-card result-card">
         <div class="res-top">
           <div>
             <div class="card-badge" id="res-series">YU MO · BLADEFALL</div>
-            <div class="res-title" id="res-title">REALM CLEARED · BOSS SLAIN</div>
+            <div class="res-title" id="res-title">HEAVEN SUNDERED · ASCENDED</div>
           </div>
           <div class="res-stamp" id="res-stamp">ASCENDED</div>
         </div>
@@ -246,10 +308,10 @@
           <div class="res-unlock-banner is-hidden" id="res-unlock-banner"></div>
           <div class="res-score-row">
             <div>
-              <div class="res-score-k" id="res-score-k">Cultivation Score</div>
+              <div class="res-score-k" id="res-score-k">Cultivation Rating</div>
               <div class="res-score-v" id="res-score-v">12,480</div>
             </div>
-            <div class="res-beat" id="res-beat">Outranked ~95% of cultivators</div>
+            <div class="res-beat" id="res-beat">Your swordsmanship outranks ~95% of cultivators</div>
           </div>
           <div class="res-stats" id="res-stats"></div>
           <div class="dps-box is-hidden" id="res-dps"></div>
@@ -260,7 +322,10 @@
           <div class="share-box is-hidden" id="share-box"></div>
           <div class="poster-preview-wrap is-hidden" id="poster-preview-wrap">
             <img class="poster-preview-img" id="poster-preview-img" alt="Ascension Battle Poster" />
-            <div class="poster-preview-hint" id="poster-preview-hint">Long-press or right-click poster above to save</div>
+            <div class="poster-preview-hint" id="poster-preview-hint">
+              <span class="ctrl-mobile-only">Long-press 3:4 poster above to save or share</span>
+              <span class="ctrl-desktop-only">Right-click or tap Save below for 3:4 Battle Poster</span>
+            </div>
           </div>
           <div class="res-growth-row is-hidden" id="res-growth-row">
             <button class="btn-comment is-hidden" id="btn-comment" type="button">Post Build Card</button>
@@ -275,15 +340,15 @@
           <div class="res-xhs-tip is-hidden" id="res-xhs-tip"></div>
         </div>
         <div class="res-actions">
-          <button class="btn-jade" id="btn-replay" type="button">Next Realm →</button>
-          <button class="btn-outline" id="btn-home" type="button">Forge / Meridians / Codex</button>
+          <button class="btn btn-jade" id="btn-replay" type="button">Challenge Again</button>
+          <button class="btn btn-outline" id="btn-home" type="button">Forge / Meridians / Codex</button>
         </div>
       </div>
     </div>
 
     <!-- Online World Raid / 1v1 Seeded Race / Zero-Code Daily Same-Seed Modal -->
     <div class="modal-mask is-hidden" id="modal-arena">
-      <div class="scroll-card arena-card">
+      <div class="scroll-card modal-card arena-card">
         <div class="res-top">
           <div>
             <div class="card-badge gold" id="arena-badge">CELESTIAL ARENA · CO-OP &amp; DAILY</div>
@@ -312,7 +377,7 @@
               <div class="raid-boss-meta">
                 <div class="raid-boss-name" id="raid-boss-name">World Demon Sovereign</div>
                 <div class="raid-boss-stat" id="raid-boss-stat">Global HP 100,000 · Defeats 0</div>
-                <div class="raid-boss-top" id="raid-boss-top">Top Single Hit: Syncing...</div>
+                <div class="raid-boss-top" id="raid-boss-top">Daily Top Hit: Syncing...</div>
               </div>
             </div>
             <div class="arena-raid-track">
@@ -321,15 +386,15 @@
             </div>
             <div class="raid-rule-tip" id="raid-rule-tip">60s World Boss assault! Your total damage hits the live global HP bar &amp; daily hero board.</div>
           </div>
-          <button class="btn-jade arena-full-btn" id="btn-launch-raid" type="button">Join World Boss Raid</button>
+          <button class="btn btn-jade arena-full-btn" id="btn-launch-raid" type="button">Join World Boss Raid</button>
         </div>
 
         <!-- Pane 2: Live 1v1 3-Min Seeded Race -->
         <div class="arena-pane is-hidden" id="apane-pvp">
           <div class="pvp-desc" id="pvp-desc">Same-seed 3-minute Ascension Race! Every 20 kills drops an Elite Thunder Fiend onto your rival!</div>
           <div class="pvp-act-row">
-            <button class="btn-jade" id="btn-pvp-quick" type="button">QuickMatch 1v1</button>
-            <button class="btn-outline" id="btn-pvp-create" type="button">Create 4-Char Room</button>
+            <button class="btn btn-jade" id="btn-pvp-quick" type="button">QuickMatch 1v1</button>
+            <button class="btn btn-outline" id="btn-pvp-create" type="button">Create 4-Char Room</button>
           </div>
           <div class="pvp-room-box is-hidden" id="pvp-room-box">
             <div class="pvp-room-code" id="pvp-room-code">ROOM: ----</div>
@@ -343,10 +408,10 @@
         <!-- Pane 3: Zero-Code UTC+8 Global Daily Same-Seed & Fixed Stage/Floor Trials -->
         <div class="arena-pane is-hidden" id="apane-daily">
           <div class="daily-same-card">
-            <div class="daily-same-date" id="daily-same-date">2026.12.27 Global Daily Seed · Auto-Synced</div>
+            <div class="daily-same-date" id="daily-same-date">2027.01.02 Global Daily Seed · Auto-Synced</div>
             <div class="daily-same-mod" id="daily-same-mod">Jade Altar · Chorus of Blades</div>
-            <div class="daily-same-tip" id="daily-same-tip">Every player shares the exact same UTC+8 daily waves, shrines, and upgrades automatically—no codes needed. Compare scores by today's date or Abyss Floor!</div>
-            <button class="btn-jade arena-full-btn" id="btn-launch-daily-seed" type="button">Play Today's Global Same-Seed</button>
+            <div class="daily-same-tip" id="daily-same-tip">Every player shares the exact same UTC+8 daily waves, shrines, and upgrades automatically, zero codes needed. Compare scores by today's date or Abyss Floor!</div>
+            <button class="btn btn-jade arena-full-btn" id="btn-launch-daily-seed" type="button">Play Today's Global Same-Seed</button>
           </div>
           <div class="daily-stage-head" id="daily-stage-head">Or challenge a fixed Abyss Floor / Realm Stage:</div>
           <div class="daily-stage-grid" id="daily-stage-grid"></div>
@@ -360,19 +425,19 @@
             <button class="keypad-act-btn" id="btn-kp-clear" type="button">CLR</button>
           </div>
           <div class="keypad-grid" id="keypad-grid"></div>
-          <button class="btn-jade arena-full-btn" id="btn-kp-go" type="button">Join 4-Char Room</button>
+          <button class="btn btn-jade arena-full-btn" id="btn-kp-go" type="button">Join 4-Char Room</button>
         </div>
       </div>
     </div>
 
     <!-- XHS Weekly Leaderboard Modal -->
     <div class="modal-mask is-hidden" id="modal-rank">
-      <div class="scroll-card rank-card">
+      <div class="scroll-card modal-card rank-card">
         <div class="res-top">
           <div class="res-title" id="rank-title">Bladefall · Weekly Ascension Board</div>
           <button class="btn-mini" id="btn-rank-close" type="button">Close</button>
         </div>
-        <div class="rank-mine" id="rank-mine">My Rank: Loading...</div>
+        <div class="rank-mine" id="rank-mine">My Rank: Consulting the Heavens...</div>
         <div class="rank-list" id="rank-list"></div>
       </div>
     </div>
@@ -385,6 +450,6 @@
   <script src="./sfx.js"></script>
   <script src="./engine.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

@@ -64,6 +64,7 @@
   var elDeckDuelBtn = document.getElementById('deckDuelBtn');
   var elBlindBanner = document.getElementById('blindBanner');
   var elSpinBadge = document.getElementById('spinBadge');
+  var elDragPracticePill = document.getElementById('dragPracticePill');
   var elDuelCenterBanner = document.getElementById('duelCenterBanner');
   var elWhiffToast = document.getElementById('whiffToast');
   var elTapCoach = document.getElementById('tapCoach');
@@ -163,6 +164,7 @@
   var elTabMenu = document.getElementById('tabAtelierMenu');
   var elTabGear = document.getElementById('tabAtelierGear');
   var elTabBounties = document.getElementById('tabAtelierBounties');
+  var elTabMuseum = document.getElementById('tabAtelierMuseum');
   var elDotTabBounties = document.getElementById('dotTabBounties');
   var elAtelierSubRow = document.getElementById('atelierSubRow');
   var elAtelierList = document.getElementById('atelierList');
@@ -197,6 +199,8 @@
   var elRankModal = document.getElementById('rankModal');
   var elRankTitle = document.getElementById('rankTitle');
   var elRankCloseBtn = document.getElementById('rankCloseBtn');
+  var elRankTabAccuracy = document.getElementById('rankTabAccuracy');
+  var elRankTabEndless = document.getElementById('rankTabEndless');
   var elRankMine = document.getElementById('rankMine');
   var elRankList = document.getElementById('rankList');
   var elPosterModal = document.getElementById('posterModal');
@@ -283,6 +287,8 @@
       preferSupporterBoard: false,
       unlockedBlades: { santoku: true },
       unlockedBoards: { walnut: true, hinoki: true, marble: true, slate: defBoard === 'slate' },
+      bladeForge: { santoku: 1 },
+      dishCrowns: {},
       dishes: {},
       archivedDishes: {},
       claimedBounties: {},
@@ -332,6 +338,17 @@
       def.coins = safeInt(p.coins, 60, 0, 9999999);
       def.unlockedBlades = sanitizeBoolMap(p.unlockedBlades, validBlades);
       def.unlockedBlades.santoku = true;
+      def.bladeForge = {};
+      if (p.bladeForge && typeof p.bladeForge === 'object' && !Array.isArray(p.bladeForge)) {
+        var fMax = (CAMP.BLADE_FORGE_MAX || 5);
+        for (var fk in p.bladeForge) {
+          if (Object.prototype.hasOwnProperty.call(p.bladeForge, fk) && validBlades[fk] === true) {
+            def.bladeForge[fk] = safeInt(p.bladeForge[fk], 1, 1, fMax);
+          }
+        }
+      }
+      if (!def.bladeForge.santoku) def.bladeForge.santoku = 1;
+      def.dishCrowns = sanitizeBoolMap(p.dishCrowns, allKnownDishes);
       def.unlockedBoards = sanitizeBoolMap(p.unlockedBoards, validBoards);
       def.unlockedBoards.walnut = true; def.unlockedBoards.hinoki = true; def.unlockedBoards.marble = true;
       var activeDefBoard = (SEASONS_MOD && SEASONS_MOD.ACTIVE && SEASONS_MOD.ACTIVE.defaultBoard) || 'walnut';
@@ -375,6 +392,7 @@
               bestAcc: ex ? Math.max(ex.bestAcc, clean.bestAcc) : clean.bestAcc,
               crown: !!(clean.crown || (ex && ex.crown))
             };
+            if (def.dishes[dk].crown) def.dishCrowns[dk] = true;
           } else {
             var aex = def.archivedDishes[dk];
             def.archivedDishes[dk] = {
@@ -382,6 +400,7 @@
               bestAcc: aex ? Math.max(aex.bestAcc, clean.bestAcc) : clean.bestAcc,
               crown: !!(clean.crown || (aex && aex.crown))
             };
+            if (def.archivedDishes[dk].crown) def.dishCrowns[dk] = true;
           }
         }
       }
@@ -419,6 +438,8 @@
       preferSupporterBoard: !!meta.preferSupporterBoard,
       unlockedBlades: pubBlades,
       unlockedBoards: pubBoards,
+      bladeForge: meta.bladeForge || { santoku: 1 },
+      dishCrowns: meta.dishCrowns || {},
       dishes: meta.dishes,
       archivedDishes: meta.archivedDishes,
       claimedBounties: meta.claimedBounties,
@@ -431,7 +452,9 @@
       bestDailyStreak: meta.bestDailyStreak || 0,
       lastDailyDayNum: meta.lastDailyDayNum,
       bestScore: meta.bestScore,
-      duelPlayed: meta.duelPlayed || 0
+      duelPlayed: meta.duelPlayed || 0,
+      duelCoinsDayNum: meta.duelCoinsDayNum || 0,
+      duelCoinsToday: meta.duelCoinsToday || 0
     };
   }
 
@@ -475,6 +498,36 @@
         }
       }
     }
+    if (!meta.bladeForge) meta.bladeForge = { santoku: 1 };
+    if (remote.bladeForge && typeof remote.bladeForge === 'object') {
+      var fMaxR = (CAMP.BLADE_FORGE_MAX || 5);
+      for (k in remote.bladeForge) {
+        if (Object.prototype.hasOwnProperty.call(remote.bladeForge, k) && validBlades[k] === true) {
+          var rfv = safeInt(remote.bladeForge[k], 1, 1, fMaxR);
+          if (rfv > (meta.bladeForge[k] || 1)) { meta.bladeForge[k] = rfv; changed = true; }
+        }
+      }
+    }
+    if (!meta.dishCrowns) meta.dishCrowns = {};
+    if (remote.dishCrowns && typeof remote.dishCrowns === 'object') {
+      for (k in remote.dishCrowns) {
+        if (Object.prototype.hasOwnProperty.call(remote.dishCrowns, k) && allKnownDishes[k] === true && remote.dishCrowns[k] === true && !meta.dishCrowns[k]) {
+          meta.dishCrowns[k] = true;
+          changed = true;
+        }
+      }
+    }
+    if (remote.customBoardChosen && !meta.customBoardChosen) { meta.customBoardChosen = true; changed = true; }
+    var rDuelDay = safeInt(remote.duelCoinsDayNum, 0, 0, 999999);
+    var rDuelCnt = safeInt(remote.duelCoinsToday, 0, 0, 99);
+    if (rDuelDay > (meta.duelCoinsDayNum || 0)) {
+      meta.duelCoinsDayNum = rDuelDay;
+      meta.duelCoinsToday = rDuelCnt;
+      changed = true;
+    } else if (rDuelDay === (meta.duelCoinsDayNum || 0) && rDuelCnt > (meta.duelCoinsToday || 0)) {
+      meta.duelCoinsToday = rDuelCnt;
+      changed = true;
+    }
     if (remote.claimedBounties && typeof remote.claimedBounties === 'object') {
       for (k in remote.claimedBounties) {
         if (Object.prototype.hasOwnProperty.call(remote.claimedBounties, k) && validBounties[k] === true && remote.claimedBounties[k] === true && !meta.claimedBounties[k]) {
@@ -503,6 +556,10 @@
             bestAcc: ex ? Math.max(ex.bestAcc, ba) : ba,
             crown: !!(cr || (ex && ex.crown))
           };
+          if (dst[dk].crown) {
+            if (!meta.dishCrowns) meta.dishCrowns = {};
+            meta.dishCrowns[dk] = true;
+          }
           changed = true;
         }
       }
@@ -618,9 +675,52 @@
   }
   function getUnlockedPremiumGearCount() {
     var cnt = 0;
-    var freeSeasonBoard = (SEASONS_MOD && SEASONS_MOD.ACTIVE && SEASONS_MOD.ACTIVE.defaultBoard) || 'walnut';
     for (var i = 0; i < CAMP.BLADES.length; i++) if (!CAMP.BLADES[i].secretBonus && CAMP.BLADES[i].cost > 0 && meta.unlockedBlades[CAMP.BLADES[i].id]) cnt++;
-    for (var j = 0; j < CAMP.BOARDS.length; j++) if (!CAMP.BOARDS[j].secretBonus && CAMP.BOARDS[j].cost > 0 && CAMP.BOARDS[j].id !== freeSeasonBoard && meta.unlockedBoards[CAMP.BOARDS[j].id]) cnt++;
+    for (var j = 0; j < CAMP.BOARDS.length; j++) if (!CAMP.BOARDS[j].secretBonus && CAMP.BOARDS[j].cost > 0 && meta.unlockedBoards[CAMP.BOARDS[j].id]) cnt++;
+    return cnt;
+  }
+  function getBladeForgeLv(id) {
+    var fMax = (CAMP.BLADE_FORGE_MAX || 5);
+    var v = (meta.bladeForge && meta.bladeForge[id]) || 1;
+    return safeInt(v, 1, 1, fMax);
+  }
+  function getMaxForgeLv() {
+    var mx = 1;
+    if (!meta.bladeForge) return 1;
+    for (var k in meta.bladeForge) {
+      if (Object.prototype.hasOwnProperty.call(meta.bladeForge, k)) {
+        var v = getBladeForgeLv(k);
+        if (v > mx) mx = v;
+      }
+    }
+    return mx;
+  }
+  function getDishCrownsCount() {
+    var seen = {};
+    var cnt = 0;
+    var k;
+    if (meta.dishCrowns) {
+      for (k in meta.dishCrowns) {
+        if (Object.prototype.hasOwnProperty.call(meta.dishCrowns, k) && meta.dishCrowns[k]) seen[k] = true;
+      }
+    }
+    for (k in meta.dishes) {
+      if (Object.prototype.hasOwnProperty.call(meta.dishes, k) && meta.dishes[k] && meta.dishes[k].crown) seen[k] = true;
+    }
+    if (meta.archivedDishes) {
+      for (k in meta.archivedDishes) {
+        if (Object.prototype.hasOwnProperty.call(meta.archivedDishes, k) && meta.archivedDishes[k] && meta.archivedDishes[k].crown) seen[k] = true;
+      }
+    }
+    for (k in seen) if (Object.prototype.hasOwnProperty.call(seen, k)) cnt++;
+    return cnt;
+  }
+  function getCurrentDishCrownsCount() {
+    var cnt = 0;
+    for (var i = 0; i < CAMP.ALL_DISHES.length; i++) {
+      var did = CAMP.ALL_DISHES[i].id;
+      if ((meta.dishCrowns && meta.dishCrowns[did]) || (meta.dishes[did] && meta.dishes[did].crown)) cnt++;
+    }
     return cnt;
   }
   function getArchivedStars() {
@@ -657,16 +757,19 @@
     return 0;
   }
   function getBountyProgress(b) {
-    if (b.stat === 'dishesCleared') return getCumulativeClearedCount();
-    if (b.stat === 'totalStars') return getCumulativeStars();
-    if (b.stat === 'surgicalCuts') return meta.surgicalCuts;
-    if (b.stat === 'crownCuts') return meta.crownCuts || 0;
-    if (b.stat === 'blindMasters') return meta.blindMasters;
-    if (b.stat === 'bestEndless') return meta.bestEndless;
-    if (b.stat === 'duelPlayed') return meta.duelPlayed || 0;
-    if (b.stat === 'dailyWins') return meta.dailyWins;
-    if (b.stat === 'dailyStreak') return Math.max(meta.bestDailyStreak || 0, getActiveDailyStreak());
-    if (b.stat === 'unlockedGear') return getUnlockedPremiumGearCount();
+    var m = b.stat || b.metric;
+    if (m === 'dishesCleared') return getCumulativeClearedCount();
+    if (m === 'totalStars') return getCumulativeStars();
+    if (m === 'surgicalCuts') return meta.surgicalCuts;
+    if (m === 'crownCuts') return meta.crownCuts || 0;
+    if (m === 'dishCrowns') return getDishCrownsCount();
+    if (m === 'maxForgeLv') return getMaxForgeLv();
+    if (m === 'blindMasters') return meta.blindMasters;
+    if (m === 'bestEndless') return meta.bestEndless;
+    if (m === 'duelPlayed') return meta.duelPlayed || 0;
+    if (m === 'dailyWins') return meta.dailyWins;
+    if (m === 'dailyStreak') return Math.max(meta.bestDailyStreak || 0, getActiveDailyStreak());
+    if (m === 'unlockedGear') return getUnlockedPremiumGearCount();
     return 0;
   }
   function countClaimableBounties() {
@@ -688,10 +791,48 @@
     return CAMP.BLADES[0];
   }
   function getBoardObj(id) {
-    var targetId = id || meta.equippedBoard;
+    var targetId = id;
+    if (!targetId) {
+      if (meta.customBoardChosen) {
+        targetId = meta.equippedBoard;
+      } else if (typeof state !== 'undefined' && state && state.theme === 'izakaya') {
+        targetId = 'hinoki';
+      } else if (typeof state !== 'undefined' && state && state.theme === 'soap') {
+        targetId = 'marble';
+      } else {
+        targetId = (SEASONS_MOD && SEASONS_MOD.ACTIVE && SEASONS_MOD.ACTIVE.defaultBoard) || 'walnut';
+      }
+    }
     for (var i = 0; i < CAMP.BOARDS.length; i++) if (CAMP.BOARDS[i].id === targetId) return CAMP.BOARDS[i];
     return CAMP.BOARDS[0];
   }
+  function isFinePointer() {
+    try { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); } catch (e) { return false; }
+  }
+  function isCompactViewport() {
+    try { return !!(B.isFeedRail() || window.innerWidth <= 520); } catch (e) { return false; }
+  }
+  var clampingNotch = false;
+  function ensureCompactNotchFloor() {
+    if (clampingNotch) return;
+    try {
+      if (!B.isFeedRail() && window.innerWidth <= 520 && window.innerHeight <= 700) {
+        var root = document.documentElement;
+        var cur = parseFloat(window.getComputedStyle(root).getPropertyValue('--notch-top')) || 0;
+        if (cur < 40) {
+          clampingNotch = true;
+          root.style.setProperty('--notch-top', '40px');
+          clampingNotch = false;
+        }
+      }
+    } catch (e) { clampingNotch = false; }
+  }
+  try {
+    if (typeof window.MutationObserver === 'function' && document.documentElement) {
+      var notchObs = new window.MutationObserver(function () { ensureCompactNotchFloor(); });
+      notchObs.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    }
+  } catch (eObs) {}
 
   var toastTimer = null;
   function hideToast() {
@@ -702,10 +843,24 @@
   function showToast(msg) {
     if (!elUiToast || !msg) return;
     elUiToast.textContent = msg;
+    try {
+      if (!isOverlayOpen() && canvasWrap) {
+        var cr = canvasWrap.getBoundingClientRect();
+        if (cr && cr.height > 80) {
+          elUiToast.style.top = Math.round(cr.top + 44) + 'px';
+        } else {
+          elUiToast.style.top = '';
+        }
+      } else {
+        elUiToast.style.top = '';
+      }
+    } catch (e) {
+      elUiToast.style.top = '';
+    }
     elUiToast.classList.add('is-show');
     if (elTapCoach) elTapCoach.classList.add('toast-paused');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { hideToast(); }, 1700);
+    toastTimer = setTimeout(function () { hideToast(); }, 1850);
   }
 
   function isModalOpen() {
@@ -724,11 +879,31 @@
     return state.phase === 'aim' && state.isBlindRound && state.blindElapsed < 1.48;
   }
 
-  function syncMetaHud() {
+  function formatMasteryKicker(includeCoins) {
     var st = getTotalStars();
     var honor = getArchivedStars();
-    if (elRankKicker) elRankKicker.textContent = L.rankKickerFmt(getChefRank(), st, CAMP.MAX_STARS, meta.coins, honor);
-    if (elAtelierSub) elAtelierSub.textContent = L.rankKickerFmt(getChefRank(), st, CAMP.MAX_STARS, meta.coins, honor);
+    var cr = getCurrentDishCrownsCount();
+    var base = L.rankKickerFmt(getChefRank(), st, CAMP.MAX_STARS, meta.coins, honor);
+    var crTag = cr + '/' + CAMP.ALL_DISHES.length + '👑';
+    if (!includeCoins) {
+      return getChefRank() + ' · ' + st + '/' + CAMP.MAX_STARS + '★ · ' + crTag;
+    }
+    return base.replace((st + '/' + CAMP.MAX_STARS + '★'), (st + '/' + CAMP.MAX_STARS + '★ · ' + crTag));
+  }
+  function syncDragPracticeUi() {
+    var isPrac = (state.mode === 'drag' || state.runUsedDrag);
+    if (elDragPracticePill) {
+      var pText = (L.dragPractice && L.dragPractice.badge) || 'Practice · 1★ Cap · Unranked';
+      elDragPracticePill.textContent = pText;
+      var blindVisible = state.isBlindRound || !!(elBlindBanner && !elBlindBanner.classList.contains('hidden'));
+      var showP = isPrac && state.phase === 'aim' && state.runMode !== 'duel_face' && !blindVisible && state.dishRotSpeed === 0;
+      elDragPracticePill.classList.toggle('hidden', !showP);
+    }
+  }
+  function syncMetaHud() {
+    var kicker = formatMasteryKicker(true);
+    if (elRankKicker) elRankKicker.textContent = kicker;
+    if (elAtelierSub) elAtelierSub.textContent = kicker;
     var today = getLocalDayNum();
     var done = meta.lastDailyDayNum === today;
     var streak = getActiveDailyStreak();
@@ -741,6 +916,7 @@
     if (elDotAtelier) elDotAtelier.classList.toggle('hidden', !hasDot);
     if (elDotTabBounties) elDotTabBounties.classList.toggle('hidden', cb === 0);
     if (elDotRcAtelier) elDotRcAtelier.classList.toggle('hidden', !hasDot);
+    syncDragPracticeUi();
     renderDesktopCourseCard();
   }
 
@@ -788,8 +964,16 @@
         }
       } else {
         var dCfg = CAMP.DISH_MAP[did];
-        if (dCfg && dCfg.blind) statTxt = L.ui.badgeBlind;
-        else if (dCfg && dCfg.horiz) statTxt = L.ui.badgeHoriz;
+        if (state.runMode === 'daily' || state.runMode === 'random') {
+          if (i === 4) statTxt = L.ui.badgeBlind;
+          else if (i === 3) statTxt = L.ui.badgeHoriz;
+          else if (i === 2) statTxt = L.ui.badgeSpin;
+          else statTxt = L.ui.badgeClassic;
+        } else {
+          if (dCfg && dCfg.blind) statTxt = L.ui.badgeBlind;
+          else if (dCfg && dCfg.horiz) statTxt = L.ui.badgeHoriz;
+          else if (dCfg && dCfg.rot) statTxt = L.ui.badgeSpin;
+        }
       }
       var row = mkEl('div', cls);
       row.appendChild(mkEl('span', '', '#' + (i + 1) + ' ' + getItemShortTitle(did)));
@@ -837,9 +1021,10 @@
     dailyCutIdx: 0,
     activeDishId: 'yule_log',
     customSeed: '',
-    atelierTab: 'menu',       // 'menu' | 'gear' | 'bounties'
+    atelierTab: 'menu',       // 'menu' | 'gear' | 'bounties' | 'museum'
     atelierGearSub: 'blades', // 'blades' | 'boards'
     atelierChapterIdx: 0,
+    rankBoard: 1,             // 1 = weekly accuracy, 2 = endless cuts
     round: 0,
     roundSliced: false,
     runDeck: ['yule_log', 'santa_boot', 'champagne_bottle', 'firework_cake', 'blind_star'],
@@ -955,7 +1140,8 @@
       stallTimer: 0,
       surgeMe: false,
       roundWinner: 0,
-      history: []
+      history: [],
+      pendingRivalCuts: {}
     }
   };
 
@@ -1041,9 +1227,17 @@
     var rng = makePrng(hashSeedStr('yumo-split-s16-' + themeId + '-' + s16));
     var hPool = shuffleCopy(pool.hTrap, rng);
     var hPick = hPool[0] || pool.regular[0];
+    var hSet = {};
+    for (var hi = 0; hi < pool.hTrap.length; hi++) hSet[pool.hTrap[hi]] = true;
     var rem = [];
     for (var i = 0; i < pool.regular.length; i++) {
-      if (pool.regular[i] !== hPick) rem.push(pool.regular[i]);
+      if (!hSet[pool.regular[i]]) rem.push(pool.regular[i]);
+    }
+    if (rem.length < 3) {
+      rem = [];
+      for (var fi = 0; fi < pool.regular.length; fi++) {
+        if (pool.regular[fi] !== hPick) rem.push(pool.regular[fi]);
+      }
     }
     rem = shuffleCopy(rem, rng);
     if (count === 3) {
@@ -1306,8 +1500,8 @@
     var ro = new window.ResizeObserver(function () { syncCanvasSize(); renderFrame(0); });
     ro.observe(canvasWrap);
   }
-  window.addEventListener('resize', function () { syncCanvasSize(); renderFrame(0); });
-  window.addEventListener('orientationchange', function () { setTimeout(function () { syncCanvasSize(); renderFrame(0); }, 120); });
+  window.addEventListener('resize', function () { ensureCompactNotchFloor(); syncCanvasSize(); renderFrame(0); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { ensureCompactNotchFloor(); syncCanvasSize(); renderFrame(0); }, 120); });
 
   var BOARDS = {
     bakery:  { bg1: '#a87043', bg2: '#7d4b27', plankAlt: 'rgba(58, 30, 12, 0.14)', grain: 'rgba(48, 24, 10, 0.18)', border: '#4c2912', rivet: '#ecc673' },
@@ -1844,10 +2038,11 @@
     state.displayYou = 50;
     state.lastRenderedMeter = '';
 
+    if (state.mode === 'drag') state.runUsedDrag = true;
     var fb = L.roundFeedback(youPct, themPct, getTargetObj().id);
-    if (fb.surgical) state.runSurgicalCuts += 1;
-    if (fb.crown) state.runCrownCuts += 1;
-    if (state.isBlindRound && state.blindElapsed >= 1.48 && errPct <= 3.0) state.runBlindMasters += 1;
+    if (fb.surgical && !state.runUsedDrag) state.runSurgicalCuts += 1;
+    if (fb.crown && !state.runUsedDrag) state.runCrownCuts += 1;
+    if (state.isBlindRound && state.blindElapsed >= 1.48 && errPct <= 3.0 && !state.runUsedDrag) state.runBlindMasters += 1;
 
     if (state.runMode === 'endless') {
       var tol = getEndlessTolerance(state.endlessCleared);
@@ -1865,6 +2060,7 @@
     state.goldFlash = fb.surgical ? 1.0 : 0;
     state.slowMoTime = fb.surgical ? 0.16 : 0;
     state.clocheOpenAnim = state.isBlindRound ? 1.0 : 0;
+    if (state.isBlindRound && typeof SFX.playCloche === 'function') SFX.playCloche(true);
     if (fb.surgical) state.shakeTime = 0.24;
 
     var bladeObj = getBladeObj();
@@ -1955,6 +2151,32 @@
     elEndlessHearts.classList.remove('hidden');
   }
 
+  function capFairBladeSpeed(itemId, rawSpeed, isHoriz, isBlind) {
+    try {
+      var poly = buildItemPoly(itemId, 0);
+      var total = polygonArea(poly);
+      if (total < 10) return rawSpeed;
+      var baseLine = isHoriz
+        ? { p1: { x: 64, y: H * 0.5 }, p2: { x: W - 64, y: H * 0.5 } }
+        : { p1: { x: W * 0.5, y: 64 }, p2: { x: W * 0.5, y: H - 64 } };
+      var ideal = computeIdeal50Line(poly, baseLine.p1, baseLine.p2) || baseLine;
+      var d = 4;
+      var a1 = polygonArea(clipPolygonHalfPlane(
+        poly,
+        { x: ideal.p1.x + (isHoriz ? 0 : d), y: ideal.p1.y + (isHoriz ? d : 0) },
+        { x: ideal.p2.x + (isHoriz ? 0 : d), y: ideal.p2.y + (isHoriz ? d : 0) },
+        1
+      ));
+      var pctDelta = Math.abs((a1 / total) * 100 - 50);
+      var pctPerPx = Math.max(0.18, pctDelta / d);
+      var amp = isHoriz ? 124 : (isBlind ? 116 : 136);
+      var maxSpeedForFrameCap = (1.10 * 60) / (pctPerPx * amp);
+      return Math.max(0.85, Math.min(rawSpeed, maxSpeedForFrameCap));
+    } catch (e) {
+      return rawSpeed;
+    }
+  }
+
   function startRound(idx) {
     SFX.cancelPending();
     if (state.whiffTimer) { clearTimeout(state.whiffTimer); state.whiffTimer = null; }
@@ -1966,14 +2188,25 @@
     var itemId = getCurrentItemId();
     var dishCfg = CAMP.DISH_MAP[itemId] || { speed: 1.15, slant: 6, horiz: false, rot: 0, blind: false };
 
-    var bladeSpeedMul = (getBladeObj().speedMul || 1.0);
+    if (typeof SFX.setTheme === 'function') SFX.setTheme(state.theme);
+    var isRankedFair = (state.runMode === 'online_1v1' || state.runMode === 'daily');
+    var bladeSpeedMul = isRankedFair ? 1.0 : (getBladeObj().speedMul || 1.0);
     state.dishRot = 0;
     if (state.runMode === 'dish') {
-      state.isBlindRound = !!dishCfg.blind;
-      state.isHorizRound = !!dishCfg.horiz;
-      state.roundSlant = dishCfg.slant || 6;
-      state.dishRotSpeed = dishCfg.rot || 0;
-      state.bladeSpeed = (dishCfg.speed || 1.25) * bladeSpeedMul;
+      if (state.dailyCutIdx > 0) {
+        var slot = state.dailyCutIdx - 1;
+        state.isBlindRound = (slot === 4);
+        state.isHorizRound = (slot === 3);
+        state.roundSlant = slot === 4 ? 42 : (slot === 2 ? 26 : (slot === 1 ? -14 : 6));
+        state.dishRotSpeed = (slot === 2) ? (dishCfg.rot || 0.18) : 0;
+        state.bladeSpeed = (1.15 + slot * 0.20) * 1.0;
+      } else {
+        state.isBlindRound = !!dishCfg.blind;
+        state.isHorizRound = !!dishCfg.horiz;
+        state.roundSlant = dishCfg.slant || 6;
+        state.dishRotSpeed = dishCfg.rot || 0;
+        state.bladeSpeed = (dishCfg.speed || 1.25) * bladeSpeedMul;
+      }
     } else if (state.runMode === 'endless') {
       state.isBlindRound = !!dishCfg.blind || (state.endlessCleared >= 5 && state.endlessCleared % 4 === 3);
       state.isHorizRound = !!dishCfg.horiz;
@@ -1984,7 +2217,7 @@
       state.isBlindRound = false;
       state.isHorizRound = !!dishCfg.horiz;
       state.roundSlant = dishCfg.slant || (idx === 1 ? -14 : 8);
-      state.dishRotSpeed = ((state.runMode === 'duel_face' || state.runMode === 'online_1v1') && idx === 2 && !state.isHorizRound) ? 0.22 : 0;
+      state.dishRotSpeed = ((state.runMode === 'duel_face' || state.runMode === 'online_1v1') && idx === 1 && !state.isHorizRound) ? 0.22 : 0;
       state.bladeSpeed = 1.24 + idx * 0.14;
     } else {
       state.isBlindRound = (idx === 4);
@@ -1992,6 +2225,10 @@
       state.roundSlant = idx === 4 ? 42 : (idx === 2 ? 26 : (idx === 1 ? -14 : 6));
       state.dishRotSpeed = (idx === 2) ? (dishCfg.rot || 0.18) : 0;
       state.bladeSpeed = (1.15 + idx * 0.20) * bladeSpeedMul;
+    }
+    state.bladeSpeed = capFairBladeSpeed(itemId, state.bladeSpeed, state.isHorizRound, state.isBlindRound);
+    if (typeof SFX.setTension === 'function') {
+      SFX.setTension((state.runMode === 'endless' && state.endlessHearts === 1) ? 1 : 0);
     }
 
     // Off-center horizontal jitter on blind cloche rounds kills cloche-knob center ruler cheese!
@@ -2036,7 +2273,7 @@
     }
     renderHeartsHud();
     elItemName.textContent = state.runMode === 'duel_face'
-      ? ('R' + (idx + 1) + ' · ' + getItemTitle(itemId) + (window.innerWidth >= 521 ? (' · ' + L.ui.desktopDuelKeys) : ''))
+      ? ('R' + (idx + 1) + ' · ' + getItemTitle(itemId) + (isFinePointer() && window.innerWidth >= 521 ? (' · ' + L.ui.desktopDuelKeys) : ''))
       : getItemTitle(itemId);
 
     if (elDuelCenterBanner) elDuelCenterBanner.classList.add('hidden');
@@ -2104,6 +2341,11 @@
     elReceipt.classList.add('hidden');
     syncDockLabels();
     syncMetaHud();
+    if (state.runMode === 'online_1v1' && state.online.pendingRivalCuts && state.online.pendingRivalCuts[idx]) {
+      var bufferedRival = state.online.pendingRivalCuts[idx];
+      delete state.online.pendingRivalCuts[idx];
+      handleOnlineRivalCut(bufferedRival);
+    }
     if (viewTransform && viewTransform.scale > 0) renderFrame(0);
   }
 
@@ -2201,9 +2443,16 @@
     if (elRcChampBanner) elRcChampBanner.classList.add('hidden');
     if (elDotRcAtelier) elDotRcAtelier.classList.add('hidden');
     if (elRcCoinsBanner) {
-      if (dsr.duelCoinReason === 'low') elRcCoinsBanner.textContent = L.duel.duelLowCoinsFmt(meta.coins);
-      else if (dsr.duelCoinReason === 'cap') elRcCoinsBanner.textContent = L.duel.duelCapCoinsFmt(meta.coins);
-      else elRcCoinsBanner.textContent = L.duel.coinsTipFmt(dsr.duelCoins, meta.coins);
+      if (dsr.duelCoinReason === 'low') {
+        elRcCoinsBanner.textContent = L.duel.duelLowCoinsFmt(meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner is-warn';
+      } else if (dsr.duelCoinReason === 'cap') {
+        elRcCoinsBanner.textContent = L.duel.duelCapCoinsFmt(meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner is-warn';
+      } else {
+        elRcCoinsBanner.textContent = L.duel.coinsTipFmt(dsr.duelCoins, meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner';
+      }
       elRcCoinsBanner.classList.remove('hidden');
     }
 
@@ -2326,7 +2575,7 @@
       elReceiptDare.textContent = L.duel.iouTieVerdictFmt(p1Avg);
     } else {
       elReceiptStamp.textContent = loseShort + (L.lang === 'en' ? ' ' : '') + wager.stampSuffix;
-      elReceiptStamp.className = 'receipt-stamp' + (mw === 1 ? ' gold' : '');
+      elReceiptStamp.className = 'receipt-stamp';
       elReceiptVerdict.textContent = L.online.iouVerdictFmt(winName, loseName, winAvg, loseAvg, wager.label);
       elReceiptDare.textContent = L.online.iouDareFmt(loseName, wager.label, state.online.isSimulated);
     }
@@ -2334,9 +2583,16 @@
     if (elRcChampBanner) elRcChampBanner.classList.add('hidden');
     if (elDotRcAtelier) elDotRcAtelier.classList.add('hidden');
     if (elRcCoinsBanner) {
-      if (dsr.duelCoinReason === 'low') elRcCoinsBanner.textContent = L.duel.duelLowCoinsFmt(meta.coins);
-      else if (dsr.duelCoinReason === 'cap') elRcCoinsBanner.textContent = L.duel.duelCapCoinsFmt(meta.coins);
-      else elRcCoinsBanner.textContent = (L.online.coinsTipFmt || L.duel.coinsTipFmt)(dsr.duelCoins, meta.coins);
+      if (dsr.duelCoinReason === 'low') {
+        elRcCoinsBanner.textContent = L.duel.duelLowCoinsFmt(meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner is-warn';
+      } else if (dsr.duelCoinReason === 'cap') {
+        elRcCoinsBanner.textContent = L.duel.duelCapCoinsFmt(meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner is-warn';
+      } else {
+        elRcCoinsBanner.textContent = (L.online.coinsTipFmt || L.duel.coinsTipFmt)(dsr.duelCoins, meta.coins);
+        elRcCoinsBanner.className = 'rc-coins-banner';
+      }
       elRcCoinsBanner.classList.remove('hidden');
     }
 
@@ -2410,59 +2666,74 @@
       var isNewPb = false;
       var isNewEndlessPb = false;
 
-      if (!passedFloor) {
-        rewardReason = state.runMode === 'endless' ? 'endless_zero' : (state.runMode === 'dish' ? 'dish_zero' : 'low_acc');
-      } else {
+      var isPractice = !!state.runUsedDrag;
+      if (!meta.dishCrowns) meta.dishCrowns = {};
+
+      // Decouple individual dish star / surgical / crown credit from the <70% 5-cut coin floor!
+      if (!isPractice) {
         if (state.runSurgicalCuts > 0) meta.surgicalCuts += state.runSurgicalCuts;
         if (state.runCrownCuts > 0) meta.crownCuts = (meta.crownCuts || 0) + state.runCrownCuts;
         if (state.runBlindMasters > 0) meta.blindMasters += state.runBlindMasters;
+      }
 
+      if (state.runMode === 'dish') {
+        var dishRec = completed[0];
+        var err = dishRec ? Math.abs(dishRec.youPct - 50) : 99;
+        var newSt = err <= 1.2 ? 3 : (err <= 2.6 ? 2 : (err <= 5.5 ? 1 : 0));
+        if (isPractice) newSt = Math.min(1, newSt);
+        if (newSt >= 1) {
+          var prevD = meta.dishes[dishRec.itemId];
+          var prevSt = prevD ? prevD.stars : 0;
+          var hitCrown = !isPractice && (!!(prevD && prevD.crown) || err <= 0.30);
+          if (!prevD && passedFloor) earnedCoins += 28;
+          if (newSt > prevSt) {
+            starsGained = newSt - prevSt;
+            if (passedFloor) earnedCoins += starsGained * 22;
+            meta.dishes[dishRec.itemId] = { stars: newSt, bestAcc: Math.max(prevD ? prevD.bestAcc : 0, Math.round(avgAcc * 100) / 100), crown: hitCrown };
+          } else if (prevD) {
+            if (!isPractice && avgAcc > prevD.bestAcc) meta.dishes[dishRec.itemId].bestAcc = Math.round(avgAcc * 100) / 100;
+            if (hitCrown) meta.dishes[dishRec.itemId].crown = true;
+          }
+          if (hitCrown) meta.dishCrowns[dishRec.itemId] = true;
+        }
+      } else if (state.runMode !== 'endless') {
+        // 5-Cut Daily or Random: ALWAYS credit earned dish stars & crowns, unified +28 first-clear / +22 per star!
+        for (var m = 0; m < completed.length; m++) {
+          var cr = completed[m];
+          var ce = Math.abs(cr.youPct - 50);
+          var cs = ce <= 1.2 ? 3 : (ce <= 2.6 ? 2 : (ce <= 5.5 ? 1 : 0));
+          if (isPractice) cs = Math.min(1, cs);
+          if (cs >= 1) {
+            var pd = meta.dishes[cr.itemId];
+            var pst = pd ? pd.stars : 0;
+            var cCrown = !isPractice && (!!(pd && pd.crown) || ce <= 0.30);
+            if (!pd && passedFloor) earnedCoins += 28;
+            if (cs > pst) {
+              starsGained += (cs - pst);
+              if (passedFloor) earnedCoins += (cs - pst) * 22;
+              meta.dishes[cr.itemId] = { stars: cs, bestAcc: Math.max(pd ? pd.bestAcc : 0, Math.round(cr.accuracy * 100) / 100), crown: cCrown };
+            } else if (pd) {
+              if (!isPractice && cr.accuracy > pd.bestAcc) meta.dishes[cr.itemId].bestAcc = Math.round(cr.accuracy * 100) / 100;
+              if (cCrown) meta.dishes[cr.itemId].crown = true;
+            }
+            if (cCrown) meta.dishCrowns[cr.itemId] = true;
+          }
+        }
+      }
+
+      if (!passedFloor) {
+        rewardReason = state.runMode === 'endless' ? 'endless_zero' : (state.runMode === 'dish' ? 'dish_zero' : 'low_acc');
+      } else {
         if (state.runMode === 'endless') {
           earnedCoins = Math.min(320, state.endlessCleared * 20);
-          if (state.endlessCleared > meta.bestEndless) {
+          if (!isPractice && state.endlessCleared > meta.bestEndless) {
             isNewEndlessPb = true;
             meta.bestEndless = state.endlessCleared;
           }
         } else if (state.runMode === 'dish') {
-          var dishRec = completed[0];
-          var err = dishRec ? Math.abs(dishRec.youPct - 50) : 99;
-          var newSt = err <= 1.2 ? 3 : (err <= 2.6 ? 2 : (err <= 5.5 ? 1 : 0));
-          earnedCoins = 6 + Math.round(avgAcc * 0.08);
-          if (newSt >= 1) {
-            var prevD = meta.dishes[dishRec.itemId];
-            var prevSt = prevD ? prevD.stars : 0;
-            var hitCrown = !!(prevD && prevD.crown) || err <= 0.30;
-            if (!prevD) earnedCoins += 28;
-            if (newSt > prevSt) {
-              starsGained = newSt - prevSt;
-              earnedCoins += starsGained * 22;
-              meta.dishes[dishRec.itemId] = { stars: newSt, bestAcc: Math.max(prevD ? prevD.bestAcc : 0, Math.round(avgAcc * 100) / 100), crown: hitCrown };
-            } else if (prevD) {
-              if (avgAcc > prevD.bestAcc) meta.dishes[dishRec.itemId].bestAcc = Math.round(avgAcc * 100) / 100;
-              if (hitCrown) meta.dishes[dishRec.itemId].crown = true;
-            }
-          }
+          earnedCoins += 6 + Math.round(avgAcc * 0.08);
         } else {
-          // 5-Cut Daily or Random run also updates per-dish mastery stars cleanly!
-          earnedCoins = 28 + Math.round(avgAcc * 0.35);
-          for (var m = 0; m < completed.length; m++) {
-            var cr = completed[m];
-            var ce = Math.abs(cr.youPct - 50);
-            var cs = ce <= 1.2 ? 3 : (ce <= 2.6 ? 2 : (ce <= 5.5 ? 1 : 0));
-            if (cs >= 1) {
-              var pd = meta.dishes[cr.itemId];
-              var pst = pd ? pd.stars : 0;
-              var cCrown = !!(pd && pd.crown) || ce <= 0.30;
-              if (cs > pst) {
-                starsGained += (cs - pst);
-                earnedCoins += (cs - pst) * 16;
-                meta.dishes[cr.itemId] = { stars: cs, bestAcc: Math.max(pd ? pd.bestAcc : 0, Math.round(cr.accuracy * 100) / 100), crown: cCrown };
-              } else if (pd) {
-                if (cr.accuracy > pd.bestAcc) meta.dishes[cr.itemId].bestAcc = Math.round(cr.accuracy * 100) / 100;
-                if (cCrown) meta.dishes[cr.itemId].crown = true;
-              }
-            }
-          }
+          earnedCoins += 28 + Math.round(avgAcc * 0.35);
           if (state.runMode === 'daily') {
             var todayNum = getLocalDayNum();
             if (meta.lastDailyDayNum !== todayNum) {
@@ -2476,7 +2747,7 @@
               earnedCoins += dailyBonus + chestBonus;
             }
           }
-          if (completed.length >= 5 && avgAcc > meta.bestScore) {
+          if (!isPractice && completed.length >= 5 && avgAcc > meta.bestScore) {
             isNewPb = true;
             meta.bestScore = Math.round(avgAcc * 100) / 100;
           }
@@ -2489,14 +2760,19 @@
       sr = {
         earnedCoins: earnedCoins, dailyBonus: dailyBonus, chestBonus: chestBonus,
         starsGained: starsGained, rewardReason: rewardReason,
-        isNewPb: isNewPb, isNewEndlessPb: isNewEndlessPb, passedFloor: passedFloor
+        isNewPb: isNewPb, isNewEndlessPb: isNewEndlessPb, passedFloor: passedFloor,
+        isPractice: isPractice
       };
       state.settledReceipt = sr;
       state.reportSettled = true;
       saveMeta();
       syncMetaHud();
 
-      if (passedFloor && (state.runMode === 'daily' || state.runMode === 'random') && avgAcc >= 70 && !state.runUsedDrag) {
+      if (passedFloor && state.runMode === 'endless' && !isPractice && state.endlessCleared > 0 && state.xhsRankAvailable) {
+        var eNote = state.endlessCleared + (L.ui.cutsUnit || ' cuts') + ' · ' + getChefRank();
+        B.submitScore(2, state.endlessCleared, eNote).then(function () {}, function () {});
+      }
+      if (passedFloor && (state.runMode === 'daily' || state.runMode === 'random') && avgAcc >= 70 && !isPractice) {
         var scoreInt = Math.round(avgAcc * 100);
         var vPreview = L.finalVerdict(avgAcc, avgYou, maxGreedy, getTargetObj().id);
         var scoreNote = avgAcc.toFixed(2) + '% · ' + vPreview.stamp;
@@ -2570,7 +2846,14 @@
       }
     }
     if (elRcCoinsBanner) {
-      elRcCoinsBanner.textContent = L.coinsEarnedFmt(sr.earnedCoins, meta.coins, sr.dailyBonus, sr.chestBonus, sr.starsGained, sr.rewardReason);
+      var coinTxt = L.coinsEarnedFmt(sr.earnedCoins, meta.coins, sr.dailyBonus, sr.chestBonus, sr.starsGained, sr.rewardReason);
+      var isWarnCoin = (sr.rewardReason === 'low_acc' || sr.rewardReason === 'endless_zero' || sr.rewardReason === 'dish_zero' || sr.isPractice);
+      if (sr.isPractice) {
+        var pNote = (L.dragPractice && L.dragPractice.receiptNote) || 'Practice Drag Mode: Unranked, 1★ cap, no crowns.';
+        coinTxt = pNote;
+      }
+      elRcCoinsBanner.textContent = coinTxt;
+      elRcCoinsBanner.className = 'rc-coins-banner' + (isWarnCoin ? ' is-warn' : '');
       elRcCoinsBanner.classList.remove('hidden');
     }
 
@@ -2598,9 +2881,13 @@
     if (elRcAtelierBtn && elRcAtelierBtn.childNodes[0]) elRcAtelierBtn.childNodes[0].nodeValue = L.receipt.atelierBtn;
     if (elShareTextBox) elShareTextBox.classList.add('hidden');
     if (elCopyResultBtn) {
-      elCopyResultBtn.textContent = state.xhsShareAvailable
-        ? (L.shareCardBtn || L.copyBtn)
-        : (avgAcc >= 93 ? L.copyHighBtn : L.copyBtn);
+      if (isCompactViewport() && L.copyShortBtn) {
+        elCopyResultBtn.textContent = L.copyShortBtn;
+      } else {
+        elCopyResultBtn.textContent = state.xhsShareAvailable
+          ? (L.shareCardBtn || L.copyBtn)
+          : (avgAcc >= 93 ? L.copyHighBtn : L.copyBtn);
+      }
     }
     if (elRankOpenBtn) elRankOpenBtn.textContent = L.rankBtn;
     if (elRewardBtn) elRewardBtn.textContent = L.rewardBtn;
@@ -2782,8 +3069,8 @@
         scoreLabel: isOnlineDuel ? L.online.iouScoreLabel : L.duel.iouScoreLabel,
         scoreVal: scoreStr,
         beatLine: p1Label + ' ' + p1Avg.toFixed(2) + '% vs ' + p2Label + ' ' + p2Avg.toFixed(2) + '%',
-        stamp: stampTxt,
-        stampGold: mw === 0 || (isOnlineDuel && mw === 1),
+        stamp: mw === 0 ? L.duel.iouTieStamp : (loseS + (L.lang === 'en' ? ' ' : '') + wager.stampSuffix),
+        stampGold: mw === 0,
         rows: rows,
         verdict: mw === 0 ? L.duel.iouTieVerdictFmt(p1Avg) : (isOnlineDuel ? L.online.iouVerdictFmt(winName, loseName, mw === 1 ? p1Avg : p2Avg, mw === 1 ? p2Avg : p1Avg, wager.label) : L.duel.iouWinVerdictFmt(winName, loseName, mw === 1 ? p1Avg : p2Avg, mw === 1 ? p2Avg : p1Avg, wager.label)),
         dare: mw === 0 ? L.duel.iouTieVerdictFmt(p1Avg) : (isOnlineDuel ? L.online.iouDareFmt(loseName, wager.label, state.online.isSimulated) : L.duel.iouDareFmt(loseName, wager.label)),
@@ -2831,6 +3118,11 @@
       var heroRec = allSurgical ? bestR : worstR;
       var rightSideName = getTargetObj().short;
       var soloDailyTag = getSoloDailyTagInfo(heroRec);
+      var posterTagFinal = soloDailyTag.posterTag;
+      if ((state.runMode === 'daily' || state.runMode === 'random') && completed.length >= 5 && G.posterFiveCutTagFmt) {
+        var worstNo = typeof worstR.round === 'number' ? (worstR.round + 1) : 1;
+        posterTagFinal = G.posterFiveCutTagFmt(dayStr, worstNo, worstR.shortName || worstR.itemName);
+      }
       return {
         kind: 'solo',
         featuredRec: heroRec,
@@ -2855,7 +3147,7 @@
         rows: rowsSolo,
         verdict: v.text,
         dare: L.receipt.makeDare(avgAcc, maxG, targetId),
-        dailyTag: soloDailyTag.posterTag,
+        dailyTag: posterTagFinal,
         noteTitle: String(soloTitle).slice(0, 20),
         noteBody: (G.noteBodySoloFmt ? G.noteBodySoloFmt(avgAcc, v.stamp, worstR.shortName || worstR.itemName, maxG) : state.lastShareText) + ' [' + soloDailyTag.receiptTag + ']'
       };
@@ -2903,7 +3195,7 @@
     };
   }
 
-  function renderFeaturedSnapToBuffer(model) {
+  function renderFeaturedSnapToBuffer(model, hidePills) {
     if (!model || !model.featuredRec) return false;
     try {
       if (!boardSnapCanvas) {
@@ -2956,12 +3248,14 @@
           }
           if (rec.p1Cut && !rec.p1Cut.timedOut) drawDuelLine(rec.p1Cut.p1, rec.p1Cut.p2, '#f87171', 'rgba(220,56,48,0.40)', true, 1);
           if (rec.p2Cut && !rec.p2Cut.timedOut) drawDuelLine(rec.p2Cut.p1, rec.p2Cut.p2, '#60a5fa', 'rgba(44,120,210,0.40)', true, 2);
-          var p1Tag = model.p1Label || L.duel.p1Name;
-          var p2Tag = model.p2Label || L.duel.p2Name;
-          var p2Lbl = rec.p2Cut.timedOut ? (p2Tag + ' ' + L.duel.timeoutForfeit) : (p2Tag + ' ±' + rec.p2Cut.errPct.toFixed(2) + '%');
-          var p1Lbl = rec.p1Cut.timedOut ? (p1Tag + ' ' + L.duel.timeoutForfeit) : (p1Tag + ' ±' + rec.p1Cut.errPct.toFixed(2) + '%');
-          drawCompactPill(W * 0.5, 64, p2Lbl, '#8cc4f0');
-          drawCompactPill(W * 0.5, H - 64, p1Lbl, '#e89880');
+          if (!hidePills) {
+            var p1Tag = model.p1Label || L.duel.p1Name;
+            var p2Tag = model.p2Label || L.duel.p2Name;
+            var p2Lbl = rec.p2Cut.timedOut ? (p2Tag + ' ' + L.duel.timeoutForfeit) : (p2Tag + ' ±' + rec.p2Cut.errPct.toFixed(2) + '%');
+            var p1Lbl = rec.p1Cut.timedOut ? (p1Tag + ' ' + L.duel.timeoutForfeit) : (p1Tag + ' ±' + rec.p1Cut.errPct.toFixed(2) + '%');
+            drawCompactPill(W * 0.5, 64, p2Lbl, '#8cc4f0');
+            drawCompactPill(W * 0.5, H - 64, p1Lbl, '#e89880');
+          }
         } else {
           var dist = 24;
           var nrm = rec.normal || { x: 1, y: 0 };
@@ -2986,11 +3280,13 @@
             bc.setLineDash([]);
             bc.restore();
           }
-          drawCompactPill(144, H - 56, L.youLabel + ' ' + rec.youPct.toFixed(2) + '%', '#ffbf5c');
-          drawCompactPill(W - 144, H - 56, (model.sideRightLabel || getTargetObj().short) + ' ' + rec.themPct.toFixed(2) + '%', '#86c8ff');
-          if (rec.badge) {
-            var col = rec.cls === 'perfect' ? '#7cffb2' : (rec.cls === 'close' ? '#ffe082' : '#ff8f8f');
-            drawCompactPill(W - 144, 54, rec.badge, col);
+          if (!hidePills) {
+            drawCompactPill(144, H - 56, L.youLabel + ' ' + rec.youPct.toFixed(2) + '%', '#ffbf5c');
+            drawCompactPill(W - 144, H - 56, (model.sideRightLabel || getTargetObj().short) + ' ' + rec.themPct.toFixed(2) + '%', '#86c8ff');
+            if (rec.badge) {
+              var col = rec.cls === 'perfect' ? '#7cffb2' : (rec.cls === 'close' ? '#ffe082' : '#ff8f8f');
+              drawCompactPill(W - 144, 54, rec.badge, col);
+            }
           }
         }
         hasBoardSnap = true;
@@ -3026,7 +3322,7 @@
       if (!pc) return '';
       var G = L.growth || {};
       var m = buildReceiptSummaryModel();
-      if (m.featuredRec) renderFeaturedSnapToBuffer(m);
+      if (m.featuredRec) renderFeaturedSnapToBuffer(m, true);
       var ff = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif';
 
       // 1. Deep Michelin studio counter backdrop
@@ -3051,15 +3347,15 @@
       pc.lineWidth = 1.5;
       pc.stroke();
 
-      // 2. Top brand masthead
+      // 2. Top brand masthead (full title, zero internal coin clutter!)
       pc.textAlign = 'left';
       pc.textBaseline = 'middle';
       pc.fillStyle = '#fff6e5';
-      pc.font = '900 32px ' + ff;
-      pc.fillText(L.title, 44, 62, 460);
+      pc.font = '900 30px ' + ff;
+      pc.fillText(L.lang === 'en' ? '50/50 Cut: Grand Chef' : ((document.title || L.title).split(' 30')[0].trim() || L.title), 44, 62, 470);
       pc.fillStyle = '#f6d58b';
       pc.font = '800 17px ' + ff;
-      pc.fillText(L.rankKickerFmt(getChefRank(), getTotalStars(), CAMP.MAX_STARS, meta.coins, getArchivedStars()), 44, 94, 470);
+      pc.fillText(formatMasteryKicker(false), 44, 94, 470);
 
       // Top-right 0.01% badge pill
       drawRoundedRect(pc, PW - 208, 46, 164, 44, 22);
@@ -3260,22 +3556,22 @@
         c2d.fillText(str, cxPos, yPos, maxW);
       }
 
-      // Per-round precision rows (up to 5) + 2P Sweep/IOU signature fill (zero blank cream void!)
-      var rowY = rcY + 208;
+      // Per-round precision rows (up to 5) with +10px clearance below beatLine
+      var rowY = rcY + 218;
       var maxRows = Math.min(5, m.rows.length);
       for (var ri = 0; ri < maxRows; ri++) {
         var rwObj = m.rows[ri];
         if (ri % 2 === 0) {
           pc.fillStyle = 'rgba(130, 100, 70, 0.08)';
-          pc.fillRect(rcX + 24, rowY - 12, rcW - 48, 24);
+          pc.fillRect(rcX + 24, rowY - 11, rcW - 48, 22);
         }
         pc.textAlign = 'left';
         pc.fillStyle = rwObj.kind === 'p1' ? '#b83022' : (rwObj.kind === 'p2' ? '#1d4ed8' : (rwObj.kind === 'warn' ? '#b83022' : (rwObj.kind === 'best' ? '#1c7c48' : '#3a2e25')));
-        pc.font = (rwObj.kind ? '900 ' : '700 ') + '16.5px ' + ff;
+        pc.font = (rwObj.kind ? '900 ' : '700 ') + '16px ' + ff;
         pc.fillText(rwObj.left, rcX + 34, rowY, 270);
         pc.textAlign = 'right';
         pc.fillText(rwObj.right, rcX + rcW - 34, rowY, 310);
-        rowY += 26.5;
+        rowY += 24.5;
       }
       if (m.kind === 'duel') {
         if (m.isSweep) {
@@ -3341,11 +3637,11 @@
       }
       pc.restore();
 
-      // 5. Bottom studio footer (0 URLs, 0 domains, 0 competitor text!)
+      // 5. Bottom studio footer CTA (0 URLs, 0 domains, 0 competitor text!)
       pc.textAlign = 'center';
-      pc.fillStyle = 'rgba(246, 213, 139, 0.78)';
-      pc.font = '800 16px ' + ff;
-      pc.fillText(G.posterFooter || L.title, PW * 0.5, PH - 36, PW - 80);
+      pc.fillStyle = '#fde68a';
+      pc.font = '900 17px ' + ff;
+      pc.fillText(G.posterCta || G.posterFooter || L.title, PW * 0.5, PH - 34, PW - 80);
 
       return posterCanvas.toDataURL('image/jpeg', 0.88);
     } catch (e) {
@@ -3365,7 +3661,8 @@
       elXhsFollowHint.classList.toggle('hidden', !showXhs);
     }
     if (elCopyResultBtn) {
-      if (showXhs && G.shareDmBtn) elCopyResultBtn.textContent = G.shareDmBtn;
+      if (isCompactViewport() && L.copyShortBtn) elCopyResultBtn.textContent = L.copyShortBtn;
+      else if (showXhs && G.shareDmBtn) elCopyResultBtn.textContent = G.shareDmBtn;
       else if (state.xhsShareAvailable && G.sharePosterBtn) elCopyResultBtn.textContent = G.sharePosterBtn;
     }
   }
@@ -4138,15 +4435,34 @@
           ctx.beginPath(); ctx.arc(cx + 6, cy + 8, rings[gr], 0, Math.PI * 2); ctx.stroke();
         }
       }
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.44)";
-      ctx.lineWidth = 2.5;
-      for (var gx = -170; gx <= 170; gx += 34) {
-        ctx.beginPath(); ctx.moveTo(cx + gx, cy - 170); ctx.lineTo(cx + gx, cy + 170); ctx.stroke();
+      // Soft diagonal marbled cream/pearl swirls + translucent soap sheen (replaces orthogonal graph-paper grid!)
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      var swOffsets = [-120, -52, 16, 86, 152];
+      for (var swi = 0; swi < swOffsets.length; swi++) {
+        var so = swOffsets[swi];
+        ctx.beginPath();
+        ctx.moveTo(cx - 190, cy + so + 36);
+        ctx.bezierCurveTo(cx - 60, cy + so - 34, cx + 60, cy + so + 44, cx + 190, cy + so - 48);
+        ctx.stroke();
       }
-      for (var gy = -170; gy <= 170; gy += 34) {
-        ctx.beginPath(); ctx.moveTo(cx - 170, cy + gy); ctx.lineTo(cx + 170, cy + gy); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 244, 224, 0.24)";
+      ctx.lineWidth = 3;
+      for (var swj = 0; swj < swOffsets.length; swj++) {
+        var so2 = swOffsets[swj] + 22;
+        ctx.beginPath();
+        ctx.moveTo(cx - 180, cy + so2 + 24);
+        ctx.bezierCurveTo(cx - 45, cy + so2 - 18, cx + 55, cy + so2 + 28, cx + 185, cy + so2 - 36);
+        ctx.stroke();
       }
-      drawSparkleStar(cx - 54, cy - 44, 10, "rgba(255,255,255,0.86)");
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.beginPath();
+      ctx.ellipse(cx - 54, cy - 58, 92, 24, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawSparkleStar(cx - 54, cy - 44, 10, "rgba(255,255,255,0.88)");
       drawSparkleStar(cx + 48, cy - 22, 9, "rgba(255,255,255,0.86)");
       drawSparkleStar(cx + 8, cy + 46, 10, "rgba(255,255,255,0.86)");
     }
@@ -4270,14 +4586,14 @@
     }
     ctx.restore();
 
-    // Delicate inner culinary bevel highlight + sculpted natural edge contour
+    // Soft warm translucent rim highlight + rich edge contour (replaces harsh 3.2px white sticker outline!)
     traceSmoothPoly(poly, ox, oy);
-    ctx.strokeStyle = 'rgba(255, 250, 236, 0.52)';
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(255, 248, 232, 0.22)';
+    ctx.lineWidth = 1.4;
     ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.strokeStyle = sideCols.edge;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.restore();
@@ -4285,16 +4601,27 @@
 
   function drawBladeLine(p1, p2, isGliding) {
     var bl = getBladeObj();
+    var forgeLv = getBladeForgeLv(bl.id);
     ctx.save();
     // Clip guide line inside cutting board rect so it never bleeds outside
     drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
     ctx.clip();
 
+    if (forgeLv >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = bl.flash || 'rgba(253, 224, 71, 0.55)';
+      ctx.globalAlpha = Math.min(0.45, 0.14 + (forgeLv - 1) * 0.08);
+      ctx.lineWidth = 7 + (forgeLv - 2) * 2.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     ctx.beginPath();
     ctx.moveTo(p1.x, p1.y);
     ctx.lineTo(p2.x, p2.y);
     ctx.strokeStyle = isGliding ? bl.guide : '#ffffff';
-    ctx.lineWidth = isGliding ? 3.5 : 4.5;
+    ctx.lineWidth = isGliding ? 3.2 : 4.2;
     ctx.setLineDash([11, 8]);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -4309,31 +4636,56 @@
 
     ctx.translate(bx, by);
     ctx.rotate(ang);
+    // Forged aura halo when upgraded Lv.2-5
+    if (forgeLv >= 2) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.55, 0.16 + (forgeLv - 1) * 0.09);
+      ctx.fillStyle = bl.flash || '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(-2, -17);
+      ctx.lineTo(64, -13);
+      ctx.quadraticCurveTo(84, -8, 96, 0);
+      ctx.quadraticCurveTo(82, 12, 60, 14);
+      ctx.lineTo(-2, 17);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
     // Soft cast drop shadow under sculpted forged blade
-    ctx.fillStyle = 'rgba(0,0,0,0.40)';
+    ctx.fillStyle = 'rgba(0,0,0,0.42)';
     ctx.beginPath();
-    ctx.moveTo(-34, -4); ctx.lineTo(54, -5); ctx.lineTo(76, 4); ctx.lineTo(52, 14); ctx.lineTo(-34, 13);
+    ctx.moveTo(-40, -4); ctx.lineTo(62, -5); ctx.lineTo(94, 4); ctx.lineTo(60, 15); ctx.lineTo(-40, 13);
     ctx.closePath(); ctx.fill();
 
-    // Sculpted tapered Japanese/Chef knife profile (pre-cached metallic steel gradient!)
+    // Longer tapered forged steel chef knife profile (pre-cached metallic steel gradient!)
     ctx.beginPath();
-    ctx.moveTo(0, -12);
-    ctx.lineTo(48, -10);
-    ctx.quadraticCurveTo(64, -7, 74, 0);
-    ctx.quadraticCurveTo(62, 9, 44, 10);
-    ctx.lineTo(0, 12);
+    ctx.moveTo(0, -12.5);
+    ctx.lineTo(58, -10);
+    ctx.quadraticCurveTo(78, -6.5, 92, 0);
+    ctx.quadraticCurveTo(76, 10, 52, 11.5);
+    ctx.lineTo(0, 13);
     ctx.closePath();
     ctx.fillStyle = getBladeSteelGrad(bl);
     ctx.fill();
-    ctx.strokeStyle = '#1d1612';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#18110e';
+    ctx.lineWidth = 1.7;
     ctx.stroke();
+
+    // Dark hammered kurouchi spine along upper edge
+    ctx.beginPath();
+    ctx.moveTo(0, -12.5);
+    ctx.lineTo(56, -10);
+    ctx.lineTo(62, -5);
+    ctx.lineTo(0, -6.5);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(24, 18, 16, 0.34)';
+    ctx.fill();
 
     // Signature blade craftsmanship details per legendary blade
     if (bl.id === 'damascus') {
       ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
       ctx.lineWidth = 1.2;
-      for (var dw = 6; dw <= 52; dw += 9) {
+      for (var dw = 6; dw <= 68; dw += 9) {
         ctx.beginPath();
         ctx.moveTo(dw, -9);
         ctx.quadraticCurveTo(dw + 4, 0, dw - 1, 9);
@@ -4342,43 +4694,42 @@
     } else if (bl.id === 'obsidian_yanagi') {
       ctx.strokeStyle = 'rgba(251, 113, 133, 0.78)';
       ctx.lineWidth = 2.0;
-      ctx.beginPath(); ctx.moveTo(6, -4); ctx.lineTo(58, -2); ctx.stroke();
-    } else if (bl.id === 'gold_pastry' || bl.id === 'jade_cleaver' || bl.id === 'supporter_heirloom') {
-      drawSparkleStar(38, -2, 6, bl.edge);
+      ctx.beginPath(); ctx.moveTo(6, -3); ctx.lineTo(74, -1.5); ctx.stroke();
+    } else if (bl.id === 'gold_pastry' || bl.id === 'jade_cleaver' || bl.id === 'supporter_heirloom' || bl.id === 'celestial_cleaver') {
+      drawSparkleStar(46, -2, 6, bl.edge);
     } else if (bl.id === 'sakura_ceramic') {
       ctx.fillStyle = 'rgba(244, 114, 182, 0.65)';
-      ctx.beginPath(); ctx.arc(24, 0, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(38, -1, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(28, 0, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(46, -1, 2.2, 0, Math.PI * 2); ctx.fill();
     } else {
-      // Classic santoku kurouchi dimple marks
-      ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
-      for (var dm = 10; dm <= 46; dm += 9) {
+      ctx.fillStyle = 'rgba(55, 65, 81, 0.38)';
+      for (var dm = 10; dm <= 54; dm += 9) {
         ctx.beginPath(); ctx.arc(dm, -4, 2.1, 0, Math.PI * 2); ctx.fill();
       }
     }
 
-    // Gleaming honed cutting bevel
-    ctx.beginPath(); ctx.moveTo(3, 8); ctx.quadraticCurveTo(46, 8, 69, 0.5);
+    // Gleaming honed cutting bevel + crisp spine highlight
+    ctx.beginPath(); ctx.moveTo(3, 9); ctx.quadraticCurveTo(56, 9, 86, 0.5);
     ctx.strokeStyle = bl.edge; ctx.lineWidth = 2.4; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(50, -7.5);
-    ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -9.5); ctx.lineTo(58, -7.8);
+    ctx.strokeStyle = 'rgba(255,255,255,0.52)'; ctx.lineWidth = 1.2; ctx.stroke();
 
     // Sculpted metallic bolster collar
     ctx.fillStyle = bl.bolster;
-    drawRoundedRect(ctx, -6, -10, 8, 20, 2);
+    drawRoundedRect(ctx, -7, -11, 9, 22, 2.5);
     ctx.fill();
     ctx.strokeStyle = '#1f1814'; ctx.lineWidth = 1.2; ctx.stroke();
 
-    // Ergonomic contoured wood/stone grip + twin brass/steel rivets
-    drawRoundedRect(ctx, -38, -8.5, 33, 17, 6);
+    // Contoured walnut/rosewood bolster handle + twin brass rivets
+    drawRoundedRect(ctx, -44, -9, 38, 18, 6.5);
     ctx.fillStyle = bl.handle;
     ctx.fill();
     ctx.strokeStyle = bl.bolster;
     ctx.lineWidth = 1.6;
     ctx.stroke();
     ctx.fillStyle = bl.bolster;
-    ctx.beginPath(); ctx.arc(-28, 0, 2.4, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-16, 0, 2.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-33, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-18, 0, 2.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -4634,6 +4985,34 @@
     }
   }
 
+  var lastFramePerfTs = performance.now();
+  function applySubFrameAdvance(ev) {
+    if (state.phase !== 'aim' || isOverlayOpen() || isClocheLocked()) return;
+    var nowP = performance.now();
+    var evTs = (ev && typeof ev.timeStamp === 'number' && ev.timeStamp > 0 && Math.abs(ev.timeStamp - nowP) < 2000) ? ev.timeStamp : nowP;
+    var subDt = Math.max(0, Math.min(0.032, (evTs - lastFramePerfTs) / 1000));
+    if (subDt <= 0.0005) return;
+    if (state.runMode === 'duel_face') {
+      if (state.duel.countdown <= 0) {
+        if (!state.duel.p1Cut) state.duel.p1Phase += subDt * state.duel.p1Speed;
+        if (!state.duel.p2Cut) state.duel.p2Phase += subDt * state.duel.p2Speed;
+        if (state.dishRotSpeed !== 0 && !state.duel.p1Cut && !state.duel.p2Cut) {
+          state.dishRot += subDt * state.dishRotSpeed;
+          state.currentPoly = buildItemPoly(getCurrentItemId(), state.dishRot);
+        }
+      }
+    } else {
+      if (!(state.runMode === 'online_1v1' && state.online.myCut)) {
+        state.bladePhase += subDt * state.bladeSpeed;
+      }
+      if (state.dishRotSpeed !== 0 && !(state.runMode === 'online_1v1' && (state.online.myCut || state.online.rivalCut))) {
+        state.dishRot += subDt * state.dishRotSpeed;
+        state.currentPoly = buildItemPoly(getCurrentItemId(), state.dishRot);
+      }
+    }
+    lastFramePerfTs = evTs;
+  }
+
   function renderFrame(dt) {
     // Self-heal WebView canvas layout on every frame (fixes mobile feed -> full-screen blank board!)
     if (canvasWrap && (canvasWrap.clientWidth !== viewTransform.cssW || canvasWrap.clientHeight !== viewTransform.cssH || canvas.width < 16)) {
@@ -4643,6 +5022,7 @@
 
     var overlayPaused = isOverlayOpen();
     if (overlayPaused && dt > 0) return;
+    lastFramePerfTs = performance.now();
 
     if (state.hitStop > 0) {
       state.hitStop -= dt;
@@ -4719,6 +5099,7 @@
         } else if (state.blindElapsed >= 1.48 && state.lastBlindTickStep < 3) {
           state.lastBlindTickStep = 3;
           SFX.playBlindTick(true);
+          if (typeof SFX.playCloche === 'function') SFX.playCloche(false);
         }
         var bTxt = rem > 0 ? (L.blindRevealPrefix + rem.toFixed(1) + 's' + (L.blindWaitSuffix || '')) : L.blindHiddenText;
         if (bTxt !== state.lastBlindBannerTxt) {
@@ -4830,23 +5211,6 @@
         if (state.duel.p2Cut && !state.duel.p2Cut.timedOut) {
           drawDuelLine(state.duel.p2Cut.p1, state.duel.p2Cut.p2, '#60a5fa', 'rgba(44,120,210,0.36)', true, 2);
         }
-        if (state.duel.p1Cut) {
-          var p1Lbl = state.duel.p1Cut.timedOut
-            ? (L.duel.p1Name + ' ' + L.duel.timeoutForfeit)
-            : (L.duel.p1Name + ' ' + state.duel.p1Cut.youPct.toFixed(2) + '% (±' + state.duel.p1Cut.errPct.toFixed(2) + '%)');
-          drawCompactPill(W * 0.5, H - 78, p1Lbl, '#e89880');
-        }
-        if (state.duel.p2Cut) {
-          var p2Lbl = state.duel.p2Cut.timedOut
-            ? (L.duel.p2Name + ' ' + L.duel.timeoutForfeit)
-            : (L.duel.p2Name + ' ' + state.duel.p2Cut.youPct.toFixed(2) + '% (±' + state.duel.p2Cut.errPct.toFixed(2) + '%)');
-          ctx.save();
-          ctx.translate(W * 0.5, 78);
-          ctx.rotate(Math.PI);
-          ctx.translate(-W * 0.5, -78);
-          drawCompactPill(W * 0.5, 78, p2Lbl, '#8cc4f0');
-          ctx.restore();
-        }
       }
       if (state.slashFlash > 0 && state.cutP1 && state.cutP2) {
         ctx.save();
@@ -4864,6 +5228,25 @@
         ctx.lineWidth = 10;
         ctx.stroke();
         ctx.restore();
+      }
+      if (state.phase !== 'aim') {
+        if (state.duel.p1Cut) {
+          var p1Lbl = state.duel.p1Cut.timedOut
+            ? (L.duel.p1Name + ' ' + L.duel.timeoutForfeit)
+            : (L.duel.p1Name + ' ' + state.duel.p1Cut.youPct.toFixed(2) + '% (±' + state.duel.p1Cut.errPct.toFixed(2) + '%)');
+          drawCompactPill(W * 0.5, H - 78, p1Lbl, '#e89880');
+        }
+        if (state.duel.p2Cut) {
+          var p2Lbl = state.duel.p2Cut.timedOut
+            ? (L.duel.p2Name + ' ' + L.duel.timeoutForfeit)
+            : (L.duel.p2Name + ' ' + state.duel.p2Cut.youPct.toFixed(2) + '% (±' + state.duel.p2Cut.errPct.toFixed(2) + '%)');
+          ctx.save();
+          ctx.translate(W * 0.5, 78);
+          ctx.rotate(Math.PI);
+          ctx.translate(-W * 0.5, -78);
+          drawCompactPill(W * 0.5, 78, p2Lbl, '#8cc4f0');
+          ctx.restore();
+        }
       }
       drawParticles();
       ctx.restore();
@@ -4905,18 +5288,6 @@
         if (state.online.rivalCut && !state.online.rivalCut.timedOut) {
           drawDuelLine(state.online.rivalCut.p1, state.online.rivalCut.p2, '#60a5fa', 'rgba(44,120,210,0.36)', true, 2);
         }
-        if (state.online.myCut) {
-          var myT = state.online.myCut.timedOut
-            ? ((state.online.myNick || L.youLabel) + ' ' + L.duel.timeoutForfeit)
-            : ((state.online.myNick || L.youLabel) + ' ±' + state.online.myCut.errPct.toFixed(2) + '%');
-          drawCompactPill(W * 0.5, H - 64, myT, '#e89880');
-        }
-        if (state.online.rivalCut) {
-          var rvT = state.online.rivalCut.timedOut
-            ? ((state.online.rivalNick || L.ui.rivalLabel) + ' ' + L.duel.timeoutForfeit)
-            : ((state.online.rivalNick || L.ui.rivalLabel) + ' ±' + state.online.rivalCut.errPct.toFixed(2) + '%');
-          drawCompactPill(W * 0.5, 64, rvT, '#8cc4f0');
-        }
       }
       if (state.slashFlash > 0 && state.cutP1 && state.cutP2) {
         ctx.save();
@@ -4934,6 +5305,20 @@
         ctx.lineWidth = 10;
         ctx.stroke();
         ctx.restore();
+      }
+      if (state.phase !== 'aim') {
+        if (state.online.myCut) {
+          var myT = state.online.myCut.timedOut
+            ? ((state.online.myNick || L.youLabel) + ' ' + L.duel.timeoutForfeit)
+            : ((state.online.myNick || L.youLabel) + ' ±' + state.online.myCut.errPct.toFixed(2) + '%');
+          drawCompactPill(W * 0.5, H - 64, myT, '#e89880');
+        }
+        if (state.online.rivalCut) {
+          var rvT = state.online.rivalCut.timedOut
+            ? ((state.online.rivalNick || L.ui.rivalLabel) + ' ' + L.duel.timeoutForfeit)
+            : ((state.online.rivalNick || L.ui.rivalLabel) + ' ±' + state.online.rivalCut.errPct.toFixed(2) + '%');
+          drawCompactPill(W * 0.5, 64, rvT, '#8cc4f0');
+        }
       }
       drawParticles();
       ctx.restore();
@@ -5006,6 +5391,32 @@
         drawSilverCloche(1, 1 - state.clocheOpenAnim);
       }
 
+      // Draw slashFlash & goldFlash BEFORE ideal-line 50.00% badge and player score pills!
+      if (state.slashFlash > 0 && state.cutP1 && state.cutP2) {
+        var blFlash = getBladeObj();
+        ctx.save();
+        drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
+        ctx.clip();
+        ctx.globalAlpha = Math.max(0, Math.min(1, state.slashFlash));
+        ctx.beginPath();
+        ctx.moveTo(state.cutP1.x, state.cutP1.y);
+        ctx.lineTo(state.cutP2.x, state.cutP2.y);
+        ctx.strokeStyle = blFlash.flash || '#fffce8';
+        ctx.lineWidth = 14 * state.slashFlash;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.goldFlash > 0.02) {
+        ctx.save();
+        drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
+        ctx.strokeStyle = "rgba(255, 224, 102, " + (state.goldFlash * 0.9).toFixed(2) + ")";
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (state.idealP1 && state.idealP2 && state.sepAnim > 0.24 && !(state.runMode === 'duel_relay' && state.duel.relayStage === 1)) {
         ctx.save();
         drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
@@ -5059,31 +5470,6 @@
         ctx.beginPath();
         ctx.moveTo(-64, -8); ctx.lineTo(18, -4); ctx.lineTo(36, 0); ctx.lineTo(18, 6); ctx.lineTo(-64, 8);
         ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-
-      if (state.slashFlash > 0 && state.cutP1 && state.cutP2) {
-        var blFlash = getBladeObj();
-        ctx.save();
-        drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
-        ctx.clip();
-        ctx.globalAlpha = Math.max(0, Math.min(1, state.slashFlash));
-        ctx.beginPath();
-        ctx.moveTo(state.cutP1.x, state.cutP1.y);
-        ctx.lineTo(state.cutP2.x, state.cutP2.y);
-        ctx.strokeStyle = blFlash.flash || '#fffce8';
-        ctx.lineWidth = 14 * state.slashFlash;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      if (state.goldFlash > 0.02) {
-        ctx.save();
-        drawRoundedRect(ctx, 16, 16, W - 32, H - 32, 24);
-        ctx.strokeStyle = "rgba(255, 224, 102, " + (state.goldFlash * 0.9).toFixed(2) + ")";
-        ctx.lineWidth = 10;
-        ctx.stroke();
         ctx.restore();
       }
 
@@ -5174,6 +5560,7 @@
         advanceRound();
         return;
       }
+      applySubFrameAdvance(ev);
       var dcp = getClientPoint(ev);
       var dpt = getCanvasPointFromClient(dcp.x, dcp.y);
       if (dpt) duelFaceTriggerCut(dpt.y < H * 0.5 ? 2 : 1, false);
@@ -5190,6 +5577,7 @@
       return;
     }
     if (state.mode === 'tap') {
+      applySubFrameAdvance(ev);
       var line = getAutoBladeLine();
       executeSlice(line.p1, line.p2);
     } else {
@@ -5378,6 +5766,8 @@
         if (playerNum === 1) { state.duel.p2Speed *= 1.35; state.duel.surgeTarget = 2; }
         else { state.duel.p1Speed *= 1.35; state.duel.surgeTarget = 1; }
         state.goldFlash = 0.85;
+        if (typeof SFX.playSurge === 'function') SFX.playSurge();
+        if (typeof SFX.setTension === 'function') SFX.setTension(1);
       }
       var whoWaits = playerNum === 1 ? L.duel.p2Name : L.duel.p1Name;
       var sfxTag = state.duel.surgeTarget ? (L.duel.surgeTag + ' · ') : '';
@@ -5457,6 +5847,7 @@
     state.online.phase = 'idle';
     state.online.isSimulated = false;
     state.online.roomCode = '';
+    state.online.pendingRivalCuts = {};
     if (hasOnlineArena()) {
       try { window.YumoOnlineArena.leave(); } catch (e) {}
     }
@@ -5671,6 +6062,7 @@
       window.YumoOnlineArena.sendAction({
         kind: 'cut',
         roundIdx: state.round,
+        dishRot: state.dishRot,
         p1: res.p1,
         p2: res.p2,
         youPct: res.youPct,
@@ -5693,16 +6085,28 @@
   }
 
   function handleOnlineRivalCut(cutPayload) {
-    if (state.runMode !== 'online_1v1' || state.phase !== 'aim' || state.online.rivalCut) return;
-    if (!cutPayload) return;
-    if (typeof cutPayload.roundIdx === 'number' && cutPayload.roundIdx !== state.round) return;
+    if (state.runMode !== 'online_1v1' || !cutPayload) return;
+    if (typeof cutPayload.roundIdx === 'number') {
+      if (cutPayload.roundIdx > state.round || state.phase !== 'aim') {
+        if (!state.online.pendingRivalCuts) state.online.pendingRivalCuts = {};
+        state.online.pendingRivalCuts[cutPayload.roundIdx] = cutPayload;
+        return;
+      }
+      if (cutPayload.roundIdx < state.round) return;
+    } else if (state.phase !== 'aim') {
+      return;
+    }
+    if (state.online.rivalCut) return;
     var validPts = !!(cutPayload.p1 && cutPayload.p2 &&
       isFinite(Number(cutPayload.p1.x)) && isFinite(Number(cutPayload.p1.y)) &&
       isFinite(Number(cutPayload.p2.x)) && isFinite(Number(cutPayload.p2.y)));
     if (!cutPayload.timedOut && validPts) {
       var rp1 = { x: Number(cutPayload.p1.x), y: Number(cutPayload.p1.y) };
       var rp2 = { x: Number(cutPayload.p2.x), y: Number(cutPayload.p2.y) };
-      var recomputed = evaluateCutLine(state.currentPoly, rp1, rp2);
+      var evalPoly = (typeof cutPayload.dishRot === 'number' && isFinite(cutPayload.dishRot))
+        ? buildItemPoly(getCurrentItemId(), cutPayload.dishRot)
+        : state.currentPoly;
+      var recomputed = evaluateCutLine(evalPoly, rp1, rp2);
       state.online.rivalCut = recomputed || {
         p1: rp1, p2: rp2, youPct: 0, errPct: 50, accuracy: 0, sideASign: 1, timedOut: false
       };
@@ -5724,6 +6128,8 @@
         state.online.surgeMe = true;
         state.bladeSpeed *= 1.35;
         state.goldFlash = 0.8;
+        if (typeof SFX.playSurge === 'function') SFX.playSurge();
+        if (typeof SFX.setTension === 'function') SFX.setTension(1);
         showToast(L.duel.surgeTag);
       }
       elThemReadout.textContent = (state.online.rivalNick || L.ui.rivalLabel) + ' ' + L.duel.sealedOnBoard;
@@ -5752,6 +6158,7 @@
     state.online.myWins = 0;
     state.online.rivalWins = 0;
     state.online.history = [];
+    state.online.pendingRivalCuts = {};
     if (typeof opts.wagerIdx === 'number') state.duel.wagerIdx = opts.wagerIdx % ((L.duel.wagers && L.duel.wagers.length) || 4);
     var seedStr = opts.seedStr || ('online-' + (state.online.roomCode || 'quick') + '-' + state.online.matchIdx);
     var seed16 = (hashSeedStr(seedStr) % 65535) + 1;
@@ -5845,7 +6252,7 @@
         if (pl.kind === 'cut') {
           handleOnlineRivalCut(pl);
         } else if (pl.kind === 'next' && state.runMode === 'online_1v1' && state.phase === 'sliced' && pl.roundIdx === state.round) {
-          advanceRound();
+          advanceRound(true);
         }
       },
       onEmote: function (msg) {
@@ -5912,6 +6319,7 @@
 
   function startOnlineQuickMatch() {
     if (!hasOnlineArena()) return;
+    leaveOnlineSession(true);
     state.online.joinOpen = false;
     state.online.phase = 'queuing';
     renderDuelSetupModal();
@@ -5921,6 +6329,7 @@
 
   function startOnlineCreateRoom() {
     if (!hasOnlineArena()) return;
+    leaveOnlineSession(true);
     state.online.joinOpen = false;
     state.online.phase = 'waiting_room';
     renderDuelSetupModal();
@@ -5934,6 +6343,7 @@
     if (!hasOnlineArena()) return;
     var clean = String(code || '').toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 4);
     if (clean.length < 4) return;
+    leaveOnlineSession(true);
     state.online.joinOpen = false;
     state.online.phase = 'joining';
     state.online.roomCode = clean;
@@ -6069,11 +6479,11 @@
         for (var di = 0; di < dDeck.length; di++) {
           (function (idx, did) {
             var dCfg = CAMP.DISH_MAP[did] || {};
-            var trait = (idx === 4 || dCfg.blind)
+            var trait = idx === 4
               ? L.ui.badgeBlind
-              : ((idx === 3 || dCfg.horiz)
+              : (idx === 3
                 ? L.ui.badgeHoriz
-                : ((idx === 2 || dCfg.rot) ? L.ui.badgeSpin : L.ui.badgeClassic));
+                : (idx === 2 ? L.ui.badgeSpin : L.ui.badgeClassic));
             var rec = meta.dishes && meta.dishes[did];
             var starStr = rec && rec.stars > 0 ? (' · ' + '★'.repeat(rec.stars)) : '';
             var row = mkEl('div', 'daily-sync-row');
@@ -6126,8 +6536,15 @@
 
   function openDuelModal(defaultTab) {
     hideToast();
-    if (defaultTab) state.mpTab = defaultTab;
-    else state.mpTab = hasOnlineArena() ? 'online' : 'daily_sync';
+    if (elReceipt) elReceipt.classList.add('hidden');
+    if (elAtelierModal) elAtelierModal.classList.add('hidden');
+    if (elRankModal) elRankModal.classList.add('hidden');
+    if (elPosterModal) elPosterModal.classList.add('hidden');
+    var onlineOk = hasOnlineArena();
+    var validTabs = ['online', 'daily_sync', 'local'];
+    var pick = (defaultTab && validTabs.indexOf(defaultTab) >= 0) ? defaultTab : (onlineOk ? 'online' : 'daily_sync');
+    if (pick === 'online' && !onlineOk) pick = 'daily_sync';
+    state.mpTab = pick;
     renderDuelSetupModal();
     if (elDuelModal) elDuelModal.classList.remove('hidden');
   }
@@ -6224,7 +6641,7 @@
     showToast(L.endlessToast);
   }
 
-  function advanceRound() {
+  function advanceRound(fromRemote) {
     SFX.playUiTick();
     if (state.runMode === 'duel_relay' && state.duel.relayStage === 1 && state.round >= 2) {
       state.duel.relayP1Logs = state.roundsLog.slice();
@@ -6263,7 +6680,7 @@
       showReceipt();
       return;
     }
-    if (state.runMode === 'online_1v1' && state.phase === 'sliced' && !state.online.isSimulated && hasOnlineArena() && !isCurrentRunComplete()) {
+    if (state.runMode === 'online_1v1' && state.phase === 'sliced' && !fromRemote && !state.online.isSimulated && hasOnlineArena() && !isCurrentRunComplete()) {
       window.YumoOnlineArena.sendAction({ kind: 'next', roundIdx: state.round });
     }
     if (state.reportSettled || isCurrentRunComplete()) {
@@ -6283,7 +6700,8 @@
   function syncDockLabels() {
     elTargetCycle.textContent = L.targetPrefix + getTargetObj().short;
     elThemeCycle.textContent = L.themePrefix + getThemeObj().label;
-    elModeToggle.textContent = state.mode === 'tap' ? L.modeTapShort : L.modeDragShort;
+    var dragLbl = (L.dragPractice && L.dragPractice.modeShort) || L.modeDragShort;
+    elModeToggle.textContent = state.mode === 'tap' ? L.modeTapShort : dragLbl;
     elModeToggle.className = 'dock-btn' + (state.mode === 'drag' ? ' mode-active' : '');
     if (elDeckDailyBtn) {
       elDeckDailyBtn.textContent = L.deckDailyLabel;
@@ -6294,11 +6712,12 @@
       elDeckEndlessBtn.className = 'meta-btn endless-btn' + (state.runMode === 'endless' ? ' is-active' : '');
     }
     if (elDeckDuelBtn) {
-      elDeckDuelBtn.textContent = L.deckDuelLabel;
+      elDeckDuelBtn.textContent = (hasOnlineArena() && L.deckOnlineDuelLabel) ? L.deckOnlineDuelLabel : L.deckDuelLabel;
       elDeckDuelBtn.className = 'meta-btn duel-btn' + ((state.runMode === 'duel_face' || state.runMode === 'duel_relay' || state.runMode === 'online_1v1') ? ' is-active' : '');
     }
     if (elAtelierBtn && elAtelierBtn.childNodes[0]) elAtelierBtn.childNodes[0].nodeValue = L.atelierBtn;
     if (elBladeBtn) elBladeBtn.textContent = L.bladeBtnPrefix;
+    syncDragPracticeUi();
   }
 
   function setTheme(themeId, useShowcase) {
@@ -6338,27 +6757,216 @@
     startDailyRun(nextTh, false);
   }
 
-  // ==================== 3-TAB GRAND CHEF ATELIER MODAL ====================
+  // ==================== CACHED OFF-SCREEN THUMBNAILS (DISHES 52x52 & BLADES 84x28) ====================
+  var DISH_THUMB_CACHE = {};
+  var BLADE_THUMB_CACHE = {};
+
+  function getCachedDishThumb(dishId, pxSize) {
+    var sz = pxSize || 104;
+    var key = dishId + '_' + sz;
+    if (DISH_THUMB_CACHE[key]) return DISH_THUMB_CACHE[key];
+    try {
+      var off = document.createElement('canvas');
+      off.width = sz;
+      off.height = sz;
+      var oc = off.getContext('2d');
+      if (!oc) return null;
+      var prevCtx = ctx;
+      var prevDeck = state.runDeck;
+      var prevRound = state.round;
+      var prevRot = state.dishRot;
+      var prevBlind = state.isBlindRound;
+      var prevBlindOff = state.blindOffsetX;
+      try {
+        ctx = oc;
+        state.runDeck = [dishId];
+        state.round = 0;
+        state.dishRot = 0;
+        state.isBlindRound = false;
+        state.blindOffsetX = 0;
+        oc.fillStyle = '#20140e';
+        oc.fillRect(0, 0, sz, sz);
+        oc.save();
+        var s = sz / 410;
+        oc.translate(sz * 0.5, sz * 0.5);
+        oc.scale(s, s);
+        oc.translate(-W * 0.5, -H * 0.5);
+        var poly = buildItemPoly(dishId, 0);
+        drawClippedFoodHalf(poly, 0, 0, null, null, 1);
+        oc.restore();
+      } finally {
+        ctx = prevCtx;
+        state.runDeck = prevDeck;
+        state.round = prevRound;
+        state.dishRot = prevRot;
+        state.isBlindRound = prevBlind;
+        state.blindOffsetX = prevBlindOff;
+      }
+      DISH_THUMB_CACHE[key] = off;
+      return off;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderDishThumbTo(canvasEl, dishId, pxSize) {
+    if (!canvasEl) return;
+    var sz = pxSize || 104;
+    canvasEl.width = sz;
+    canvasEl.height = sz;
+    var src = getCachedDishThumb(dishId, sz);
+    var tc = canvasEl.getContext('2d');
+    if (src && tc) {
+      tc.clearRect(0, 0, sz, sz);
+      tc.drawImage(src, 0, 0);
+    }
+  }
+
+  function getCachedBladeThumb(bl, forgeLv) {
+    var key = bl.id + '_' + forgeLv;
+    if (BLADE_THUMB_CACHE[key]) return BLADE_THUMB_CACHE[key];
+    try {
+      var off = document.createElement('canvas');
+      off.width = 168;
+      off.height = 56;
+      var oc = off.getContext('2d');
+      if (!oc) return null;
+      oc.save();
+      oc.translate(64, 28);
+      if (forgeLv >= 2) {
+        oc.save();
+        oc.globalAlpha = Math.min(0.60, 0.22 + (forgeLv - 1) * 0.10);
+        oc.fillStyle = bl.flash || '#fde047';
+        oc.beginPath();
+        oc.moveTo(-2, -16);
+        oc.lineTo(66, -12);
+        oc.quadraticCurveTo(86, -7, 98, 0);
+        oc.quadraticCurveTo(84, 11, 62, 13);
+        oc.lineTo(-2, 16);
+        oc.closePath();
+        oc.fill();
+        oc.restore();
+      }
+      oc.beginPath();
+      oc.moveTo(0, -11);
+      oc.lineTo(58, -9);
+      oc.quadraticCurveTo(78, -5.5, 92, 0);
+      oc.quadraticCurveTo(76, 9, 52, 10.5);
+      oc.lineTo(0, 11.5);
+      oc.closePath();
+      var g = oc.createLinearGradient(0, -12, 92, 12);
+      g.addColorStop(0, bl.blade1);
+      g.addColorStop(0.55, bl.edge);
+      g.addColorStop(1, bl.blade2);
+      oc.fillStyle = g;
+      oc.fill();
+      oc.strokeStyle = '#18110e';
+      oc.lineWidth = 1.6;
+      oc.stroke();
+      oc.fillStyle = bl.bolster;
+      drawRoundedRect(oc, -7, -10, 9, 20, 2);
+      oc.fill();
+      drawRoundedRect(oc, -44, -8, 38, 16, 6);
+      oc.fillStyle = bl.handle;
+      oc.fill();
+      oc.strokeStyle = bl.bolster;
+      oc.lineWidth = 1.5;
+      oc.stroke();
+      oc.fillStyle = bl.bolster;
+      oc.beginPath(); oc.arc(-32, 0, 2.3, 0, Math.PI * 2); oc.fill();
+      oc.beginPath(); oc.arc(-18, 0, 2.3, 0, Math.PI * 2); oc.fill();
+      oc.restore();
+      BLADE_THUMB_CACHE[key] = off;
+      return off;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function renderBladeThumbTo(canvasEl, bl, forgeLv) {
+    if (!canvasEl) return;
+    canvasEl.width = 168;
+    canvasEl.height = 56;
+    var src = getCachedBladeThumb(bl, forgeLv);
+    var tc = canvasEl.getContext('2d');
+    if (src && tc) {
+      tc.clearRect(0, 0, 168, 56);
+      tc.drawImage(src, 0, 0);
+    }
+  }
+
+  // ==================== 4-TAB GRAND CHEF ATELIER MODAL ====================
   function renderAtelierModal() {
     if (!elAtelierModal) return;
     var st = getTotalStars();
     var doneCnt = getDishesClearedCount();
     if (elAtelierTitle) elAtelierTitle.textContent = L.atelierTitle;
-    if (elAtelierSub) elAtelierSub.textContent = L.rankKickerFmt(getChefRank(), st, CAMP.MAX_STARS, meta.coins);
+    if (elAtelierSub) elAtelierSub.textContent = formatMasteryKicker(true);
     elTabMenu.textContent = L.atelierTabs.menu;
     elTabGear.textContent = L.atelierTabs.gear;
     if (elTabBounties.childNodes[0]) elTabBounties.childNodes[0].nodeValue = L.atelierTabs.bounties;
+    if (elTabMuseum) elTabMuseum.textContent = (L.atelierTabs && L.atelierTabs.museum) || 'Museum';
 
     elTabMenu.classList.toggle('is-active', state.atelierTab === 'menu');
     elTabGear.classList.toggle('is-active', state.atelierTab === 'gear');
     elTabBounties.classList.toggle('is-active', state.atelierTab === 'bounties');
+    if (elTabMuseum) elTabMuseum.classList.toggle('is-active', state.atelierTab === 'museum');
     syncMetaHud();
 
     var isMenu = state.atelierTab === 'menu';
     var isGear = state.atelierTab === 'gear';
+    var isMuseum = state.atelierTab === 'museum';
     elAtelierSubRow.classList.toggle('hidden', !(isMenu || isGear));
     clearEl(elAtelierSubRow);
     clearEl(elAtelierList);
+
+    if (isMuseum) {
+      var M = L.museum || {};
+      var archSt = getArchivedStars();
+      var totalCrowns = getDishCrownsCount();
+      elAtelierList.appendChild(mkEl('div', 'at-prog-bar', typeof M.subFmt === 'function'
+        ? M.subFmt(archSt, totalCrowns)
+        : ('Honor +' + archSt + '★ · Crowns ' + totalCrowns + '/30👑')));
+      elAtelierList.appendChild(mkEl('div', 'at-fair-note', M.emptyHint || 'Past seasonal stars stay permanently archived here.'));
+
+      var allSeasons = (SEASONS_MOD && Array.isArray(SEASONS_MOD.ALL_SEASONS) && SEASONS_MOD.ALL_SEASONS.length > 0)
+        ? SEASONS_MOD.ALL_SEASONS
+        : ((SEASONS_MOD && SEASONS_MOD.ACTIVE) ? [SEASONS_MOD.ACTIVE] : []);
+      var activeId = (SEASONS_MOD && SEASONS_MOD.ACTIVE_ID) || '';
+      for (var si = 0; si < allSeasons.length; si++) {
+        var sObj = allSeasons[si];
+        if (!sObj) continue;
+        var isCur = (sObj.id === activeId);
+        var card = mkEl('div', 'museum-season-card' + (isCur ? ' is-current' : ''));
+        var head = mkEl('div', 'museum-season-head');
+        head.appendChild(mkEl('span', 'museum-season-title', sObj.chapterName || sObj.themeLabel || sObj.id));
+        head.appendChild(mkEl('span', 'museum-season-badge' + (isCur ? ' is-live' : ''), isCur ? (M.activeTag || 'LIVE') : (M.archiveTag || 'ARCHIVE')));
+        card.appendChild(head);
+
+        var sDishes = sObj.dishes || [];
+        var sStars = 0;
+        var grid = mkEl('div', 'museum-grid');
+        for (var sdi = 0; sdi < sDishes.length; sdi++) {
+          var sd = sDishes[sdi];
+          var dRec = (isCur ? meta.dishes[sd.id] : (meta.archivedDishes && meta.archivedDishes[sd.id])) || meta.dishes[sd.id] || (meta.archivedDishes && meta.archivedDishes[sd.id]);
+          var dSt = dRec ? safeInt(dRec.stars, 0, 0, 3) : 0;
+          sStars += dSt;
+          var cell = mkEl('div', 'museum-cell' + (dSt > 0 ? ' is-earned' : ''));
+          var tc = document.createElement('canvas');
+          renderDishThumbTo(tc, sd.id, 84);
+          cell.appendChild(tc);
+          var dName = (sObj.shortItemNames && sObj.shortItemNames[sd.id]) || (sObj.itemNames && sObj.itemNames[sd.id]) || getItemShortTitle(sd.id);
+          cell.appendChild(mkEl('div', 'museum-cell-name', dName));
+          var hasCr = !!((dRec && dRec.crown) || (meta.dishCrowns && meta.dishCrowns[sd.id]));
+          cell.appendChild(mkEl('div', 'museum-cell-star', (dSt > 0 ? '★'.repeat(dSt) : '☆☆☆') + (hasCr ? '👑' : '')));
+          grid.appendChild(cell);
+        }
+        card.appendChild(mkEl('div', 'museum-season-meta', typeof M.earnedFmt === 'function' ? M.earnedFmt(sStars) : (sStars + '★')));
+        card.appendChild(grid);
+        elAtelierList.appendChild(card);
+      }
+      return;
+    }
 
     if (isMenu) {
       for (var ci = 0; ci < CAMP.CHAPTERS.length; ci++) {
@@ -6375,8 +6983,10 @@
         })(ci, CAMP.CHAPTERS[ci]);
       }
 
-      var archSt = getArchivedStars();
-      var progStr = L.atelierProgressFmt(st, CAMP.MAX_STARS, doneCnt, CAMP.ALL_DISHES.length) + (archSt > 0 && L.honorStarsFmt ? L.honorStarsFmt(archSt) : '');
+      var archStM = getArchivedStars();
+      var progStr = L.atelierProgressFmt(st, CAMP.MAX_STARS, doneCnt, CAMP.ALL_DISHES.length) +
+        ' · ' + getCurrentDishCrownsCount() + '/' + CAMP.ALL_DISHES.length + '👑' +
+        (archStM > 0 && L.honorStarsFmt ? L.honorStarsFmt(archStM) : '');
       elAtelierList.appendChild(mkEl('div', 'at-prog-bar', progStr));
 
       // Endless Ladder Hero Card
@@ -6396,15 +7006,22 @@
         (function (dishObj) {
           var rec = meta.dishes[dishObj.id];
           var stN = rec ? rec.stars : 0;
+          var hasCr = !!((rec && rec.crown) || (meta.dishCrowns && meta.dishCrowns[dishObj.id]));
           var starStr = (stN >= 1 ? '★' : '☆') + (stN >= 2 ? '★' : '☆') + (stN >= 3 ? '★' : '☆');
           var badges = [];
           if (dishObj.blind) badges.push(L.ui.badgeBlind);
           if (dishObj.rot) badges.push(L.ui.badgeSpin);
           if (dishObj.horiz) badges.push(L.ui.badgeHoriz);
-          var descTxt = (badges.length ? badges.join(' · ') : L.ui.badgeClassic) + (rec ? (' · ' + rec.bestAcc.toFixed(1) + '%' + (rec.crown ? L.ui.crownSuffix : '')) : '');
+          var descTxt = (badges.length ? badges.join(' · ') : L.ui.badgeClassic) + (rec ? (' · ' + rec.bestAcc.toFixed(1) + '%' + (hasCr ? ' 👑' : '')) : '');
           var row = mkEl('div', 'at-row' + (state.runMode === 'dish' && state.activeDishId === dishObj.id ? ' is-active' : ''));
+          var dThumb = document.createElement('canvas');
+          dThumb.className = 'at-thumb-dish';
+          renderDishThumbTo(dThumb, dishObj.id, 104);
+          row.appendChild(dThumb);
           var inf = mkEl('div', 'at-row-info');
-          inf.appendChild(mkEl('div', 'at-row-name', getItemTitle(dishObj.id)));
+          var nmEl = mkEl('div', 'at-row-name', getItemTitle(dishObj.id));
+          if (hasCr) nmEl.appendChild(mkEl('span', 'at-crown-tag', '👑'));
+          inf.appendChild(nmEl);
           inf.appendChild(mkEl('div', 'at-row-desc', descTxt));
           var goBtn = mkEl('button', 'at-act-btn is-ready', L.atelierPlayPrefix + starStr);
           goBtn.type = 'button';
@@ -6432,7 +7049,11 @@
       }
 
       if (state.atelierGearSub === 'blades') {
+        var FG = L.forge || {};
+        var fMax = CAMP.BLADE_FORGE_MAX || 5;
+        var fCosts = CAMP.BLADE_FORGE_COSTS || [0, 320, 680, 1280, 2200];
         elAtelierList.appendChild(mkEl('div', 'at-sec-title', L.atelierSecBlades));
+        elAtelierList.appendChild(mkEl('div', 'at-fair-note', FG.rankedFairNote || 'Ranked & Online 1v1 normalize base blade speed.'));
         var bladeOrder = CAMP.BLADES.slice();
         if (state.supporterVerified) {
           bladeOrder.sort(function (a, b) { return (b.secretBonus ? 1 : 0) - (a.secretBonus ? 1 : 0); });
@@ -6442,18 +7063,26 @@
             if (bl.secretBonus && !state.supporterVerified) return;
             var owned = !!meta.unlockedBlades[bl.id];
             var eq = meta.equippedBlade === bl.id;
+            var fLv = getBladeForgeLv(bl.id);
             var canBuy = !owned && meta.coins >= bl.cost;
             var row = mkEl('div', 'at-row' + (eq ? ' is-active' : ''));
             var inf = mkEl('div', 'at-row-info');
-            inf.appendChild(mkEl('div', 'at-row-name', bl.name));
+            var nameEl = mkEl('div', 'at-row-name', bl.name);
+            if (owned) {
+              nameEl.appendChild(mkEl('span', 'at-lv-badge', typeof FG.lvFmt === 'function' ? FG.lvFmt(fLv) : ('Lv.' + fLv)));
+            }
+            inf.appendChild(nameEl);
             inf.appendChild(mkEl('div', 'at-row-desc', bl.desc));
-            var sw = mkEl('div', 'at-swatch'); sw.style.background = bl.sw; inf.appendChild(sw);
+            var bThumb = document.createElement('canvas');
+            bThumb.className = 'at-thumb-blade';
+            renderBladeThumbTo(bThumb, bl, owned ? fLv : 1);
+            inf.appendChild(bThumb);
 
+            var col = mkEl('div', 'at-blade-actions');
             var pair = mkEl('div', 'at-btn-pair');
             var aud = mkEl('button', 'at-aud-btn', L.atelierAudition);
             aud.type = 'button';
             aud.addEventListener('click', function () {
-              // Strictly acoustic audition - NEVER mutates meta.equippedBlade!
               if (SFX.isMuted()) { SFX.setMuted(false); syncMuteIcons(); }
               SFX.auditionBlade(bl.pitchMul);
             });
@@ -6468,6 +7097,8 @@
                 if (meta.coins < bl.cost) return;
                 meta.coins -= bl.cost;
                 meta.unlockedBlades[bl.id] = true;
+                if (!meta.bladeForge) meta.bladeForge = {};
+                if (!meta.bladeForge[bl.id]) meta.bladeForge[bl.id] = 1;
               }
               meta.equippedBlade = bl.id;
               meta.preferSupporterBlade = !!bl.secretBonus;
@@ -6477,7 +7108,37 @@
               renderFrame(0);
             });
             pair.appendChild(act);
-            row.appendChild(inf); row.appendChild(pair);
+            col.appendChild(pair);
+
+            if (owned) {
+              var isMax = fLv >= fMax;
+              var nextCost = isMax ? 0 : (fCosts[fLv] || 2200);
+              var canForge = !isMax && meta.coins >= nextCost;
+              var fLbl = isMax
+                ? (FG.maxTag || 'MAX FORGED')
+                : (typeof FG.btnFmt === 'function' ? FG.btnFmt(fLv + 1, nextCost) : ('Lv.' + (fLv + 1) + ' · ' + nextCost));
+              var fBtn = mkEl('button', 'at-act-btn' + (isMax ? ' is-done' : (canForge ? ' is-forge' : '')), fLbl);
+              fBtn.type = 'button';
+              fBtn.disabled = isMax || !canForge;
+              if (!isMax) {
+                fBtn.addEventListener('click', function () {
+                  if (meta.coins < nextCost) return;
+                  meta.coins -= nextCost;
+                  if (!meta.bladeForge) meta.bladeForge = {};
+                  var newLv = Math.min(fMax, fLv + 1);
+                  meta.bladeForge[bl.id] = newLv;
+                  delete BLADE_THUMB_CACHE[bl.id + '_' + newLv];
+                  saveMeta();
+                  if (typeof SFX.playForge === 'function') SFX.playForge();
+                  else SFX.playVerdict('perfect', true);
+                  showToast(typeof FG.toastFmt === 'function' ? FG.toastFmt(bl.name, newLv) : (bl.name + ' Lv.' + newLv));
+                  renderAtelierModal();
+                  renderFrame(0);
+                });
+              }
+              col.appendChild(fBtn);
+            }
+            row.appendChild(inf); row.appendChild(col);
             elAtelierList.appendChild(row);
           })(bladeOrder[bi]);
         }
@@ -6491,7 +7152,7 @@
           (function (bd) {
             if (bd.secretBonus && !state.supporterVerified) return;
             var owned = !!meta.unlockedBoards[bd.id];
-            var eq = meta.equippedBoard === bd.id;
+            var eq = meta.customBoardChosen ? (meta.equippedBoard === bd.id) : (getBoardObj().id === bd.id);
             var canBuy = !owned && meta.coins >= bd.cost;
             var row = mkEl('div', 'at-row' + (eq ? ' is-active' : ''));
             var inf = mkEl('div', 'at-row-info');
@@ -6536,19 +7197,20 @@
           var prog = Math.min(bt.target, getBountyProgress(bt));
           var claimed = !!meta.claimedBounties[bt.id];
           var ready = !claimed && prog >= bt.target;
+          var rewardCoins = typeof bt.coins === 'number' ? bt.coins : (bt.reward || 0);
           var row = mkEl('div', 'at-row' + (ready ? ' is-active' : ''));
           var inf = mkEl('div', 'at-row-info');
           inf.appendChild(mkEl('div', 'at-row-name', bt.name));
           inf.appendChild(mkEl('div', 'at-row-desc', bt.desc));
           inf.appendChild(mkEl('div', 'at-row-prog', prog + ' / ' + bt.target));
-          var lbl = claimed ? L.atelierClaimed : (ready ? L.atelierClaimFmt(bt.coins) : L.atelierLockedFmt(bt.coins));
+          var lbl = claimed ? L.atelierClaimed : (ready ? L.atelierClaimFmt(rewardCoins) : L.atelierLockedFmt(rewardCoins));
           var act = mkEl('button', 'at-act-btn' + (ready ? ' is-ready' : (claimed ? ' is-done' : '')), lbl);
           act.type = 'button';
           act.disabled = !ready;
           if (ready) {
             act.addEventListener('click', function () {
               meta.claimedBounties[bt.id] = true;
-              meta.coins += bt.coins;
+              meta.coins += rewardCoins;
               saveMeta();
               SFX.playVerdict('perfect', true);
               renderAtelierModal();
@@ -6569,22 +7231,46 @@
     elAtelierModal.classList.remove('hidden');
   }
 
-  function openRankModal() {
-    if (!elRankModal) return;
-    SFX.playUiTick();
-    hideToast();
-    elRankTitle.textContent = L.rankTitle;
+  function formatRankScore(boardId, raw) {
+    if (boardId === 2) {
+      var c = Math.max(0, Math.floor(Number(raw || 0)));
+      return c + (L.ui.cutsUnit || ' cuts');
+    }
+    return formatRankPct(raw);
+  }
+
+  function loadRankBoardData(boardId) {
+    var reqBoard = boardId === 2 ? 2 : 1;
+    state.rankBoard = reqBoard;
+    var RT = L.rankTabs || {};
+    var accLbl = RT.accuracy || 'Weekly 50/50';
+    var endLbl = RT.endless || 'Endless Cuts';
+    if (elRankTabAccuracy) {
+      elRankTabAccuracy.textContent = accLbl;
+      elRankTabAccuracy.classList.toggle('is-active', reqBoard === 1);
+    }
+    if (elRankTabEndless) {
+      elRankTabEndless.textContent = endLbl;
+      elRankTabEndless.classList.toggle('is-active', reqBoard === 2);
+    }
+    elRankTitle.textContent = reqBoard === 2 ? endLbl : L.rankTitle;
     elRankMine.textContent = L.rankMyPrefix + L.rankLoading;
     clearEl(elRankList);
     elRankList.appendChild(mkEl('div', 'rank-empty', L.rankLoading));
-    elRankModal.classList.remove('hidden');
 
-    B.loadLeaderboard(1, 'week').then(function (res) {
+    B.loadLeaderboard(reqBoard, 'week').then(function (res) {
+      if (state.rankBoard !== reqBoard) return;
       if (!res || !res.ok) {
         if (res && res.hidden) {
-          state.xhsRankAvailable = false;
-          if (elRankOpenBtn) elRankOpenBtn.classList.add('hidden');
-          elRankModal.classList.add('hidden');
+          if (reqBoard === 1) {
+            state.xhsRankAvailable = false;
+            if (elRankOpenBtn) elRankOpenBtn.classList.add('hidden');
+            elRankModal.classList.add('hidden');
+          } else {
+            elRankMine.textContent = L.rankMyPrefix + (meta.bestEndless > 0 ? formatRankScore(2, meta.bestEndless) : L.rankNotPart);
+            clearEl(elRankList);
+            elRankList.appendChild(mkEl('div', 'rank-empty', L.rankEmpty));
+          }
           return;
         }
         elRankMine.textContent = L.rankMyPrefix + L.rankPending;
@@ -6594,7 +7280,7 @@
       }
       var mine = res.mine || {};
       var mineTxt = L.rankNotPart;
-      if (mine.status === 'EXACT') mineTxt = '#' + mine.rank + ' (' + formatRankPct(mine.score) + ')';
+      if (mine.status === 'EXACT') mineTxt = '#' + mine.rank + ' (' + formatRankScore(reqBoard, mine.score) + ')';
       else if (mine.status === 'PENDING') mineTxt = L.rankPending;
       else if (mine.status === 'OVER_LIMIT') mineTxt = L.rankOverLimit;
       else if (mine.status === 'NO_SCORE') mineTxt = L.rankNoScore;
@@ -6610,10 +7296,18 @@
         var it = res.list[i] || {};
         var row = mkEl('div', 'rank-row');
         row.appendChild(mkEl('span', '', '#' + (it.rank || (i + 1)) + ' ' + (it.nickname || L.rankAnon)));
-        row.appendChild(mkEl('span', '', formatRankPct(it.score)));
+        row.appendChild(mkEl('span', '', formatRankScore(reqBoard, it.score)));
         elRankList.appendChild(row);
       }
     });
+  }
+
+  function openRankModal(boardId) {
+    if (!elRankModal) return;
+    SFX.playUiTick();
+    hideToast();
+    elRankModal.classList.remove('hidden');
+    loadRankBoardData(boardId === 2 ? 2 : (state.runMode === 'endless' ? 2 : 1));
   }
 
   function syncMuteIcons() {
@@ -6838,6 +7532,7 @@
         if (ev && ev.preventDefault) ev.preventDefault();
       }
       SFX.unlock();
+      if (state.phase === 'aim') applySubFrameAdvance(ev);
       duelFaceTriggerCut(playerIdx, false);
     }
     if (typeof window.PointerEvent === 'function') {
@@ -6885,6 +7580,24 @@
     });
   }
   window.addEventListener('keydown', function (ev) {
+    if (elPosterModal && !elPosterModal.classList.contains('hidden')) {
+      if (ev.key === 'Escape' || ev.code === 'Escape') {
+        ev.preventDefault(); SFX.playUiTick(); elPosterModal.classList.add('hidden');
+      }
+      return;
+    }
+    if (elRankModal && !elRankModal.classList.contains('hidden')) {
+      if (ev.key === 'Escape' || ev.code === 'Escape') {
+        ev.preventDefault(); SFX.playUiTick(); elRankModal.classList.add('hidden');
+      }
+      return;
+    }
+    if (elAtelierModal && !elAtelierModal.classList.contains('hidden')) {
+      if (ev.key === 'Escape' || ev.code === 'Escape') {
+        ev.preventDefault(); SFX.playUiTick(); closeAtelierModal();
+      }
+      return;
+    }
     if (elDuelModal && !elDuelModal.classList.contains('hidden')) {
       if (ev.key === 'Escape' || ev.code === 'Escape') {
         ev.preventDefault();
@@ -6923,40 +7636,60 @@
       if (ev.code === 'KeyW' || ev.code === 'ArrowUp') {
         ev.preventDefault(); SFX.unlock();
         if (state.phase === 'sliced') { if (performance.now() - state.slicedAt >= 420) advanceRound(); }
-        else duelFaceTriggerCut(2, false);
+        else { applySubFrameAdvance(ev); duelFaceTriggerCut(2, false); }
       } else if (ev.code === 'Space' || ev.code === 'ArrowDown' || ev.code === 'Enter') {
         ev.preventDefault(); SFX.unlock();
         if (state.phase === 'sliced') { if (performance.now() - state.slicedAt >= 420) advanceRound(); }
-        else duelFaceTriggerCut(1, false);
+        else { applySubFrameAdvance(ev); duelFaceTriggerCut(1, false); }
       }
     } else if (ev.code === 'Space' && state.mode === 'tap') {
       ev.preventDefault(); SFX.unlock();
       if (state.phase === 'sliced') {
         if (performance.now() - state.slicedAt >= 420) advanceRound();
       } else if (state.phase === 'aim' && !isClocheLocked()) {
+        applySubFrameAdvance(ev);
         var kln = getAutoBladeLine();
         executeSlice(kln.p1, kln.p2);
       }
     }
   });
 
+  function closeAtelierModal() {
+    if (elAtelierModal) elAtelierModal.classList.add('hidden');
+    if (state.phase === 'receipt' || state.reportSettled) {
+      refreshReceiptContent();
+      syncReceiptGrowthUi();
+      elReceipt.classList.remove('hidden');
+    }
+  }
   if (elAtelierBtn) elAtelierBtn.addEventListener('click', function () { SFX.unlock(); SFX.playUiTick(); openAtelierModal(countClaimableBounties() > 0 ? 'bounties' : 'menu'); });
   if (elBladeBtn) elBladeBtn.addEventListener('click', function () { SFX.unlock(); SFX.playUiTick(); openAtelierModal('gear', 'blades'); });
   if (elAtelierCloseBtn) {
     elAtelierCloseBtn.addEventListener('click', function () {
       SFX.playUiTick();
-      elAtelierModal.classList.add('hidden');
-      // Prevent Receipt -> Atelier -> Close softlock!
-      if (state.phase === 'receipt' || state.reportSettled) {
-        refreshReceiptContent();
-        syncReceiptGrowthUi();
-        elReceipt.classList.remove('hidden');
+      closeAtelierModal();
+    });
+  }
+  if (elAtelierModal) {
+    elAtelierModal.addEventListener('click', function (ev) {
+      if (ev.target === elAtelierModal) { SFX.playUiTick(); closeAtelierModal(); }
+    });
+  }
+  if (elDuelModal) {
+    elDuelModal.addEventListener('click', function (ev) {
+      if (ev.target === elDuelModal) {
+        SFX.playUiTick();
+        if (state.online.phase === 'queuing' || state.online.phase === 'waiting_room' || state.online.phase === 'joining') {
+          leaveOnlineSession(true);
+        }
+        elDuelModal.classList.add('hidden');
       }
     });
   }
   if (elTabMenu) elTabMenu.addEventListener('click', function () { SFX.playUiTick(); state.atelierTab = 'menu'; renderAtelierModal(); });
   if (elTabGear) elTabGear.addEventListener('click', function () { SFX.playUiTick(); state.atelierTab = 'gear'; renderAtelierModal(); });
   if (elTabBounties) elTabBounties.addEventListener('click', function () { SFX.playUiTick(); state.atelierTab = 'bounties'; renderAtelierModal(); });
+  if (elTabMuseum) elTabMuseum.addEventListener('click', function () { SFX.playUiTick(); state.atelierTab = 'museum'; renderAtelierModal(); });
 
   elModeToggle.addEventListener('click', function () {
     if (state.runMode === 'duel_relay' && (state.duel.relayStage === 2 || state.roundsLog.length > 0)) return;
@@ -6965,6 +7698,9 @@
     state.mode = state.mode === 'tap' ? 'drag' : 'tap';
     if (state.runMode === 'duel_relay' && state.duel.relayStage === 1) state.duel.relayLockedMode = state.mode;
     syncDockLabels();
+    if (state.mode === 'drag' && L.dragPractice && L.dragPractice.toast) {
+      showToast(L.dragPractice.toast);
+    }
     if (state.phase === 'aim') {
       elTapCoach.textContent = state.mode === 'tap' ? L.tapCoachTap : L.tapCoachDrag;
       elTapCoach.classList.remove('hidden');
@@ -7007,12 +7743,15 @@
           state.online.rematchTimer = setTimeout(function () {
             state.online.rematchTimer = null;
             if (state.runMode === 'online_1v1' && state.phase === 'receipt') {
-              state.online.isSimulated = true;
+              var savedRoom = state.online.roomCode || 'QM';
+              var savedMe = state.online.myNick;
+              var savedRv = state.online.rivalNick;
+              leaveOnlineSession(true);
               startOnlineMatchSession({
                 isSimulated: true,
-                roomCode: state.online.roomCode || 'QM',
-                myNick: state.online.myNick,
-                rivalNick: state.online.rivalNick,
+                roomCode: savedRoom,
+                myNick: savedMe,
+                rivalNick: savedRv,
                 seedStr: 'qm-re-' + Date.now()
               });
             }
@@ -7193,8 +7932,15 @@
     });
   }
 
-  if (elRankOpenBtn) elRankOpenBtn.addEventListener('click', openRankModal);
+  if (elRankOpenBtn) elRankOpenBtn.addEventListener('click', function () { openRankModal(); });
   if (elRankCloseBtn && elRankModal) elRankCloseBtn.addEventListener('click', function () { SFX.playUiTick(); elRankModal.classList.add('hidden'); });
+  if (elRankModal) {
+    elRankModal.addEventListener('click', function (ev) {
+      if (ev.target === elRankModal) { SFX.playUiTick(); elRankModal.classList.add('hidden'); }
+    });
+  }
+  if (elRankTabAccuracy) elRankTabAccuracy.addEventListener('click', function () { SFX.playUiTick(); loadRankBoardData(1); });
+  if (elRankTabEndless) elRankTabEndless.addEventListener('click', function () { SFX.playUiTick(); loadRankBoardData(2); });
   if (elRewardBtn) {
     elRewardBtn.addEventListener('click', function () {
       SFX.playUiTick();
@@ -7292,7 +8038,7 @@
         round: state.round,
         item: getCurrentItemId(),
         blade: meta.equippedBlade,
-        board: meta.equippedBoard,
+        board: getBoardObj().id,
         coins: meta.coins,
         totalStars: getTotalStars(),
         endlessHearts: state.endlessHearts,
@@ -7412,11 +8158,27 @@
   };
 
   var qaState = getQueryParam('qa_state');
+  ensureCompactNotchFloor();
+  setTimeout(ensureCompactNotchFloor, 0);
+  setTimeout(ensureCompactNotchFloor, 80);
+  window.addEventListener('load', ensureCompactNotchFloor);
   elTitle.textContent = L.title;
   syncCanvasSize();
   syncMetaHud();
   syncDockLabels();
+  syncMuteIcons();
   startDailyRun('bakery', !!qaState);
+  if (hasOnlineArena() && typeof window.YumoOnlineArena.registerLobbyAdapter === 'function') {
+    window.YumoOnlineArena.registerLobbyAdapter({
+      gameId: 'split-5050',
+      gameTitle: (L && L.lang !== 'en' && document.title) ? document.title.split(' 30')[0].trim() : '50/50 Cut: Grand Chef',
+      gameTitleEn: '50/50 Cut: Grand Chef',
+      maxPlayers: 2,
+      onQuickMatch: function () { openDuelModal('online'); startOnlineQuickMatch(); },
+      onCreateRoom: function () { openDuelModal('online'); startOnlineCreateRoom(); },
+      onJoinRoom: function (code) { openDuelModal('online'); joinOnlineRoomByCode(code); }
+    });
+  }
   if (!qaState && hasOnlineArena() && typeof window.YumoOnlineArena.getUrlRoomCode === 'function') {
     var autoRoom = window.YumoOnlineArena.getUrlRoomCode();
     if (autoRoom && autoRoom.length >= 4) {

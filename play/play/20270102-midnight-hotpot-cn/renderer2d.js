@@ -2,6 +2,8 @@
   'use strict';
 
   var ASSET_LIST = [
+    { key: 'diner_happy', file: 'sprites/diner_happy.png' },
+    { key: 'diner_warm', file: 'sprites/diner_warm.png' },
     { key: 'bg_midnight_shop', file: 'bg_midnight_shop.jpg' },
     { key: 'pot_copper_9grid', file: 'pot_copper_9grid.png' },
     { key: 'broth_sichuan_red', file: 'broth_sichuan_red.jpg' },
@@ -41,8 +43,6 @@
     { key: 'sauce_dry', file: 'sprites/sauce_dry.png' },
     { key: 'rival_smug', file: 'sprites/rival_smug.png' },
     { key: 'rival_shocked', file: 'sprites/rival_shocked.png' },
-    { key: 'diner_warm', file: 'sprites/diner_warm.png' },
-    { key: 'diner_happy', file: 'sprites/diner_happy.png' },
     { key: 'rival_intern', file: 'sprites/rival_intern.png' },
     { key: 'rival_auntie', file: 'sprites/rival_auntie.png' },
     { key: 'rival_spicy', file: 'sprites/rival_spicy.png' },
@@ -374,12 +374,14 @@
       width: 390,
       height: 844,
       isLandscape: false,
+      isHalfScreen: false,
       isDesktop: false,
       isLocal2P: false,
       safeTop: 54,
       safeBottom: 16,
       safeLeft: 0,
       safeRight: 0,
+      orderBarBottom: 0,
       potCx: 195,
       potCy: 460,
       potRadius: 132,
@@ -720,8 +722,14 @@
       ready = false;
       var fired = false;
 
-      function doneOne() {
+      function doneOne(entryKey) {
+        if (entryKey && portraitMaskCache[entryKey]) {
+          delete portraitMaskCache[entryKey];
+        }
         loadedCount += 1;
+        if ((entryKey === 'diner_happy' || entryKey === 'diner_warm') && !destroyed && !pausedDraw && lastSnapshot) {
+          try { render(lastSnapshot, 0); } catch (e) {}
+        }
         if (loadedCount >= totalCount && !fired) {
           fired = true;
           ready = true;
@@ -737,8 +745,8 @@
       for (k = 0; k < ASSET_LIST.length; k += 1) {
         (function (entry) {
           var img = new Image();
-          img.onload = doneOne;
-          img.onerror = doneOne;
+          img.onload = function () { doneOne(entry.key); };
+          img.onerror = function () { doneOne(entry.key); };
           img.src = assetBase + entry.file;
           assets[entry.key] = img;
         })(ASSET_LIST[k]);
@@ -752,12 +760,17 @@
       var ins = safeInsets || {};
       lastResizeArgs = { w: w, h: h, safeInsets: ins };
       var isLandscape = (w > h && h <= 520);
+      var isHalfScreen = (!isLandscape && h <= 500 && w <= 520);
       var isDesktop = (w >= 900 && !isLandscape);
       var compact = h <= 660;
-      var safeTop = (isDesktop || isLandscape) ? Math.max(0, Math.round(ins.top || 0)) : Math.max(compact ? 46 : 54, Math.round(ins.top || 0));
+      var allowZeroTop = Boolean(ins.allowZeroTop || (ins.top === 0 && h <= 500));
+      var safeTop = (isDesktop || isLandscape || isHalfScreen || allowZeroTop)
+        ? Math.max(0, Math.round(ins.top !== undefined && ins.top !== null ? ins.top : (isHalfScreen ? 4 : 0)))
+        : Math.max(compact ? 46 : 54, Math.round(ins.top || 0));
       var safeBottom = Math.max(0, Math.round(ins.bottom || 0));
       var safeLeft = Math.max(0, Math.round(ins.left || 0));
       var safeRight = Math.max(0, Math.round(ins.right || 0));
+      var orderBarBottom = Math.max(0, Math.round(ins.orderBarBottom || 0));
       var local2pFlag = Boolean(isLocal2P);
       var explicit2pTop = Math.max(0, Math.round(ins.local2pTopInset || 0));
 
@@ -811,30 +824,32 @@
       var p2PlumRect;
 
       if (isLandscape) {
-        // Dedicated landscape layout: zero overlap between pot, portraits, bowls, plum cup, and side rails
+        // Dedicated landscape layout: zero overlap between pot, portraits, bowls, plum cup, #storyOrderBar, and side rails
         var lHudBottom = safeTop + 38;
-        var lTopFloor = local2pFlag ? (explicit2pTop > 0 ? Math.max(lHudBottom + 4, explicit2pTop) : (lHudBottom + 56)) : lHudBottom;
-        var lTrayBottom = h - safeBottom - (local2pFlag ? 54 : 44);
-        var lAvailH = Math.max(170, lTrayBottom - lTopFloor);
+        var lTopFloor = local2pFlag
+          ? (explicit2pTop > 0 ? Math.max(lHudBottom + 4, explicit2pTop) : (lHudBottom + 56))
+          : Math.max(lHudBottom, orderBarBottom > 0 ? orderBarBottom + 4 : 0);
+        var lTrayBottom = h - safeBottom - (local2pFlag ? 54 : 50);
+        var lAvailH = Math.max(150, lTrayBottom - lTopFloor);
         var sideRailW = 76;
         var centerSpan = Math.max(240, w - safeLeft - safeRight - sideRailW * 2);
 
         potR = local2pFlag
           ? clamp(Math.min(lAvailH * 0.39, centerSpan * 0.23), 68, 134)
-          : clamp(Math.min(lAvailH * 0.42, centerSpan * 0.24), 76, 146);
+          : clamp(Math.min(lAvailH * 0.42, centerSpan * 0.24), 72, 146);
         potImgSize = potR / 0.334;
         brothRadius = potImgSize * 0.314;
         potCx = safeLeft + sideRailW + centerSpan * 0.5;
         potCy = lTopFloor + lAvailH * (local2pFlag ? 0.52 : 0.50);
 
-        pSize = clamp(potR * 0.62, 50, 78);
+        pSize = clamp(potR * 0.62, 48, 76);
         var wingOffsetX = Math.min(centerSpan * 0.5 - pSize * 0.62, potR * 1.48 + pSize * 0.55);
-        dinerCenter = { x: potCx - wingOffsetX, y: lTopFloor + lAvailH * (local2pFlag ? 0.34 : 0.32), size: pSize };
-        rivalCenter = { x: potCx + wingOffsetX, y: lTopFloor + lAvailH * (local2pFlag ? 0.34 : 0.32), size: pSize };
+        dinerCenter = { x: potCx - wingOffsetX, y: lTopFloor + lAvailH * (local2pFlag ? 0.38 : 0.42), size: pSize };
+        rivalCenter = { x: potCx + wingOffsetX, y: lTopFloor + lAvailH * (local2pFlag ? 0.38 : 0.42), size: pSize };
 
-        dishSize = clamp(potR * 0.54, 44, 68);
-        bowlRect = { x: dinerCenter.x - dishSize * 0.5, y: lTopFloor + lAvailH * 0.76 - dishSize * 0.5, w: dishSize, h: dishSize };
-        plumRect = { x: rivalCenter.x - dishSize * 0.5, y: lTopFloor + lAvailH * 0.76 - dishSize * 0.5, w: dishSize, h: dishSize };
+        dishSize = clamp(potR * 0.54, 42, 66);
+        bowlRect = { x: dinerCenter.x - dishSize * 0.5, y: lTopFloor + lAvailH * 0.78 - dishSize * 0.5, w: dishSize, h: dishSize };
+        plumRect = { x: rivalCenter.x - dishSize * 0.5, y: lTopFloor + lAvailH * 0.78 - dishSize * 0.5, w: dishSize, h: dishSize };
 
         var p2Sz = clamp(dishSize * 0.80, 38, 48);
         var p2PropY = lTopFloor + 6;
@@ -850,18 +865,49 @@
           w: p2Sz,
           h: p2Sz
         };
+      } else if (isHalfScreen) {
+        // Dedicated compact half-screen mode (390x440 / 390x420): ALL 9 cells + portraits + bowls stay 100% visible & tappable!
+        var hsHudBottom = safeTop + 34;
+        var hsTopFloor = local2pFlag
+          ? (explicit2pTop > 0 ? Math.max(hsHudBottom + 4, explicit2pTop) : (hsHudBottom + 44))
+          : Math.max(hsHudBottom + 2, orderBarBottom > 0 ? orderBarBottom + 4 : 0);
+        var hsTrayReserve = 74 + safeBottom + 6;
+        var hsAvailH = Math.max(120, (h - hsTrayReserve) - hsTopFloor);
+        var hsAvailW = Math.max(180, w - safeLeft - safeRight - 12);
+
+        potR = clamp(Math.min(hsAvailH * 0.39, hsAvailW * 0.255, 82), 56, 82);
+        potImgSize = potR / 0.334;
+        brothRadius = potImgSize * 0.314;
+        potCx = safeLeft + (w - safeLeft - safeRight) * 0.5;
+        potCy = hsTopFloor + hsAvailH * 0.50;
+
+        pSize = clamp(potR * 0.62, 42, 52);
+        var hsWingX = Math.min((w - safeLeft - safeRight) * 0.5 - pSize * 0.56 - 4, potR * 1.15 + pSize * 0.62);
+        dinerCenter = { x: potCx - hsWingX, y: potCy - potR * 0.24, size: pSize };
+        rivalCenter = { x: potCx + hsWingX, y: potCy - potR * 0.24, size: pSize };
+
+        dishSize = clamp(potR * 0.52, 36, 46);
+        var hsDishY = clamp(potCy + potR * 0.42, hsTopFloor + 44, (h - hsTrayReserve) - dishSize - 2);
+        bowlRect = { x: dinerCenter.x - dishSize * 0.5, y: hsDishY, w: dishSize, h: dishSize };
+        plumRect = { x: rivalCenter.x - dishSize * 0.5, y: hsDishY, w: dishSize, h: dishSize };
+
+        var hsP2Sz = clamp(dishSize * 0.80, 32, 38);
+        p2BowlRect = { x: Math.min(w - safeRight - hsP2Sz - 4, rivalCenter.x + pSize * 0.48), y: hsTopFloor + 4, w: hsP2Sz, h: hsP2Sz };
+        p2PlumRect = { x: Math.max(safeLeft + 4, dinerCenter.x - pSize * 0.48 - hsP2Sz), y: hsTopFloor + 4, w: hsP2Sz, h: hsP2Sz };
       } else {
         var hudTopBottom = safeTop + (compact ? 46 : 56);
-        var topFloor = local2pFlag ? (explicit2pTop > 0 ? Math.max(hudTopBottom + 4, explicit2pTop) : (hudTopBottom + (compact ? 56 : 60))) : hudTopBottom;
+        var topFloor = local2pFlag
+          ? (explicit2pTop > 0 ? Math.max(hudTopBottom + 4, explicit2pTop) : (hudTopBottom + (compact ? 56 : 60)))
+          : Math.max(hudTopBottom, orderBarBottom > 0 ? orderBarBottom + 6 : 0);
         var trayReserve = Math.min(138, Math.max(96, h * 0.145)) + safeBottom;
-        var playableTop = isDesktop ? Math.max(topFloor + 10, h * 0.20) : Math.max(topFloor + (local2pFlag ? 4 : 10), bgDy + bgDh * 0.25);
+        var playableTop = isDesktop ? Math.max(topFloor + 10, h * 0.20) : Math.max(topFloor + (local2pFlag ? 4 : 6), bgDy + bgDh * 0.25);
         var playableBottom = h - trayReserve;
         var availW = w - safeLeft - safeRight - 24;
         var availH = Math.max(200, playableBottom - playableTop);
 
         potR = local2pFlag
-          ? clamp(Math.min(availW * 0.342, availH * (compact ? 0.275 : 0.305)), 88, 220)
-          : clamp(Math.min(availW * 0.342, availH * 0.315), 88, 225);
+          ? clamp(Math.min(availW * 0.342, availH * (compact ? 0.275 : 0.305)), 84, 220)
+          : clamp(Math.min(availW * 0.342, availH * 0.315), 84, 225);
         potImgSize = potR / 0.334;
         brothRadius = potImgSize * 0.314;
 
@@ -876,13 +922,13 @@
         var maxPotCy = playableBottom - potR * 1.06;
         potCy = clamp(desiredPotCy, Math.min(minPotCy, maxPotCy), Math.max(minPotCy, maxPotCy));
 
-        pSize = clamp(potR * 0.62, 62, 102);
+        pSize = clamp(potR * 0.62, 58, 102);
         var pY = clamp(potCy - potR * 1.22 - pSize * 0.16, topFloor + pSize * 0.52, potCy - potR * 0.84);
         var pOffsetX = Math.min((w - safeLeft - safeRight) * 0.5 - pSize * 0.58, potR * 1.12);
         dinerCenter = { x: potCx - pOffsetX, y: pY, size: pSize };
         rivalCenter = { x: potCx + pOffsetX, y: pY, size: pSize };
 
-        dishSize = clamp(potR * 0.62, 64, 102);
+        dishSize = clamp(potR * 0.62, 60, 102);
         var dishY = clamp(potCy + potR * 0.92, topFloor + 60, playableBottom - dishSize * 0.95);
         if (dishY < potCy + potR * 0.55) {
           dishY = playableBottom - dishSize - 4;
@@ -922,12 +968,14 @@
         width: w,
         height: h,
         isLandscape: isLandscape,
+        isHalfScreen: isHalfScreen,
         isDesktop: isDesktop,
         isLocal2P: local2pFlag,
         safeTop: safeTop,
         safeBottom: safeBottom,
         safeLeft: safeLeft,
         safeRight: safeRight,
+        orderBarBottom: orderBarBottom,
         potCx: potCx,
         potCy: potCy,
         potRadius: potR,
@@ -1214,13 +1262,7 @@
         rivalMood = 'smug';
         var mMode = p.mode || (lastSnapshot && lastSnapshot.mode) || 'brawl';
         if (mMode === 'story') {
-          var locObj = getLocale();
-          var stMap = locObj && locObj.NIGHT_STORIES;
-          var nKey = p.night !== undefined ? p.night : 1;
-          var st = stMap ? (stMap[nKey] || stMap[String(nKey)]) : null;
-          if (st && st.introLine) {
-            setBubble('rival', st.introLine, 3.6);
-          }
+          // Story guest intro dialogue is presented in #storyBanner (never duplicate identically in canvas speech bubble).
         } else if (mMode === 'online_1v1') {
           var locOn = getLocale();
           var liveCue = (locOn && locOn.ui && locOn.ui.modes && locOn.ui.modes.pvp && locOn.ui.modes.pvp.name) || 'LIVE 1v1';
@@ -2083,11 +2125,24 @@
         ctx.restore();
       }
 
-      // Medallion backing
-      ctx.beginPath();
-      ctx.arc(0, 0, medR, 0, Math.PI * 2);
-      ctx.fillStyle = isRival ? '#361914' : '#2E1E16';
-      ctx.fill();
+      // Medallion backing (soft warm placeholder silhouette until portrait sprite decodes)
+      if (masked) {
+        ctx.beginPath();
+        ctx.arc(0, 0, medR, 0, Math.PI * 2);
+        ctx.fillStyle = isRival ? '#361914' : '#2E1E16';
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, medR, 0, Math.PI * 2);
+        ctx.fillStyle = isRival ? 'rgba(84,36,24,0.42)' : 'rgba(66,42,26,0.42)';
+        ctx.fill();
+        if (glowStamps.amber) {
+          ctx.save();
+          ctx.globalAlpha = 0.24;
+          ctx.drawImage(glowStamps.amber, -medR * 0.9, -medR * 0.9, medR * 1.8, medR * 1.8);
+          ctx.restore();
+        }
+      }
 
       // Pre-masked portrait image (0 per-frame ctx.clip!)
       ctx.save();
@@ -2165,14 +2220,17 @@
       var alpha = clamp(b.timer / 0.35, 0, 1);
       var pop = b.maxTimer - b.timer < 0.14 ? (0.8 + ((b.maxTimer - b.timer) / 0.14) * 0.25) : 1.0;
       var medR = portSize * 0.48;
-      var hudFloor = layout.safeTop + (layout.isLandscape ? 42 : (layout.isDesktop ? 60 : 58));
+      var hudFloor = Math.max(
+        layout.safeTop + (layout.isLandscape ? 42 : (layout.isHalfScreen ? 38 : (layout.isDesktop ? 60 : 58))),
+        (layout.orderBarBottom || 0) + 6
+      );
 
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.font = '700 12px ' + getFontFamily();
       var maxW = layout.isLandscape
         ? Math.min(180, Math.max(100, layout.width * 0.21))
-        : Math.min(256, layout.width - layout.safeLeft - layout.safeRight - 24);
+        : (layout.isHalfScreen ? Math.min(126, Math.max(88, layout.width * 0.32)) : Math.min(256, layout.width - layout.safeLeft - layout.safeRight - 24));
       var lines = wrapLines(ctx, b.text, maxW - 22, 3);
       if (!lines.length) { ctx.restore(); return; }
 
@@ -2187,12 +2245,13 @@
       var by;
       var placeBeside = false;
 
-      if (layout.isLandscape) {
-        // Anchor outward into the wing, never across the pot or player portrait
+      if (layout.isLandscape || layout.isHalfScreen) {
+        // Anchor outward into the wing, clamped strictly inside screen safe bounds
+        var maxBx = Math.max(layout.safeLeft + 6, layout.width - layout.safeRight - bw - 6);
         bx = side === 'rival'
-          ? clamp(anchorX - bw + medR * 0.6, layout.potCx + layout.potRadius + 8, layout.width - layout.safeRight - bw - 8)
-          : clamp(anchorX - medR * 0.6, layout.safeLeft + 8, Math.max(layout.safeLeft + 8, layout.potCx - layout.potRadius - bw - 8));
-        by = clamp(centerY - medR - bh - 10, hudFloor, layout.height - bh - 50);
+          ? clamp(anchorX - bw + medR * 0.6, Math.min(maxBx, layout.potCx + layout.potRadius + 6), maxBx)
+          : clamp(anchorX - medR * 0.6, layout.safeLeft + 6, Math.max(layout.safeLeft + 6, Math.min(maxBx, layout.potCx - layout.potRadius - bw - 6)));
+        by = clamp(centerY - medR - bh - 8, hudFloor, Math.max(hudFloor, layout.height - bh - (layout.isHalfScreen ? 84 : 58) - layout.safeBottom));
       } else {
         var spaceAbove = (centerY - medR - 14) - hudFloor;
         placeBeside = (spaceAbove < bh && layout.width >= 520);

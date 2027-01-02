@@ -49,6 +49,14 @@
       copiedSearch: "App search name copied: ",
       searchLabel: "In-App Search: ",
       socialsTitle: "Follow Daily Drops Across Platforms",
+      lobbyEyebrow: "LIVE MULTIPLAYER ARENA · REAL-TIME PUBLIC ROOMS",
+      lobbySubOk: "Connected ({region} · {ms}ms) — Join an open room below or host one inside any game's Online Lobby!",
+      lobbySubOff: "Live Arena online — Open any game and tap the top \"Online Lobby\" pill to host or quick-match!",
+      lobbyStatsFmt: "{online} Online · {rooms} Open Room(s)",
+      lobbyRefresh: "Refresh",
+      lobbyJoinBtn: "Join Room →",
+      lobbyEmptyFmt: "No open public rooms right now — jump straight into any multiplayer game below and tap \"Online Lobby → Create Room\"!",
+      lobbyHostPrefix: "Host: ",
       ftStudio: "Official Studio Site",
       ftPrivacy: "Privacy",
       ftSupport: "Support",
@@ -103,6 +111,14 @@
       copiedSearch: "已复制小工具名称，去 App 搜索即可：",
       searchLabel: "App 内搜：",
       socialsTitle: "全平台同步更新 · 欢迎关注合集",
+      lobbyEyebrow: "🌐 全站实时在线联机大厅 · 真人公开房直进开黑",
+      lobbySubOk: "已接通 {region}（{ms}ms）— 下方有真人公开房可一键挤进，也可任进一款游戏点顶部「联机大厅」1 秒建房！",
+      lobbySubOff: "实时联机服务器在线 — 任进一款游戏，点顶部「🟢 联机大厅」即可秒匹或建房开黑！",
+      lobbyStatsFmt: "全站在线 {online} 人 · 等待公开房 {rooms} 个",
+      lobbyRefresh: "刷新大厅",
+      lobbyJoinBtn: "一键挤进房 →",
+      lobbyEmptyFmt: "当前暂无等待中的公开房 — 点下方任一热门联机游戏，进顶部「🟢 联机大厅」即可 1 秒开公开房或随机秒匹！",
+      lobbyHostPrefix: "房主：",
       ftStudio: "墨羽官网",
       ftPrivacy: "隐私说明",
       ftSupport: "支持与反馈",
@@ -157,6 +173,14 @@
       copiedSearch: "已複製小工具名稱：",
       searchLabel: "App 內搜：",
       socialsTitle: "全平台同步更新",
+      lobbyEyebrow: "🌐 全站即時線上連線大廳 · 真人公開房直進開黑",
+      lobbySubOk: "已連線 {region}（{ms}ms）— 點擊公開房一鍵進房，或進遊戲點頂部「連線大廳」1 秒建房！",
+      lobbySubOff: "即時連線伺服器在線 — 進入任一款遊戲點頂部「🟢 連線大廳」即可開黑！",
+      lobbyStatsFmt: "全站線上 {online} 人 · 公開等待房 {rooms} 間",
+      lobbyRefresh: "重新整理",
+      lobbyJoinBtn: "一鍵進房 →",
+      lobbyEmptyFmt: "目前暫無等待中的公開房 — 點下方熱門連線遊戲，開頂部「🟢 連線大廳」1 秒建房或秒匹！",
+      lobbyHostPrefix: "房主：",
       ftStudio: "墨羽官網",
       ftPrivacy: "隱私權",
       ftSupport: "支援與回報",
@@ -211,6 +235,14 @@
       copiedSearch: "検索名をコピーしました：",
       searchLabel: "アプリ内検索：",
       socialsTitle: "各プラットフォームで毎日配信中",
+      lobbyEyebrow: "🌐 リアルタイム対戦ロビー · 公開ルーム一覧",
+      lobbySubOk: "{region} 接続中（{ms}ms）— 公開ルームに参加するか、各ゲームの「Online Lobby」から部屋を作成！",
+      lobbySubOff: "オンライン対戦対応 — 各ゲーム上部の「Online Lobby」からすぐマッチングできます！",
+      lobbyStatsFmt: "オンライン {online}人 · 公開ルーム {rooms}件",
+      lobbyRefresh: "更新",
+      lobbyJoinBtn: "入室する →",
+      lobbyEmptyFmt: "現在待機中の公開ルームはありません — 下のゲームを開き「Online Lobby」から1秒で部屋を作成できます！",
+      lobbyHostPrefix: "ホスト: ",
       ftStudio: "公式サイト",
       ftPrivacy: "プライバシー",
       ftSupport: "サポート",
@@ -265,6 +297,14 @@
       copiedSearch: "검색어가 복사되었습니다: ",
       searchLabel: "앱 내 검색: ",
       socialsTitle: "모든 채널에서 매일 업데이트",
+      lobbyEyebrow: "🌐 실시간 온라인 멀티플레이 로비 · 공개 방 목록",
+      lobbySubOk: "{region} 연결됨 ({ms}ms) — 아래 공개 방에 바로 참가하거나 게임 상단 Online Lobby에서 방을 만들어 보세요!",
+      lobbySubOff: "실시간 멀티플레이 지원 — 아무 게임이나 열고 상단 Online Lobby에서 바로 매칭하세요!",
+      lobbyStatsFmt: "접속 중 {online}명 · 대기 방 {rooms}개",
+      lobbyRefresh: "새로고침",
+      lobbyJoinBtn: "바로 참가 →",
+      lobbyEmptyFmt: "현재 대기 중인 공개 방이 없습니다 — 아래 게임을 열어 상단 Online Lobby에서 1초 만에 방을 만들어 보세요!",
+      lobbyHostPrefix: "방장: ",
       ftStudio: "공식 사이트",
       ftPrivacy: "개인정보",
       ftSupport: "지원",
@@ -804,10 +844,153 @@
       a.setAttribute("href", base + "?lang=" + encodeURIComponent(lang));
     });
 
+    // Re-render live lobby strip in current language
+    renderLiveLobbyStrip();
+
     // Notify studio-portfolio widget.js to sync its dual-row marquee language immediately!
     try {
       window.dispatchEvent(new CustomEvent("studio-portfolio:lang", { detail: { lang: lang } }));
     } catch (e) {}
+  }
+
+  /* ==================== LIVE ONLINE MULTIPLAYER LOBBY STRIP ==================== */
+  var ARENA_CN_HTTP = "https://takeout.nextrat.cn/arena";
+  var ARENA_GLOBAL_HTTP = "https://yumo-online-arena.yumo-site-telemetry.workers.dev";
+  var GAME_ID_TO_SLUG = {
+    "20270102-midnight-hotpot": "20270102-midnight-hotpot",
+    "arcane-gomoku": "20261225-l4-arcane-gomoku",
+    "bladefall-xianxia": "20261225-l3-bladefall-xianxia",
+    "life-simulator": "20261226-life-simulator",
+    "viral-piano": "20261225-viral-piano",
+    "blind-typing": "20261226-blind-typing",
+    "split-5050": "20261225-split-5050",
+    "aqua-rings": "20261225-aqua-rings",
+    "20261227-zero-gap-sausage": "20261227-zero-gap-sausage"
+  };
+  var lastHubLobbyData = null;
+
+  function findGameById(gid) {
+    var slug = GAME_ID_TO_SLUG[gid] || gid;
+    var list = window.YUMO_GAMES || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].slug === slug) return list[i];
+    }
+    return null;
+  }
+
+  function renderLiveLobbyStrip() {
+    var t = DICT[lang] || DICT.en;
+    var isZh = lang === "zh-Hans" || lang === "zh-Hant";
+    var eye = document.getElementById("liveLobbyEyebrow");
+    var sub = document.getElementById("liveLobbySub");
+    var stats = document.getElementById("liveLobbyStats");
+    var refBtn = document.getElementById("liveLobbyRefresh");
+    var roomsEl = document.getElementById("liveLobbyRooms");
+    if (!roomsEl) return;
+
+    if (eye) eye.textContent = t.lobbyEyebrow;
+    if (refBtn) refBtn.textContent = t.lobbyRefresh;
+
+    var d = lastHubLobbyData;
+    var waiting = (d && d.waitingRooms) ? d.waitingRooms : [];
+    var onlineCnt = (d && typeof d.totalSiteOnline === "number") ? d.totalSiteOnline : 0;
+
+    if (d && d.ok) {
+      var regionName = (d.region === "cn-aliyun" || isZh)
+        ? (isZh ? "阿里云国内直连" : "Aliyun CN")
+        : "Cloudflare Global";
+      if (sub) sub.textContent = t.lobbySubOk.replace("{region}", regionName).replace("{ms}", String(d.rttMs || 50));
+      if (stats) stats.textContent = t.lobbyStatsFmt.replace("{online}", String(onlineCnt)).replace("{rooms}", String(waiting.length));
+    } else {
+      if (sub) sub.textContent = t.lobbySubOff;
+      if (stats) stats.textContent = t.lobbyStatsFmt.replace("{online}", "0").replace("{rooms}", "0");
+    }
+
+    roomsEl.innerHTML = "";
+    if (waiting.length > 0) {
+      for (var i = 0; i < waiting.length; i++) {
+        var rm = waiting[i];
+        var g = findGameById(rm.gameId);
+        var slug = GAME_ID_TO_SLUG[rm.gameId] || (g ? g.slug : "");
+        if (!slug) continue;
+        var gTitle = g ? (isZh ? g.title_cn : g.title_en) : rm.gameId;
+        var href = "./play/" + slug + (isZh ? "-cn" : "-en") + "/index.html?room=" + encodeURIComponent(rm.roomCode);
+
+        var card = document.createElement("a");
+        card.className = "live-room-pill-card";
+        card.href = href;
+
+        var info = document.createElement("div");
+        info.className = "live-room-pill-info";
+        var top = document.createElement("div");
+        top.className = "live-room-pill-top";
+        var codeB = document.createElement("span");
+        codeB.className = "live-room-code";
+        codeB.textContent = "#" + rm.roomCode;
+        var nameS = document.createElement("span");
+        nameS.className = "live-room-game";
+        nameS.textContent = gTitle;
+        top.appendChild(codeB);
+        top.appendChild(nameS);
+
+        var meta = document.createElement("div");
+        meta.className = "live-room-meta";
+        meta.textContent = t.lobbyHostPrefix + (rm.hostNick || "Host") + " · " + (rm.playersCount || 1) + "/" + (rm.maxPlayers || 2);
+        info.appendChild(top);
+        info.appendChild(meta);
+
+        var cta = document.createElement("span");
+        cta.className = "live-room-cta";
+        cta.textContent = t.lobbyJoinBtn;
+
+        card.appendChild(info);
+        card.appendChild(cta);
+        roomsEl.appendChild(card);
+      }
+    } else {
+      var emptyRow = document.createElement("div");
+      emptyRow.className = "live-lobby-empty-row";
+      var msg = document.createElement("span");
+      msg.className = "live-lobby-empty-txt";
+      msg.textContent = t.lobbyEmptyFmt;
+      emptyRow.appendChild(msg);
+
+      var featured = ["20270102-midnight-hotpot", "20261225-l4-arcane-gomoku", "20261225-l3-bladefall-xianxia", "20261226-life-simulator", "20261225-viral-piano"];
+      var pillsWrap = document.createElement("div");
+      pillsWrap.className = "live-lobby-quick-links";
+      var allG = window.YUMO_GAMES || [];
+      for (var k = 0; k < featured.length; k++) {
+        for (var m = 0; m < allG.length; m++) {
+          if (allG[m].slug === featured[k]) {
+            var qA = document.createElement("a");
+            qA.className = "live-lobby-qlink";
+            qA.href = isZh ? allG[m].url_cn : allG[m].url_en;
+            qA.textContent = (isZh ? allG[m].title_cn.split("：")[0].split(" · ")[0] : allG[m].title_en.split(":")[0]) + " ⚔️";
+            pillsWrap.appendChild(qA);
+            break;
+          }
+        }
+      }
+      emptyRow.appendChild(pillsWrap);
+      roomsEl.appendChild(emptyRow);
+    }
+  }
+
+  function fetchHubLobbies() {
+    if (typeof window.fetch !== "function") return;
+    var isZh = lang === "zh-Hans" || lang === "zh-Hant";
+    var base = isZh ? ARENA_CN_HTTP : ARENA_GLOBAL_HTTP;
+    var t0 = Date.now();
+    window.fetch(base + "/api/lobbies", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) {
+          d.rttMs = Math.max(1, Date.now() - t0);
+          lastHubLobbyData = d;
+          renderLiveLobbyStrip();
+        }
+      })
+      .catch(function () {});
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -817,6 +1000,7 @@
         lang = this.getAttribute("data-lang") || "en";
         try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
         render();
+        fetchHubLobbies();
       });
     }
 
@@ -837,6 +1021,14 @@
     });
 
     render();
+    fetchHubLobbies();
+    var refLobbyBtn = document.getElementById("liveLobbyRefresh");
+    if (refLobbyBtn) {
+      refLobbyBtn.addEventListener("click", function () { fetchHubLobbies(); });
+    }
+    setInterval(function () {
+      if (!document.hidden) fetchHubLobbies();
+    }, 10000);
 
     // Support direct ?qr=<slug> deep-link (great for sharing & visual QA!)
     var qrMatch = (window.location.search || "").match(/[?&]qr=([^&]+)/);

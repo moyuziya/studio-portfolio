@@ -450,6 +450,7 @@
       dailyStreak: 0,
       lastCheckInDate: '',
       endlessBest: 0,
+      endlessBestWave: 0,
       stats: {
         totalSteals: 0,
         totalRobbed: 0,
@@ -492,6 +493,7 @@
       ? raw.lastCheckInDate
       : '';
     base.endlessBest = Math.max(0, Math.floor(safeNum(raw.endlessBest, 0)));
+    base.endlessBestWave = Math.max(0, Math.floor(safeNum(raw.endlessBestWave, 0)));
 
     if (raw.defeatedRivals && typeof raw.defeatedRivals === 'object') {
       base.defeatedRivals = shallowCopy(raw.defeatedRivals);
@@ -603,6 +605,7 @@
     merged.maxNightCleared = Math.max(a.maxNightCleared, b.maxNightCleared);
     merged.warmthPoints = Math.max(a.warmthPoints, b.warmthPoints);
     merged.endlessBest = Math.max(a.endlessBest, b.endlessBest);
+    merged.endlessBestWave = Math.max(a.endlessBestWave, b.endlessBestWave);
     merged.dailyStreak = Math.max(a.dailyStreak, b.dailyStreak);
     merged.lastCheckInDate = (a.lastCheckInDate >= b.lastCheckInDate) ? a.lastCheckInDate : b.lastCheckInDate;
 
@@ -651,9 +654,17 @@
       }
     }
 
-    merged.equippedBroth = arrContains(merged.unlockedBroths, a.equippedBroth) ? a.equippedBroth : b.equippedBroth;
-    merged.equippedChopstick = arrContains(merged.unlockedChopsticks, a.equippedChopstick) ? a.equippedChopstick : b.equippedChopstick;
-    merged.equippedSauce = a.equippedSauce || b.equippedSauce || 'oil';
+    var aIsUntouched = (safeNum(a.stats.totalMatches, 0) === 0 && a.maxNightCleared === 0 && a.coins === 0);
+    var bHasDeeperProgress = (safeNum(b.stats.totalMatches, 0) > safeNum(a.stats.totalMatches, 0) || b.maxNightCleared > a.maxNightCleared);
+    if (aIsUntouched || bHasDeeperProgress) {
+      merged.equippedBroth = arrContains(merged.unlockedBroths, b.equippedBroth) ? b.equippedBroth : a.equippedBroth;
+      merged.equippedChopstick = arrContains(merged.unlockedChopsticks, b.equippedChopstick) ? b.equippedChopstick : a.equippedChopstick;
+      merged.equippedSauce = b.equippedSauce || a.equippedSauce || 'oil';
+    } else {
+      merged.equippedBroth = arrContains(merged.unlockedBroths, a.equippedBroth) ? a.equippedBroth : b.equippedBroth;
+      merged.equippedChopstick = arrContains(merged.unlockedChopsticks, a.equippedChopstick) ? a.equippedChopstick : b.equippedChopstick;
+      merged.equippedSauce = a.equippedSauce || b.equippedSauce || 'oil';
+    }
 
     merged.discoveredIngredients = deepClone(a.discoveredIngredients);
     for (k in b.discoveredIngredients) {
@@ -3433,8 +3444,14 @@
         saveRef.totalScore += state.score;
         saveRef.stats.totalMatches += 1;
 
-        if (state.mode === 'endless' && state.score > saveRef.endlessBest) {
-          saveRef.endlessBest = state.score;
+        if (state.mode === 'endless') {
+          if (state.score > saveRef.endlessBest) {
+            saveRef.endlessBest = state.score;
+          }
+          var finishedWave = Math.max(0, Math.floor(safeNum(state.endlessWave, 0)));
+          if (finishedWave > safeNum(saveRef.endlessBestWave, 0)) {
+            saveRef.endlessBestWave = finishedWave;
+          }
         }
 
         if (state.mode === 'online_1v1' || state.mode === 'local_2p') {
@@ -3506,6 +3523,7 @@
         endlessWave: state.endlessWave,
         endlessStrikes: state.endlessStrikes,
         endlessBest: saveRef.endlessBest,
+        endlessBestWave: saveRef.endlessBestWave,
         newAchievements: newlyUnlocked,
         stats: shallowCopy(state.matchStats),
         mural: getMuralStatus(saveRef, loc)
@@ -4106,6 +4124,7 @@
         endlessLives: Math.max(0, state.endlessMaxStrikes - state.endlessStrikes),
         endlessHeatScale: state.endlessHeatScale,
         endlessBest: saveRef.endlessBest,
+        endlessBestWave: saveRef.endlessBestWave,
         dailyStreak: saveRef.dailyStreak,
         lastCheckInDate: saveRef.lastCheckInDate
       };

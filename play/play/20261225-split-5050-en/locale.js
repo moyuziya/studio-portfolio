@@ -25,6 +25,7 @@ window.SPLIT_LOCALE = {
   deckDailyLabel: "Daily 5",
   deckEndlessLabel: "Endless",
   deckDuelLabel: "2P Duel",
+  deckOnlineDuelLabel: "Online/2P",
   duel: {
     modalTitle: "2P Split Duel · Loser Pays",
     modalSub: "Best-of-3 instant battle · Prints a thermal IOU",
@@ -32,7 +33,7 @@ window.SPLIT_LOCALE = {
     modeFaceDesc: "Blue sits up top (180°) vs Red below. First surgical cut (≤2.5%) speeds up rival +35%!",
     modeRelayTitle: "Pass-the-Phone Relay (3 Cuts)",
     modeRelayDesc: "Red cuts 3 hidden-score dishes, passes phone to Blue for exact same cuts, side-by-side reveal!",
-    wagerLabel: "Loser's Stake (Stamped on Thermal IOU)",
+    wagerLabel: "Loser's Treat (Stamped on Thermal IOU)",
     wagers: [
       { id: "boba", label: "Buys Boba", stampSuffix: "BUYS BOBA" },
       { id: "dinner", label: "Buys Dinner", stampSuffix: "BUYS DINNER" },
@@ -75,7 +76,7 @@ window.SPLIT_LOCALE = {
     iouShareFmt: function (win, lose, scoreStr, wager) {
       return "[50/50 Cut 2P IOU] " + scoreStr + "! " + win + " won the blade duel: " + lose + " " + wager + "!";
     },
-    switchWagerBtn: "Stake",
+    switchWagerBtn: "Treat",
     rematchBtn: "Rematch",
     backSoloBtn: "Solo",
     iouCopyBtn: "Share IOU",
@@ -96,7 +97,7 @@ window.SPLIT_LOCALE = {
     tabDailySync: "Daily Sync",
     tabLocal: "Local 2P",
     nickLabel: "Chef Name (Printed on Online IOU)",
-    wagerLabel: "Cross-City Stake (Stamped on IOU)",
+    wagerLabel: "Cross-City Treat (Stamped on IOU)",
     nicks: ["ChefAce", "KnifeGod", "PiePro", "SousChef"],
     rivalNicks: ["Chef Maya", "Chef Leo", "Knife Ken", "Baker Zoe"],
     quickBtn: "Quick Match (3s Instant Rival)",
@@ -149,7 +150,7 @@ window.SPLIT_LOCALE = {
     playDishBtn: "Slice Now",
     playAllBtn: "Play Today's 5-Dish Daily Sync →",
     receiptDailyTagFmt: function (dayStr, cutIdx, dishShort) {
-      return "DAILY SYNC " + dayStr + " · CUT #" + cutIdx + " " + dishShort;
+      return "DAILY " + dayStr + " · #" + cutIdx + " " + dishShort;
     },
     posterDailyTagFmt: function (dayStr, cutIdx, dishShort) {
       return "DAILY SYNC " + dayStr + " · CUT #" + cutIdx + " " + dishShort + " · SAME 5 DISHES";
@@ -206,6 +207,10 @@ window.SPLIT_LOCALE = {
     posterLiveLabel: "Now Plating",
     posterGearPrefix: "Gear: ",
     posterFooter: "YU MO Chef Atelier · 50/50 Cut",
+    posterCta: "Play 50/50 Cut: Grand Chef",
+    posterFiveCutTagFmt: function (dayStr, worstCutNo, dishShort) {
+      return "DAILY SYNC " + dayStr + " · 5-CUT AVG (Wildest #" + worstCutNo + " " + dishShort + ")";
+    },
     posterSweepRowLeft: "R3 Clean Sweep",
     posterSweepRowRight: "2:0 Victory",
     posterIouSignLine: "LOSER SIGN: ____________   DUE: 3 DAYS",
@@ -262,7 +267,29 @@ window.SPLIT_LOCALE = {
     return "Earned +" + earned + " Coins" + (extra.length ? (" (" + extra.join(" · ") + ")") : "") + " · Vault " + total;
   },
   atelierTitle: "Chef's Atelier · 30 Dishes",
-  atelierTabs: { menu: "30 Dishes", gear: "Blades & Boards", bounties: "20 Bounties" },
+  atelierTabs: { menu: "30 Dishes", gear: "Gear", bounties: "24 Bounties", museum: "Museum" },
+  forge: {
+    lvFmt: function (lv) { return "Forge Lv." + lv; },
+    btnFmt: function (nextLv, cost) { return "Forge Lv." + nextLv + " · " + cost; },
+    maxTag: "MAX FORGED",
+    toastFmt: function (name, lv) { return name + " forged to Lv." + lv + "! Blade aura upgraded!"; },
+    rankedFairNote: "Ranked & Online 1v1 lock base blade speed for fair play"
+  },
+  dragPractice: {
+    modeShort: "Practice",
+    badge: "Practice · 1★ Cap · Unranked",
+    receiptNote: "Free Cut practice run: excluded from leaderboards, crowns & Endless PB. Switch to Tap Blade for ranked!",
+    toast: "Practice mode active: zero-pressure slicing (1★ cap / unranked)"
+  },
+  museum: {
+    title: "Seasonal Honor Museum",
+    subFmt: function (honorStars, crowns) { return "Legacy Honor +" + honorStars + "★ · Crowns " + crowns + "/30👑"; },
+    activeTag: "ACTIVE SEASON",
+    archiveTag: "ARCHIVE",
+    earnedFmt: function (st) { return "Earned " + st + "★"; },
+    emptyHint: "Past seasonal stars stay preserved here forever after rotation!"
+  },
+  rankTabs: { accuracy: "Weekly 50/50", endless: "Endless Cuts" },
   atelierGearBladesTab: "8 Blades",
   atelierGearBoardsTab: "7 Boards",
   atelierSecBlades: "8 Legendary Blades (Steady & Coin Perks · Free Audition)",
@@ -293,6 +320,7 @@ window.SPLIT_LOCALE = {
   dishToastFmt: function (name) { return "Plating: " + name; },
   copyBtn: "Share Disaster Receipt",
   copyHighBtn: "Share Surgical Receipt",
+  copyShortBtn: "Share Proof",
   copiedBtn: "Hold text above to copy or screenshot!",
   shareCardBtn: "Share Challenge Card",
   rankBtn: "Rank",
@@ -397,13 +425,13 @@ window.SPLIT_LOCALE = {
       var g = maxGreedy.toFixed(2) + "%";
       var gp = maxGreedy <= 51.0 ? " surgical precision" : (" (stole " + g + ")");
       var isCny = window.SPLIT_SEASONS && window.SPLIT_SEASONS.ACTIVE_ID === "2027_lunar_new_year";
-      if (targetId === "hongbao") return "I split " + a + gp + ". Send to your cousin: loser owes a red envelope!";
-      if (targetId === "bestie") return "I got " + a + gp + ". Beat it or coffee's on you.";
+      if (targetId === "hongbao") return "Split " + a + gp + ". Worst cut does the reunion dishes!";
+      if (targetId === "bestie") return "Hit " + a + gp + ". Beat it or coffee's on you.";
       if (targetId === "bonus") {
-        if (isCny) return "Feast score " + a + gp + ". Drop in family chat: worst cut washes dishes!";
-        return "Scored " + a + gp + ". Drop in work chat: worst cut buys lunch.";
+        if (isCny) return "Feast " + a + gp + ". Worst cut washes dishes!";
+        return "Scored " + a + gp + ". Worst cut buys lunch.";
       }
-      return "I got " + a + gp + ". Beat it or dinner's on you.";
+      return "Hit " + a + gp + ". Beat it or dinner's on you.";
     },
     makeShareText: function (avgAcc, stamp, maxGreedy, worstName, modeTag) {
       return "[50/50 Cut] " + modeTag + " · " + avgAcc.toFixed(2) + "% (" + stamp + ")! Worst cut: " + worstName + " (" + maxGreedy.toFixed(2) + "%). Beat my score or dinner's on you!";
@@ -420,7 +448,7 @@ window.SPLIT_LOCALE = {
       return { cls: "close", surgical: false, crown: false, badge: "NICE -" + diff.toFixed(2) + "%", text: "Gave them the bigger bite. Certified green flag." };
     }
     if (youPct > 50) {
-      if (targetId === "hongbao") return { cls: "greedy", surgical: false, crown: false, badge: "GREED +" + diff.toFixed(2) + "%", text: "Took the fat half of the red envelope! Cousin is telling Auntie!" };
+      if (targetId === "hongbao") return { cls: "greedy", surgical: false, crown: false, badge: "GREED +" + diff.toFixed(2) + "%", text: "Cousin saw that cut and handed you the dish sponge!" };
       if (targetId === "bonus") {
         if (isCny) return { cls: "greedy", surgical: false, crown: false, badge: "GREED +" + diff.toFixed(2) + "%", text: "Hoarded the entire reunion platter! Whole table is staring!" };
         return { cls: "greedy", surgical: false, crown: false, badge: "GREED +" + diff.toFixed(2) + "%", text: "HR has been notified. Nobody shares snacks with you." };
@@ -435,7 +463,7 @@ window.SPLIT_LOCALE = {
     var isCny = S && S.id === "2027_lunar_new_year";
     if (avgAcc >= 97.5) return { stamp: (ov && ov.god) || "SURGICAL GOD", gold: true, text: (S && S.verdictHint) || "Under 2.5% error across the run. Legally allowed to cut every pie." };
     if (maxGreedy >= 60.0 || avgYou >= 54.5) {
-      if (targetId === "hongbao") return { stamp: (ov && ov.boss) || "HONGBAO BOSS", gold: false, text: "Pocketed " + maxGreedy.toFixed(2) + "% on a single cut. Your cousin never stood a chance!" };
+      if (targetId === "hongbao") return { stamp: (ov && ov.boss) || "DISH DUTY BOSS", gold: false, text: "Claimed " + maxGreedy.toFixed(2) + "% on one cut. Cousin handed you the dish sponge!" };
       if (targetId === "bonus") {
         if (isCny) return { stamp: (ov && ov.boss) || "FEAST BANDIT", gold: false, text: "Claimed " + maxGreedy.toFixed(2) + "% of the feast platter. Dish duty is yours!" };
         return { stamp: (ov && ov.boss) || "CEO MATERIAL", gold: false, text: "Grabbed " + maxGreedy.toFixed(2) + "% on one cut. Straight to upper management." };

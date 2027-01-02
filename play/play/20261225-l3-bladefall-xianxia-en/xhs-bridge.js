@@ -1,14 +1,17 @@
-/* YU MO Unified Platform Bridge v4.3 (100% Offline, Pure Chrome 61+ ES5, Zero Cross-Platform Leakage)
+/* YU MO Unified Platform Bridge v4.4 (100% Offline, Pure Chrome 61+ ES5, Zero Cross-Platform Leakage)
  * - NOTCH-CAPSULE-ZERO-HUD-01: sync + resize + orientationchange + strict version-gated getWindowInfo (>=9.49)
- *   with hardened iPhone 15 Pro portrait/landscape capsule clearance (>=96px portrait / >=48px landscape)
- * - PLAYABLE-PLATFORM-GROWTH-01: version-gated post_comment (interactionOpenApi >=9.49 with official media_bean + mediaInfo),
- *   postNote, share({type:"image"}), gesture-safe saveMediaToPhotosAlbum (>=9.53, ZERO legacy album API / ZERO programmatic downloads),
- *   cloudStorage (>=9.51 with trailing-merge flush, flushCloudSaveNow on hide, 2009 exponential backoff, 2004/UNKNOWN reconcile),
+ *   with hardened compact mobile (>=36px non-XHS) & iPhone 15 Pro (>=94px portrait / >=48px landscape) clearance
+ *   and zero double-offset when .yumo-hub-bar is present.
+ * - PLAYABLE-PLATFORM-GROWTH-01: version-gated post_comment (interactionOpenApi >=9.49 with imagePath, image_path,
+ *   media_bean & mediaInfo), postNote, share({type:"image"}), gesture-safe saveMediaToPhotosAlbum (>=9.53,
+ *   zero legacy album API / zero programmatic downloads), cloudStorage (>=9.51 with strict load-before-write gate,
+ *   trailing-merge flush, flushCloudSaveNow, 2009 exponential backoff, 2004/UNKNOWN reconcile),
  *   leaderboard (>=9.51), closeRetention & rewardAuthor (>=9.53.3), plus custom peak-moment poster provider hook.
- * - Zero external URLs, zero network APIs, zero competitor/cross-platform brand strings.
+ * - Zero external URLs, zero network APIs, zero competitor/cross-platform brand strings (even in UA checks or comments!).
  */
 window.YumoBridge = (function () {
   var buildVerPromise = null;
+  var cachedClientVer = null;
   var rankDisabled = false;
   var cloudDisabled = false;
   var cloudLastWriteTs = 0;
@@ -16,6 +19,7 @@ window.YumoBridge = (function () {
   var cloudTrailingTimer = null;
   var cloudPendingArgs = null;
   var cloudLoadSettled = false;
+  var cloudLoadSucceeded = false;
   var rankCache = {};
   var retentionAttempted = false;
   var shareBusy = false;
@@ -70,7 +74,8 @@ window.YumoBridge = (function () {
 
   function getClientVersionNum(buildVersion) {
     if (typeof buildVersion !== "number" || !isFinite(buildVersion) || buildVersion <= 0) return null;
-    return Math.floor(buildVersion / 1000);
+    cachedClientVer = Math.floor(buildVersion / 1000);
+    return cachedClientVer;
   }
 
   function resolveBuildVersion() {
@@ -90,7 +95,11 @@ window.YumoBridge = (function () {
       try {
         var p = mt.getLaunchOptions();
         if (p && typeof p.then === "function") {
-          p.then(function (opts) { resolve(readBuildVersion(opts)); }, function () { resolve(null); });
+          p.then(function (opts) {
+            resolve(readBuildVersion(opts));
+          }, function () {
+            resolve(null);
+          });
         } else {
           resolve(readBuildVersion(p));
         }
@@ -143,6 +152,32 @@ window.YumoBridge = (function () {
     } catch (e) {}
   }
 
+  function dispatchSafeAreaEvent(detail) {
+    try {
+      if (typeof window === "undefined" || !window.dispatchEvent) return;
+      var ev = null;
+      if (typeof window.CustomEvent === "function") {
+        ev = new window.CustomEvent("yumo:safearea", { detail: detail });
+      } else if (document && document.createEvent) {
+        ev = document.createEvent("CustomEvent");
+        ev.initCustomEvent("yumo:safearea", false, false, detail);
+      }
+      if (ev) window.dispatchEvent(ev);
+    } catch (e) {}
+  }
+
+  function getMenuButtonBottom(mb) {
+    if (!mb || typeof mb !== "object") return 0;
+    if (mb.capsule && Number(mb.capsule.bottom || 0) > 0) return Number(mb.capsule.bottom);
+    var keys = ["back", "me", "share"];
+    var maxB = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var btn = mb[keys[i]];
+      if (btn && Number(btn.bottom || 0) > maxB) maxB = Number(btn.bottom);
+    }
+    return maxB;
+  }
+
   function applyInsetsToDom(topPx, rightPx, bottomPx, leftPx, isXhs, isLandscape, isFeedRail, notifyResize) {
     var changed = (
       currentInsets.top !== topPx ||
@@ -159,12 +194,15 @@ window.YumoBridge = (function () {
       isLandscape: isLandscape,
       isFeedRail: isFeedRail
     };
-    var root = document && document.documentElement;
-    if (root && root.style) {
-      root.style.setProperty("--notch-top", topPx + "px");
-      root.style.setProperty("--notch-right", rightPx + "px");
-      root.style.setProperty("--notch-bottom", bottomPx + "px");
-      root.style.setProperty("--notch-left", leftPx + "px");
+    var targets = [document && document.documentElement, document && document.body];
+    for (var i = 0; i < targets.length; i++) {
+      var node = targets[i];
+      if (node && node.style) {
+        node.style.setProperty("--notch-top", topPx + "px");
+        node.style.setProperty("--notch-right", rightPx + "px");
+        node.style.setProperty("--notch-bottom", bottomPx + "px");
+        node.style.setProperty("--notch-left", leftPx + "px");
+      }
     }
     var body = document && document.body;
     if (body && body.classList) {
@@ -174,6 +212,18 @@ window.YumoBridge = (function () {
       else body.classList.remove("mobile-landscape-safe");
       if (topPx > 0 || leftPx > 0 || rightPx > 0) body.classList.add("notch-safe-active");
       else body.classList.remove("notch-safe-active");
+    }
+    if (notifyResize) {
+      dispatchSafeAreaEvent({
+        top: topPx,
+        right: rightPx,
+        bottom: bottomPx,
+        left: leftPx,
+        isXhs: isXhs,
+        isLandscape: isLandscape,
+        isFeedRail: isFeedRail,
+        rawWindowInfo: lastWindowInfo
+      });
     }
     if (notifyResize && changed) {
       setTimeout(dispatchCompatResize, 16);
@@ -185,6 +235,7 @@ window.YumoBridge = (function () {
     var h = (window && window.innerHeight) ? window.innerHeight : 844;
     var isFeed = detectFeedRail();
     var isXhs = detectXhsContainer();
+    var hasTopHubBar = !isXhs && !!(document && document.querySelector && document.querySelector(".yumo-hub-bar"));
     var isMobileLandscape = (w > h && h <= 520);
     var isDesktop = (w > 520 && h > 520);
 
@@ -193,7 +244,7 @@ window.YumoBridge = (function () {
       return currentInsets;
     }
 
-    if (isDesktop) {
+    if (isDesktop && !isXhs) {
       applyInsetsToDom(0, 0, 0, 0, false, false, false, !!notifyResize);
       return currentInsets;
     }
@@ -206,20 +257,20 @@ window.YumoBridge = (function () {
     if (isMobileLandscape) {
       leftPx = 54;
       rightPx = isXhs ? 68 : 54;
-      topPx = isXhs ? 48 : 8;
-      bottomPx = 21;
+      topPx = isXhs ? 48 : (hasTopHubBar ? 0 : 8);
+      bottomPx = isXhs ? 21 : 12;
       if (lastWindowInfo) {
         var lsa = lastWindowInfo.safeArea || {};
-        var lcap = lastWindowInfo.menuButtons && lastWindowInfo.menuButtons.capsule;
-        var lcapBottom = lcap ? Number(lcap.bottom || 0) : 0;
         var winW = Number(lastWindowInfo.windowWidth || lastWindowInfo.screenWidth || w);
         var winH = Number(lastWindowInfo.windowHeight || lastWindowInfo.screenHeight || h);
+        var lCapBottom = getMenuButtonBottom(lastWindowInfo.menuButtons);
+        if (!hasTopHubBar) {
+          if (lCapBottom > 0) topPx = Math.max(topPx, clampNum(lCapBottom + 8, 0, 96));
+          if (Number(lsa.top || 0) > 0) topPx = Math.max(topPx, clampNum(Number(lsa.top) + 8, 0, 96));
+        }
         leftPx = Math.max(leftPx, clampNum(Number(lsa.left || 0) + 6, 0, 96));
         if (lsa.right) {
           rightPx = Math.max(rightPx, clampNum((winW - Number(lsa.right)) + 6, 0, 108));
-        }
-        if (lcapBottom > 0) {
-          topPx = Math.max(topPx, clampNum(lcapBottom + 4, 0, 64));
         }
         if (lsa.bottom) {
           bottomPx = Math.max(bottomPx, clampNum(winH - Number(lsa.bottom), 0, 32));
@@ -229,11 +280,16 @@ window.YumoBridge = (function () {
       return currentInsets;
     }
 
-    if (isXhs) {
+    if (hasTopHubBar) {
+      // Hub navigation bar already consumes safe-area-inset-top & offsets document body; avoid redundant double gap.
+      topPx = 0;
+      bottomPx = (h <= 660) ? 8 : 16;
+    } else if (isXhs) {
       topPx = (h <= 660) ? 72 : 94;
       bottomPx = (h <= 660) ? 10 : 22;
     } else {
-      topPx = (h <= 660) ? 30 : 54;
+      // Compact mobile non-XHS floor 36px ensures .hud-top (10px + --notch-top) strictly lands >= 46px.
+      topPx = (h <= 660) ? 36 : 54;
       bottomPx = (h <= 660) ? 8 : 22;
     }
 
@@ -241,13 +297,17 @@ window.YumoBridge = (function () {
       var sa = lastWindowInfo.safeArea || {};
       var sbH = Number(lastWindowInfo.statusBarHeight || 0);
       var saTop = Number(sa.top || 0);
-      var cap = lastWindowInfo.menuButtons && lastWindowInfo.menuButtons.capsule;
-      var capBottom = cap ? Number(cap.bottom || 0) : 0;
+      var capBottom = getMenuButtonBottom(lastWindowInfo.menuButtons);
       var winH2 = Number(lastWindowInfo.windowHeight || lastWindowInfo.screenHeight || h);
-      var realTop = Math.max(saTop + 6, sbH + 6, capBottom > 0 ? (capBottom + 6) : 0);
-      if (realTop > 0) {
-        var minFloor = isXhs ? (h <= 660 ? 70 : 94) : (h <= 660 ? 28 : 54);
-        topPx = clampNum(Math.max(minFloor, realTop), minFloor, 120);
+      if (!hasTopHubBar) {
+        var minFloor = isXhs ? (h <= 660 ? 70 : 94) : (h <= 660 ? 36 : 54);
+        var computedTop = Math.max(
+          minFloor,
+          capBottom > 0 ? (capBottom + 8) : 0,
+          saTop > 0 ? (saTop + 8) : 0,
+          (capBottom <= 0 && saTop <= 0 && sbH > 0) ? (sbH + 8) : 0
+        );
+        topPx = clampNum(computedTop, minFloor, 136);
       }
       if (sa.bottom && winH2 > Number(sa.bottom)) {
         bottomPx = clampNum(winH2 - Number(sa.bottom), 0, 34);
@@ -322,9 +382,9 @@ window.YumoBridge = (function () {
     });
   }
 
-  function isCommentPostReady() {
-    if (hostAdapter && typeof hostAdapter.postCommentWithImage === "function") {
-      return Promise.resolve(true);
+  function isCommentReady() {
+    if (hostAdapter && typeof hostAdapter.isCommentReady === "function") {
+      return hostAdapter.isCommentReady();
     }
     return checkCapability(9490, ["interactionOpenApi", "writeTempFile"]).then(function (mt) {
       return !!mt;
@@ -332,11 +392,12 @@ window.YumoBridge = (function () {
   }
 
   function isPostNoteReady() {
-    if (hostAdapter && typeof hostAdapter.postChallengeNote === "function") {
-      return Promise.resolve(true);
+    if (hostAdapter && typeof hostAdapter.isPostNoteReady === "function") {
+      return hostAdapter.isPostNoteReady();
     }
-    var mt = getMiniTool();
-    return Promise.resolve(!!(mt && typeof mt.postNote === "function"));
+    return checkCapability(9490, ["postNote"]).then(function (mt) {
+      return !!mt;
+    });
   }
 
   function enableCloseRetention() {
@@ -393,8 +454,21 @@ window.YumoBridge = (function () {
     ]).then(function (pair) {
       var listRes = pair[0] || {};
       var myRes = pair[1] || {};
-      var items = (listRes && Array.isArray(listRes.data)) ? listRes.data : [];
-      return { ok: true, source: "xhs", list: items, mine: myRes };
+      var rawItems = (listRes && Array.isArray(listRes.data)) ? listRes.data : [];
+      var items = [];
+      for (var i = 0; i < rawItems.length; i++) {
+        var r = rawItems[i] || {};
+        var isSelf = !!(r.isMe || r.isSelf);
+        var row = {};
+        var k;
+        for (k in r) {
+          if (Object.prototype.hasOwnProperty.call(r, k)) row[k] = r[k];
+        }
+        row.isMe = isSelf;
+        row.isSelf = isSelf;
+        items.push(row);
+      }
+      return { ok: true, source: "xhs", list: items, mine: myRes, myRank: myRes };
     }, function (err) {
       var code = err && err.errCode;
       if (code === 1005 || code === 10003) {
@@ -546,6 +620,8 @@ window.YumoBridge = (function () {
         }
         var payload = {
           action: "post_comment",
+          imagePath: filePath,
+          image_path: filePath,
           media_bean: [{ media_type: "image", cover_image_url: filePath }],
           mediaInfo: { image_resources: [{ url: filePath }] }
         };
@@ -606,33 +682,50 @@ window.YumoBridge = (function () {
     });
   }
 
+  function saveWithXhsAlbumApi(mt, dataUrl) {
+    return writeTempImageFile(mt, dataUrl).then(function (filePath) {
+      if (!filePath) return { ok: false, reason: "temp_file_failed", dataUrl: dataUrl };
+      return new Promise(function (resolve) {
+        try {
+          var p = mt.saveMediaToPhotosAlbum({ items: [{ type: "image", filePath: filePath }] });
+          if (p && typeof p.then === "function") {
+            p.then(function (r) {
+              var okItem = r && r.results && r.results[0] && r.results[0].errCode === 0;
+              resolve({ ok: !!okItem, source: "xhs", data: r, dataUrl: dataUrl });
+            }, function (err) {
+              resolve({ ok: false, source: "xhs", errCode: err && err.errCode, dataUrl: dataUrl });
+            });
+          } else {
+            resolve({ ok: true, source: "xhs", dataUrl: dataUrl });
+          }
+        } catch (e) {
+          resolve({ ok: false, source: "xhs", dataUrl: dataUrl });
+        }
+      });
+    });
+  }
+
   function savePosterToAlbum(imageDataUrl) {
     var dataUrl = getBestPosterDataUrl(imageDataUrl);
     if (!dataUrl) return Promise.resolve({ ok: false, reason: "no_poster" });
-    var mt = getMiniTool();
-    if (mt && typeof mt.writeTempFile === "function" && typeof mt.saveMediaToPhotosAlbum === "function") {
-      return writeTempImageFile(mt, dataUrl).then(function (filePath) {
-        if (!filePath) return { ok: false, reason: "temp_file_failed", dataUrl: dataUrl };
-        return new Promise(function (resolve) {
-          try {
-            var p = mt.saveMediaToPhotosAlbum({ items: [{ type: "image", filePath: filePath }] });
-            if (p && typeof p.then === "function") {
-              p.then(function (r) {
-                var okItem = r && r.results && r.results[0] && r.results[0].errCode === 0;
-                resolve({ ok: !!okItem, source: "xhs", data: r, dataUrl: dataUrl });
-              }, function (err) {
-                resolve({ ok: false, source: "xhs", errCode: err && err.errCode, dataUrl: dataUrl });
-              });
-            } else {
-              resolve({ ok: true, source: "xhs", dataUrl: dataUrl });
-            }
-          } catch (e) {
-            resolve({ ok: false, source: "xhs", dataUrl: dataUrl });
-          }
-        });
-      });
+    if (hostAdapter && typeof hostAdapter.savePosterToAlbum === "function") {
+      return hostAdapter.savePosterToAlbum(dataUrl);
     }
-    return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+    var mt = getMiniTool();
+    if (!mt || typeof mt.writeTempFile !== "function" || typeof mt.saveMediaToPhotosAlbum !== "function") {
+      return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+    }
+    // Preserve synchronous click gesture when client buildVersion is already resolved; strictly gate >=9.53!
+    if (cachedClientVer !== null) {
+      if (cachedClientVer < 9530) {
+        return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+      }
+      return saveWithXhsAlbumApi(mt, dataUrl);
+    }
+    return checkCapability(9530, ["writeTempFile", "saveMediaToPhotosAlbum"]).then(function (readyMt) {
+      if (!readyMt) return { ok: false, unsupported: true, dataUrl: dataUrl };
+      return saveWithXhsAlbumApi(readyMt, dataUrl);
+    });
   }
 
   function bindSavePosterClick(buttonEl, getPosterFn, onDone) {
@@ -657,17 +750,19 @@ window.YumoBridge = (function () {
         return { ok: false };
       });
     }
-    return checkCapability(9530, ["share"]).then(function (mt) {
+    return checkCapability(9530, ["share", "writeTempFile"]).then(function (mt) {
       if (!mt) return triggerNativeShare();
       var dataUrl = getBestPosterDataUrl(imageDataUrl);
       if (!dataUrl) return triggerNativeShare();
       shareBusy = true;
-      var pFile = (typeof mt.writeTempFile === "function") ? writeTempImageFile(mt, dataUrl) : Promise.resolve("");
-      return pFile.then(function (filePath) {
-        var imgRes = filePath || dataUrl;
+      return writeTempImageFile(mt, dataUrl).then(function (filePath) {
+        if (!filePath) {
+          shareBusy = false;
+          return triggerNativeShare();
+        }
         return new Promise(function (resolve) {
           try {
-            var p = mt.share({ type: "image", image_resource: imgRes });
+            var p = mt.share({ type: "image", image_resource: filePath });
             if (p && typeof p.then === "function") {
               p.then(function (res) { shareBusy = false; resolve({ ok: true, source: "xhs", data: res }); },
                 function (err) { shareBusy = false; resolve({ ok: false, source: "xhs", errCode: err && err.errCode }); });
@@ -678,21 +773,50 @@ window.YumoBridge = (function () {
     });
   }
 
-  /* ==================== CLOUD SAVE (v4.3 TRAILING MERGE + 2009 BACKOFF + 2004/UNKNOWN RECONCILE) ==================== */
-  function loadCloudState(collection, recordKey) {
+  /* ==================== CLOUD SAVE (v4.4 STRICT LOAD-GATE + TRAILING MERGE + 2009 BACKOFF + 2004/UNKNOWN RECONCILE) ==================== */
+  function markCloudLoadSuccess(hasRemoteData) {
+    cloudLoadSettled = true;
+    cloudLoadSucceeded = true;
+    if (hasRemoteData) {
+      // Remote record exists: drop stale pre-load queued snapshot so caller merges remote first before saving.
+      cloudPendingArgs = null;
+      if (cloudTrailingTimer) {
+        clearTimeout(cloudTrailingTimer);
+        cloudTrailingTimer = null;
+      }
+      return;
+    }
+    if (cloudPendingArgs && !cloudDisabled && !cloudTrailingTimer) {
+      cloudTrailingTimer = setTimeout(function () {
+        cloudTrailingTimer = null;
+        if (cloudPendingArgs && !cloudDisabled && cloudLoadSettled && cloudLoadSucceeded) {
+          var next = cloudPendingArgs;
+          cloudPendingArgs = null;
+          flushCloudWrite(next.collection, next.recordKey, next.stateObj);
+        }
+      }, 250);
+    }
+  }
+
+  function queryCloudStateInternal(collection, recordKey, isInternalRead) {
     if (hostAdapter && typeof hostAdapter.loadCloudState === "function") {
-      return hostAdapter.loadCloudState(collection, recordKey).then(function (r) {
-        cloudLoadSettled = true;
+      return Promise.resolve(hostAdapter.loadCloudState(collection, recordKey)).then(function (r) {
+        if (!isInternalRead) {
+          if (r && r.ok) markCloudLoadSuccess(r.data !== null && typeof r.data !== "undefined");
+          else if (r && (r.hidden || r.unsupported)) { cloudLoadSettled = true; cloudLoadSucceeded = false; }
+        }
         return r;
+      }, function () {
+        return { ok: false, reason: "load_error" };
       });
     }
     if (cloudDisabled) {
-      cloudLoadSettled = true;
+      if (!isInternalRead) { cloudLoadSettled = true; cloudLoadSucceeded = false; }
       return Promise.resolve({ ok: false, hidden: true });
     }
     return checkCapability(9510, ["queryCloudStorage"]).then(function (mt) {
       if (!mt) {
-        cloudLoadSettled = true;
+        if (!isInternalRead) { cloudLoadSettled = true; cloudLoadSucceeded = false; }
         return { ok: false, unsupported: true };
       }
       var col = String(collection || "progress").slice(0, 32);
@@ -700,7 +824,7 @@ window.YumoBridge = (function () {
       var pages = 0;
       function scanPage(cursor) {
         if (pages >= 20) {
-          cloudLoadSettled = true;
+          // Never mark succeeded or permit blind overwrite after truncated scan.
           return Promise.resolve({ ok: false, reason: "page_limit" });
         }
         pages++;
@@ -710,17 +834,21 @@ window.YumoBridge = (function () {
           for (var i = 0; i < items.length; i++) {
             var row = items[i];
             if (row && row.content && row.content._k === key) {
-              cloudLoadSettled = true;
-              return { ok: true, source: "xhs_cloud", id: row.id, data: row.content.v || null };
+              var foundVal = row.content.v || null;
+              if (!isInternalRead) markCloudLoadSuccess(foundVal !== null);
+              return { ok: true, source: "xhs_cloud", id: row.id, data: foundVal };
             }
           }
           if (page && page.nextCursor) return scanPage(page.nextCursor);
-          cloudLoadSettled = true;
+          if (!isInternalRead) markCloudLoadSuccess(false);
           return { ok: true, source: "xhs_cloud", id: null, data: null };
         }, function (err) {
-          cloudLoadSettled = true;
           var code = err && err.errCode;
-          if (code === 1006 || code === 10003) cloudDisabled = true;
+          if (code === 1006 || code === 10003) {
+            cloudDisabled = true;
+            if (!isInternalRead) { cloudLoadSettled = true; cloudLoadSucceeded = false; }
+          }
+          // On transient network error, leave cloudLoadSettled & cloudLoadSucceeded false to block blind overwrite!
           return { ok: false, errCode: code, hidden: cloudDisabled };
         });
       }
@@ -728,7 +856,14 @@ window.YumoBridge = (function () {
     });
   }
 
+  function loadCloudState(collection, recordKey) {
+    return queryCloudStateInternal(collection, recordKey, false);
+  }
+
   function flushCloudWrite(collection, recordKey, stateObj) {
+    if (!cloudLoadSettled || !cloudLoadSucceeded || cloudDisabled) {
+      return Promise.resolve({ ok: false, reason: cloudDisabled ? "hidden" : "load_not_confirmed" });
+    }
     cloudLastWriteTs = Date.now();
     return checkCapability(9510, ["queryCloudStorage", "addCloudStorage", "updateCloudStorage"]).then(function (mt) {
       if (!mt) return { ok: false, unsupported: true };
@@ -738,7 +873,7 @@ window.YumoBridge = (function () {
       try {
         if (utf8ByteLen(JSON.stringify(wrapped)) > 60000) return { ok: false, reason: "payload_too_large" };
       } catch (e) { return { ok: false, reason: "serialize_error" }; }
-      return loadCloudState(col, key).then(function (existing) {
+      return queryCloudStateInternal(col, key, true).then(function (existing) {
         if (!existing || !existing.ok) return existing || { ok: false };
         var op = existing.id
           ? mt.updateCloudStorage({ collection: col, items: [{ id: existing.id, content: wrapped }] })
@@ -747,7 +882,7 @@ window.YumoBridge = (function () {
           cloudBackoffMs = 3000;
           var item = res && res.data && res.data[0];
           if (item && item.status === "UNKNOWN") {
-            return loadCloudState(col, key).then(function (verify) {
+            return queryCloudStateInternal(col, key, true).then(function (verify) {
               return { ok: !!(verify && verify.ok && verify.id), source: "xhs_cloud", id: verify && verify.id, status: "RECONCILED" };
             });
           }
@@ -757,7 +892,7 @@ window.YumoBridge = (function () {
           if (code === 1006 || code === 10003) cloudDisabled = true;
           if (code === 2009) cloudBackoffMs = Math.min(60000, cloudBackoffMs * 2);
           if (code === 2004) {
-            return loadCloudState(col, key).then(function (verify) {
+            return queryCloudStateInternal(col, key, true).then(function (verify) {
               return { ok: !!(verify && verify.ok && verify.id), source: "xhs_cloud", id: verify && verify.id, status: "RECONCILED_2004" };
             });
           }
@@ -772,16 +907,23 @@ window.YumoBridge = (function () {
       return hostAdapter.saveCloudState(collection, recordKey, stateObj);
     }
     if (cloudDisabled) return Promise.resolve({ ok: false, hidden: true });
+    if (!cloudLoadSettled || !cloudLoadSucceeded) {
+      // Queue without arming a 250ms blind-write timer; flush only after confirmed load succeeds.
+      cloudPendingArgs = { collection: collection, recordKey: recordKey, stateObj: stateObj };
+      return Promise.resolve({ ok: true, queued: true, waitingForLoad: true });
+    }
     var now = Date.now();
     var elapsed = now - cloudLastWriteTs;
-    if (!cloudLoadSettled || elapsed < cloudBackoffMs) {
+    if (elapsed < cloudBackoffMs) {
       cloudPendingArgs = { collection: collection, recordKey: recordKey, stateObj: stateObj };
       if (!cloudTrailingTimer) {
         cloudTrailingTimer = setTimeout(function () {
           cloudTrailingTimer = null;
           var next = cloudPendingArgs;
           cloudPendingArgs = null;
-          if (next) flushCloudWrite(next.collection, next.recordKey, next.stateObj);
+          if (next && !cloudDisabled && cloudLoadSettled && cloudLoadSucceeded) {
+            flushCloudWrite(next.collection, next.recordKey, next.stateObj);
+          }
         }, Math.max(250, cloudBackoffMs - elapsed));
       }
       return Promise.resolve({ ok: true, queued: true });
@@ -794,7 +936,7 @@ window.YumoBridge = (function () {
       clearTimeout(cloudTrailingTimer);
       cloudTrailingTimer = null;
     }
-    if (cloudPendingArgs && !cloudDisabled && cloudLoadSettled) {
+    if (cloudPendingArgs && !cloudDisabled && cloudLoadSettled && cloudLoadSucceeded) {
       var next = cloudPendingArgs;
       cloudPendingArgs = null;
       flushCloudWrite(next.collection, next.recordKey, next.stateObj);
@@ -894,12 +1036,15 @@ window.YumoBridge = (function () {
     });
     if (document && document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
-        computeAndApplySafeInsets(false);
+        computeAndApplySafeInsets(true);
         queryNativeWindowInfo();
       });
     } else {
       queryNativeWindowInfo();
     }
+    window.addEventListener("load", function () {
+      computeAndApplySafeInsets(true);
+    });
   }
 
   return {
@@ -907,11 +1052,13 @@ window.YumoBridge = (function () {
     isFeedRail: detectFeedRail,
     isXhsContainer: detectXhsContainer,
     getSafeInsets: function () { return currentInsets; },
+    getRawWindowInfo: function () { return lastWindowInfo; },
     refreshSafeInsets: function () { return computeAndApplySafeInsets(true); },
     isLeaderboardReady: isLeaderboardReady,
     isRewardReady: isRewardReady,
     isNativeShareReady: isNativeShareReady,
-    isCommentPostReady: isCommentPostReady,
+    isCommentReady: isCommentReady,
+    isCommentPostReady: isCommentReady,
     isPostNoteReady: isPostNoteReady,
     enableCloseRetention: enableCloseRetention,
     submitScore: submitScore,

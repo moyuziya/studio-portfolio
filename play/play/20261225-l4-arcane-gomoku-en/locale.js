@@ -4,7 +4,7 @@
   global.GOMOKU_LOCALE = {
     lang: 'en',
     badge: 'YU MO · ARCANE GOMOKU',
-    p1You: 'You · Black',
+    p1You: 'You',
     p1Black: 'Black',
     p2AI: 'Master AI',
     p2White: 'White',
@@ -37,10 +37,10 @@
     turnAI: 'Grandmaster plotting...',
     turnDouble: 'SURGE! Place 2nd Stone!',
     rivals: [
-      { id: 'scholar', minElo: 0,    name: 'Ink Scholar', title: 'Jade Mist', pref: 'balanced', greet: 'Place your stone! +1 Qi every 2 moves. Show me your craft!' },
-      { id: 'blaze',   minElo: 1080, name: 'Blaze Warlord', title: 'Red Cliffs', pref: 'blow',   greet: 'Haha! Nothing beats blowing a winning four straight off the board!' },
-      { id: 'frost',   minElo: 1260, name: 'Frost Sage', title: 'Frost Sanctum', pref: 'seal',  greet: 'One frozen seal at a time. Let us see your attack survive.' },
-      { id: 'god',     minElo: 1500, name: 'Celestial Sovereign', title: '9-Dan Supreme', pref: 'flip', greet: 'Two moves ahead, and one Convert turns your crown stone mine.' }
+      { id: 'scholar', minElo: 0,    name: 'Scholar',    title: 'Jade Mist',     pref: 'balanced', greet: 'Place your stone! +1 Qi every 2 moves. Show me your craft!' },
+      { id: 'blaze',   minElo: 1100, name: 'Warlord',    title: 'Red Cliffs',    pref: 'blow',     greet: 'Haha! Nothing beats blowing a winning four straight off the board!' },
+      { id: 'frost',   minElo: 1300, name: 'Frost Sage', title: 'Frost Sanctum', pref: 'seal',     greet: 'One frozen seal at a time. Let us see your attack survive.' },
+      { id: 'god',     minElo: 1550, name: 'Sovereign',  title: '9-Dan Supreme', pref: 'flip',     greet: 'Two moves ahead, and one Convert turns your crown stone mine.' }
     ],
     quips: {
       playerThreat: ['Hmph! Sharp open-three pressure!', 'A clever 4-3 fork... not bad.', 'Think you can connect five? Watch closely!'],
@@ -122,7 +122,7 @@
     btnGoPvpPure: '2P Pure',
     btnGoClassicAI: 'Classic AI',
     onlineHead: 'Global Quick Match & 1v1 Friend Room',
-    onlineQuickBtn: 'Quick Match (3.5s Instant Duel)',
+    onlineQuickBtn: 'Quick Match (Instant Duel)',
     onlineSearchingFmt: function (msg) { return msg || 'Scanning global Grandmaster lobby...'; },
     onlineGhostReadyFmt: function (opp) { return 'Quick Match · ' + opp; },
     onlineCreateBtn: 'Create Room',
@@ -136,24 +136,24 @@
     onlineYourTurn: 'Your Turn',
     onlineOppTurn: 'Opponent thinking...',
     onlineReconnFmt: function (s) { return 'Opponent reconnecting (' + s + 's)...'; },
-    onlineRematchSent: 'Rematch requested — waiting for opponent...',
+    onlineRematchSent: 'Rematch requested · waiting for opponent...',
     onlineRematchGot: 'Opponent wants a rematch! Tap Accept Rematch below!',
     onlineRematchWaitBtn: 'Waiting...',
     onlineRematchAcceptBtn: 'Accept Rematch!',
     onlineBackLobbyBtn: 'Back to Lobby',
-    onlineOppLeft: 'Opponent left the room — Victory is yours!',
+    onlineOppLeft: 'Opponent left the room · Victory is yours!',
     onlineErrFmt: function (msg) { return 'Online: ' + msg; },
     onlineInviteFmt: function (code) { return 'Duel me live in Arcane Gomoku! Open 2P Duel -> Live Room & enter code: ' + code; },
     dareOnlineWin: function (opp, moves, skills) { return 'Defeated [' + opp + '] live in Arcane Gomoku 1v1 in ' + moves + ' moves (' + skills + ' skills)! Rematch anytime!'; },
-    dareOnlineLose: function (opp, moves, skills) { return 'Fought [' + opp + '] in a wild ' + moves + '-move Arcane Gomoku 1v1 (' + skills + ' skills) — rematch incoming!'; },
+    dareOnlineLose: function (opp, moves, skills) { return 'Fought [' + opp + '] in a wild ' + moves + '-move Arcane Gomoku 1v1 (' + skills + ' skills): rematch incoming!'; },
     dailySyncHead: 'Daily Global Board (UTC+8 Sync) & 50-Stage Tower',
     dailySyncInfoFmt: function (num, title) {
-      return 'Today’s Global Stage: #' + num + ' · ' + title + ' (UTC+8 synced — share stage # to compare moves!)';
+      return 'Today’s Global Stage: #' + num + ' · ' + title + ' (UTC+8 synced · share stage # to compare moves!)';
     },
     dailySyncGoBtn: 'Play Today’s Stage',
     towerPickBtn: 'Pick Stage #1–50',
     emoteTitle: 'Grandmaster Taunts',
-    emotes: ['You call THIS Gomoku?!', 'Well played — watch this!', 'Hold on, flipping the table!', 'Rematch right now!'],
+    emotes: ['You call THIS Gomoku?!', 'Well played: watch this!', 'Hold on, flipping the table!', 'Rematch right now!'],
     pzPrev: 'Prev', pzHint: 'Hint', pzReset: 'Reset', pzNext: 'Next', pzListBtn: 'Stages',
     pzSkillTag: 'Skill',
     pzPureTag: 'Pure',
@@ -174,13 +174,13 @@
     restartBtn: 'Restart',
     ranks: [
       { min: 0,    name: 'Novice' },
-      { min: 1060, name: '1-Dan' },
-      { min: 1200, name: '3-Dan' },
-      { min: 1380, name: '6-Dan Master' },
-      { min: 1580, name: '9-Dan Sage' },
-      { min: 1850, name: 'Celestial Crown' }
+      { min: 1100, name: '1-Dan' },
+      { min: 1300, name: '3-Dan' },
+      { min: 1550, name: '6-Dan Master' },
+      { min: 1850, name: '9-Dan Sage' },
+      { min: 2200, name: 'Celestial Crown' }
     ],
-    hallTitle: 'Grandmaster Hall · 12 Trials & Forge',
+    hallTitle: 'Grandmaster Hall · 12 Trials',
     hallSubFmt: function (stars, pz, elo) { return 'Trials ' + stars + '/12★ · Tower ' + pz + '/50 · Elo ' + elo; },
     hallTabCampaign: '12 Trials',
     hallTabSkins: 'Boards',
@@ -276,7 +276,7 @@
       { name: 'Sealed Center', desc: '2P Brawl · Double Throne' },
       { name: '9-Dan Clash', desc: '3 Qi vs 3 Qi · Sudden Death' }
     ],
-    copiedBtn: 'Decree expanded — copy above or save poster!',
+    copiedBtn: 'Decree ready: copy above or save poster!',
     rankBtn: 'Leaderboard',
     rankTitle: 'Arcane Gomoku · Weekly Ladder',
     rankMyPrefix: 'My Rank: ',
@@ -293,6 +293,26 @@
     againBtn: 'Play Again',
     nextTrialBtn: 'Next Grandmaster →',
     nextPuzzleBtn: 'Next Tower Stage →',
+    // v5.0 New Feature Keys
+    hudDailyPill: 'Daily',
+    hudDeckPill: 'Deck 4/8',
+    hudGauntletPill: 'Gauntlet',
+    confirmTapOn: '2-Tap Confirm: ON',
+    confirmTapOff: '2-Tap Confirm: OFF',
+    chargingSkillFmt: function (name, need) { return name + ' needs ' + need + ' more Qi'; },
+    ghostBadge: 'AI Grandmaster Ghost',
+    onlineEloGainFmt: function (delta, elo) { return 'Online ELO +' + delta + ' (' + elo + ')'; },
+    milestoneTipPrompt: 'Masterful win! Enjoying Arcane Gomoku? Support the studio!',
+    bgmOn: 'BGM: ON',
+    bgmOff: 'BGM: OFF',
+    heroTagFmt: function (moves, skillsUsed, masterName) {
+      var who = masterName ? ('KO vs ' + masterName) : 'Decisive KO';
+      return moves + 'm · ' + skillsUsed + ' Skills · ' + who;
+    },
+    hallChopHead: 'Prestige Chops (Endgame Stamp Collection)',
+    hallChopEquip: 'Stamp',
+    hallChopEquipped: 'Stamped',
+    hallChopBuyFmt: function (cost) { return cost + ' Seals'; },
     revReportBtn: 'Battle Report',
     reviewBtn: 'Review Board',
     closeBtn: 'Close'

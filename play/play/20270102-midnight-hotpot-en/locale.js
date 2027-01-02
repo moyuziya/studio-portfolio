@@ -28,7 +28,8 @@
       pvp: {
         name: '2P Split',
         badge: '2P Chaos',
-        desc: 'Battle live online or face-to-face over one bubbling copper 9-grid pot. Snatch crispy beef, drop soggy garlic, and clash chopsticks!'
+        desc: 'Battle live online or face-to-face over one bubbling copper 9-grid pot. Snatch crispy beef, drop soggy garlic, and clash chopsticks!',
+        offlineDesc: 'Face-to-face split-screen 2P clash on one table!'
       },
       sandbox: {
         name: 'Practice',
@@ -188,7 +189,25 @@
       tieTitle: 'Dead Even Pot',
       endlessSub: 'Endless Boil · Wave {wave}',
       savedTip: 'Your 3:4 Midnight Receipt is ready. Represent your dipping faction!',
+      savedAlbumOk: 'Saved to your photo album!',
+      savedLongPressTip: 'Long-press the 3:4 receipt above to save it to your album.',
+      shareFallbackTip: 'Direct share is unavailable here. Long-press the receipt to save and share.',
+      commentFailTip: 'Could not post comment image. Save the receipt and share it in the comments!',
+      noteFailTip: 'Could not open note composer. Please try again or save the receipt image.',
+      rewardThanks: 'Thank you for the warm soup! Wishing you crispy bites tonight.',
       footerCallout: 'Team Sesame Oil, Peanut Sauce, Shacha, or Dry Chili?'
+    },
+    leaderboard: {
+      retrying: 'Refreshing the leaderboard, hang tight...',
+      noScore: 'No score yet',
+      overLimit: '500+',
+      notParticipating: 'Not ranked',
+      boards: ['Crave', 'Daily', 'Nights', 'Rivals', 'Warmth'],
+      periods: {
+        day: 'Day',
+        week: 'Week',
+        all: 'All'
+      }
     },
     result: {
       p1WinTitle: 'Player 1 Wins!',
@@ -1225,7 +1244,7 @@
     meta: {
       title: 'Midnight Hotpot: Chopstick Clash',
       subtitle: 'Snowy Alley 9-Grid Chopstick Duels',
-      version: '2.1.0',
+      version: '2.2.0',
       slug: '20270102-midnight-hotpot'
     },
     ui: UI,

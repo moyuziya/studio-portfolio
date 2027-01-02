@@ -1,27 +1,27 @@
-/* Modular Data-Driven Content Registry for Bladefall: Ten Thousand Realms (L3 v3.2 — God-Tier Copy + 10+ Hour Depth)
+/* Modular Data-Driven Content Registry for Bladefall: Ten Thousand Realms (v5.0.0 — Rebalanced 10h+ Longevity)
  * 5 Illustrated Campaign Realms x 5 Ascension Tiers = 25 Stages + 100-Floor Endless Abyss + Daily Rotating Modifiers & Streak
  * 6-Slot Spiritual Gear Forge / Enhance (+20) / 3-to-1 Rarity Fusion (Common -> Mythic Red)
  * 5 Sects (2 Unlockable) x Lv.10 Sect Mastery + 10 Core Relics + 5 APEX Evolutions + 6 Meridian Trees + 18 Claimable Codex Bounties
- * Pure ES5 — Chrome 61+ / iOS 12+ safe.
+ * Pure ES5 — Chrome 61+ / iOS 14+ safe.
  */
 (function (global) {
   'use strict';
 
   var ASCENSIONS = [
     { tier: 1, name_cn: '一重天', name_en: 'Asc I',   hpMult: 1.00, dmgMult: 1.00, rewardMult: 1.00, forgeMult: 1.00 },
-    { tier: 2, name_cn: '二重天', name_en: 'Asc II',  hpMult: 1.55, dmgMult: 1.22, rewardMult: 1.35, forgeMult: 1.32 },
-    { tier: 3, name_cn: '三重天', name_en: 'Asc III', hpMult: 2.45, dmgMult: 1.48, rewardMult: 1.78, forgeMult: 1.72 },
-    { tier: 4, name_cn: '四重天', name_en: 'Asc IV',  hpMult: 3.90, dmgMult: 1.78, rewardMult: 2.30, forgeMult: 2.25 },
-    { tier: 5, name_cn: '五重天', name_en: 'Asc V',   hpMult: 6.40, dmgMult: 2.15, rewardMult: 3.00, forgeMult: 2.95 }
+    { tier: 2, name_cn: '二重天', name_en: 'Asc II',  hpMult: 1.65, dmgMult: 1.24, rewardMult: 1.35, forgeMult: 1.25 },
+    { tier: 3, name_cn: '三重天', name_en: 'Asc III', hpMult: 2.75, dmgMult: 1.52, rewardMult: 1.78, forgeMult: 1.55 },
+    { tier: 4, name_cn: '四重天', name_en: 'Asc IV',  hpMult: 4.55, dmgMult: 1.85, rewardMult: 2.30, forgeMult: 1.90 },
+    { tier: 5, name_cn: '五重天', name_en: 'Asc V',   hpMult: 7.60, dmgMult: 2.25, rewardMult: 3.00, forgeMult: 2.30 }
   ];
 
   var GEAR_RARITIES = [
     { id: 0, name_cn: '凡品', name_en: 'Mortal',    color: '#cbd5e1', mult: 1.00, fuseNeed: 4,   shardVal: 1 },
-    { id: 1, name_cn: '灵品', name_en: 'Spirit',    color: '#4ade80', mult: 1.30, fuseNeed: 12,  shardVal: 3 },
-    { id: 2, name_cn: '玄品', name_en: 'Arcane',    color: '#38bdf8', mult: 1.65, fuseNeed: 32,  shardVal: 8 },
-    { id: 3, name_cn: '地品', name_en: 'Sovereign', color: '#c084fc', mult: 2.15, fuseNeed: 80,  shardVal: 20 },
-    { id: 4, name_cn: '天品', name_en: 'Celestial', color: '#fbbf24', mult: 2.85, fuseNeed: 180, shardVal: 45 },
-    { id: 5, name_cn: '仙品', name_en: 'Immortal',  color: '#fb7185', mult: 3.80, fuseNeed: 0,   shardVal: 90 }
+    { id: 1, name_cn: '灵品', name_en: 'Spirit',    color: '#4ade80', mult: 1.22, fuseNeed: 12,  shardVal: 3 },
+    { id: 2, name_cn: '玄品', name_en: 'Arcane',    color: '#38bdf8', mult: 1.48, fuseNeed: 32,  shardVal: 8 },
+    { id: 3, name_cn: '地品', name_en: 'Sovereign', color: '#c084fc', mult: 1.78, fuseNeed: 80,  shardVal: 20 },
+    { id: 4, name_cn: '天品', name_en: 'Celestial', color: '#fbbf24', mult: 2.15, fuseNeed: 180, shardVal: 45 },
+    { id: 5, name_cn: '仙品', name_en: 'Immortal',  color: '#fb7185', mult: 2.60, fuseNeed: 0,   shardVal: 90 }
   ];
 
   var GEAR_SLOTS = [
@@ -48,7 +48,7 @@
     },
     {
       id: 'pendant', stat: 'critPct', baseVal: 2, stepVal: 0.5,
-      name_cn: '聚灵玉佩', name_en: 'Soul Jade',
+      name_cn: '聚灵玉佩', name_en: 'Spirit Pendant',
       statLabel_cn: '会心', statLabel_en: 'CRIT', unit: '%',
       perk3_cn: '地品纳灵：灵珠吸取范围 +35', perk3_en: 'Sovereign: +35 Spirit Orb Magnet',
       perk5_cn: '仙品剑魄：开局即蓄 55% 万剑剑意', perk5_en: 'Immortal: Begin at 55% Blade Fury'
@@ -58,14 +58,14 @@
       name_cn: '乾坤护腕', name_en: 'Cosmos Vambrace',
       statLabel_cn: '暴伤', statLabel_en: 'CDMG', unit: '%',
       perk3_cn: '地品沸腾：剑意积攒提速 +25%', perk3_en: 'Sovereign: +25% Blade Fury Charge',
-      perk5_cn: '仙品剑雨：暴击必额外迸发 1 道飞剑', perk5_en: 'Immortal: Crits Unleash Extra Sword'
+      perk5_cn: '仙品剑雨：暴击必额外迸发 1 道飞剑（冷却0.3秒）', perk5_en: 'Immortal: Crits Fire Extra Sword (0.3s CD)'
     },
     {
       id: 'seal', stat: 'yieldPct', baseVal: 8, stepVal: 2,
       name_cn: '镇山宝印', name_en: 'Mountain Seal',
       statLabel_cn: '福缘', statLabel_en: 'LOOT', unit: '%',
       perk3_cn: '地品诛邪：对五界妖王伤害 +15%', perk3_en: 'Sovereign: +15% Damage vs Bosses',
-      perk5_cn: '仙品赐福：灵石与精铁掉落 +35%', perk5_en: 'Immortal: +35% Spirit Jade & Forge Ore'
+      perk5_cn: '仙品赐福：灵石与精铁掉落 +35%', perk5_en: 'Immortal: +35% Spirit Stones & Forge Ore'
     }
   ];
 
@@ -189,8 +189,8 @@
     },
     {
       id: 'stone_rain',
-      name_cn: '天降灵雨', name_en: 'Rain of Spirit Jade',
-      desc_cn: '本局灵石与精铁×2 · 18秒剑傀提早献宝', desc_en: '2x Jade & Ore · Early 18s Treasure Golem',
+      name_cn: '天降灵雨', name_en: 'Rain of Spirit Stones',
+      desc_cn: '本局灵石与精铁×2 · 18秒剑傀提早献宝', desc_en: '2x Stones & Ore · Early 18s Treasure Golem',
       stoneMult: 2.0, fastGolem: true
     },
     {
@@ -202,7 +202,7 @@
     {
       id: 'glass_cannon',
       name_cn: '舍身问道', name_en: 'Edge of Mortality',
-      desc_cn: '全法宝剑伤+55% · 气血上限-25%极限游龙', desc_en: '+55% All DMG · -25% Max HP (Glass Cannon)',
+      desc_cn: '全法宝剑伤+55% · 气血上限-25%极限游龙', desc_en: '+55% All DMG · -25% Max HP (High-Risk Duelist)',
       atkMult: 1.55, hpMult: 0.75
     },
     {
@@ -294,7 +294,7 @@
     },
     spirit_magnet: {
       id: 'spirit_magnet', maxLv: 3, color: '#fde047', evoPartner: 'flame_talisman',
-      name_cn: '摄魂玉佩', name_en: 'Soul Jade Pendant',
+      name_cn: '摄魂玉佩', name_en: 'Soul Magnet',
       step_cn: '吸灵半径 +46 · 会心暴击 +8% · 瞬回 20 气血', step_en: '+46 Magnet · +8% Crit Chance · Heal +20 HP',
       desc_cn: '「海纳百灵，剑心愈明」广收四方灵珠，提升会心暴击并立刻疗伤',
       desc_en: 'Draws distant spirit orbs, sharpens Crit Chance & restores vitality.'
@@ -358,16 +358,16 @@
       reqA: 'bagua_shield', reqB: 'wind_step', minLv: 2,
       color: '#38bdf8',
       name_cn: '绝世·太极剑影瞬', name_en: 'APEX · Taiji Afterimage',
-      desc_cn: '「一步缩地，两仪生剑」八卦护体倍增，每次瞬闪炸裂全屏太极剑阵！',
-      desc_en: 'Expanded Bagua sanctuary. Every Dash detonates a Taiji blade nova!'
+      desc_cn: '「一步缩地，两仪生剑」八卦护体倍增，每次瞬闪炸裂大范围太极剑阵！',
+      desc_en: 'Expanded Bagua sanctuary. Every Dash detonates a wide Taiji blade nova!'
     },
     {
       id: 'evo_frost_domain',
       reqA: 'frost_rain', reqB: 'jade_gourd', minLv: 2,
       color: '#38bdf8',
       name_cn: '绝世·霜天永冻领域', name_en: 'APEX · Eternal Frost Domain',
-      desc_cn: '「千里冰封，万籁俱寂」极寒暴雪冻结妖群六成移速，碎冰迸裂高额暴击！',
-      desc_en: 'Relentless blizzards lock foes at 60% chill & shatter for critical AoE!'
+      desc_cn: '「千里冰封，万籁俱寂」极寒暴雪冻结妖群六成移速，击冰缓暴击率 +25%！',
+      desc_en: 'Blizzards chill foes by 60% & grant +25% shatter Crit against chilled targets!'
     },
     {
       id: 'evo_blood_asura',

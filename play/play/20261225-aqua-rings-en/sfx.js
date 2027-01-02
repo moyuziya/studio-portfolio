@@ -1,17 +1,22 @@
-/* Studio Web Audio Underwater Hydro-Jet, Bubble, Pentatonic Koi Chime & 2P Sabotage Engine v4.2
+/* Studio Web Audio Underwater Hydro-Jet, Bubble, Pentatonic Koi Chime & 2P Sabotage Engine v5.2
+ * - Persists mute state in localStorage ('aqua_rings_muted_v1') across reloads
+ * - Temporary Vault sound audition without clobbering global mute preference
+ * - 65ms gentle linearRampToValueAtTime fade-out before ctx.suspend() on visibilitychange/pagehide
  * - Per-channel jet throttling (4-nozzle 2P simultaneous mashing NEVER drops audio!)
- * - Authentic Chinese Pentatonic GuZheng/Bianzhong scale mode for Spring Festival Koi Pond shell
- * - Seamless WebView audio recovery: handles BOTH 'suspended' AND 'interrupted' cleanly!
- * - Capture-phase #muteBtn exemption, document.hidden/pagehide suspend, 25ms unmute ramp, pure ES5
+ * - Authentic Chinese Pentatonic GuZheng/Bianzhong scale mode for Lunar Koi Pond shell
+ * - Seamless WebView audio recovery: handles BOTH 'suspended' AND 'interrupted' cleanly! Pure ES5
  */
 window.AquaSFX = (function () {
   'use strict';
 
+  var MUTE_STORAGE_KEY = 'aqua_rings_muted_v1';
   var ctx = null;
   var masterOut = null;
   var masterGain = null;
   var noiseCache = null;
   var muted = false;
+  var auditionUntilMs = 0;
+  var auditionSuspendTimer = null;
   var primed = false;
   var activeVoices = 0;
   var MAX_VOICES = 24;
@@ -23,11 +28,25 @@ window.AquaSFX = (function () {
   var bgmStep = 0;
   var scaleMode = 'kalimba'; // 'kalimba' | 'pentatonic'
 
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      muted = window.localStorage.getItem(MUTE_STORAGE_KEY) === '1';
+    }
+  } catch (e) {}
+
   // Nostalgic underwater celesta/kalimba arpeggio
   var BGM_NOTES_KALIMBA = [329.63, 392.00, 493.88, 587.33, 523.25, 493.88, 392.00, 329.63];
-  // Festive Spring Festival Koi Pond pentatonic GuZheng/chime arpeggio (C-D-E-G-A)
+  // Festive Lunar Koi Pond pentatonic GuZheng/chime arpeggio (C-D-E-G-A)
   var BGM_NOTES_PENTA = [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33];
   var PENTA_HOOK_SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
+
+  function nowMsClock() {
+    return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  }
+
+  function isAuditioning() {
+    return muted && nowMsClock() < auditionUntilMs;
+  }
 
   function safePromise(p) {
     if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -40,7 +59,7 @@ window.AquaSFX = (function () {
     try {
       ctx = new AC();
       masterGain = ctx.createGain();
-      masterGain.gain.value = muted ? 0.0001 : 0.88;
+      masterGain.gain.value = (muted && !isAuditioning()) ? 0.0001 : 0.88;
       if (typeof ctx.createDynamicsCompressor === 'function') {
         var comp = ctx.createDynamicsCompressor();
         comp.threshold.value = -14;
@@ -104,8 +123,11 @@ window.AquaSFX = (function () {
     }
   }
 
-  function ensureCtx() {
-    if (muted || (typeof document !== 'undefined' && document.hidden)) return null;
+  function ensureCtx(allowAudition) {
+    var hiddenNow = (typeof document !== 'undefined' && document.hidden);
+    if (hiddenNow) return null;
+    var auditionOk = !!(allowAudition || isAuditioning());
+    if (muted && !auditionOk) return null;
     var c = ensureGraph();
     if (!c) return null;
     if (muteSuspendTimer) {
@@ -116,12 +138,15 @@ window.AquaSFX = (function () {
       try {
         var rp = c.resume();
         if (rp && typeof rp.then === 'function') {
-          rp.then(function () { primeOnce(c); startBgmLoop(); }).catch(function () {});
+          rp.then(function () {
+            primeOnce(c);
+            if (!muted) startBgmLoop();
+          }).catch(function () {});
         }
       } catch (e) {}
     } else if (c.state === 'running') {
       primeOnce(c);
-      startBgmLoop();
+      if (!muted) startBgmLoop();
     }
     if (masterGain && c.state !== 'closed' && masterGain.gain.value < 0.05) {
       try {
@@ -134,10 +159,48 @@ window.AquaSFX = (function () {
     return c;
   }
 
-  function readyCtx() {
-    var c = ensureCtx();
+  function readyCtx(allowAudition) {
+    var c = ensureCtx(allowAudition);
     if (!c || c.state === 'closed') return null;
     return c;
+  }
+
+  function beginTemporaryAudition(durationMs) {
+    if (!muted) return true;
+    auditionUntilMs = nowMsClock() + (durationMs || 680);
+    if (auditionSuspendTimer) clearTimeout(auditionSuspendTimer);
+    ensureCtx(true);
+    auditionSuspendTimer = setTimeout(function () {
+      auditionSuspendTimer = null;
+      if (muted && nowMsClock() >= auditionUntilMs) {
+        fadeAndSuspend(65);
+      }
+    }, (durationMs || 680) + 20);
+    return true;
+  }
+
+  function fadeAndSuspend(delayMs) {
+    var ms = typeof delayMs === 'number' ? delayMs : 65;
+    if (muteSuspendTimer) {
+      clearTimeout(muteSuspendTimer);
+      muteSuspendTimer = null;
+    }
+    if (ctx && ctx.state !== 'closed' && masterGain) {
+      try {
+        var now = ctx.currentTime;
+        var rampSec = Math.max(0.03, (ms - 10) / 1000);
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + rampSec);
+      } catch (e) {}
+    }
+    muteSuspendTimer = setTimeout(function () {
+      muteSuspendTimer = null;
+      var shouldSuspend = muted || (typeof document !== 'undefined' && document.hidden);
+      if (shouldSuspend && !isAuditioning() && ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') {
+        try { safePromise(ctx.suspend()); } catch (e) {}
+      }
+    }, ms);
   }
 
   function getNoiseBuffer(c) {
@@ -200,7 +263,7 @@ window.AquaSFX = (function () {
   function playWaterJet(side, pitchMul, jetLv, forceBypassThrottle, channelKey, pressureRatio) {
     var c = readyCtx();
     if (!c) return;
-    var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    var nowMs = nowMsClock();
     var chan = channelKey || side || 'left';
     var prevMs = lastJetMsByChan[chan] || 0;
     if (!forceBypassThrottle && nowMs - prevMs < 32) return;
@@ -236,8 +299,9 @@ window.AquaSFX = (function () {
     playTone(toneLo, toneHi, 0.075, 'sine', 0.095, 0.012, true);
   }
 
-  function previewTone(pitchMul, isPentatonic) {
-    ensureCtx();
+  function previewTone(pitchMul, isPentatonic, isAudition) {
+    if (isAudition) beginTemporaryAudition(680);
+    else ensureCtx();
     var p = pitchMul || 1.0;
     playWaterJet('right', p, 2, true, 'preview', 1.0);
     if (isPentatonic) {
@@ -251,8 +315,9 @@ window.AquaSFX = (function () {
     }
   }
 
-  function playRingHook(ringCount, isGold, isCombo, ringPitchMul, forcePentatonic) {
-    ensureCtx();
+  function playRingHook(ringCount, isGold, isCombo, ringPitchMul, forcePentatonic, isAudition) {
+    if (isAudition) beginTemporaryAudition(620);
+    else ensureCtx();
     var pm = ringPitchMul || 1.0;
     var usePenta = forcePentatonic || scaleMode === 'pentatonic';
     if (usePenta) {
@@ -343,26 +408,20 @@ window.AquaSFX = (function () {
 
   function setMuted(flag) {
     muted = !!flag;
-    if (muteSuspendTimer) {
-      clearTimeout(muteSuspendTimer);
-      muteSuspendTimer = null;
+    auditionUntilMs = 0;
+    if (auditionSuspendTimer) {
+      clearTimeout(auditionSuspendTimer);
+      auditionSuspendTimer = null;
     }
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(MUTE_STORAGE_KEY, muted ? '1' : '0');
+      }
+    } catch (e) {}
     if (muted) {
       cancelPending();
       stopBgmLoop();
-      if (ctx && ctx.state !== 'closed' && masterGain) {
-        try {
-          var now = ctx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.045);
-        } catch (e) {}
-      }
-      muteSuspendTimer = setTimeout(function () {
-        if (muted && ctx && ctx.state === 'running') {
-          try { safePromise(ctx.suspend()); } catch (e) {}
-        }
-      }, 55);
+      fadeAndSuspend(65);
     } else {
       var c = ensureCtx();
       if (c && masterGain && c.state !== 'closed') {
@@ -378,14 +437,15 @@ window.AquaSFX = (function () {
   }
 
   function suspendQuietly() {
+    auditionUntilMs = 0;
+    if (auditionSuspendTimer) {
+      clearTimeout(auditionSuspendTimer);
+      auditionSuspendTimer = null;
+    }
     cancelPending();
     stopBgmLoop();
-    if (muteSuspendTimer) {
-      clearTimeout(muteSuspendTimer);
-      muteSuspendTimer = null;
-    }
-    if (ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') {
-      try { safePromise(ctx.suspend()); } catch (e) {}
+    if (ctx && ctx.state === 'running') {
+      fadeAndSuspend(65);
     }
   }
 

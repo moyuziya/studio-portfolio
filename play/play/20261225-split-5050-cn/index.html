@@ -6,6 +6,17 @@
   <link rel="icon" href="./walnut-board.webp" />
   <title>一刀分一半 · 三星刀神 30道菜90★</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="新增【在线实时1v1联机抢切+3秒秒匹】与【每日全服同题（UTC+8自动同盘比拼）】+ 同屏双人抢切打印热敏请客欠条！含30道节庆美食（90★工坊）、8把特性名刀、7块大师砧板与银罩盲切，0.01%真实面积实测！">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="一刀分一半：三星刀神">
+  <meta property="og:description" content="新增【在线实时1v1联机抢切+3秒秒匹】与【每日全服同题（UTC+8自动同盘比拼）】+ 同屏双人抢切打印热敏请客欠条！含30道节庆美食（90★工坊）、8把特性名刀、7块大师砧板与银罩盲切，0.01%真实面积实测！">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-split-5050-cn/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/split-5050-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="一刀分一半：三星刀神">
+  <meta name="twitter:description" content="新增【在线实时1v1联机抢切+3秒秒匹】与【每日全服同题（UTC+8自动同盘比拼）】+ 同屏双人抢切打印热敏请客欠条！含30道节庆美食（90★工坊）、8把特性名刀、7块大师砧板与银罩盲切，0.01%真实面积实测！">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/split-5050-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-split-5050-cn/index.html">
 </head>
 <body class="theme-bakery">
   <div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
@@ -75,7 +86,7 @@
 
     <section id="boardShell" class="board-shell">
       <div class="board-meta">
-        <span id="itemName" class="item-name">圣诞树根蛋糕</span>
+        <span id="itemName" class="item-name">主厨招牌菜</span>
         <div class="meta-chips">
           <button id="deckDailyBtn" class="meta-btn daily-on" type="button">今日5刀</button>
           <button id="deckEndlessBtn" class="meta-btn endless-btn" type="button">无尽</button>
@@ -86,6 +97,7 @@
         <canvas id="gameCanvas"></canvas>
         <div id="blindBanner" class="blind-banner hidden">记住轮廓 1.5s</div>
         <div id="spinBadge" class="spin-badge hidden">转盘旋转中 · 抓准切角！</div>
+        <div id="dragPracticePill" class="drag-practice-pill hidden">练习模式 · 单菜封顶1★ · 不计榜</div>
         <div id="duelCenterBanner" class="duel-center-banner hidden"></div>
         <div id="onlineEmotePop" class="online-emote-pop hidden"></div>
         <div id="whiffToast" class="whiff-toast hidden">切空啦！请穿过主体</div>
@@ -112,7 +124,7 @@
 
     <div class="dock-row">
       <button id="targetCycleBtn" class="dock-btn" type="button">分：对象</button>
-      <button id="themeCycleBtn" class="dock-btn" type="button">圣诞跨年</button>
+      <button id="themeCycleBtn" class="dock-btn" type="button">当季限定</button>
       <button id="modeToggleBtn" class="dock-btn" type="button">快刀落点</button>
       <button id="quickResetBtn" class="dock-icon-btn" type="button" aria-label="重切本刀">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +169,7 @@
         <div id="onlineNickRow" class="duel-wager-row"></div>
         <div id="onlineWagerLabel" class="duel-wager-label">跨城请客约定</div>
         <div id="onlineWagerRow" class="duel-wager-row"></div>
-        <button id="onlineQuickBtn" class="primary-btn duel-start-cta" type="button">一键随机秒匹（3.5秒开切）</button>
+        <button id="onlineQuickBtn" class="primary-btn duel-start-cta" type="button">一键随机秒匹（3秒开切）</button>
         <div class="mp-btn-pair">
           <button id="onlineCreateBtn" class="mp-sec-btn" type="button">建房拿 4 位房号</button>
           <button id="onlineJoinToggleBtn" class="mp-sec-btn" type="button">输房号进房</button>
@@ -184,7 +196,7 @@
       <!-- Pane 2: Zero-Code UTC+8 Daily Worldwide Same-Deck & Dish Index Direct Play -->
       <div id="mpPaneDailySync" class="mp-pane">
         <div id="dailySyncHint" class="mp-pane-hint">每日按北京时间（UTC+8）自动同步全服 5 道同题，无需任何代码！点下方「今日第 1–5 刀」即可跟好友切完全同一道菜比拼 0.01% 精度！</div>
-        <div id="dailySyncDatePill" class="decode-preview is-valid">今日全服同题 · 2026.12.27（UTC+8 自动同步）</div>
+        <div id="dailySyncDatePill" class="decode-preview is-valid">今日全服同题（UTC+8 自动同步）</div>
         <div id="dailySyncDishList" class="daily-sync-list"></div>
         <button id="dailySyncPlayAllBtn" class="primary-btn duel-start-cta" type="button">开切今日全服同题 5 刀 →</button>
       </div>
@@ -231,7 +243,8 @@
       <div class="atelier-tabs">
         <button id="tabAtelierMenu" class="atelier-tab is-active" type="button">30道菜谱</button>
         <button id="tabAtelierGear" class="atelier-tab" type="button">名刀与砧板</button>
-        <button id="tabAtelierBounties" class="atelier-tab" type="button">20项悬赏<span id="dotTabBounties" class="tab-dot hidden"></span></button>
+        <button id="tabAtelierBounties" class="atelier-tab" type="button">24项悬赏<span id="dotTabBounties" class="tab-dot hidden"></span></button>
+        <button id="tabAtelierMuseum" class="atelier-tab" type="button">荣誉馆</button>
       </div>
       <div id="atelierSubRow" class="atelier-sub-row hidden"></div>
       <div id="atelierList" class="atelier-list"></div>
@@ -295,6 +308,10 @@
         <span id="rankTitle" class="rank-title">本周端水排行榜</span>
         <button id="rankCloseBtn" class="rank-close" type="button" aria-label="关闭">×</button>
       </div>
+      <div class="rank-tabs">
+        <button id="rankTabAccuracy" class="rank-tab is-active" type="button">本周端水榜</button>
+        <button id="rankTabEndless" class="rank-tab" type="button">无尽刀神榜</button>
+      </div>
       <div id="rankMine" class="rank-mine">我的名次：加载中...</div>
       <div id="rankList" class="rank-list"></div>
     </div>
@@ -321,6 +338,6 @@
   <script src="./sfx.js"></script>
   <script src="./engine.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

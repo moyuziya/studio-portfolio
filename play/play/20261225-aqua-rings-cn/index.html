@@ -2,12 +2,24 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <link rel="icon" href="./tank-xmas.webp" />
-  <title>童年水机套圈 · 深海典藏 30关90★ · 双人互坑</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="童年水机套圈深海典藏：30关5大海底专属水物理机制、新春锦鲤灯笼池、在线实时1v1与同屏双人水柱互坑，点开即玩！" />
+  <link rel="icon" href="./tank-koi.webp" />
+  <link rel="preload" as="image" href="./tank-koi.webp" />
+  <title>童年水机套圈 · 深海典藏 30关90★ · 在线1v1与双人互坑</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="童年水机套圈：深海典藏 · 在线1v1与双人互坑">
+  <meta property="og:description" content="30关5大海底专属水物理（交替潮汐/热泉升流/金水母弹床/珠贝护盾）、新春锦鲤灯笼池配古筝五声音阶、标准水柱在线1v1与面对面双人互坑！">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-aqua-rings-cn/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/aqua-rings-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="童年水机套圈：深海典藏 · 在线1v1与双人互坑">
+  <meta name="twitter:description" content="30关5大海底专属水物理（交替潮汐/热泉升流/金水母弹床/珠贝护盾）、新春锦鲤灯笼池配古筝五声音阶、标准水柱在线1v1与面对面双人互坑！">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/aqua-rings-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-aqua-rings-cn/index.html">
 </head>
-<body class="theme-snowglobe">
+<body class="theme-cny_koi">
   <div id="app" class="app">
     <header class="hud-top solo-only">
       <div class="brand-group">
@@ -19,7 +31,7 @@
         </div>
       </div>
       <div class="top-right">
-        <button type="button" class="pill-btn gold-pill" id="vaultBtn">典藏<span id="dotVault" class="tab-dot hidden"></span></button>
+        <button type="button" class="pill-btn gold-pill" id="vaultBtn">30关/典藏<span id="dotVault" class="tab-dot hidden"></span></button>
         <button type="button" class="pill-btn" id="jetBtn">水柱</button>
         <button type="button" class="icon-btn" id="muteBtn" aria-label="声音开关">
           <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
@@ -54,7 +66,7 @@
 
     <main class="tank-shell" id="tankShell">
       <div class="tank-header solo-only">
-        <span class="shell-name" id="shellName">今日·雪球</span>
+        <span class="shell-name" id="shellName">今日·锦鲤池</span>
         <div class="tank-chips">
           <span class="timer-badge" id="timerBadge">30.00s</span>
           <button type="button" class="meta-btn daily-on" id="modeDailyBtn">今日</button>
@@ -71,10 +83,10 @@
           </div>
           <div class="boss-race-track"><div id="bossRaceFill" class="boss-race-fill"></div></div>
           <div id="onlineEmoteBar" class="online-emote-bar hidden">
-            <button type="button" class="emote-chip" data-emote="cool">😎稳了</button>
-            <button type="button" class="emote-chip" data-emote="foam">🫧吃泡</button>
-            <button type="button" class="emote-chip" data-emote="panic">😱救命</button>
-            <button type="button" class="emote-chip" data-emote="fire">🔥再来</button>
+            <button type="button" class="emote-chip" data-emote="cool"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><path d="M5.5 8.5h3.5v2H5.5zM11 8.5h3.5v2H11zM9 9.2h2"/><path d="M7.2 13.4c.8.9 1.8 1.3 2.8 1.3s2-.4 2.8-1.3"/></svg><span>稳了</span></button>
+            <button type="button" class="emote-chip" data-emote="foam"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="7.5" cy="11.5" r="4.5"/><circle cx="13.5" cy="7" r="3"/><circle cx="13.8" cy="13.8" r="2"/></svg><span>吃泡</span></button>
+            <button type="button" class="emote-chip" data-emote="panic"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 5.8v5"/><circle cx="10" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>救命</span></button>
+            <button type="button" class="emote-chip" data-emote="fire"><svg class="emote-svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5c1.8 2.4 4.5 4.6 4.5 8.2a5 5 0 0 1-10 0c0-2 1-3.8 2.4-5 .1 1.3.8 2.1 1.7 2.4-.5-2 0-4.1 1.4-5.6z"/></svg><span>再来</span></button>
             <span id="onlineOppEmote" class="opp-emote-pop hidden"></span>
           </div>
         </div>
@@ -99,7 +111,7 @@
     </section>
 
     <footer class="control-dock solo-only">
-      <button type="button" class="dock-btn" id="shellCycleBtn">换壳：雪球</button>
+      <button type="button" class="dock-btn" id="shellCycleBtn">换壳：锦鲤池</button>
       <div class="live-ring-bar" id="liveRingBar" aria-label="实时进针进度"></div>
       <button type="button" class="dock-btn pvp-dock-btn" id="modePvpBtn">联机/PK</button>
       <button type="button" class="cashout-dock-btn hidden" id="cashOutBtn">结算</button>
@@ -126,6 +138,7 @@
       </div>
       <div id="vaultSubRow" class="vault-sub-row hidden"></div>
       <div id="vaultList" class="vault-list"></div>
+      <div class="vault-compliance-foot">适龄提示 8+ · 仅本地/平台存档 · 美术含AI辅助</div>
     </div>
   </div>
 
@@ -134,7 +147,7 @@
     <div class="result-card">
       <div class="result-blister-top">
         <span class="series-pill" id="resSeries">深海典藏 · 今日30s</span>
-        <span class="shell-pill" id="resShellPill">2027 圣诞雪球</span>
+        <span class="shell-pill" id="resShellPill">新春锦鲤灯笼池</span>
       </div>
       <div class="result-head">
         <span class="result-brand" id="resBrand">童年水机速通质检卡</span>
@@ -168,8 +181,8 @@
       <div class="result-extra-row">
         <button type="button" class="share-copy-btn" id="copyResultBtn">生成 3:4 战绩海报</button>
         <button type="button" class="save-poster-btn" id="savePosterBtn">存相册</button>
-        <button type="button" class="xhs-action-btn rank-btn hidden" id="rankOpenBtn">全站榜</button>
-        <button type="button" class="xhs-action-btn hidden" id="rewardBtn">赞赏</button>
+        <button type="button" class="host-action-btn rank-btn hidden" id="rankOpenBtn">全站榜</button>
+        <button type="button" class="host-action-btn hidden" id="rewardBtn">赞赏</button>
       </div>
       <div class="result-actions">
         <button type="button" class="ghost-btn" id="switchShellBtn">换壳</button>
@@ -214,7 +227,7 @@
       <div id="arenaHubView" class="arena-hub-view">
         <div id="arenaOnlineBox" class="arena-sec hidden">
           <div class="arena-sec-title" id="arenaOnlineTitle">在线实时 1v1 水柱互坑</div>
-          <div class="arena-sec-sub" id="arenaOnlineSub">同物理种子竞速！每连套 3 圈发泡泡或暗流，2.5 秒无响应自动秒切拟真强敌不卡顿</div>
+          <div class="arena-sec-sub" id="arenaOnlineSub">同水压公平飙手速！连套 3 圈发泡泡或暗流糊对手一脸，秒匹开战不等待</div>
           <div class="arena-btn-row">
             <button type="button" class="arena-btn is-gold" id="arenaQuickBtn">随机秒匹</button>
             <button type="button" class="arena-btn is-blue" id="arenaCreateBtn">建好友房</button>
@@ -231,8 +244,8 @@
           </div>
         </div>
         <div class="arena-sec">
-          <div class="arena-sec-title" id="arenaCodeTitle">异地全服同水压竞速（零口令自动同盘）</div>
-          <div class="arena-sec-sub" id="arenaCodeSub">按北京时间每日自动生成同一水压与针位！和异地好友比今日 30s 或同关卡号，无需口令直接晒图对比</div>
+          <div class="arena-sec-title" id="arenaCodeTitle">异地全服同水压竞速</div>
+          <div class="arena-sec-sub" id="arenaCodeSub">每天全服同一盘水压与词缀！和发小同挑今日 30s 或任意关卡，晒卡直接比秒数</div>
           <div class="arena-mycode-row">
             <span id="arenaMyCodeLbl">当前同题局号</span>
             <strong id="arenaMyCodeVal" class="arena-mycode-val">今日全服同题</strong>
@@ -274,6 +287,6 @@
   <script src="./sfx.js"></script>
   <script src="./engine.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

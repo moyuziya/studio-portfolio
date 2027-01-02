@@ -1,4 +1,4 @@
-/* 一刀分一半：三星刀神 v4.5 | 3大工坊章节(30道菜90★) + 8把传奇名刀 + 7块大师砧板 + 20项悬赏 + 老粉静默典藏彩蛋
+/* 一刀分一半：三星刀神 v5.0 | 3大工坊章节(30道菜90★) + 8把传奇名刀(Lv.1-5锻造) + 7块大师砧板 + 24项悬赏 + 老粉静默典藏彩蛋
  * Pure ES5, zero em-dashes, 100% mapped to the 30 custom illustrated shapes in engine.js
  */
 (function (global) {
@@ -170,7 +170,7 @@
     },
     {
       id: 'rose_marble', cost: 420, img: 'marble', tint: 'rgba(219,112,147,0.18)',
-      name: '蔷薇金丝大理石', desc: '落日玫瑰石纹与暖金镶边，下午茶出片神器',
+      name: '蔷薇金丝大理石', desc: '落日玫瑰石纹与暖金镶边，下午茶出片绝配',
       border: '#9d4c68', rivet: '#fde68a', sw: 'linear-gradient(135deg,#fce7f3,#be5275)'
     },
     {
@@ -210,7 +210,11 @@
     { id: 'bt_daily1',  coins: 100, target: 1,  stat: 'dailyWins',       name: '今日开刃',   desc: '完成任意 1 期【今日5刀】正式测试' },
     { id: 'bt_daily3',  coins: 240, target: 3,  stat: 'dailyStreak',     name: '三日手感',   desc: '达成连续 3 天【今日5刀】连签' },
     { id: 'bt_gear2',   coins: 160, target: 2,  stat: 'unlockedGear',    name: '藏刀名家',   desc: '在工坊解锁任意 2 款进阶名刀或砧板' },
-    { id: 'bt_gear8',   coins: 520, target: 8,  stat: 'unlockedGear',    name: '殿堂厨具控', desc: '在工坊解锁 8 款进阶名刀或砧板' }
+    { id: 'bt_gear8',     coins: 520, target: 8,  stat: 'unlockedGear',    name: '殿堂厨具控', desc: '在工坊解锁 8 款进阶名刀或砧板' },
+    { id: 'bt_crown_10',  coins: 420, target: 10, stat: 'dishCrowns',      name: '十道皇冠',   desc: '累计在 10 道不同美食中切出皇冠刀（误差 ≤0.30%）' },
+    { id: 'bt_crown_30',  coins: 980, target: 30, stat: 'dishCrowns',      name: '满冠刀神',   desc: '在全部 30 道美食菜谱中达成皇冠刀（误差 ≤0.30%）' },
+    { id: 'bt_forge_lv3', coins: 360, target: 3,  stat: 'maxForgeLv',      name: '千锤百炼',   desc: '将任意一把名刀锻造升级至 Lv.3' },
+    { id: 'bt_forge_max', coins: 880, target: 5,  stat: 'maxForgeLv',      name: '满锻臻品',   desc: '将任意一把名刀锻造升级至满阶 Lv.5' }
   ];
 
   var RANKS = [
@@ -230,6 +234,8 @@
     BOARDS: BOARDS,
     BOUNTIES: BOUNTIES,
     RANKS: RANKS,
-    MAX_STARS: ALL_DISHES.length * 3
+    MAX_STARS: ALL_DISHES.length * 3,
+    BLADE_FORGE_MAX: 5,
+    BLADE_FORGE_COSTS: [0, 320, 680, 1280, 2200]
   };
 })(window);

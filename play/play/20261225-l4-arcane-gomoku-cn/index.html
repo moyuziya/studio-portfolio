@@ -6,6 +6,17 @@
   <link rel="icon" href="./master-god.webp" />
   <title>技能五子棋 · 棋圣破局</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="v5.0 全面升级：50关零重复残局天梯塔（全覆盖移形换影/斗转星移/阴阳乾坤/时光倒流）、8选4自由卡组、联机1v1排位积分、防误触放大镜与宗师御印收藏！更有四域12重擂台与每日全服同题！">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="技能五子棋：双人乱斗 · 棋圣破局">
+  <meta property="og:description" content="v5.0 全面升级：50关零重复残局天梯塔（全覆盖移形换影/斗转星移/阴阳乾坤/时光倒流）、8选4自由卡组、联机1v1排位积分、防误触放大镜与宗师御印收藏！更有四域12重擂台与每日全服同题！">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-l4-arcane-gomoku-cn/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/l4-gomoku-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="技能五子棋：双人乱斗 · 棋圣破局">
+  <meta name="twitter:description" content="v5.0 全面升级：50关零重复残局天梯塔（全覆盖移形换影/斗转星移/阴阳乾坤/时光倒流）、8选4自由卡组、联机1v1排位积分、防误触放大镜与宗师御印收藏！更有四域12重擂台与每日全服同题！">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/l4-gomoku-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-l4-arcane-gomoku-cn/index.html">
 </head>
 <body>
   <div class="app-shell">
@@ -63,8 +74,19 @@
           <span class="rival-name" id="rival-name">青衫书生 · 初试</span>
           <span class="rival-tag" id="rival-tag">青岚棋院</span>
           <span class="mom-label" id="mom-label">势均力敌</span>
+          <div class="quick-pills">
+            <button class="qa-pill" id="pill-daily" type="button">今日天局<span class="qa-dot is-hidden" id="dot-daily"></span></button>
+            <button class="qa-pill" id="pill-deck" type="button">8选4换招</button>
+          </div>
         </div>
         <div class="rival-bubble" id="ui-callout">点击棋盘直落！每两手聚 1 气，放大招掀翻宗师！</div>
+        <div class="pz-inline-bar is-hidden" id="pz-inline-bar">
+          <button class="pz-i-btn" id="btn-pzi-prev" type="button">上关</button>
+          <button class="pz-i-btn" id="btn-pzi-list" type="button">选关</button>
+          <button class="pz-i-btn is-gold" id="btn-pzi-hint" type="button">天眼</button>
+          <button class="pz-i-btn" id="btn-pzi-reset" type="button">重摆</button>
+          <button class="pz-i-btn" id="btn-pzi-next" type="button">下关</button>
+        </div>
         <div class="mom-track" id="mom-track">
           <div class="mom-black" id="mom-black"></div>
           <div class="mom-white" id="mom-white"></div>
@@ -74,32 +96,46 @@
 
     <!-- 13x13 Tactile Luxury Board Stage -->
     <main class="board-wrap" id="board-wrap">
-      <canvas id="board-canvas"></canvas>
+      <canvas id="board-canvas" tabindex="0" role="grid" aria-label="十三路技能五子棋棋盘"></canvas>
       <div class="skill-banner is-hidden" id="ui-skill-banner"></div>
       <div class="emote-bubble is-hidden" id="ui-emote-bubble"></div>
+      <div class="confirm-chip is-hidden" id="confirm-chip">
+        <button class="cc-btn cc-ok" id="btn-cc-ok" type="button">确认落子</button>
+        <button class="cc-btn cc-cancel" id="btn-cc-cancel" type="button">取消</button>
+      </div>
     </main>
 
     <!-- Bottom Tactical Skill Deck -->
     <footer class="skill-dock" id="skill-dock">
       <button class="sk-btn" id="sk-blow" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">风</span>
         <span class="sk-name" id="sk-blow-name">飞沙走石</span>
-        <span class="sk-cost" id="sk-blow-cost">2气·吹敌子</span>
+        <span class="sk-cost" id="sk-blow-cost">2气 吹子</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-seal" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">封</span>
         <span class="sk-name" id="sk-seal-name">封天锁地</span>
-        <span class="sk-cost" id="sk-seal-cost">2气·封1格</span>
+        <span class="sk-cost" id="sk-seal-cost">2气 封格</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-flip" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">转</span>
         <span class="sk-name" id="sk-flip-name">偷梁换柱</span>
-        <span class="sk-cost" id="sk-flip-cost">3气·反敌子</span>
+        <span class="sk-cost" id="sk-flip-cost">3气 反子</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-double" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">连</span>
         <span class="sk-name" id="sk-double-name">乘胜追击</span>
-        <span class="sk-cost" id="sk-double-cost">4气·连落2子</span>
+        <span class="sk-cost" id="sk-double-cost">4气 连二</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn sk-eye" id="sk-eye" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">眼</span>
         <span class="sk-name" id="sk-eye-name">天眼提示</span>
-        <span class="sk-cost" id="sk-eye-cost">1气·杀招</span>
+        <span class="sk-cost" id="sk-eye-cost">1气 杀招</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
     </footer>
 
@@ -178,7 +214,7 @@
                 <div class="ac-hint" id="ac-hint">首通破院，启封二域【赤焰赤壁】</div>
               </div>
             </div>
-            <button class="btn-jade hall-go-btn" id="btn-hall-fight" type="button">登台问剑 · 青岚棋院（初试）</button>
+            <button class="btn-gauntlet-go" id="btn-gauntlet-go" type="button">无尽宗师连战（最高 0 连胜）</button>
           </div>
 
           <!-- TAB B: 8-Choose-4 Secret Deck + Refineable Skill Seals -->
@@ -192,19 +228,24 @@
             <div class="seal-list" id="seal-list"></div>
           </div>
 
-          <!-- TAB C: 4 Luxury Boards + 4 Stone Sets -->
+          <!-- TAB C: 4 Luxury Boards + 4 Stone Sets + Prestige Chops -->
           <div class="hall-pane is-hidden" id="hpane-skins">
             <div class="skin-sec-title" id="skin-board-head">四款传世名盘（实景纹理切换）</div>
             <div class="skin-grid" id="board-skin-grid"></div>
             <div class="skin-sec-title" id="skin-stone-head">四套珍品棋子（落子特效）</div>
             <div class="skin-grid" id="stone-skin-grid"></div>
+            <div class="skin-sec-title" id="skin-chop-head">传世御玺 · 破局私印</div>
+            <div class="skin-grid" id="chop-skin-grid"></div>
           </div>
 
-          <!-- TAB D: 18 Claimable Bounties -->
+          <!-- TAB D: 22 Claimable Bounties -->
           <div class="hall-pane is-hidden" id="hpane-bounties">
             <div class="skin-sec-title" id="bounty-head">棋圣悬赏（22项伟业 · 点领海量棋印）</div>
             <div class="bounty-list" id="bounty-list"></div>
           </div>
+        </div>
+        <div class="hall-sticky-foot" id="hall-sticky-foot">
+          <button class="btn-jade hall-go-btn" id="btn-hall-fight" type="button">登台问剑 · 青岚棋院（初试）</button>
         </div>
       </div>
     </div>
@@ -245,6 +286,17 @@
           <div class="res-beat" id="res-beat">棋力超越约 94% 棋手</div>
         </div>
         <div class="res-stats" id="res-stats"></div>
+        <div class="res-rival-box is-hidden" id="res-rival-box">
+          <img class="res-rival-img" id="res-rival-img" src="./master-scholar.webp" alt="" />
+          <div class="res-rival-txt">
+            <div class="res-rival-name" id="res-rival-name">青衫书生</div>
+            <div class="res-rival-quote" id="res-rival-quote"></div>
+          </div>
+        </div>
+        <div class="res-support-box is-hidden" id="res-support-box">
+          <div class="res-support-txt" id="res-support-txt"></div>
+          <button class="btn-support-tea" id="btn-res-support" type="button">请墨羽喝盏热茶</button>
+        </div>
         <div class="res-hook is-hidden" id="res-hook"></div>
         <div class="res-dare" id="res-dare"></div>
         <div class="share-box is-hidden" id="share-box"></div>
@@ -267,12 +319,16 @@
       </div>
     </div>
 
-    <!-- XHS Weekly Leaderboard Modal -->
+    <!-- Weekly Leaderboard Modal (Board #1 Ladder / Board #2 Online 1v1 Elo) -->
     <div class="modal-mask is-hidden" id="modal-rank">
       <div class="folio-card">
         <div class="res-head">
           <div class="res-title" id="rank-title">技能五子棋 · 本周棋圣榜</div>
           <button class="btn-mini" id="btn-rank-close" type="button">关闭</button>
+        </div>
+        <div class="rank-tabs">
+          <button class="rank-tab is-active" id="rtab-b1" type="button">天梯总榜</button>
+          <button class="rank-tab" id="rtab-b2" type="button">联机段位榜</button>
         </div>
         <div class="rank-mine" id="rank-mine">我的名次：加载中...</div>
         <div class="rank-list" id="rank-list"></div>
@@ -295,11 +351,13 @@
           <div class="duel-section">
             <div class="duel-sec-head" id="duel-local-head">同屏双人 &amp; 面对面桌游翻转</div>
             <button class="btn-tabletop-bar" id="btn-duel-tabletop" type="button">面对面 180° 翻转：关闭（点击开启隔桌对弈）</button>
+            <button class="btn-tabletop-bar" id="btn-duel-confirm" type="button">防误触落子确认：关闭（点击开启轻点两次确认）</button>
             <div class="duel-row">
               <button class="btn-jade duel-mode-btn" id="btn-go-pvp-skill" type="button">同屏技能乱斗</button>
               <button class="btn-outline duel-mode-btn" id="btn-go-pvp-pure" type="button">同屏纯棋</button>
               <button class="btn-outline duel-mode-btn" id="btn-go-classic-ai" type="button">3档纯棋AI</button>
             </div>
+            <button class="btn-gauntlet-go duel-gauntlet-btn" id="btn-duel-gauntlet" type="button">无尽宗师连战</button>
           </div>
 
           <div class="duel-section is-hidden" id="online-panel">
@@ -355,6 +413,6 @@
   <script src="./engine.js"></script>
   <script src="./arcane-online-v1.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

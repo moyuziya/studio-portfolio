@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YU MO Playables · Daily Instant Mini-Games by YU MO AI LAB</title>
-  <meta name="description" content="Play 9 free 60-second handcrafted interactive micro-games daily by YU MO AI LAB (墨羽AI工作室). Zero downloads, tactile Web Audio, instant shareable receipts.">
+  <meta name="description" content="Play 10 free 60-second handcrafted interactive micro-games daily by YU MO AI LAB (墨羽AI工作室). Zero downloads, tactile Web Audio, instant shareable receipts.">
   <link rel="canonical" href="https://moyuziya.github.io/studio-portfolio/play/">
-  <meta property="og:title" content="YU MO Playables · 9 Daily Instant Mini-Games">
-  <meta property="og:description" content="Zero-download handcrafted HTML5 micro-games by YU MO AI LAB (墨羽AI工作室) with tactile Web Audio and shareable receipts.">
+  <meta property="og:title" content="YU MO Playables · 10 Daily Instant Mini-Games">
+  <meta property="og:description" content="Play 10 zero-download handcrafted HTML5 micro-games by YU MO AI LAB (墨羽AI工作室) with tactile Web Audio and shareable receipts.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://moyuziya.github.io/studio-portfolio/play/">
   <meta property="og:image" content="https://moyuziya.github.io/studio-portfolio/assets/yumo-playables-banner.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="YU MO Playables · 9 Daily Instant Mini-Games">
-  <meta name="twitter:description" content="Play 9 free handcrafted 60-second micro-games instantly in your browser—zero downloads.">
+  <meta name="twitter:title" content="YU MO Playables · 10 Daily Instant Mini-Games">
+  <meta name="twitter:description" content="Play 10 free handcrafted 60-second micro-games instantly in your browser—zero downloads.">
   <meta name="twitter:image" content="https://moyuziya.github.io/studio-portfolio/assets/yumo-playables-banner.webp">
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./styles.css">
@@ -65,6 +65,24 @@
     </section>
 
     <section class="arcade-section">
+      <!-- Real-Time Online Multiplayer Lobby Strip (Aliyun CN / Cloudflare Global) -->
+      <div class="live-lobby-strip" id="liveLobbyStrip" aria-live="polite">
+        <div class="live-lobby-head">
+          <div class="live-lobby-left">
+            <span class="live-lobby-dot"></span>
+            <div>
+              <div class="live-lobby-eyebrow" id="liveLobbyEyebrow">LIVE MULTIPLAYER ARENA · REAL-TIME PUBLIC ROOMS</div>
+              <div class="live-lobby-sub" id="liveLobbySub">Connecting to live multiplayer server...</div>
+            </div>
+          </div>
+          <div class="live-lobby-right">
+            <span class="live-lobby-pill" id="liveLobbyStats">--</span>
+            <button type="button" class="live-lobby-refresh" id="liveLobbyRefresh">Refresh</button>
+          </div>
+        </div>
+        <div class="live-lobby-rooms" id="liveLobbyRooms"></div>
+      </div>
+
       <div class="section-head">
         <div>
           <div class="section-kicker" data-i18n="arcadeKicker">INSTANT PLAY ARCADE</div>

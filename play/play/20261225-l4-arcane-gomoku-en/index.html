@@ -6,6 +6,17 @@
   <link rel="icon" href="./master-god.webp" />
   <title>Arcane Gomoku · Grandmaster Trial</title>
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="v5.0 Update: 50 unique Tower stages (teaching Step/Ward/Swap/Rewind), 8-choose-4 Skill Deck, Ranked Online 1v1, mobile touch loupe &amp; Prestige Chops! Plus 12 Trials &amp; Daily Global Stage!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Arcane Gomoku: 8-Skill Brawl &amp; 1v1">
+  <meta property="og:description" content="v5.0 Update: 50 unique Tower stages (teaching Step/Ward/Swap/Rewind), 8-choose-4 Skill Deck, Ranked Online 1v1, mobile touch loupe &amp; Prestige Chops! Plus 12 Trials &amp; Daily Global Stage!">
+  <meta property="og:url" content="https://moyuziya.github.io/play/play/20261225-l4-arcane-gomoku-en/index.html">
+  <meta property="og:image" content="https://moyuziya.github.io/play/assets/l4-gomoku-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Arcane Gomoku: 8-Skill Brawl &amp; 1v1">
+  <meta name="twitter:description" content="v5.0 Update: 50 unique Tower stages (teaching Step/Ward/Swap/Rewind), 8-choose-4 Skill Deck, Ranked Online 1v1, mobile touch loupe &amp; Prestige Chops! Plus 12 Trials &amp; Daily Global Stage!">
+  <meta name="twitter:image" content="https://moyuziya.github.io/play/assets/l4-gomoku-cover.webp">
+  <link rel="canonical" href="https://moyuziya.github.io/play/play/20261225-l4-arcane-gomoku-en/index.html">
 </head>
 <body>
   <div class="app-shell">
@@ -60,8 +71,19 @@
           <span class="rival-name" id="rival-name">Ink Scholar</span>
           <span class="rival-tag" id="rival-tag">Jade Mist</span>
           <span class="mom-label" id="mom-label">Balanced</span>
+          <div class="quick-pills">
+            <button class="qa-pill" id="pill-daily" type="button">Daily<span class="qa-dot is-hidden" id="dot-daily"></span></button>
+            <button class="qa-pill" id="pill-deck" type="button">Deck 4/8</button>
+          </div>
         </div>
         <div class="rival-bubble" id="ui-callout">Tap board to place! +1 Qi every 2 stones. Cast Arcane Skills to flip games!</div>
+        <div class="pz-inline-bar is-hidden" id="pz-inline-bar">
+          <button class="pz-i-btn" id="btn-pzi-prev" type="button">Prev</button>
+          <button class="pz-i-btn" id="btn-pzi-list" type="button">List</button>
+          <button class="pz-i-btn is-gold" id="btn-pzi-hint" type="button">Hint</button>
+          <button class="pz-i-btn" id="btn-pzi-reset" type="button">Reset</button>
+          <button class="pz-i-btn" id="btn-pzi-next" type="button">Next</button>
+        </div>
         <div class="mom-track" id="mom-track">
           <div class="mom-black" id="mom-black"></div>
           <div class="mom-white" id="mom-white"></div>
@@ -70,31 +92,45 @@
     </section>
 
     <main class="board-wrap" id="board-wrap">
-      <canvas id="board-canvas"></canvas>
+      <canvas id="board-canvas" tabindex="0" role="grid" aria-label="13 by 13 Arcane Gomoku board"></canvas>
       <div class="skill-banner is-hidden" id="ui-skill-banner"></div>
       <div class="emote-bubble is-hidden" id="ui-emote-bubble"></div>
+      <div class="confirm-chip is-hidden" id="confirm-chip">
+        <button class="cc-btn cc-ok" id="btn-cc-ok" type="button">Confirm</button>
+        <button class="cc-btn cc-cancel" id="btn-cc-cancel" type="button">Cancel</button>
+      </div>
     </main>
 
     <footer class="skill-dock" id="skill-dock">
       <button class="sk-btn" id="sk-blow" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">风</span>
         <span class="sk-name" id="sk-blow-name">Gust</span>
-        <span class="sk-cost" id="sk-blow-cost">2Q · Blow</span>
+        <span class="sk-cost" id="sk-blow-cost">2Q Blow</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-seal" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">封</span>
         <span class="sk-name" id="sk-seal-name">Seal</span>
-        <span class="sk-cost" id="sk-seal-cost">2Q · Lock</span>
+        <span class="sk-cost" id="sk-seal-cost">2Q Lock</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-flip" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">转</span>
         <span class="sk-name" id="sk-flip-name">Convert</span>
-        <span class="sk-cost" id="sk-flip-cost">3Q · Flip</span>
+        <span class="sk-cost" id="sk-flip-cost">3Q Flip</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn" id="sk-double" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">连</span>
         <span class="sk-name" id="sk-double-name">Surge</span>
-        <span class="sk-cost" id="sk-double-cost">4Q · 2 Moves</span>
+        <span class="sk-cost" id="sk-double-cost">4Q x2</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
       <button class="sk-btn sk-eye" id="sk-eye" type="button">
+        <span class="sk-seal-glyph" aria-hidden="true">眼</span>
         <span class="sk-name" id="sk-eye-name">Oracle</span>
-        <span class="sk-cost" id="sk-eye-cost">1Q · Best</span>
+        <span class="sk-cost" id="sk-eye-cost">1Q Best</span>
+        <span class="sk-qi-bar"><span class="sk-qi-fill"></span></span>
       </button>
     </footer>
 
@@ -168,7 +204,7 @@
                 <div class="ac-hint" id="ac-hint">Clear to unseal Hall II: Red Cliffs</div>
               </div>
             </div>
-            <button class="btn-jade hall-go-btn" id="btn-hall-fight" type="button">Challenge · Jade Mist (Tier I)</button>
+            <button class="btn-gauntlet-go" id="btn-gauntlet-go" type="button">Endless Gauntlet (Best 0 Streak)</button>
           </div>
 
           <div class="hall-pane is-hidden" id="hpane-seals">
@@ -186,12 +222,17 @@
             <div class="skin-grid" id="board-skin-grid"></div>
             <div class="skin-sec-title" id="skin-stone-head">4 Collectible Stone Sets</div>
             <div class="skin-grid" id="stone-skin-grid"></div>
+            <div class="skin-sec-title" id="skin-chop-head">Prestige Imperial Chops</div>
+            <div class="skin-grid" id="chop-skin-grid"></div>
           </div>
 
           <div class="hall-pane is-hidden" id="hpane-bounties">
             <div class="skin-sec-title" id="bounty-head">22 Grandmaster Bounties</div>
             <div class="bounty-list" id="bounty-list"></div>
           </div>
+        </div>
+        <div class="hall-sticky-foot" id="hall-sticky-foot">
+          <button class="btn-jade hall-go-btn" id="btn-hall-fight" type="button">Challenge · Jade Mist (Tier I)</button>
         </div>
       </div>
     </div>
@@ -230,6 +271,17 @@
           <div class="res-beat" id="res-beat">Outranks ~94% of players</div>
         </div>
         <div class="res-stats" id="res-stats"></div>
+        <div class="res-rival-box is-hidden" id="res-rival-box">
+          <img class="res-rival-img" id="res-rival-img" src="./master-scholar.webp" alt="" />
+          <div class="res-rival-txt">
+            <div class="res-rival-name" id="res-rival-name">Ink Scholar</div>
+            <div class="res-rival-quote" id="res-rival-quote"></div>
+          </div>
+        </div>
+        <div class="res-support-box is-hidden" id="res-support-box">
+          <div class="res-support-txt" id="res-support-txt"></div>
+          <button class="btn-support-tea" id="btn-res-support" type="button">Buy Creator a Tea</button>
+        </div>
         <div class="res-hook is-hidden" id="res-hook"></div>
         <div class="res-dare" id="res-dare"></div>
         <div class="share-box is-hidden" id="share-box"></div>
@@ -258,6 +310,10 @@
           <div class="res-title" id="rank-title">Arcane Gomoku · Weekly Ladder</div>
           <button class="btn-mini" id="btn-rank-close" type="button">Close</button>
         </div>
+        <div class="rank-tabs">
+          <button class="rank-tab is-active" id="rtab-b1" type="button">Overall Ladder</button>
+          <button class="rank-tab" id="rtab-b2" type="button">Online 1v1 Elo</button>
+        </div>
         <div class="rank-mine" id="rank-mine">My Rank: Loading...</div>
         <div class="rank-list" id="rank-list"></div>
       </div>
@@ -278,11 +334,13 @@
           <div class="duel-section">
             <div class="duel-sec-head" id="duel-local-head">Same-Device 2P &amp; Face-to-Face Flip</div>
             <button class="btn-tabletop-bar" id="btn-duel-tabletop" type="button">Tabletop 180° Flip: OFF (Tap for across-table play)</button>
+            <button class="btn-tabletop-bar" id="btn-duel-confirm" type="button">2-Tap Confirm: OFF (Tap to prevent mis-taps)</button>
             <div class="duel-row">
               <button class="btn-jade duel-mode-btn" id="btn-go-pvp-skill" type="button">2P Arcane Brawl</button>
               <button class="btn-outline duel-mode-btn" id="btn-go-pvp-pure" type="button">2P Pure</button>
               <button class="btn-outline duel-mode-btn" id="btn-go-classic-ai" type="button">Classic AI</button>
             </div>
+            <button class="btn-gauntlet-go duel-gauntlet-btn" id="btn-duel-gauntlet" type="button">Endless Gauntlet</button>
           </div>
 
           <div class="duel-section is-hidden" id="online-panel">
@@ -306,7 +364,7 @@
 
           <div class="duel-section" id="daily-sync-panel">
             <div class="duel-sec-head" id="daily-sync-head">Daily Global Board (UTC+8 Sync) &amp; 50-Stage Tower</div>
-            <div class="share-box duel-code-box" id="daily-sync-card">Today’s Global Stage: #1 (Same board worldwide — compare move counts!)</div>
+            <div class="share-box duel-code-box" id="daily-sync-card">Today’s Global Stage: #1 (Same board worldwide. Compare move counts!)</div>
             <div class="duel-row">
               <button class="btn-jade duel-act-btn" id="btn-daily-sync-go" type="button">Play Today’s Stage</button>
               <button class="btn-outline duel-act-btn" id="btn-tower-pick-go" type="button">Pick Stage #1–50</button>
@@ -337,6 +395,6 @@
   <script src="./engine.js"></script>
   <script src="./arcane-online-v1.js"></script>
   <script src="../../hub-bar.js"></script>
-  <script defer src="https://moyuziya.github.io/studio-portfolio/telemetry.js" data-site="yumo-playables"></script>
+  <script async src="../../../telemetry.js" data-site="yumo-playables"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   'use strict';
 
   var GAME_ID = '20270102-midnight-hotpot';
-  var GAME_VERSION = '2.1.0';
+  var GAME_VERSION = '2.2.0';
   var SYNC_INTERVAL_MS = 55; // ~18Hz authoritative host state sync
   var ASSET_BASE = './assets/sprites/';
   var BROTH_BASE = './assets/';
@@ -41,10 +41,21 @@
   var hasFollowerPerk = false;
   var isRewardSupported = false;
   var isLeaderboardSupported = false;
+  var isLbTabHiddenByApi = false;
+  var isCommentSupported = false;
+  var isPostNoteSupported = false;
   var currentChampion = null;
   var leaderboardRows = null;
   var leaderboardMyRank = null;
   var leaderboardLoading = false;
+  var leaderboardRetrying = false;
+  var leaderboardBoard = 1;
+  var leaderboardPeriod = 'week';
+  var cloudHydrationSettled = false;
+  var pendingCloudSync = false;
+  var cloudHydrationTimer = null;
+  var lastNativeSafeInfo = null;
+  var safeEnvProbeEl = null;
 
   var selectedMode = 'story'; // 'story' | 'brawl' | 'daily' | 'endless' | 'local_2p' | 'online_1v1' | 'sandbox'
   var selectedRivalId = 1;
@@ -255,17 +266,27 @@
     return (cut > 0 ? raw.slice(0, cut) : raw).replace(/\s+/g, '');
   }
 
+  function flushCloudSaveNow() {
+    var br = getBridge();
+    if (!br || typeof br.saveCloudState !== 'function') { return; }
+    try {
+      var payload = (SIM && SIM.Save && SIM.Save.exportCloud) ? SIM.Save.exportCloud(saveData) : saveData;
+      var p = br.saveCloudState('progress', 'main', payload);
+      if (p && typeof p.catch === 'function') { p.catch(function () {}); }
+    } catch (e) {}
+  }
+
   function persistSave() {
     if (SIM && SIM.Save) {
       SIM.Save.save(saveData);
     }
     var br = getBridge();
     if (br && typeof br.saveCloudState === 'function') {
-      try {
-        var payload = (SIM && SIM.Save && SIM.Save.exportCloud) ? SIM.Save.exportCloud(saveData) : saveData;
-        var p = br.saveCloudState('progress', 'main', payload);
-        if (p && typeof p.catch === 'function') { p.catch(function () {}); }
-      } catch (e) {}
+      if (!cloudHydrationSettled) {
+        pendingCloudSync = true;
+        return;
+      }
+      flushCloudSaveNow();
     }
   }
 
@@ -315,6 +336,7 @@
     }
 
     if (phase === 'paused') {
+      resetAllInputState();
       // Hide clash & mercy banners cleanly while Pause modal is active!
       dom.clashOverlay.classList.add('hidden');
       dom.mercyBanner.classList.add('hidden');
@@ -331,10 +353,16 @@
       }
     }
 
+    if (AUDIO && typeof AUDIO.setGamePaused === 'function') {
+      try { AUDIO.setGamePaused(phase === 'paused'); } catch (e) {}
+    }
+
     if (phase !== 'ended') {
       dom.resultModal.classList.add('hidden');
+    } else {
+      resetAllInputState();
     }
-    applySafeInsets(null);
+    queryNativeNotch();
     syncPausedDraw();
   }
 
@@ -344,6 +372,7 @@
       if (onOk) { onOk(); }
       return;
     }
+    resetAllInputState();
     pendingConfirmAction = onOk || null;
     dom.confirmTitle.textContent = HUD_UI.confirm || 'Confirm';
     dom.confirmMsg.textContent = msg || t('confirmSwitch', 'Switch mode?');
@@ -382,14 +411,116 @@
     return 0;
   }
 
-  function nudgeFloatingPlatformPills(w, h) {
-    var isCompact = h <= 660;
+  function parsePx(val) {
+    var n = parseFloat(val);
+    return (n === n && n > 0) ? Math.round(n) : 0;
+  }
+
+  function readCssSafeEnvInsets() {
+    var out = { top: 0, right: 0, bottom: 0, left: 0 };
+    try {
+      if (!document.body || !root.getComputedStyle) { return out; }
+      if (!safeEnvProbeEl) {
+        safeEnvProbeEl = document.createElement('div');
+        safeEnvProbeEl.setAttribute('aria-hidden', 'true');
+        safeEnvProbeEl.style.cssText =
+          'position:fixed;top:0;right:0;bottom:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;z-index:-1;' +
+          'padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);' +
+          'padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);';
+        document.body.appendChild(safeEnvProbeEl);
+      }
+      var cs = root.getComputedStyle(safeEnvProbeEl);
+      if (cs) {
+        out.top = Math.max(out.top, parsePx(cs.paddingTop));
+        out.right = Math.max(out.right, parsePx(cs.paddingRight));
+        out.bottom = Math.max(out.bottom, parsePx(cs.paddingBottom));
+        out.left = Math.max(out.left, parsePx(cs.paddingLeft));
+      }
+      var rootCs = root.getComputedStyle(document.documentElement);
+      if (rootCs) {
+        out.top = Math.max(out.top, parsePx(rootCs.getPropertyValue('--sat')));
+        out.right = Math.max(out.right, parsePx(rootCs.getPropertyValue('--sar')));
+        out.bottom = Math.max(out.bottom, parsePx(rootCs.getPropertyValue('--sab')));
+        out.left = Math.max(out.left, parsePx(rootCs.getPropertyValue('--sal')));
+      }
+      var bodyCs = root.getComputedStyle(document.body);
+      if (bodyCs) {
+        out.top = Math.max(out.top, parsePx(bodyCs.getPropertyValue('--sat')));
+        out.right = Math.max(out.right, parsePx(bodyCs.getPropertyValue('--sar')));
+        out.bottom = Math.max(out.bottom, parsePx(bodyCs.getPropertyValue('--sab')));
+        out.left = Math.max(out.left, parsePx(bodyCs.getPropertyValue('--sal')));
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function measureOrderBarBottom() {
+    if (!dom.storyOrderBar || dom.storyOrderBar.classList.contains('hidden')) { return 0; }
+    try {
+      var rect = dom.storyOrderBar.getBoundingClientRect();
+      if (rect && rect.height > 0) {
+        return Math.ceil(rect.bottom);
+      }
+    } catch (e) {}
+    return 0;
+  }
+
+  function nudgeFloatingPlatformPills(w, h, safeIns) {
+    var phase = getAppPhase();
+    var isHalf = (w <= 520 && h <= 500);
+    var isLand = (w > h && h <= 520);
+    var br = getBridge();
+    var isEmbedded = !!(br && typeof br.isEmbeddedContainer === 'function' && br.isEmbeddedContainer());
+    var sTop = (safeIns && safeIns.top) || 0;
+    var sLeft = (safeIns && safeIns.left) || 0;
+    var sRight = (safeIns && safeIns.right) || 0;
     var foundAny = false;
-    var targetTopPct = isCompact ? '61%' : '62%';
     var kids = (document.body && document.body.children) ? document.body.children : [];
     var i, el, eid, cls, isEdgeFab, isLobbyFab;
 
-    // Dock floating platform edge pills cleanly in the open lower walnut margins below portraits/handles!
+    // Precompute open dynamic Y coordinates to prevent overlapping title decks, HUD, tray, pot, or host right rail
+    var dynPlayTop = Math.round(h * 0.62);
+    if (phase === 'playing') {
+      try {
+        var hudRect = dom.hudTop ? dom.hudTop.getBoundingClientRect() : null;
+        var trayRect = dom.bottomTray ? dom.bottomTray.getBoundingClientRect() : null;
+        var rMet = (renderer && typeof renderer.getLayoutMetrics === 'function') ? renderer.getLayoutMetrics() : null;
+        var minY = (hudRect && hudRect.bottom > 0) ? (hudRect.bottom + 8) : (sTop + 56);
+        var maxY = (trayRect && trayRect.top > 0) ? (trayRect.top - 52) : (h - 160);
+        var potAnchor = (rMet && rMet.potCy && rMet.potRadius) ? (rMet.potCy + rMet.potRadius * 0.45) : (h * 0.60);
+        dynPlayTop = Math.round(Math.min(maxY, Math.max(minY, potAnchor)));
+      } catch (e) {}
+    }
+
+    var titleFabTop = -1;
+    var titleFabHide = false;
+    var titleFabCenterTop = false;
+    if (phase === 'title') {
+      if (isHalf) {
+        titleFabHide = true;
+      } else if (isLand) {
+        // Open center gap between left .title-top-crest and right .title-bottom-deck
+        titleFabCenterTop = true;
+        titleFabTop = Math.max(4, sTop + 4);
+      } else {
+        try {
+          var crestEl = document.querySelector('.title-top-crest');
+          var deckEl = document.querySelector('.title-bottom-deck');
+          var crestBot = crestEl ? crestEl.getBoundingClientRect().bottom : (sTop + 140);
+          var deckTop = deckEl ? deckEl.getBoundingClientRect().top : (h - 220);
+          var availGap = deckTop - crestBot;
+          if (availGap < 46) {
+            titleFabHide = true;
+          } else {
+            titleFabTop = Math.round(crestBot + Math.min(8, Math.max(4, (availGap - 38) * 0.5)));
+          }
+        } catch (e2) {
+          titleFabHide = true;
+        }
+      }
+    }
+
+    var leftStackIdx = 0;
     for (i = 0; i < kids.length; i += 1) {
       el = kids[i];
       if (!el || el.nodeType !== 1) { continue; }
@@ -404,19 +535,51 @@
       );
       isEdgeFab = isLobbyFab || (
         el.hasAttribute('data-yumo-fab') ||
+        el.hasAttribute('data-yumo-host-fab') ||
         eid.indexOf('growth-fab') !== -1 ||
         eid.indexOf('ClubPill') !== -1 ||
         cls.indexOf('yumo-club-pill') !== -1
       );
       if (!isEdgeFab) { continue; }
       if (cls.indexOf('yumo-lobby-bar-btn') !== -1) {
-        // Relocated inside .yumo-hub-bar; still bind mid-match confirm guard per-node
         foundAny = true;
-      } else if (el.style && el.offsetHeight > 0) {
+      } else if (el.style) {
         if (el.classList) { el.classList.add('yumo-ext-fab-docked'); }
-        el.style.setProperty('top', targetTopPct, 'important');
-        el.style.setProperty('bottom', 'auto', 'important');
-        foundAny = true;
+        // Hide floating lobby launcher on title (title deck has #btnContextTitle) and hide all edge FABs in half-screen
+        if (isHalf || (phase === 'title' && (isLobbyFab || titleFabHide))) {
+          el.style.setProperty('display', 'none', 'important');
+        } else {
+          el.style.removeProperty('display');
+          if (phase === 'title' && titleFabCenterTop) {
+            el.style.setProperty('top', titleFabTop + 'px', 'important');
+            el.style.setProperty('bottom', 'auto', 'important');
+            el.style.setProperty('left', '50%', 'important');
+            el.style.setProperty('right', 'auto', 'important');
+            el.style.setProperty('transform', 'translateX(-50%)', 'important');
+          } else if (phase === 'title' && titleFabTop >= 0) {
+            el.style.setProperty('top', titleFabTop + 'px', 'important');
+            el.style.setProperty('bottom', 'auto', 'important');
+            el.style.setProperty('left', (sLeft + 6) + 'px', 'important');
+            el.style.setProperty('right', 'auto', 'important');
+            el.style.removeProperty('transform');
+          } else {
+            // Gameplay: keep clear of host right interaction rail & safe edges
+            el.style.removeProperty('transform');
+            el.style.setProperty('bottom', 'auto', 'important');
+            if (isLobbyFab || (isEmbedded && w <= 520)) {
+              var yPos = Math.max(sTop + 44, dynPlayTop - leftStackIdx * 42);
+              leftStackIdx += 1;
+              el.style.setProperty('top', yPos + 'px', 'important');
+              el.style.setProperty('left', (sLeft + 4) + 'px', 'important');
+              el.style.setProperty('right', 'auto', 'important');
+            } else {
+              el.style.setProperty('top', dynPlayTop + 'px', 'important');
+              el.style.setProperty('right', (sRight + 4) + 'px', 'important');
+              el.style.setProperty('left', 'auto', 'important');
+            }
+          }
+          if (el.offsetHeight > 0) { foundAny = true; }
+        }
       }
       if (isLobbyFab && el.getAttribute('data-hp-hooked') !== '1') {
         el.setAttribute('data-hp-hooked', '1');
@@ -425,7 +588,6 @@
             ev.stopPropagation();
             ev.preventDefault();
             openConfirm(t('confirmSwitch', 'Match active - switch mode?'), function () {
-              // Keep engine & DOM phase strictly synchronized as 'paused' so closing Lobby never freezes silently!
               setAppPhase('paused');
               if (hasArena()) { ARENA.openLobby(); }
             });
@@ -459,63 +621,162 @@
     var w = root.innerWidth || 390;
     var h = root.innerHeight || 844;
     var isLandscape = (w > h && h <= 520);
+    var isHalfScreen = (!isLandscape && w <= 520 && h <= 500);
     var isDesktop = (w > 520 && h > 520);
+    var br = getBridge();
     var isXhs = false;
+    var isEmbedded = false;
+    var isCardHost = false;
     try {
       isXhs = !!(
-        (BRIDGE && BRIDGE.isXhsContainer && BRIDGE.isXhsContainer()) ||
-        (typeof root.xhs !== 'undefined' && root.xhs) ||
-        /[?&](safe=xhs|xhsMpScreenMode=)/i.test((root.location && root.location.search) || '')
+        (br && typeof br.isXhsContainer === 'function' && br.isXhsContainer()) ||
+        (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('xhs-safe-top'))
       );
+      isCardHost = !!(
+        (document.body && document.body.classList && document.body.classList.contains('card-safe-top')) ||
+        (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('card-safe-top'))
+      );
+      isEmbedded = !!(br && typeof br.isEmbeddedContainer === 'function' && br.isEmbeddedContainer()) && !isCardHost;
     } catch (e) {}
 
-    var topPx = 0;
-    var rightPx = 0;
-    var bottomPx = 10;
-    var leftPx = 0;
+    if (nativeInfo && typeof nativeInfo === 'object') {
+      lastNativeSafeInfo = nativeInfo;
+    }
+    var info = (nativeInfo && typeof nativeInfo === 'object') ? nativeInfo : lastNativeSafeInfo;
+    var rawInfo = null;
+    if (info && info.safeArea) {
+      rawInfo = info;
+    } else if (br && typeof br.getRawWindowInfo === 'function') {
+      try { rawInfo = br.getRawWindowInfo(); } catch (eRaw) {}
+    }
 
-    if (isDesktop) {
-      topPx = 6;
-      bottomPx = 10;
-      leftPx = 0;
-      rightPx = 0;
-    } else if (isLandscape) {
-      leftPx = 54;
-      rightPx = isXhs ? 68 : 54;
-      topPx = isXhs ? 24 : 6;
-      bottomPx = 6;
-      if (nativeInfo && typeof nativeInfo === 'object') {
-        if (typeof nativeInfo.left === 'number') { leftPx = Math.max(leftPx, Math.round(nativeInfo.left)); }
-        if (typeof nativeInfo.right === 'number') { rightPx = Math.max(rightPx, Math.round(nativeInfo.right)); }
-        if (typeof nativeInfo.bottom === 'number') { bottomPx = Math.max(bottomPx, Math.round(nativeInfo.bottom)); }
-      }
-    } else {
-      var minTop = isXhs ? 94 : (h <= 660 ? 46 : 54);
-      topPx = minTop;
-      bottomPx = h <= 660 ? 6 : 12;
-      if (nativeInfo && typeof nativeInfo === 'object') {
-        if (typeof nativeInfo.top === 'number') {
-          topPx = Math.round(Math.min(120, Math.max(minTop, nativeInfo.top)));
-        }
-        if (typeof nativeInfo.bottom === 'number') {
-          bottomPx = Math.round(Math.min(34, Math.max(bottomPx, nativeInfo.bottom)));
-        }
-        var cap = nativeInfo.menuButtons && nativeInfo.menuButtons.capsule;
-        var capBot = cap ? Number(cap.bottom || 0) : 0;
-        var sa = nativeInfo.safeArea || {};
-        var saTop = Number(sa.top || 0);
-        if (capBot > 0 || saTop > 0) {
-          var computed = Math.max(minTop, capBot > 0 ? capBot + 8 : 0, saTop > 0 ? saTop + 8 : 0);
-          topPx = Math.round(Math.min(120, Math.max(topPx, computed)));
-        }
-        var winH = Number(nativeInfo.windowHeight || nativeInfo.screenHeight || h);
-        if (sa.bottom && winH > Number(sa.bottom)) {
-          bottomPx = Math.round(Math.min(34, Math.max(6, winH - Number(sa.bottom))));
+    var envIn = readCssSafeEnvInsets();
+    var sa = (rawInfo && rawInfo.safeArea && typeof rawInfo.safeArea === 'object')
+      ? rawInfo.safeArea
+      : ((info && info.safeArea && typeof info.safeArea === 'object') ? info.safeArea : null);
+    var saIsInsetObj = Boolean(isEmbedded || (rawInfo && rawInfo.viewport));
+
+    // Read capsule bottom with fallback over back/me/share menu buttons
+    var capBot = 0;
+    if (rawInfo && rawInfo.menuButtons && typeof rawInfo.menuButtons === 'object') {
+      var mb = rawInfo.menuButtons;
+      var mbKeys = ['capsule', 'back', 'me', 'share'];
+      var mi;
+      for (mi = 0; mi < mbKeys.length; mi += 1) {
+        var btn = mb[mbKeys[mi]];
+        if (btn && Number(btn.bottom || 0) > capBot) {
+          capBot = Number(btn.bottom || 0);
         }
       }
     }
 
-    // P0-03: Measure Web Hub .yumo-hub-bar and ALWAYS clear it (including 1280x800 desktop!)
+    var explicitSaTopZero = Boolean(isEmbedded && sa && sa.top === 0);
+    var topPx = 0;
+    var rightPx = 0;
+    var bottomPx = 10;
+    var leftPx = 0;
+    var allowZeroTop = false;
+
+    if (isDesktop && !isXhs && !isEmbedded && !isCardHost) {
+      topPx = Math.max(6, envIn.top);
+      bottomPx = Math.max(10, envIn.bottom);
+      leftPx = envIn.left;
+      rightPx = envIn.right;
+    } else if (isLandscape) {
+      leftPx = Math.max(54, envIn.left);
+      rightPx = Math.max(isXhs ? 68 : 54, envIn.right);
+      topPx = Math.max(isXhs ? 24 : 6, envIn.top);
+      bottomPx = Math.max(6, envIn.bottom);
+      if (info && typeof info === 'object') {
+        if (typeof info.top === 'number') { topPx = Math.max(topPx, Math.round(Math.min(120, info.top))); }
+        if (typeof info.left === 'number') { leftPx = Math.max(leftPx, Math.round(Math.min(120, info.left))); }
+        if (typeof info.right === 'number') { rightPx = Math.max(rightPx, Math.round(Math.min(120, info.right))); }
+        if (typeof info.bottom === 'number') { bottomPx = Math.max(bottomPx, Math.round(Math.min(120, info.bottom))); }
+      }
+      if (sa) {
+        if (typeof sa.top === 'number' && sa.top > 0) {
+          topPx = Math.max(topPx, Math.round(Math.min(120, saIsInsetObj ? sa.top : sa.top + 8)));
+        }
+        if (typeof sa.left === 'number' && sa.left > 0) {
+          leftPx = Math.max(leftPx, Math.round(Math.min(120, sa.left)));
+        }
+        if (saIsInsetObj) {
+          if (typeof sa.right === 'number' && sa.right > 0) { rightPx = Math.max(rightPx, Math.round(Math.min(120, sa.right))); }
+          if (typeof sa.bottom === 'number' && sa.bottom > 0) { bottomPx = Math.max(bottomPx, Math.round(Math.min(120, sa.bottom))); }
+        } else {
+          var lWinW = Number((rawInfo && rawInfo.windowWidth) || w);
+          var lWinH = Number((rawInfo && rawInfo.windowHeight) || h);
+          if (sa.right && lWinW > Number(sa.right)) { rightPx = Math.max(rightPx, Math.round(Math.min(120, lWinW - Number(sa.right)))); }
+          if (sa.bottom && lWinH > Number(sa.bottom)) { bottomPx = Math.max(bottomPx, Math.round(Math.min(120, lWinH - Number(sa.bottom)))); }
+        }
+      }
+      if (capBot > 0) {
+        topPx = Math.max(topPx, Math.round(Math.min(120, capBot + 8)));
+      }
+    } else {
+      var minTop;
+      if (isCardHost) {
+        minTop = 96;
+      } else if (isXhs) {
+        // Keep 94px frame-0 floor unless getWindowInfo explicitly resolved a compact capsule (<=76px) on <=667px devices
+        minTop = (h <= 667 && capBot > 0 && capBot <= 76) ? 84 : 94;
+      } else if (explicitSaTopZero || (isHalfScreen && !(sa && sa.top > 0))) {
+        minTop = 4;
+        allowZeroTop = true;
+      } else {
+        minTop = h <= 660 ? 46 : 54;
+      }
+      topPx = Math.max(minTop, envIn.top);
+      bottomPx = Math.max(h <= 660 ? 6 : 12, envIn.bottom);
+      leftPx = envIn.left;
+      rightPx = envIn.right;
+
+      if (info && typeof info === 'object') {
+        if (typeof info.top === 'number') {
+          if (explicitSaTopZero && info.top === 0) {
+            topPx = Math.max(4, envIn.top);
+          } else {
+            topPx = Math.round(Math.min(120, Math.max(topPx, info.top)));
+          }
+        }
+        if (typeof info.bottom === 'number') {
+          bottomPx = Math.round(Math.min(120, Math.max(bottomPx, info.bottom)));
+        }
+        if (typeof info.left === 'number' && info.left > 0) {
+          leftPx = Math.round(Math.min(120, Math.max(leftPx, info.left)));
+        }
+        if (typeof info.right === 'number' && info.right > 0) {
+          rightPx = Math.round(Math.min(120, Math.max(rightPx, info.right)));
+        }
+      }
+      if (sa) {
+        var saTop = Number(sa.top || 0);
+        if (saTop > 0) {
+          topPx = Math.round(Math.min(120, Math.max(topPx, saIsInsetObj ? saTop : saTop + 8)));
+        }
+        if (saIsInsetObj) {
+          if (typeof sa.bottom === 'number' && sa.bottom > 0) {
+            bottomPx = Math.round(Math.min(120, Math.max(bottomPx, sa.bottom)));
+          }
+          if (typeof sa.left === 'number' && sa.left > 0) {
+            leftPx = Math.round(Math.min(120, Math.max(leftPx, sa.left)));
+          }
+          if (typeof sa.right === 'number' && sa.right > 0) {
+            rightPx = Math.round(Math.min(120, Math.max(rightPx, sa.right)));
+          }
+        } else {
+          var winH = Number((rawInfo && (rawInfo.windowHeight || rawInfo.screenHeight)) || h);
+          if (sa.bottom && winH > Number(sa.bottom)) {
+            bottomPx = Math.round(Math.min(120, Math.max(bottomPx, winH - Number(sa.bottom))));
+          }
+        }
+      }
+      if (capBot > 0) {
+        topPx = Math.round(Math.min(120, Math.max(topPx, capBot + 8)));
+      }
+    }
+
+    // Measure Web Hub .yumo-hub-bar and ALWAYS clear it (including 1280x800 desktop!)
     try {
       var hubBar = document.querySelector('.yumo-hub-bar');
       if (hubBar) {
@@ -526,16 +787,6 @@
       }
     } catch (e) {}
 
-    var edgeInset = nudgeFloatingPlatformPills(w, h);
-    var local2pTop = measureLocal2PTopInset();
-    currentSafeInsets = {
-      top: topPx,
-      right: rightPx,
-      bottom: bottomPx,
-      left: leftPx,
-      edgePillInset: edgeInset,
-      local2pTopInset: local2pTop
-    };
     var rootEl = document.documentElement;
     if (rootEl && rootEl.style) {
       rootEl.style.setProperty('--notch-top', topPx + 'px');
@@ -543,36 +794,75 @@
       rootEl.style.setProperty('--notch-bottom', bottomPx + 'px');
       rootEl.style.setProperty('--notch-left', leftPx + 'px');
     }
-    if (document.body && document.body.classList) {
-      document.body.classList.toggle('xhs-safe-top', !!isXhs);
+    if (document.body && document.body.style) {
+      document.body.style.setProperty('--notch-top', topPx + 'px');
+      document.body.style.setProperty('--notch-right', rightPx + 'px');
+      document.body.style.setProperty('--notch-bottom', bottomPx + 'px');
+      document.body.style.setProperty('--notch-left', leftPx + 'px');
     }
+    if (rootEl && rootEl.classList) {
+      rootEl.classList.toggle('xhs-safe-top', !!isXhs);
+      rootEl.classList.toggle('platform-capsule-safe', !!(isXhs || isCardHost));
+    }
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('compact-half-screen', !!isHalfScreen);
+    }
+
+    var local2pTop = measureLocal2PTopInset();
+    var orderBarBottom = measureOrderBarBottom();
+    var edgeInset = nudgeFloatingPlatformPills(w, h, { top: topPx, right: rightPx, bottom: bottomPx, left: leftPx });
+    currentSafeInsets = {
+      top: topPx,
+      right: rightPx,
+      bottom: bottomPx,
+      left: leftPx,
+      allowZeroTop: allowZeroTop,
+      edgePillInset: edgeInset,
+      local2pTopInset: local2pTop,
+      orderBarBottom: orderBarBottom
+    };
     if (renderer && typeof renderer.resize === 'function') {
       renderer.resize(w, h, currentSafeInsets);
     }
   }
 
-  function queryNativeNotch() {
-    // Route exclusively through YumoBridge so getWindowInfo stays >= 9.49 version-gated!
-    var br = getBridge();
-    if (br && typeof br.refreshSafeInsets === 'function') {
-      try {
-        var info = br.refreshSafeInsets();
-        if (info && typeof info === 'object') {
-          applySafeInsets(info);
-          return;
-        }
-      } catch (e) {}
+  var queryingNotch = false;
+  function queryNativeNotch(passiveOnly) {
+    if (queryingNotch) { return; }
+    queryingNotch = true;
+    try {
+      var br = getBridge();
+      if (!passiveOnly && br && typeof br.refreshSafeInsets === 'function') {
+        try {
+          var info = br.refreshSafeInsets();
+          if (info && typeof info === 'object') {
+            applySafeInsets(info);
+            return;
+          }
+        } catch (e) {}
+      }
+      if (br && typeof br.getSafeInsets === 'function') {
+        try {
+          var cur = br.getSafeInsets();
+          if (cur && typeof cur === 'object') {
+            applySafeInsets(cur);
+            return;
+          }
+        } catch (e2) {}
+      }
+      if (br && typeof br.getRawWindowInfo === 'function') {
+        try {
+          var raw = br.getRawWindowInfo();
+          if (raw && typeof raw === 'object') {
+            applySafeInsets(raw);
+            return;
+          }
+        } catch (e3) {}
+      }
+      applySafeInsets(lastNativeSafeInfo);
+    } finally {
+      queryingNotch = false;
     }
-    if (br && typeof br.getSafeInsets === 'function') {
-      try {
-        var cur = br.getSafeInsets();
-        if (cur && typeof cur === 'object') {
-          applySafeInsets(cur);
-          return;
-        }
-      } catch (e2) {}
-    }
-    applySafeInsets(null);
   }
 
   // ==================== Daily Check-In Streak ====================
@@ -687,7 +977,11 @@
     var modes = UI.modes || {};
     var key = (selectedMode === 'local_2p' || selectedMode === 'online_1v1') ? 'pvp' : selectedMode;
     var def = modes[key];
-    dom.modeDescLine.textContent = (def && def.desc) ? def.desc : '';
+    if (key === 'pvp' && !hasArena() && def && def.offlineDesc) {
+      dom.modeDescLine.textContent = def.offlineDesc;
+    } else {
+      dom.modeDescLine.textContent = (def && def.desc) ? def.desc : '';
+    }
   }
 
   function updateTitleCtas() {
@@ -763,7 +1057,7 @@
     buildP2Tray();
     buildSandboxBar();
     if (mode === 'local_2p') {
-      applySafeInsets(null);
+      queryNativeNotch();
     }
     lastTraySig = '';
     tutState = {
@@ -774,15 +1068,16 @@
     updateTutPill();
     updateHudDom(true);
 
+    var isHalfNow = ((root.innerWidth || 390) <= 520 && (root.innerHeight || 844) <= 500);
     var st = engine ? engine.getState() : null;
-    if (st && st.mode === 'story' && st.nightGuest && st.nightGuest.introLine) {
+    if (!isHalfNow && st && st.mode === 'story' && st.nightGuest && st.nightGuest.introLine) {
       showStoryBanner(
         st.nightGuest.guestName + (st.nightGuest.guestRole ? (' · ' + st.nightGuest.guestRole) : ''),
         st.nightGuest.introLine,
         st.nightGuest.portraitKey,
         4.2
       );
-    } else if (st && st.mode === 'daily') {
+    } else if (!isHalfNow && st && st.mode === 'daily') {
       var dCfg = SIM && SIM.getDailyPotConfig ? SIM.getDailyPotConfig(undefined, LOC) : null;
       if (dCfg && dCfg.modifier) {
         showStoryBanner(dCfg.modifier.name + ' · ' + dCfg.modifier.badge, dCfg.modifier.ruleDesc, '', 4.8);
@@ -1288,6 +1583,10 @@
       dom.storyOrderBar.appendChild(chip);
     }
     dom.storyOrderBar.classList.remove('hidden');
+    var measuredOB = measureOrderBarBottom();
+    if (Math.abs(measuredOB - (currentSafeInsets.orderBarBottom || 0)) > 2) {
+      applySafeInsets(lastNativeSafeInfo);
+    }
   }
 
   function updateHudDom(forceOrders) {
@@ -1366,7 +1665,8 @@
     // Story 50% climax guest dialogue trigger
     if (!climaxShownThisMatch && st.mode === 'story' && st.timeLimit > 0 && st.timeLeft > 0 && st.timeLeft <= st.timeLimit * 0.5) {
       climaxShownThisMatch = true;
-      if (st.nightGuest && st.nightGuest.climaxLine) {
+      var isHalfClimax = ((root.innerWidth || 390) <= 520 && (root.innerHeight || 844) <= 500);
+      if (!isHalfClimax && st.nightGuest && st.nightGuest.climaxLine) {
         showStoryBanner(st.nightGuest.guestName || '', st.nightGuest.climaxLine, st.nightGuest.portraitKey, 3.6);
       }
     }
@@ -1574,6 +1874,7 @@
     }
     clearDragGhost();
     kbHoldingCell = false;
+    heldKeys = {};
     if (engine) {
       try {
         engine.releaseStick('player');
@@ -1706,6 +2007,21 @@
     engine.releaseStick(side);
   }
 
+  function maybeUnlockAudio() {
+    if (!AUDIO || typeof AUDIO.getPlaybackState !== 'function') {
+      safeAudioUnlock();
+      return;
+    }
+    try {
+      var ps = AUDIO.getPlaybackState();
+      if (!ps || ps.ctxState !== 'running') {
+        safeAudioUnlock();
+      }
+    } catch (e) {
+      safeAudioUnlock();
+    }
+  }
+
   function bindStageInput() {
     var canvas = dom.stage;
     if (!canvas) { return; }
@@ -1726,6 +2042,7 @@
       });
 
       canvas.addEventListener('pointerup', function (ev) {
+        maybeUnlockAudio();
         handleCanvasUp(ev.pointerId, ev.clientX, ev.clientY);
       });
 
@@ -1770,6 +2087,7 @@
       }, { passive: false });
 
       canvas.addEventListener('touchend', function (ev) {
+        maybeUnlockAudio();
         var i;
         for (i = 0; i < ev.changedTouches.length; i += 1) {
           var tc = ev.changedTouches[i];
@@ -1873,6 +2191,9 @@
         clearDragGhost();
       });
       dom.ingredientTray.addEventListener('lostpointercapture', function () {
+        if (dragIngState && !dragIngState.moved) {
+          lastPointerDownMs = 0;
+        }
         clearDragGhost();
       });
       dom.ingredientTray.addEventListener('click', function (ev) {
@@ -1884,7 +2205,42 @@
         if (ingId) { performDrop('player', ingId, chooseSmartCell(ingId)); }
       });
     } else {
+      dom.ingredientTray.addEventListener('touchstart', function (ev) {
+        var tile = closestEl(ev.target, '.ing-tile');
+        if (!tile || !ev.changedTouches || !ev.changedTouches.length) { return; }
+        lastTouchActionMs = Date.now();
+        var tc = ev.changedTouches[0];
+        startIngDrag('t_' + tc.identifier, tile, tc.clientX, tc.clientY);
+      }, { passive: true });
+      dom.ingredientTray.addEventListener('touchmove', function (ev) {
+        if (!dragIngState || !ev.changedTouches || !ev.changedTouches.length) { return; }
+        var i;
+        for (i = 0; i < ev.changedTouches.length; i += 1) {
+          var tc = ev.changedTouches[i];
+          if (dragIngState.pointerId === 't_' + tc.identifier) {
+            if (ev.cancelable) { ev.preventDefault(); }
+            moveIngDrag('t_' + tc.identifier, tc.clientX, tc.clientY);
+            break;
+          }
+        }
+      }, { passive: false });
+      dom.ingredientTray.addEventListener('touchend', function (ev) {
+        maybeUnlockAudio();
+        if (!dragIngState || !ev.changedTouches || !ev.changedTouches.length) { return; }
+        var i;
+        for (i = 0; i < ev.changedTouches.length; i += 1) {
+          var tc = ev.changedTouches[i];
+          if (dragIngState.pointerId === 't_' + tc.identifier) {
+            endIngDrag('t_' + tc.identifier, tc.clientX, tc.clientY);
+            break;
+          }
+        }
+      });
+      dom.ingredientTray.addEventListener('touchcancel', function () {
+        clearDragGhost();
+      });
       dom.ingredientTray.addEventListener('click', function (ev) {
+        if (Date.now() - lastTouchActionMs < 400) { return; }
         var tile = closestEl(ev.target, '.ing-tile');
         if (!tile) { return; }
         var ingId = tile.getAttribute('data-ing');
@@ -1895,27 +2251,46 @@
     // Window lifecycle deadlock & audio guards
     root.addEventListener('blur', function () {
       resetAllInputState();
-      heldKeys = {};
     });
 
+    function handlePageHidden(fromPageHide) {
+      isPageHidden = true;
+      if (rafId !== null) {
+        root.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resetAllInputState();
+      if (fromPageHide && AUDIO && typeof AUDIO.suspend === 'function') {
+        try { AUDIO.suspend(true); } catch (e) {}
+      }
+      if (getAppPhase() === 'playing' && !online.active && engine) {
+        engine.pause();
+        setAppPhase('paused');
+      }
+    }
+
+    function handlePageVisible() {
+      if (document.hidden) { return; }
+      isPageHidden = false;
+      lastFrameMs = Date.now();
+      if (rafId === null) {
+        rafId = root.requestAnimationFrame(tick);
+      }
+    }
+
     document.addEventListener('visibilitychange', function () {
-      isPageHidden = !!document.hidden;
-      if (isPageHidden) {
-        if (rafId !== null) {
-          root.cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        resetAllInputState();
-        heldKeys = {};
-        if (getAppPhase() === 'playing' && !online.active && engine) {
-          engine.pause();
-          setAppPhase('paused');
-        }
+      if (document.hidden) {
+        handlePageHidden(false);
       } else {
-        lastFrameMs = Date.now();
-        if (rafId === null) {
-          rafId = root.requestAnimationFrame(tick);
-        }
+        handlePageVisible();
+      }
+    });
+    root.addEventListener('pagehide', function () {
+      handlePageHidden(true);
+    });
+    root.addEventListener('pageshow', function () {
+      if (!document.hidden) {
+        handlePageVisible();
       }
     });
 
@@ -2172,6 +2547,9 @@
       },
       onError: function (err) {
         showToast((err && err.message) || ((UI.lobby && UI.lobby.fallbackNotice) || 'Error'));
+        if (getAppPhase() === 'title' || online.waiting) {
+          leaveOnlineRoom(true);
+        }
       }
     };
   }
@@ -2260,6 +2638,7 @@
 
   function openMuralModal() {
     if (!dom.muralModal) { return; }
+    resetAllInputState();
     safeAudioUnlock();
     safeSfx('sfx_bell_customer', { gain: 0.78 });
     var mr = LOC.MURAL_REUNION || {};
@@ -2286,6 +2665,7 @@
 
   function openAboutModal() {
     if (!dom.aboutModal) { return; }
+    resetAllInputState();
     safeAudioUnlock();
     safeSfx('sfx_ui_wood_tap', { gain: 0.65 });
     var cr = UI.credits || {};
@@ -2314,19 +2694,35 @@
     syncPausedDraw();
   }
 
-  function fetchLeaderboardIfNeeded() {
+  function fetchLeaderboardIfNeeded(forceReload) {
     var br = getBridge();
-    if (!br || typeof br.loadLeaderboard !== 'function') { return; }
-    if (leaderboardLoading) { return; }
+    if (!isLeaderboardSupported || isLbTabHiddenByApi || !br || typeof br.loadLeaderboard !== 'function') { return; }
+    if (leaderboardLoading && !forceReload) { return; }
     leaderboardLoading = true;
     try {
-      var p = br.loadLeaderboard(1, 'week');
+      var p = br.loadLeaderboard(leaderboardBoard, leaderboardPeriod);
       if (p && typeof p.then === 'function') {
         p.then(function (res) {
           leaderboardLoading = false;
+          if (res && res.hidden === true) {
+            isLeaderboardSupported = false;
+            isLbTabHiddenByApi = true;
+            activeDrawerTab = 'ladder';
+            leaderboardRows = [];
+            leaderboardRetrying = false;
+            if (activeDrawer === 'rivals') { renderRivalsDrawer(); }
+            return;
+          }
+          if (res && res.retrying === true) {
+            leaderboardRetrying = true;
+            leaderboardRows = [];
+            if (activeDrawer === 'rivals' && activeDrawerTab === 'leaderboard') { renderRivalsDrawer(); }
+            return;
+          }
+          leaderboardRetrying = false;
           if (res && res.ok) {
             leaderboardRows = res.list || res.items || res.rows || [];
-            leaderboardMyRank = res.myRank || null;
+            leaderboardMyRank = res.myRank || res.mine || null;
           } else {
             leaderboardRows = [];
           }
@@ -2335,7 +2731,11 @@
           }
         }, function () {
           leaderboardLoading = false;
+          leaderboardRetrying = false;
           leaderboardRows = [];
+          if (activeDrawer === 'rivals' && activeDrawerTab === 'leaderboard') {
+            renderRivalsDrawer();
+          }
         });
       } else {
         leaderboardLoading = false;
@@ -2346,6 +2746,7 @@
   }
 
   function openDrawer(name, tab) {
+    resetAllInputState();
     safeAudioUnlock();
     safeSfx('sfx_ui_wood_tap', { gain: 0.7 });
     activeDrawer = name;
@@ -2356,7 +2757,7 @@
       activeDrawerTab = tab || 'ladder';
       dom.drawerTitle.textContent = (UI.tabs && UI.tabs.rivals) || 'Rivals';
       dom.drawerSubBadge.textContent = (saveData.bestRankCleared || 0) + '/12';
-      var showLb = isLeaderboardSupported || !!(getBridge() && typeof getBridge().loadLeaderboard === 'function');
+      var showLb = (isLeaderboardSupported === true && !isLbTabHiddenByApi);
       dom.drawerTabs.classList.toggle('hidden', !showLb);
       renderRivalsDrawer();
     } else if (name === 'story') {
@@ -2419,48 +2820,133 @@
     }
   }
 
+  function formatMyRankBanner(mine) {
+    if (!mine) { return ''; }
+    var st = String(mine.status || '').toUpperCase();
+    var scoreVal = (mine.score !== undefined && mine.score !== null) ? mine.score : (saveData.bestScore || 0);
+    if (st === 'OVER_LIMIT') {
+      return t('leaderboard.overLimit', '500+') + ' · ' + scoreVal;
+    }
+    if (st === 'NO_SCORE') {
+      return t('leaderboard.noScore', 'No score yet');
+    }
+    if (st === 'NOT_PARTICIPATING') {
+      return t('leaderboard.notParticipating', 'Not ranked');
+    }
+    if (st === 'EXACT' || Number(mine.rank || 0) > 0) {
+      return '#' + (mine.rank || '-') + ' · ' + scoreVal;
+    }
+    return '';
+  }
+
   function renderRivalsDrawer() {
-    var br = getBridge();
-    var showLb = isLeaderboardSupported || !!(br && typeof br.loadLeaderboard === 'function');
+    var showLb = (isLeaderboardSupported === true && !isLbTabHiddenByApi);
+    dom.drawerTabs.classList.toggle('hidden', !showLb);
     if (showLb) {
       renderTabs([
         { id: 'ladder', label: (UI.tabs && UI.tabs.rivals) || 'Rivals' },
         { id: 'leaderboard', label: 'Top-100' }
       ], activeDrawerTab || 'ladder');
+    } else if (activeDrawerTab === 'leaderboard') {
+      activeDrawerTab = 'ladder';
     }
 
     var body = dom.drawerBody;
     body.innerHTML = '';
 
     if (activeDrawerTab === 'leaderboard' && showLb) {
+      // Compact Board (1..5) & Period (day/week/all) filter chips
+      var lbUi = UI.leaderboard || {};
+      var boardLabels = (lbUi.boards && lbUi.boards.length === 5)
+        ? lbUi.boards
+        : [
+            HUD_UI.bestScore || 'Score',
+            HUD_UI.dailySeedLabel || 'Daily',
+            (UI.tabs && UI.tabs.story) || 'Night',
+            (UI.tabs && UI.tabs.rivals) || 'Rank',
+            HUD_UI.warmth || 'Warmth'
+          ];
+      var periodDefs = [
+        { id: 'day', label: (lbUi.periods && lbUi.periods.day) || 'Day' },
+        { id: 'week', label: (lbUi.periods && lbUi.periods.week) || 'Week' },
+        { id: 'all', label: (lbUi.periods && lbUi.periods.all) || 'All' }
+      ];
+      var filtersWrap = document.createElement('div');
+      filtersWrap.className = 'lb-filters';
+      var bRow = document.createElement('div');
+      bRow.className = 'lb-filter-row';
+      var bi;
+      for (bi = 0; bi < 5; bi += 1) {
+        var bBtn = document.createElement('button');
+        bBtn.type = 'button';
+        bBtn.className = 'lb-chip' + (leaderboardBoard === (bi + 1) ? ' active' : '');
+        bBtn.setAttribute('data-lb-board', String(bi + 1));
+        bBtn.textContent = String(boardLabels[bi] || ('B' + (bi + 1)));
+        bRow.appendChild(bBtn);
+      }
+      filtersWrap.appendChild(bRow);
+      var pRow = document.createElement('div');
+      pRow.className = 'lb-filter-row';
+      var pi;
+      for (pi = 0; pi < periodDefs.length; pi += 1) {
+        var pBtn = document.createElement('button');
+        pBtn.type = 'button';
+        pBtn.className = 'lb-chip' + (leaderboardPeriod === periodDefs[pi].id ? ' active' : '');
+        pBtn.setAttribute('data-lb-period', periodDefs[pi].id);
+        pBtn.textContent = String(periodDefs[pi].label);
+        pRow.appendChild(pBtn);
+      }
+      filtersWrap.appendChild(pRow);
+      body.appendChild(filtersWrap);
+
       if (leaderboardRows === null) {
         var loading = document.createElement('div');
         loading.className = 'champ-banner';
         loading.textContent = (UI.lobby && UI.lobby.connecting) || 'Loading...';
         body.appendChild(loading);
-        fetchLeaderboardIfNeeded();
+        fetchLeaderboardIfNeeded(false);
         return;
       }
-      if (leaderboardMyRank) {
+      if (leaderboardRetrying) {
+        var retryEl = document.createElement('div');
+        retryEl.className = 'champ-banner';
+        retryEl.textContent = t('leaderboard.retrying', (UI.lobby && UI.lobby.connecting) || 'Syncing leaderboard...');
+        body.appendChild(retryEl);
+        return;
+      }
+      var myRankText = formatMyRankBanner(leaderboardMyRank);
+      if (myRankText) {
         var mr = document.createElement('div');
         mr.className = 'champ-banner';
-        mr.textContent = '#' + (leaderboardMyRank.rank || '-') + ' · ' + (leaderboardMyRank.score || saveData.bestScore || 0);
+        mr.textContent = myRankText;
         body.appendChild(mr);
       }
       if (!leaderboardRows.length) {
         var statsGrid = document.createElement('div');
         statsGrid.className = 'lb-stats-grid';
+        var endlessVal = (saveData.endlessBestWave && saveData.endlessBestWave > 0)
+          ? fmt(t('hud.waveShort', 'W{wave}'), { wave: saveData.endlessBestWave })
+          : String(Math.floor(saveData.endlessBest || 0));
+        var dailyClearCount = saveData.dailyBest ? Object.keys(saveData.dailyBest).length : Math.floor(saveData.dailyClears || 0);
         var personalStats = [
           { val: String(Math.floor(saveData.bestScore || 0)), lbl: HUD_UI.bestScore || 'Best Score' },
-          { val: fmt(t('hud.waveShort', 'W{wave}'), { wave: Math.max(0, saveData.endlessBestWave || 0) }), lbl: t('endlessMode', 'Endless') },
+          { val: endlessVal, lbl: t('endlessMode', 'Endless') },
           { val: String(saveData.maxNightCleared || 0) + '/100', lbl: (UI.tabs && UI.tabs.story) || 'Story' },
-          { val: String(saveData.dailyClears || 0), lbl: HUD_UI.dailySeedLabel || 'Daily' }
+          { val: String(dailyClearCount), lbl: HUD_UI.dailySeedLabel || 'Daily' }
         ];
         var si;
         for (si = 0; si < personalStats.length; si += 1) {
           var sCard = document.createElement('div');
           sCard.className = 'lb-stat-card';
-          sCard.innerHTML = '<div class="lb-stat-inner"><b>' + personalStats[si].val + '</b><span>' + personalStats[si].lbl + '</span></div>';
+          var sInner = document.createElement('div');
+          sInner.className = 'lb-stat-inner';
+          var sBold = document.createElement('b');
+          sBold.textContent = personalStats[si].val;
+          var sLbl = document.createElement('span');
+          sLbl.textContent = personalStats[si].lbl;
+          sInner.appendChild(sBold);
+          sInner.appendChild(sLbl);
+          sCard.appendChild(sInner);
           statsGrid.appendChild(sCard);
         }
         body.appendChild(statsGrid);
@@ -2472,13 +2958,38 @@
       }
       var li;
       for (li = 0; li < leaderboardRows.length; li += 1) {
-        var row = leaderboardRows[li];
+        var row = leaderboardRows[li] || {};
+        var isSelf = !!(row.isSelf || row.isMe);
         var div = document.createElement('div');
-        div.className = 'lb-row' + (row.isSelf ? ' me' : '');
-        div.innerHTML =
-          '<span class="lb-rank">#' + (row.rank || (li + 1)) + '</span>' +
-          '<span class="lb-nick">' + String(row.nickname || row.name || ('#' + (li + 1))) + '</span>' +
-          '<span class="lb-score">' + (row.score || 0) + '</span>';
+        div.className = 'lb-row' + (isSelf ? ' me' : '');
+
+        var rSpan = document.createElement('span');
+        rSpan.className = 'lb-rank';
+        rSpan.textContent = '#' + (row.rank || (li + 1));
+        div.appendChild(rSpan);
+
+        var avUrl = typeof row.avatar === 'string' ? row.avatar.trim() : '';
+        if (avUrl.length > 8 && avUrl.slice(0, 6).toLowerCase() === 'https:' && avUrl.charAt(6) === '/' && avUrl.charAt(7) === '/' && !/["'<>\s]/.test(avUrl)) {
+          var av = document.createElement('img');
+          av.className = 'lb-avatar';
+          av.alt = '';
+          av.referrerPolicy = 'no-referrer';
+          av.loading = 'lazy';
+          av.onerror = function () { if (this.parentNode) { this.parentNode.removeChild(this); } };
+          av.src = avUrl;
+          div.appendChild(av);
+        }
+
+        var nSpan = document.createElement('span');
+        nSpan.className = 'lb-nick';
+        nSpan.textContent = String(row.nickname || row.name || ('#' + (li + 1)));
+        div.appendChild(nSpan);
+
+        var scSpan = document.createElement('span');
+        scSpan.className = 'lb-score';
+        scSpan.textContent = String(row.score || 0);
+        div.appendChild(scSpan);
+
         body.appendChild(div);
       }
       return;
@@ -2902,6 +3413,7 @@
   }
 
   function openResultModal(res) {
+    resetAllInputState();
     lastPosterDataUrl = buildPosterDataUrl(res);
     if (res.mode === 'local_2p') {
       if (res.isTie) {
@@ -2959,14 +3471,12 @@
       dom.resultAchList.classList.add('hidden');
     }
 
-    var br = getBridge();
-    var isXhs = !!(br && typeof br.isXhsContainer === 'function' && br.isXhsContainer());
     dom.btnPosterComment.textContent = pUi.commentBtn || 'Comment';
     dom.btnPosterNote.textContent = pUi.noteBtn || 'Post Note';
     dom.btnPosterSave.textContent = pUi.saveBtn || 'Save Poster';
     dom.btnPosterShare.textContent = pUi.shareBtn || 'Share';
-    dom.btnPosterComment.classList.toggle('hidden', !isXhs);
-    dom.btnPosterNote.classList.toggle('hidden', !isXhs);
+    dom.btnPosterComment.classList.toggle('hidden', !isCommentSupported);
+    dom.btnPosterNote.classList.toggle('hidden', !isPostNoteSupported);
 
     if (dom.btnResultReward) {
       dom.btnResultReward.textContent = '\u2665 ' + t('poster.rewardBtn', t('result.rewardBtn', 'Tip Soup'));
@@ -3260,6 +3770,30 @@
     });
 
     dom.drawerBody.addEventListener('click', function (ev) {
+      var lbBoardBtn = closestEl(ev.target, '[data-lb-board]');
+      if (lbBoardBtn) {
+        var nb = Number(lbBoardBtn.getAttribute('data-lb-board')) || 1;
+        if (nb !== leaderboardBoard) {
+          leaderboardBoard = nb;
+          leaderboardRows = null;
+          leaderboardMyRank = null;
+          leaderboardRetrying = false;
+          renderRivalsDrawer();
+        }
+        return;
+      }
+      var lbPeriodBtn = closestEl(ev.target, '[data-lb-period]');
+      if (lbPeriodBtn) {
+        var np = lbPeriodBtn.getAttribute('data-lb-period') || 'week';
+        if (np !== leaderboardPeriod) {
+          leaderboardPeriod = np;
+          leaderboardRows = null;
+          leaderboardMyRank = null;
+          leaderboardRetrying = false;
+          renderRivalsDrawer();
+        }
+        return;
+      }
       var muralBtn = closestEl(ev.target, '[data-open-mural]');
       if (muralBtn) {
         openMuralModal();
@@ -3393,11 +3927,15 @@
       br.bindSavePosterClick(dom.btnPosterSave, function () {
         return lastPosterDataUrl || buildPosterDataUrl(lastMatchResult || {});
       }, function (res) {
-        showToast((UI.poster && UI.poster.savedTip) || (res && res.ok ? 'Saved!' : 'Long-press image to save!'), { force: true });
+        if (res && res.ok) {
+          showToast(t('poster.savedAlbumOk', 'Saved to album!'), { force: true });
+        } else {
+          showToast(t('poster.savedLongPressTip', (UI.poster && UI.poster.savedTip) || 'Long-press the 3:4 poster to save!'), { force: true });
+        }
       });
     } else {
       dom.btnPosterSave.addEventListener('click', function () {
-        showToast((UI.poster && UI.poster.savedTip) || 'Long-press image to save!', { force: true });
+        showToast(t('poster.savedLongPressTip', (UI.poster && UI.poster.savedTip) || 'Long-press the 3:4 poster to save!'), { force: true });
       });
     }
 
@@ -3409,14 +3947,14 @@
         if (sp && typeof sp.then === 'function') {
           sp.then(function (res) {
             if (!res || !res.ok) {
-              showToast((UI.poster && UI.poster.savedTip) || 'Ready to share!', { force: true });
+              showToast(t('poster.shareFallbackTip', t('poster.savedLongPressTip', (UI.poster && UI.poster.savedTip) || 'Long-press poster to share!')), { force: true });
             }
           }, function () {
-            showToast((UI.poster && UI.poster.savedTip) || 'Ready to share!', { force: true });
+            showToast(t('poster.shareFallbackTip', t('poster.savedLongPressTip', (UI.poster && UI.poster.savedTip) || 'Long-press poster to share!')), { force: true });
           });
         }
       } else {
-        showToast((UI.poster && UI.poster.savedTip) || 'Ready to share!', { force: true });
+        showToast(t('poster.shareFallbackTip', t('poster.savedLongPressTip', (UI.poster && UI.poster.savedTip) || 'Long-press poster to share!')), { force: true });
       }
     });
 
@@ -3431,8 +3969,10 @@
         });
         if (cp && typeof cp.then === 'function') {
           cp.then(function (res) {
-            showToast((res && res.ok) ? ((UI.poster && UI.poster.savedTip) || 'Posted!') : ((UI.poster && UI.poster.savedTip) || 'Save image first!'), { force: true });
-          }, function () {});
+            showToast((res && res.ok) ? t('poster.savedTip', 'Posted!') : t('poster.commentFailTip', 'Save poster first, then post in comments!'), { force: true });
+          }, function () {
+            showToast(t('poster.commentFailTip', 'Save poster first, then post in comments!'), { force: true });
+          });
         }
       }
     });
@@ -3445,8 +3985,10 @@
         var np = curBr.postChallengeNote(note.title, note.body, img);
         if (np && typeof np.then === 'function') {
           np.then(function (res) {
-            showToast((res && res.ok) ? ((UI.poster && UI.poster.savedTip) || 'Opened!') : ((UI.poster && UI.poster.savedTip) || 'Save image first!'), { force: true });
-          }, function () {});
+            showToast((res && res.ok) ? t('poster.savedTip', 'Opened!') : t('poster.noteFailTip', 'Save poster first to publish a note!'), { force: true });
+          }, function () {
+            showToast(t('poster.noteFailTip', 'Save poster first to publish a note!'), { force: true });
+          });
         }
       }
     });
@@ -3457,7 +3999,11 @@
         if (curBr && typeof curBr.triggerReward === 'function') {
           var rp = curBr.triggerReward();
           if (rp && typeof rp.then === 'function') {
-            rp.then(function () {}, function () {});
+            rp.then(function (res) {
+              if (!res || res.ok !== false) {
+                showToast(t('poster.rewardThanks', 'Thank you for the warm soup!'), { force: true });
+              }
+            }, function () {});
           }
         }
       });
@@ -3465,6 +4011,35 @@
   }
 
   // ==================== Bridge Boot Hooks ====================
+  function settleCloudHydration() {
+    if (cloudHydrationSettled) { return; }
+    cloudHydrationSettled = true;
+    if (cloudHydrationTimer) {
+      clearTimeout(cloudHydrationTimer);
+      cloudHydrationTimer = null;
+    }
+    if (pendingCloudSync) {
+      pendingCloudSync = false;
+      flushCloudSaveNow();
+    }
+  }
+
+  function refreshTitleAfterCloudMerge() {
+    selectedNight = saveData.storyNight || 1;
+    updateTitleCtas();
+    refreshStreakPill(false);
+    renderSauceRow();
+    if (getAppPhase() === 'title' && engine && typeof engine.swapSandboxLoadout === 'function') {
+      try {
+        engine.swapSandboxLoadout({
+          brothId: saveData.equippedBroth,
+          chopstickId: resolveActiveChopstickId(),
+          sauceId: saveData.equippedSauce
+        });
+      } catch (e) {}
+    }
+  }
+
   function bootBridges() {
     getBridge();
     getArena();
@@ -3475,26 +4050,72 @@
         }
         if (typeof BRIDGE.setSharePosterProvider === 'function') {
           BRIDGE.setSharePosterProvider(function () {
-            return lastPosterDataUrl || (lastMatchResult ? buildPosterDataUrl(lastMatchResult) : '');
+            if (lastPosterDataUrl) { return lastPosterDataUrl; }
+            if (lastMatchResult) { return buildPosterDataUrl(lastMatchResult); }
+            return buildPosterDataUrl({
+              mode: 'invite',
+              score: saveData.bestScore || 0,
+              sauceId: saveData.equippedSauce,
+              brothId: saveData.equippedBroth,
+              night: saveData.storyNight || 1,
+              maxCombo: 0,
+              stats: { steals: 0, clashesWon: 0, crispyCount: 0, perfectCount: 0 },
+              verdict: { tier: (saveData.bestScore || 0) >= 5000 ? 'S' : 'HOT', title: t('title', 'Midnight Hotpot') }
+            });
           });
         }
         if (typeof BRIDGE.isRewardReady === 'function') {
           var rr = BRIDGE.isRewardReady();
           if (rr && typeof rr.then === 'function') {
-            rr.then(function (ok) { isRewardSupported = !!ok; }, function () {});
+            rr.then(function (ok) {
+              isRewardSupported = !!ok;
+              if (dom.btnResultReward && !dom.resultModal.classList.contains('hidden')) {
+                dom.btnResultReward.classList.toggle('hidden', !isRewardSupported);
+              }
+            }, function () {});
           } else {
             isRewardSupported = !!rr;
+          }
+        }
+        if (typeof BRIDGE.isCommentReady === 'function') {
+          var cr = BRIDGE.isCommentReady();
+          if (cr && typeof cr.then === 'function') {
+            cr.then(function (ok) {
+              isCommentSupported = !!ok;
+              if (dom.btnPosterComment && !dom.resultModal.classList.contains('hidden')) {
+                dom.btnPosterComment.classList.toggle('hidden', !isCommentSupported);
+              }
+            }, function () {});
+          } else {
+            isCommentSupported = !!cr;
+          }
+        }
+        if (typeof BRIDGE.isPostNoteReady === 'function') {
+          var nr = BRIDGE.isPostNoteReady();
+          if (nr && typeof nr.then === 'function') {
+            nr.then(function (ok) {
+              isPostNoteSupported = !!ok;
+              if (dom.btnPosterNote && !dom.resultModal.classList.contains('hidden')) {
+                dom.btnPosterNote.classList.toggle('hidden', !isPostNoteSupported);
+              }
+            }, function () {});
+          } else {
+            isPostNoteSupported = !!nr;
           }
         }
         if (typeof BRIDGE.isLeaderboardReady === 'function') {
           var lr = BRIDGE.isLeaderboardReady();
           if (lr && typeof lr.then === 'function') {
-            lr.then(function (ok) { isLeaderboardSupported = !!ok; }, function () {});
+            lr.then(function (ok) {
+              isLeaderboardSupported = !!ok && !isLbTabHiddenByApi;
+              if (activeDrawer === 'rivals') { renderRivalsDrawer(); }
+            }, function () {});
           } else {
-            isLeaderboardSupported = !!lr;
+            isLeaderboardSupported = !!lr && !isLbTabHiddenByApi;
           }
         }
         if (typeof BRIDGE.loadCloudState === 'function') {
+          cloudHydrationTimer = setTimeout(settleCloudHydration, 5000);
           var pc = BRIDGE.loadCloudState('progress', 'main');
           if (pc && typeof pc.then === 'function') {
             pc.then(function (res) {
@@ -3507,11 +4128,17 @@
                   }
                 }
                 SIM.Save.save(saveData);
-                selectedNight = saveData.storyNight || 1;
-                updateTitleCtas();
+                refreshTitleAfterCloudMerge();
               }
-            }, function () {});
+              settleCloudHydration();
+            }, function () {
+              settleCloudHydration();
+            });
+          } else {
+            settleCloudHydration();
           }
+        } else {
+          settleCloudHydration();
         }
         if (typeof BRIDGE.checkAuthorFollow === 'function') {
           var pf = BRIDGE.checkAuthorFollow();
@@ -3531,7 +4158,11 @@
             }, function () {});
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        settleCloudHydration();
+      }
+    } else {
+      settleCloudHydration();
     }
 
     registerOnlineAdapter();
@@ -3561,7 +4192,7 @@
         engine.step(dt * 0.45);
       } else if (phase === 'playing') {
         stepKeyboardCursor(dt);
-        if (!online.active || online.isHost) {
+        if (!online.active || (online.isHost && !online.waiting)) {
           engine.step(dt);
         }
         if (online.active && online.isHost && !online.waiting && ARENA && typeof ARENA.syncState === 'function') {
@@ -3713,11 +4344,18 @@
     }
 
     queryNativeNotch();
+    root.addEventListener('yumo:safearea', function (ev) {
+      if (ev && ev.detail && typeof ev.detail === 'object') {
+        applySafeInsets(ev.detail);
+      } else {
+        queryNativeNotch();
+      }
+    });
     root.addEventListener('resize', function () {
-      applySafeInsets(null);
+      queryNativeNotch(true);
     });
     root.addEventListener('orientationchange', function () {
-      setTimeout(function () { applySafeInsets(null); }, 80);
+      setTimeout(function () { queryNativeNotch(); }, 80);
     });
 
     createOrRestartEngine('sandbox', { brothId: saveData.equippedBroth });
@@ -3733,7 +4371,7 @@
     setTimeout(function () {
       var prevHas = !!ARENA;
       getBridge();
-      applySafeInsets(null);
+      queryNativeNotch();
       if (hasArena() && !prevHas) {
         registerOnlineAdapter();
         renderModeRow();
@@ -3741,7 +4379,7 @@
       }
     }, 380);
     setTimeout(function () {
-      applySafeInsets(null);
+      queryNativeNotch();
     }, 1200);
 
     safeBgm('bgm_midnight_simmer');
@@ -3749,9 +4387,9 @@
     rafId = root.requestAnimationFrame(tick);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
+  if (document.getElementById('stage') || document.readyState !== 'loading') {
     init();
+  } else {
+    document.addEventListener('DOMContentLoaded', init);
   }
 })(typeof window !== 'undefined' ? window : this);

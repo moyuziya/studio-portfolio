@@ -8,6 +8,7 @@
  */
 window.YumoBridge = (function () {
   var buildVerPromise = null;
+  var cachedClientVer = null;
   var rankDisabled = false;
   var cloudDisabled = false;
   var cloudLastWriteTs = 0;
@@ -68,7 +69,8 @@ window.YumoBridge = (function () {
 
   function getClientVersionNum(buildVersion) {
     if (typeof buildVersion !== "number" || !isFinite(buildVersion) || buildVersion <= 0) return null;
-    return Math.floor(buildVersion / 1000);
+    cachedClientVer = Math.floor(buildVersion / 1000);
+    return cachedClientVer;
   }
 
   function resolveBuildVersion() {
@@ -133,6 +135,32 @@ window.YumoBridge = (function () {
     } catch (e) {}
   }
 
+  function dispatchSafeAreaEvent(detail) {
+    try {
+      if (typeof window === "undefined" || !window.dispatchEvent) return;
+      var ev = null;
+      if (typeof window.CustomEvent === "function") {
+        ev = new window.CustomEvent("yumo:safearea", { detail: detail });
+      } else if (document && document.createEvent) {
+        ev = document.createEvent("CustomEvent");
+        ev.initCustomEvent("yumo:safearea", false, false, detail);
+      }
+      if (ev) window.dispatchEvent(ev);
+    } catch (e) {}
+  }
+
+  function getMenuButtonBottom(mb) {
+    if (!mb || typeof mb !== "object") return 0;
+    if (mb.capsule && Number(mb.capsule.bottom || 0) > 0) return Number(mb.capsule.bottom);
+    var keys = ["back", "me", "share"];
+    var maxB = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var btn = mb[keys[i]];
+      if (btn && Number(btn.bottom || 0) > maxB) maxB = Number(btn.bottom);
+    }
+    return maxB;
+  }
+
   function applyInsetsToDom(topPx, rightPx, bottomPx, leftPx, isXhs, isLandscape, isFeedRail, notifyResize) {
     var changed = (
       currentInsets.top !== topPx ||
@@ -149,12 +177,15 @@ window.YumoBridge = (function () {
       isLandscape: isLandscape,
       isFeedRail: isFeedRail
     };
-    var root = document && document.documentElement;
-    if (root && root.style) {
-      root.style.setProperty("--notch-top", topPx + "px");
-      root.style.setProperty("--notch-right", rightPx + "px");
-      root.style.setProperty("--notch-bottom", bottomPx + "px");
-      root.style.setProperty("--notch-left", leftPx + "px");
+    var targets = [document && document.documentElement, document && document.body];
+    for (var i = 0; i < targets.length; i++) {
+      var node = targets[i];
+      if (node && node.style) {
+        node.style.setProperty("--notch-top", topPx + "px");
+        node.style.setProperty("--notch-right", rightPx + "px");
+        node.style.setProperty("--notch-bottom", bottomPx + "px");
+        node.style.setProperty("--notch-left", leftPx + "px");
+      }
     }
     var body = document && document.body;
     if (body && body.classList) {
@@ -164,6 +195,18 @@ window.YumoBridge = (function () {
       else body.classList.remove("mobile-landscape-safe");
       if (topPx > 0 || leftPx > 0 || rightPx > 0) body.classList.add("notch-safe-active");
       else body.classList.remove("notch-safe-active");
+    }
+    if (notifyResize) {
+      dispatchSafeAreaEvent({
+        top: topPx,
+        right: rightPx,
+        bottom: bottomPx,
+        left: leftPx,
+        isXhs: isXhs,
+        isLandscape: isLandscape,
+        isFeedRail: isFeedRail,
+        rawWindowInfo: lastWindowInfo
+      });
     }
     if (notifyResize && changed) {
       setTimeout(dispatchCompatResize, 16);
@@ -183,7 +226,7 @@ window.YumoBridge = (function () {
       return currentInsets;
     }
 
-    if (isDesktop) {
+    if (isDesktop && !isXhs) {
       applyInsetsToDom(0, 0, 0, 0, false, false, false, !!notifyResize);
       return currentInsets;
     }
@@ -198,10 +241,13 @@ window.YumoBridge = (function () {
       rightPx = isXhs ? 68 : 54;
       topPx = isXhs ? 24 : 8;
       bottomPx = 12;
-      if (lastWindowInfo && lastWindowInfo.safeArea) {
-        var lsa = lastWindowInfo.safeArea;
+      if (lastWindowInfo) {
+        var lsa = lastWindowInfo.safeArea || {};
         var winW = Number(lastWindowInfo.windowWidth || lastWindowInfo.screenWidth || w);
         var winH = Number(lastWindowInfo.windowHeight || lastWindowInfo.screenHeight || h);
+        var lCapBottom = getMenuButtonBottom(lastWindowInfo.menuButtons);
+        if (lCapBottom > 0) topPx = Math.max(topPx, clampNum(lCapBottom + 8, 0, 96));
+        if (Number(lsa.top || 0) > 0) topPx = Math.max(topPx, clampNum(Number(lsa.top) + 8, 0, 96));
         leftPx = Math.max(leftPx, clampNum(Number(lsa.left || 0) + 6, 0, 96));
         if (lsa.right) {
           rightPx = Math.max(rightPx, clampNum((winW - Number(lsa.right)) + 6, 0, 108));
@@ -215,7 +261,7 @@ window.YumoBridge = (function () {
     }
 
     if (isXhs) {
-      topPx = (h <= 660) ? 68 : 84;
+      topPx = (h <= 660) ? 68 : 94;
       bottomPx = (h <= 660) ? 8 : 16;
     } else {
       topPx = (h <= 660) ? 28 : 50;
@@ -226,14 +272,16 @@ window.YumoBridge = (function () {
       var sa = lastWindowInfo.safeArea || {};
       var sbH = Number(lastWindowInfo.statusBarHeight || 0);
       var saTop = Number(sa.top || 0);
-      var cap = lastWindowInfo.menuButtons && lastWindowInfo.menuButtons.capsule;
-      var capBottom = cap ? Number(cap.bottom || 0) : 0;
+      var capBottom = getMenuButtonBottom(lastWindowInfo.menuButtons);
       var winH2 = Number(lastWindowInfo.windowHeight || lastWindowInfo.screenHeight || h);
-      var realTop = Math.max(saTop + 4, sbH + 4, capBottom > 0 ? (capBottom + 4) : 0);
-      if (realTop > 0) {
-        var minFloor = isXhs ? (h <= 660 ? 64 : 80) : (h <= 660 ? 26 : 48);
-        topPx = clampNum(Math.max(minFloor, realTop - 6), minFloor, 114);
-      }
+      var minFloor = isXhs ? (h <= 660 ? 64 : 80) : (h <= 660 ? 26 : 48);
+      var computedTop = Math.max(
+        minFloor,
+        capBottom > 0 ? (capBottom + 8) : 0,
+        saTop > 0 ? (saTop + 8) : 0,
+        (capBottom <= 0 && saTop <= 0 && sbH > 0) ? (sbH + 8) : 0
+      );
+      topPx = clampNum(computedTop, minFloor, 136);
       if (sa.bottom && winH2 > Number(sa.bottom)) {
         bottomPx = clampNum(winH2 - Number(sa.bottom), 0, 34);
       }
@@ -307,6 +355,24 @@ window.YumoBridge = (function () {
     });
   }
 
+  function isCommentReady() {
+    if (hostAdapter && typeof hostAdapter.isCommentReady === "function") {
+      return hostAdapter.isCommentReady();
+    }
+    return checkCapability(9490, ["interactionOpenApi", "writeTempFile"]).then(function (mt) {
+      return !!mt;
+    });
+  }
+
+  function isPostNoteReady() {
+    if (hostAdapter && typeof hostAdapter.isPostNoteReady === "function") {
+      return hostAdapter.isPostNoteReady();
+    }
+    return checkCapability(9490, ["postNote"]).then(function (mt) {
+      return !!mt;
+    });
+  }
+
   function enableCloseRetention() {
     if (retentionAttempted) return;
     retentionAttempted = true;
@@ -361,8 +427,21 @@ window.YumoBridge = (function () {
     ]).then(function (pair) {
       var listRes = pair[0] || {};
       var myRes = pair[1] || {};
-      var items = (listRes && Array.isArray(listRes.data)) ? listRes.data : [];
-      return { ok: true, source: "xhs", list: items, mine: myRes };
+      var rawItems = (listRes && Array.isArray(listRes.data)) ? listRes.data : [];
+      var items = [];
+      for (var i = 0; i < rawItems.length; i++) {
+        var r = rawItems[i] || {};
+        var isSelf = !!(r.isMe || r.isSelf);
+        var row = {};
+        var k;
+        for (k in r) {
+          if (Object.prototype.hasOwnProperty.call(r, k)) row[k] = r[k];
+        }
+        row.isMe = isSelf;
+        row.isSelf = isSelf;
+        items.push(row);
+      }
+      return { ok: true, source: "xhs", list: items, mine: myRes, myRank: myRes };
     }, function (err) {
       var code = err && err.errCode;
       if (code === 1005 || code === 10003) {
@@ -574,35 +653,50 @@ window.YumoBridge = (function () {
     });
   }
 
+  function saveWithXhsAlbumApi(mt, dataUrl) {
+    return writeTempImageFile(mt, dataUrl).then(function (filePath) {
+      if (!filePath) return { ok: false, reason: "temp_file_failed", dataUrl: dataUrl };
+      return new Promise(function (resolve) {
+        try {
+          var p = mt.saveMediaToPhotosAlbum({ items: [{ type: "image", filePath: filePath }] });
+          if (p && typeof p.then === "function") {
+            p.then(function (r) {
+              var okItem = r && r.results && r.results[0] && r.results[0].errCode === 0;
+              resolve({ ok: !!okItem, source: "xhs", data: r, dataUrl: dataUrl });
+            }, function (err) {
+              resolve({ ok: false, source: "xhs", errCode: err && err.errCode, dataUrl: dataUrl });
+            });
+          } else {
+            resolve({ ok: true, source: "xhs", dataUrl: dataUrl });
+          }
+        } catch (e) {
+          resolve({ ok: false, source: "xhs", dataUrl: dataUrl });
+        }
+      });
+    });
+  }
+
   function savePosterToAlbum(imageDataUrl) {
     var dataUrl = getBestPosterDataUrl(imageDataUrl);
     if (!dataUrl) return Promise.resolve({ ok: false, reason: "no_poster" });
-    var mt = getMiniTool();
-    if (mt && typeof mt.writeTempFile === "function" && typeof mt.saveMediaToPhotosAlbum === "function") {
-      return writeTempImageFile(mt, dataUrl).then(function (filePath) {
-        if (!filePath) return { ok: false, reason: "temp_file_failed", dataUrl: dataUrl };
-        return new Promise(function (resolve) {
-          try {
-            var p = mt.saveMediaToPhotosAlbum({ items: [{ type: "image", filePath: filePath }] });
-            if (p && typeof p.then === "function") {
-              p.then(function (r) {
-                var okItem = r && r.results && r.results[0] && r.results[0].errCode === 0;
-                resolve({ ok: !!okItem, source: "xhs", data: r, dataUrl: dataUrl });
-              }, function (err) {
-                resolve({ ok: false, source: "xhs", errCode: err && err.errCode, dataUrl: dataUrl });
-              });
-            } else {
-              resolve({ ok: true, source: "xhs", dataUrl: dataUrl });
-            }
-          } catch (e) {
-            resolve({ ok: false, source: "xhs", dataUrl: dataUrl });
-          }
-        });
-      });
+    if (hostAdapter && typeof hostAdapter.savePosterToAlbum === "function") {
+      return hostAdapter.savePosterToAlbum(dataUrl);
     }
-    // Never use programmatic a.download/click (blocked by XHS PROGRAMMATIC_DOWNLOAD rule);
-    // return dataUrl cleanly so the UI can show a long-press save poster preview!
-    return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+    var mt = getMiniTool();
+    if (!mt || typeof mt.writeTempFile !== "function" || typeof mt.saveMediaToPhotosAlbum !== "function") {
+      return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+    }
+    // Preserve synchronous click gesture when client buildVersion is already resolved; strictly gate >=9.53!
+    if (cachedClientVer !== null) {
+      if (cachedClientVer < 9530) {
+        return Promise.resolve({ ok: false, unsupported: true, dataUrl: dataUrl });
+      }
+      return saveWithXhsAlbumApi(mt, dataUrl);
+    }
+    return checkCapability(9530, ["writeTempFile", "saveMediaToPhotosAlbum"]).then(function (readyMt) {
+      if (!readyMt) return { ok: false, unsupported: true, dataUrl: dataUrl };
+      return saveWithXhsAlbumApi(readyMt, dataUrl);
+    });
   }
 
   function bindSavePosterClick(buttonEl, getPosterFn, onDone) {
@@ -841,10 +935,13 @@ window.YumoBridge = (function () {
     isFeedRail: detectFeedRail,
     isXhsContainer: detectXhsContainer,
     getSafeInsets: function () { return currentInsets; },
+    getRawWindowInfo: function () { return lastWindowInfo; },
     refreshSafeInsets: function () { return computeAndApplySafeInsets(true); },
     isLeaderboardReady: isLeaderboardReady,
     isRewardReady: isRewardReady,
     isNativeShareReady: isNativeShareReady,
+    isCommentReady: isCommentReady,
+    isPostNoteReady: isPostNoteReady,
     enableCloseRetention: enableCloseRetention,
     submitScore: submitScore,
     loadLeaderboard: loadLeaderboard,

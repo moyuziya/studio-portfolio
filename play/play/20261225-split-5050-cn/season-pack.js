@@ -1,4 +1,4 @@
-/* 一刀分一半：三星刀神 v4.3 | 独立节庆菜谱引擎（圣诞跨年 -> 1/6冬日烘焙 -> 1/30春节年味 -> 2/23常驻烘焙）
+/* 一刀分一半：三星刀神 v5.0 | 独立节庆菜谱引擎（UTC+8 自动换季：圣诞跨年 -> 1/6冬日烘焙 -> 1/30春节年味 -> 2/23常驻烘焙）
  * Pure Chrome 61+ ES5, zero external URLs, zero em-dashes, 100% rich volumetric Canvas2D culinary art.
  */
 (function (global) {
@@ -18,10 +18,10 @@
   }
 
   function getLocalDateParts() {
-    var d = new Date();
-    var m = d.getMonth() + 1;
-    var day = d.getDate();
-    return { y: d.getFullYear(), md: (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day };
+    var d = new Date(Date.now() + 8 * 3600000);
+    var m = d.getUTCMonth() + 1;
+    var day = d.getUTCDate();
+    return { y: d.getUTCFullYear(), m: m, day: day, md: (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day };
   }
 
   function resolveSeasonId() {
@@ -181,7 +181,7 @@
         fortune_cat_cake: '招财猫凤梨酥',
         spring_roll_tower: '金条春卷叠塔',
         lava_heart_choco: '双节熔岩爱心酥',
-        blind_red_packet: '盲切·压岁红包袋',
+        blind_red_packet: '盲切·新春福袋酥',
         blind_fu_cookie: '盲切·福字窗花饼',
         blind_firecracker: '盲切·鞭炮酥卷'
       },
@@ -197,7 +197,7 @@
         fortune_cat_cake: '招财猫酥',
         spring_roll_tower: '金条春卷',
         lava_heart_choco: '熔岩爱心酥',
-        blind_red_packet: '压岁红包袋',
+        blind_red_packet: '新春福袋酥',
         blind_fu_cookie: '福字窗花饼',
         blind_firecracker: '鞭炮酥卷'
       },
@@ -207,11 +207,11 @@
         { id: 'bestie',  label: '闺蜜', short: '闺蜜' },
         { id: 'bonus',   label: '亲戚', short: '亲戚' }
       ],
-      verdictHint: '平均误差不到 2.5%，年夜饭压岁钱都归你掌勺！',
+      verdictHint: '平均误差不到 2.5%，年夜饭甜点都归你掌勺！',
       stampOverrides: {
-        god: '压岁钱端水神',
+        god: '年味端水神',
         thief: '年夜饭偷吃犯',
-        boss: '黑心分红掌柜'
+        boss: '年夜饭洗碗掌柜'
       }
     }
   };
@@ -833,19 +833,37 @@
       return true;
     }
     if (itemId === 'blind_red_packet') {
+      // Embossed festive crimson pouch pastry with golden border, braided Chinese knot & diamond Fu seal (zero currency symbols)
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 5;
       ctx.strokeRect(cx - 102, cy - 142, 204, 282);
-      ctx.beginPath(); ctx.moveTo(cx - 118, cy - 82); ctx.quadraticCurveTo(cx, cy - 12, cx + 118, cy - 82); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 118, cy - 82); ctx.quadraticCurveTo(cx, cy - 14, cx + 118, cy - 82); ctx.stroke();
+      // Decorative golden Chinese knot loops at top flap
+      ctx.strokeStyle = '#ffe082';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(cx - 18, cy - 48, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 18, cy - 48, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 64); ctx.lineTo(cx, cy - 28); ctx.stroke();
+      // Hanging tassel cords below seal
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(cx - 8, cy + 52); ctx.lineTo(cx - 16, cy + 98); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 8, cy + 52); ctx.lineTo(cx + 16, cy + 98); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 54); ctx.lineTo(cx, cy + 108); ctx.stroke();
+      // Diamond golden Fu seal medallion
+      ctx.save();
+      ctx.translate(cx, cy + 6);
+      ctx.rotate(Math.PI / 4);
       ctx.fillStyle = '#ffd166';
-      ctx.beginPath(); ctx.arc(cx, cy - 24, 38, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-34, -34, 68, 68);
       ctx.strokeStyle = '#fff5cc';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.fillStyle = '#b01420';
-      ctx.font = '900 34px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(-28, -28, 56, 56);
+      ctx.restore();
+      ctx.fillStyle = '#a81420';
+      ctx.font = '900 36px -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('¥', cx, cy - 12);
+      ctx.fillText('福', cx, cy + 19);
       return true;
     }
     if (itemId === 'blind_fu_cookie') {
@@ -893,6 +911,11 @@
     ACTIVE_ID: activeSeason.id,
     ACTIVE: activeSeason,
     SEASONS: SEASONS,
+    ALL_SEASONS: [
+      SEASONS['2026_xmas_2027_nye'],
+      SEASONS['2027_winter_evergreen'],
+      SEASONS['2027_lunar_new_year']
+    ],
     EXTRA_SHAPES: EXTRA_SHAPES,
     EXTRA_PALETTES: EXTRA_PALETTES,
     ALL_KNOWN_DISH_IDS: ALL_KNOWN_DISH_IDS,

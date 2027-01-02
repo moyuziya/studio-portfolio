@@ -176,6 +176,7 @@
   var BROTH_FILTER_MIN_HZ = 650;
   var BROTH_FILTER_MAX_HZ = 2400;
   var ANTI_POP_SEC = 0.065;          // iOS anti-pop ramp for BGM & looping ambience
+  var BG_SUSPEND_RAMP_SEC = 0.02;    // Fast ramp before background AudioContext.suspend()
   var SFX_SHORT_THRESHOLD_SEC = 0.180;
   var SFX_ATTACK_SEC = 0.005;        // crisp 5ms transient attack
   var SFX_SHORT_RELEASE_SEC = 0.008; // crisp 8ms tail fade on short percussive SFX
@@ -187,8 +188,12 @@
   var STORAGE_MUTE_KEY = 'hotpot_audio_muted_v1';
 
   var unlocked = false;
+  var silentPingSent = false;
   var muted = false;
   var hiddenSuspended = false;
+  var gamePaused = false;
+  var resumeInFlight = false;
+  var suspendTimer = null;
   var lifecycleBound = false;
 
   // Web Audio API state
@@ -299,12 +304,43 @@
     return !!(ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function');
   }
 
+  function sendSilentPing(ctx) {
+    if (!ctx || silentPingSent || typeof ctx.createBuffer !== 'function') return;
+    try {
+      var silentBuf = ctx.createBuffer(1, 1, 22050);
+      var ping = ctx.createBufferSource();
+      ping.buffer = silentBuf;
+      ping.connect(ctx.destination);
+      ping.start(0);
+      if (ctx.state === 'running') {
+        silentPingSent = true;
+      }
+    } catch (ePing) {}
+  }
+
   function resumeCtxIfNeeded(ctx) {
-    if (hiddenSuspended || !isCtxResumable(ctx)) return;
+    if (hiddenSuspended || !isCtxResumable(ctx) || resumeInFlight) return;
+    resumeInFlight = true;
     try {
       var rp = ctx.resume();
-      if (rp && typeof rp.catch === 'function') rp.catch(function () {});
-    } catch (eRes) {}
+      if (rp && typeof rp.then === 'function') {
+        rp.then(function () {
+          resumeInFlight = false;
+          if (ctx.state === 'running' && !silentPingSent) {
+            sendSilentPing(ctx);
+          }
+        }, function () {
+          resumeInFlight = false;
+        });
+      } else {
+        resumeInFlight = false;
+        if (ctx.state === 'running' && !silentPingSent) {
+          silentPingSent = true;
+        }
+      }
+    } catch (eRes) {
+      resumeInFlight = false;
+    }
   }
 
   function ensureAudioContext() {
@@ -462,7 +498,7 @@
   }
 
   function onBufferDecoded(file) {
-    if (!unlocked || muted || hiddenSuspended) return;
+    if (!unlocked || muted || hiddenSuspended || gamePaused) return;
 
     // If this is the currently desired BGM and we are either idle or running temporary HTML fallback,
     // upgrade smoothly to zero-gap Web Audio looping.
@@ -706,7 +742,7 @@
   }
 
   function ensureBrothLoopRunning() {
-    if (!unlocked || muted || hiddenSuspended || desiredBrothHeat <= 0.01) {
+    if (!unlocked || muted || hiddenSuspended || gamePaused || desiredBrothHeat <= 0.01) {
       stopBrothLoop(ANTI_POP_SEC);
       return;
     }
@@ -850,31 +886,61 @@
     lifecycleBound = true;
     var onVis = function () {
       if (root.document.hidden) {
-        suspendInternal();
+        suspendInternal(false);
       } else {
         resumeInternal();
       }
     };
+    var onPageHide = function () {
+      suspendInternal(true);
+    };
     root.document.addEventListener('visibilitychange', onVis);
-    root.addEventListener('pagehide', suspendInternal);
+    root.addEventListener('pagehide', onPageHide);
     root.addEventListener('pageshow', function () {
       if (!root.document.hidden) resumeInternal();
     });
   }
 
-  function suspendInternal() {
+  function clearSuspendTimer() {
+    if (suspendTimer) {
+      root.clearTimeout(suspendTimer);
+      suspendTimer = null;
+    }
+  }
+
+  function suspendInternal(immediate) {
     hiddenSuspended = true;
     clearTrickleTimer();
+    clearSuspendTimer();
     if (audioCtx) {
-      if (masterGain) rampGain(masterGain.gain, 0.0001, ANTI_POP_SEC);
-      root.setTimeout(function () {
-        if (hiddenSuspended && audioCtx && typeof audioCtx.suspend === 'function') {
+      if (immediate) {
+        if (masterGain) {
           try {
-            var sp = audioCtx.suspend();
-            if (sp && typeof sp.catch === 'function') sp.catch(function () {});
-          } catch (eSusp) {}
+            var nowT = audioCtx.currentTime;
+            masterGain.gain.cancelScheduledValues(nowT);
+            masterGain.gain.setValueAtTime(0.0001, nowT);
+          } catch (eMg) {
+            try { masterGain.gain.value = 0.0001; } catch (eMv) {}
+          }
         }
-      }, Math.ceil(ANTI_POP_SEC * 1000) + 15);
+        if (typeof audioCtx.suspend === 'function') {
+          try {
+            var spImm = audioCtx.suspend();
+            if (spImm && typeof spImm.catch === 'function') spImm.catch(function () {});
+          } catch (eSuspImm) {}
+        }
+      } else {
+        if (masterGain) rampGain(masterGain.gain, 0.0001, BG_SUSPEND_RAMP_SEC);
+        suspendTimer = root.setTimeout(function () {
+          suspendTimer = null;
+          if (hiddenSuspended && audioCtx && typeof audioCtx.suspend === 'function') {
+            try {
+              var sp = audioCtx.suspend();
+              if (sp && typeof sp.catch === 'function') sp.catch(function () {});
+            } catch (eSusp) {}
+          }
+        }, Math.ceil(BG_SUSPEND_RAMP_SEC * 1000) + 5);
+      }
     }
     // Pause HTML fallback immediately so background tabs never leak audio
     var names = Object.keys(bgmHtmlEls);
@@ -890,12 +956,14 @@
 
   function resumeInternal() {
     hiddenSuspended = false;
+    clearSuspendTimer();
     if (muted || !unlocked) return;
     if (audioCtx) {
       resumeCtxIfNeeded(audioCtx);
       if (masterGain) rampGain(masterGain.gain, 1.0, ANTI_POP_SEC);
     }
     scheduleNextTrickle();
+    if (gamePaused) return;
     if (desiredBgmName && !bgmManualPaused) {
       if (bgmUsingHtml && currentHtmlBgmName) {
         var el = bgmHtmlEls[currentHtmlBgmName];
@@ -914,6 +982,44 @@
     if (desiredBrothHeat > 0.01) {
       ensureBrothLoopRunning();
     }
+  }
+
+  function setGamePaused(paused) {
+    var next = !!paused;
+    if (gamePaused === next) return gamePaused;
+    gamePaused = next;
+    if (gamePaused) {
+      stopBrothLoop(ANTI_POP_SEC);
+      stopAllWebAudioBgm(ANTI_POP_SEC);
+      var names = Object.keys(bgmHtmlEls);
+      for (var i = 0; i < names.length; i++) {
+        if (bgmHtmlEls[names[i]]) {
+          fadeOutAndPauseHtmlEl(bgmHtmlEls[names[i]], ANTI_POP_SEC * 1000);
+        }
+      }
+    } else if (unlocked && !muted && !hiddenSuspended) {
+      if (audioCtx) {
+        resumeCtxIfNeeded(audioCtx);
+        if (masterGain) rampGain(masterGain.gain, 1.0, ANTI_POP_SEC);
+      }
+      if (desiredBgmName && !bgmManualPaused) {
+        if (bgmUsingHtml && currentHtmlBgmName && bgmHtmlEls[currentHtmlBgmName]) {
+          var el = bgmHtmlEls[currentHtmlBgmName];
+          cancelHtmlFade(el);
+          try {
+            el.volume = BGM_BASE_VOL;
+            var pr = el.play();
+            if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          } catch (eGp) {}
+        } else if (!activeBgmSlots.length) {
+          playBGM(desiredBgmName);
+        }
+      }
+      if (desiredBrothHeat > 0.01) {
+        ensureBrothLoopRunning();
+      }
+    }
+    return gamePaused;
   }
 
   function removeActiveSfx(entry) {
@@ -962,21 +1068,15 @@
     var ctx = ensureAudioContext();
     if (ctx) {
       resumeCtxIfNeeded(ctx);
-      // iOS silent 1-sample unlock ping via AudioBufferSourceNode (zero audible tone)
-      try {
-        if (typeof ctx.createBuffer === 'function' && !unlocked) {
-          var silentBuf = ctx.createBuffer(1, 1, 22050);
-          var ping = ctx.createBufferSource();
-          ping.buffer = silentBuf;
-          ping.connect(ctx.destination);
-          ping.start(0);
-        }
-      } catch (ePing) {}
+      // iOS silent 1-sample unlock ping; only latch silentPingSent once ctx.state === 'running'
+      if (!silentPingSent) {
+        sendSilentPing(ctx);
+      }
     }
     unlocked = true;
     primeInitialTracks();
 
-    if (!muted && !hiddenSuspended) {
+    if (!muted && !hiddenSuspended && !gamePaused) {
       if (desiredBgmName && (bgmManualPaused || (!activeBgmSlots.length && !bgmUsingHtml))) {
         playBGM(desiredBgmName);
       }
@@ -1000,7 +1100,7 @@
       currentBgmName = canonical;
       return true;
     }
-    if (muted || hiddenSuspended) {
+    if (muted || hiddenSuspended || gamePaused) {
       currentBgmName = canonical;
       return true;
     }
@@ -1044,7 +1144,7 @@
       return;
     }
     primeBuffer('sfx_broth_simmer_loop.mp3', true);
-    if (unlocked && !muted && !hiddenSuspended) {
+    if (unlocked && !muted && !hiddenSuspended && !gamePaused) {
       ensureBrothLoopRunning();
     } else {
       currentBrothHeat = val;
@@ -1175,7 +1275,7 @@
       if (bgmUsingHtml && currentHtmlBgmName && bgmHtmlEls[currentHtmlBgmName]) {
         fadeOutAndPauseHtmlEl(bgmHtmlEls[currentHtmlBgmName], ANTI_POP_SEC * 1000);
       }
-    } else if (unlocked && !hiddenSuspended) {
+    } else if (unlocked && !hiddenSuspended && !gamePaused) {
       if (audioCtx) {
         resumeCtxIfNeeded(audioCtx);
       }
@@ -1207,7 +1307,7 @@
     var paused = true;
     var ct = 0;
 
-    if (!muted && !hiddenSuspended && !bgmManualPaused && currentBgmName) {
+    if (!muted && !hiddenSuspended && !gamePaused && !bgmManualPaused && currentBgmName) {
       if (bgmUsingHtml && currentHtmlBgmName && bgmHtmlEls[currentHtmlBgmName]) {
         var el = bgmHtmlEls[currentHtmlBgmName];
         paused = !!el.paused;
@@ -1230,7 +1330,9 @@
 
     return {
       unlocked: unlocked,
+      silentPingSent: silentPingSent,
       muted: muted,
+      gamePaused: gamePaused,
       bgmName: currentBgmName,
       bgmPaused: paused,
       currentTime: Math.round(ct * 1000) / 1000,
@@ -1247,6 +1349,8 @@
     playSFX: playSFX,
     setMuted: setMuted,
     isMuted: isMuted,
+    setGamePaused: setGamePaused,
+    suspend: suspendInternal,
     getPlaybackState: getPlaybackState,
     ASSETS: ALL_TRACK_FILES.slice(0)
   };

@@ -72,8 +72,15 @@
   }
 }
 
-body.xhs-safe-top {
+:root.xhs-safe-top,
+:root.platform-capsule-safe {
   --notch-top: 94px;
+}
+
+:root.card-safe-top,
+body.card-safe-top {
+  --notch-top: 96px;
+  --notch-top: max(96px, env(safe-area-inset-top, 0px));
 }
 
 * {
@@ -347,16 +354,30 @@ button:focus-visible {
   .title-top-crest {
     padding: 6px 8px 6px;
   }
+  .title-meta-row {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
   .meta-pill {
     padding: 2px 5.5px;
     margin: 0 1px 2px;
     font-size: 9.5px;
     letter-spacing: 0;
   }
+  html[lang="en"] .meta-pill {
+    padding: 2px 4px;
+    margin: 0 1px;
+    font-size: 8.5px;
+  }
   .streak-pill,
   .version-pill {
     min-height: 22px;
     padding: 2px 6px;
+  }
+  html[lang="en"] .streak-pill,
+  html[lang="en"] .version-pill {
+    min-height: 20px;
+    padding: 2px 4.5px;
   }
   html[lang="en"] .title-main {
     font-size: 16.5px;
@@ -365,6 +386,46 @@ button:focus-visible {
   html[lang="en"] .title-sub {
     font-size: 10.5px;
     margin: 1px 0 4px;
+  }
+}
+
+@media (max-width: 340px) {
+  .meta-pill {
+    font-size: 8.5px;
+    padding: 1px 4px;
+    margin: 0 1px;
+  }
+  .nav-chip {
+    font-size: 10px;
+    padding: 4px 1px;
+    margin: 0 1px;
+  }
+  .sauce-chip {
+    font-size: 9.5px;
+    padding: 2px 1px;
+    margin: 0 1px;
+  }
+  .sauce-chip img {
+    width: 14px;
+    height: 14px;
+    margin-right: 2px;
+  }
+  .mode-pill {
+    font-size: 10px;
+    padding: 3px 1px;
+  }
+  .hud-score {
+    font-size: 11px;
+  }
+  .hud-coins {
+    font-size: 10.5px;
+    padding: 2px 5px;
+  }
+  .title-main {
+    font-size: 17px;
+  }
+  html[lang="en"] .title-main {
+    font-size: 14.5px;
   }
 }
 
@@ -1583,11 +1644,14 @@ html[lang="en"] .ing-tile span {
 }
 
 @media (pointer: fine) and (min-width: 768px) {
+  :root {
+    --tray-h: 131px;
+  }
   .pc-key-legend {
     display: block;
   }
   .bottom-tray {
-    height: calc(var(--tray-h) + 13px);
+    height: var(--tray-h);
   }
 }
 
@@ -2071,6 +2135,52 @@ html[lang="en"] .ing-tile span {
   color: #ffe6ae;
 }
 
+.lb-filters {
+  margin-bottom: 8px;
+}
+
+.lb-filter-row {
+  display: -webkit-box;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -2px 5px;
+}
+
+.lb-chip {
+  -webkit-box-flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0 2px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 196, 83, 0.34);
+  background: rgba(255, 244, 224, 0.08);
+  color: #ebd5b0;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lb-chip.active {
+  background: rgba(246, 196, 83, 0.28);
+  border-color: #ffd86b;
+  color: #ffffff;
+}
+
+.lb-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-left: 4px;
+  border: 1px solid rgba(246, 196, 83, 0.55);
+  object-fit: cover;
+  -webkit-box-flex: 0;
+  flex: 0 0 auto;
+}
+
 .lb-row {
   display: -webkit-box;
   display: flex;
@@ -2213,6 +2323,10 @@ html[lang="en"] .ing-tile span {
   -webkit-touch-callout: default;
 }
 
+.result-details-col {
+  display: block;
+}
+
 .result-quote {
   padding: 6px 10px;
   margin-bottom: 7px;
@@ -2321,10 +2435,10 @@ html[lang="en"] .ing-tile span {
   background: linear-gradient(90deg, #27a88f 0%, #f6c453 100%);
 }
 
-/* ---------- Toasts (Suppressed during Result Modal & below Story Bar!) ---------- */
+/* ---------- Toasts (above modals; non-forced background toasts suppressed in game.js showToast()) ---------- */
 .toast-host {
   position: fixed;
-  z-index: 80;
+  z-index: 90;
   top: calc(var(--notch-top) + var(--hud-h) + 12px);
   left: 50%;
   -webkit-transform: translateX(-50%);
@@ -2346,7 +2460,8 @@ body[data-mode="local_2p"] .toast-host {
 
 body[data-phase="ended"] .toast-host,
 body.modal-open .toast-host {
-  display: none !important;
+  top: calc(var(--notch-top) + 14px);
+  z-index: 90;
 }
 
 .toast {
@@ -2362,6 +2477,287 @@ body.modal-open .toast-host {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
 
+/* ---------- Compact Portrait Result Modal (360x640 / 375x667 above-the-fold CTAs) ---------- */
+@media (max-height: 700px) and (min-height: 501px) {
+  .result-card .modal-head {
+    padding: 6px 10px;
+  }
+  .result-body {
+    padding: 6px 10px 8px;
+  }
+  .poster-frame {
+    max-width: 136px;
+    margin-bottom: 5px;
+  }
+  .result-quote {
+    padding: 4px 8px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .result-summary {
+    padding: 5px 4px;
+    margin-bottom: 5px;
+  }
+  .res-stat b {
+    font-size: 13.5px;
+  }
+  .result-ach-list {
+    padding: 4px 7px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .result-growth-bar {
+    margin-bottom: 5px;
+  }
+  .result-growth-bar button {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 11px;
+    margin: 0 2px 3px;
+  }
+  .result-nav-bar .flex-btn {
+    min-height: 36px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+}
+
+/* ---------- Compact Half-Screen Mode (390x440 / 390x420 portrait) ---------- */
+@media (max-height: 500px) and (max-width: 520px) {
+  :root {
+    --hud-h: 34px;
+    --tray-h: 74px;
+  }
+  .hud-top {
+    padding: 2px 6px;
+  }
+  .hud-left .ibtn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .hud-badge,
+  .hud-timer,
+  .hud-combo,
+  .hud-lives,
+  .hud-score,
+  .hud-coins {
+    font-size: 10px;
+  }
+  .hud-coins {
+    padding: 2px 5px;
+  }
+  .order-bar,
+  .sandbox-bar,
+  .online-chip {
+    top: calc(var(--notch-top) + var(--hud-h) + 2px);
+    padding: 1px 4px;
+  }
+  .story-banner {
+    display: none !important;
+  }
+  .title-overlay {
+    padding-top: var(--notch-top);
+    padding-bottom: calc(4px + var(--notch-bottom));
+  }
+  .title-top-crest {
+    padding: 4px 8px;
+    margin-top: 2px;
+  }
+  .title-meta-row {
+    margin-bottom: 2px;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .meta-pill {
+    font-size: 8.5px;
+    padding: 1px 4px;
+    min-height: 18px;
+  }
+  .title-main {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .title-sub {
+    display: none;
+  }
+  .nav-chip {
+    min-height: 26px;
+    padding: 2px 2px;
+    font-size: 10px;
+  }
+  .title-bottom-deck {
+    padding: 5px 7px 6px;
+    margin-bottom: 0;
+  }
+  .sauce-row {
+    margin-bottom: 3px;
+  }
+  .sauce-chip {
+    min-height: 26px;
+    font-size: 9.5px;
+    padding: 2px 2px;
+  }
+  .sauce-chip img {
+    width: 14px;
+    height: 14px;
+    margin-right: 2px;
+  }
+  .mode-pill {
+    min-height: 24px;
+    font-size: 9.5px;
+    padding: 2px 2px;
+    margin-bottom: 3px;
+  }
+  .mode-desc-line {
+    display: none;
+  }
+  .cta-main,
+  .cta-side {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .bottom-tray {
+    height: 74px;
+    padding: 3px 5px;
+    bottom: calc(3px + var(--notch-bottom));
+  }
+  .ingredient-tray {
+    height: 32px;
+  }
+  .ing-tile {
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    flex-direction: row;
+    padding: 1px 2px;
+  }
+  .ing-tile img {
+    width: 22px;
+    height: 22px;
+  }
+  .ing-tile span,
+  html[lang="en"] .ing-tile span {
+    display: none;
+  }
+  .boil-row {
+    height: 6px;
+    margin: 1px 2px;
+  }
+  .boil-label,
+  .boil-val {
+    font-size: 8px;
+    line-height: 1;
+  }
+  .boil-track {
+    height: 5px;
+  }
+  .action-tray,
+  .skill-tray,
+  .skill-pill {
+    height: 30px;
+  }
+  .skill-pill {
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    flex-direction: row;
+    padding: 1px 2px;
+  }
+  .skill-pill img {
+    width: 16px;
+    height: 16px;
+    margin-right: 2px;
+    margin-bottom: 0;
+  }
+  .skill-pill span {
+    font-size: 9px;
+  }
+  .pc-key-legend {
+    display: none !important;
+  }
+  .tut-pill,
+  .clash-overlay,
+  .mercy-banner {
+    bottom: calc(80px + var(--notch-bottom));
+    padding: 4px 7px;
+  }
+  .result-card .modal-head {
+    padding: 5px 9px;
+  }
+  .result-body {
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    flex-direction: row;
+    -webkit-box-align: center;
+    align-items: center;
+    padding: 6px 8px;
+    overflow: hidden;
+  }
+  .poster-frame {
+    width: 108px;
+    max-width: 108px;
+    -webkit-box-flex: 0;
+    flex: 0 0 108px;
+    margin: 0 8px 0 0;
+  }
+  .poster-img {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 96px);
+  }
+  .result-details-col {
+    -webkit-box-flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    flex-direction: column;
+    -webkit-box-pack: center;
+    justify-content: center;
+  }
+  .result-quote {
+    padding: 3px 6px;
+    margin-bottom: 4px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .result-summary {
+    padding: 4px 2px;
+    margin-bottom: 4px;
+  }
+  .res-stat b {
+    font-size: 12px;
+  }
+  .res-stat span {
+    font-size: 9px;
+  }
+  .result-ach-list {
+    padding: 3px 5px;
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+  .result-growth-bar {
+    margin-bottom: 4px;
+  }
+  .result-growth-bar button {
+    min-height: 28px;
+    padding: 3px 4px;
+    font-size: 10px;
+    margin: 0 2px 3px;
+  }
+  .result-nav-bar .flex-btn {
+    min-height: 30px;
+    padding: 4px 3px;
+    font-size: 10.5px;
+  }
+}
+
 /* ---------- Mobile Landscape 844x390 Complete Fix (<= 22% total occlusion!) ---------- */
 @media (orientation: landscape) and (max-height: 520px) {
   :root {
@@ -2370,10 +2766,10 @@ body.modal-open .toast-host {
   }
   .hud-top {
     padding: 2px 6px;
-    max-width: 680px;
+    max-width: 720px;
     left: 50%;
     right: auto;
-    width: calc(100% - 120px);
+    width: calc(100% - 12px - var(--notch-left) - var(--notch-right));
     -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
   }
@@ -2408,7 +2804,7 @@ body.modal-open .toast-host {
     top: calc(var(--notch-top) + var(--hud-h) + 2px);
     left: 50%;
     right: auto;
-    width: calc(100% - 120px);
+    width: calc(100% - 12px - var(--notch-left) - var(--notch-right));
     max-width: 560px;
     height: 36px;
     padding: 2px 6px;
@@ -2439,7 +2835,7 @@ body.modal-open .toast-host {
   }
   .story-banner {
     top: auto;
-    bottom: 58px;
+    bottom: calc(58px + var(--notch-bottom));
     max-width: 360px;
     padding: 3px 8px;
   }
@@ -2487,12 +2883,16 @@ body.modal-open .toast-host {
   }
   .sauce-chip {
     min-height: 30px;
-    font-size: 10px;
+    font-size: 9.5px;
+    padding: 2px 1px;
   }
   .sauce-chip img {
     width: 14px;
     height: 14px;
     margin-right: 2px;
+  }
+  html[lang="en"] .sauce-chip img {
+    display: none;
   }
   .mode-pill {
     min-height: 28px;
@@ -2512,7 +2912,7 @@ body.modal-open .toast-host {
   /* Single slim horizontal dock: 50px tall! (34+50)/390 = 21.5% occlusion */
   .bottom-tray {
     max-width: 720px;
-    width: calc(100% - 116px);
+    width: calc(100% - 12px - var(--notch-left) - var(--notch-right));
     height: 50px;
     padding: 4px 6px;
     -webkit-box-orient: horizontal;
@@ -2520,7 +2920,7 @@ body.modal-open .toast-host {
     flex-direction: row;
     -webkit-box-align: center;
     align-items: center;
-    bottom: 4px;
+    bottom: calc(4px + var(--notch-bottom));
   }
   .ingredient-tray {
     height: 40px;
@@ -2532,7 +2932,8 @@ body.modal-open .toast-host {
     width: 24px;
     height: 24px;
   }
-  .ing-tile span {
+  .ing-tile span,
+  html[lang="en"] .ing-tile span {
     display: none;
   }
   .boil-row {
@@ -2582,12 +2983,12 @@ body.modal-open .toast-host {
     display: none !important;
   }
   .tut-pill {
-    bottom: 58px;
+    bottom: calc(58px + var(--notch-bottom));
     font-size: 11px;
     padding: 3px 10px;
   }
   .clash-overlay {
-    bottom: 58px;
+    bottom: calc(58px + var(--notch-bottom));
     max-width: 340px;
     padding: 4px 6px;
   }
@@ -2596,26 +2997,133 @@ body.modal-open .toast-host {
     font-size: 12px;
   }
   .mercy-banner {
-    bottom: 58px;
+    bottom: calc(58px + var(--notch-bottom));
     padding: 7px 10px;
   }
-}
-
-/* ---------- Desktop Framing ---------- */
-/* Platform floating edge pills clear Player/Rival medallions on frame 0 */
-.yumo-ext-fab-docked,
-#yumo-online-lobby-launcher,
-.yumo-lobby-fab {
-  top: 62% !important;
-  bottom: auto !important;
-}
-
-@media (max-height: 660px) {
-  .yumo-ext-fab-docked,
-  #yumo-online-lobby-launcher,
-  .yumo-lobby-fab {
-    top: 61% !important;
+  /* 2-column landscape Result Modal: poster left, stats + ALL CTAs right with 0 scroll! */
+  .result-card {
+    max-width: 680px;
   }
+  .result-card .modal-head {
+    padding: 6px 10px;
+  }
+  .result-body {
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    flex-direction: row;
+    -webkit-box-align: center;
+    align-items: center;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+  .poster-frame {
+    width: auto;
+    max-width: 158px;
+    max-height: calc(100vh - 104px);
+    -webkit-box-flex: 0;
+    flex: 0 0 158px;
+    margin: 0 10px 0 0;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    justify-content: center;
+  }
+  .poster-img {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 108px);
+    height: auto;
+  }
+  .result-details-col {
+    -webkit-box-flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    display: -webkit-box;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    flex-direction: column;
+    -webkit-box-pack: center;
+    justify-content: center;
+  }
+  .result-quote {
+    padding: 4px 8px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .result-summary {
+    padding: 5px 4px;
+    margin-bottom: 6px;
+  }
+  .res-stat b {
+    font-size: 13.5px;
+  }
+  .res-stat span {
+    font-size: 9.5px;
+  }
+  .result-ach-list {
+    padding: 4px 7px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .result-growth-bar {
+    margin-bottom: 5px;
+  }
+  .result-growth-bar button {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    margin: 0 2px 3px;
+  }
+  .result-nav-bar .flex-btn {
+    min-height: 34px;
+    padding: 5px 4px;
+    font-size: 11px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 720px) and (max-height: 520px) {
+  .title-top-crest {
+    max-width: 204px;
+    width: 204px;
+  }
+  .title-bottom-deck {
+    max-width: 224px;
+    width: 224px;
+  }
+  .skill-pill {
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    flex-direction: column;
+    padding: 1px 1px;
+  }
+  .skill-pill img {
+    width: 15px;
+    height: 15px;
+    margin-right: 0;
+    margin-bottom: 1px;
+  }
+  .skill-pill span {
+    font-size: 8.5px;
+    line-height: 1;
+  }
+}
+
+/* ---------- Platform Floating Edge Pill Policies (game.js docks dynamically!) ---------- */
+body[data-phase="title"] #yumo-online-lobby-launcher:not(.yumo-lobby-bar-btn),
+body[data-phase="title"] .yumo-lobby-fab:not(.yumo-lobby-bar-btn) {
+  display: none !important;
+}
+
+body.compact-half-screen .yumo-ext-fab-docked:not(.yumo-lobby-bar-btn),
+body.compact-half-screen [data-yumo-host-fab],
+body.compact-half-screen #yumo-online-lobby-launcher:not(.yumo-lobby-bar-btn),
+body.compact-half-screen .yumo-lobby-fab:not(.yumo-lobby-bar-btn) {
+  display: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2648,6 +3156,12 @@ body.modal-open .toast-host {
   }
   .bottom-tray {
     max-width: 520px;
-    bottom: 12px;
+    bottom: calc(12px + var(--notch-bottom));
+  }
+  .clash-overlay,
+  .story-banner,
+  .tut-pill,
+  .mercy-banner {
+    bottom: calc(var(--tray-h) + var(--notch-bottom) + 22px);
   }
 }
